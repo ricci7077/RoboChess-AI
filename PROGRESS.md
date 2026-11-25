@@ -1,5 +1,9 @@
 # Stato del progetto
 
+## 0.2.0 in sviluppo
+
+Baseline `v0.1.0` conservata e 130 test superati su Windows. Audit in AUDIT.md. Lavori aperti in TASKS.md da V2-02. Procedere con profilo robotico, verifica della presa e studio di compatibilità prima del rilascio.
+
 25 novembre 2026. M0–M10 e M14 completate e verificate in simulazione. RoboChess AI 0.1.0 si avvia con Python 3.12 o 3.13 e Stockfish 19 locale.
 
 - **Completato** — Regole e ripristino, GUI italiana, visione su foto e video, riconoscimento continuativo delle mosse, simulatore 3D, cinematica inversa, traiettorie, collisioni, arresto, recupero, driver USB e Wi-Fi su trasporti simulati e banco offline per pose insegnate. Configurazione locale dei quattro profili Codex verificata nel catalogo.

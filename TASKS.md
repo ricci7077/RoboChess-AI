@@ -19,3 +19,15 @@
 | M12-01 | Alta | M11 | Precisione, arresto e collisioni collaudati con supervisione | Bloccata · hardware da acquistare e collaudo autorizzato |
 | M13-01 | Alta | M12 | Partita fisica verificata e registrata | Bloccata · hardware da acquistare e collaudo autorizzato |
 | M14-01 | Media | M10 | Distribuzione locale installabile, regressione e manuale | Completata |
+
+## Versione 0.2.0
+
+| ID | Dipendenze | Criterio di accettazione | Stato |
+|---|---|---|---|
+| V2-01 | v0.1.0 | Baseline Git, test, audit e modelli verificati | Completata |
+| V2-02 | V2-01 | Parametri meccanici validati, FK/IK riferita alle fonti, presa e collisioni riproducibili | In corso |
+| V2-03 | V2-02 | Mappa 64 caselle, dieci misure, A e B, montaggi alternativi e rapporto riproducibile | In corso |
+| V2-04 | V2-02 | Viewport interattivo e controllo reale della simulazione | In corso |
+| V2-05 | V2-04 | Dashboard, gioco, modalità, archivi, controlli, diagnostica, impostazioni | Aperta |
+| V2-06 | V2-05 | Visione con griglia, occupazione, affidabilità e diagnostica verificata | Aperta |
+| V2-07 | V2-03–06 | Suite, misure di prestazione, prova Windows, documentazione, release 0.2.0 | Aperta |

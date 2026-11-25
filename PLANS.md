@@ -9,3 +9,5 @@
 M4-02 e M6-02 aggiungono catena cinematica dal modello ROS, simulazione articolata e verifica di collisione per ogni piano del gioco. Accettazione con confronto indipendente delle trasformazioni, andata e ritorno FK/IK, rifiuto di collisioni e fuori portata, riproduzione di mosse speciali e partite complete contro Stockfish.
 
 Le dipendenze e le condizioni di chiusura sono in TASKS.md. Ordine di integrazione scelto per testare la GUI su uno stato effettivo.
+
+Per 0.2.0 conservare la catena e le transazioni di 0.1.0. Prima validare il profilo meccanico e i controlli della presa, poi misurare traiettorie e raggiungibilità e confrontare posizioni della base. Collegare viewport interattivo e comandi allo stesso stato. Integrare il configuratore, le modalità di gioco e la diagnostica. Chiudere con visione, regressione e prova nativa. I riscontri preliminari sono in AUDIT.md.
