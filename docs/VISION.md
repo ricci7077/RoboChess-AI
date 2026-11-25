@@ -1,0 +1,21 @@
+# Calibrazione della ripresa
+
+Il simulatore genera immagini BGR di 512 × 512 pixel. L'osservatore classifica ciascuna casella come vuota, bianca o nera. Il tipo di pezzo deriva dalla storia legale della partita. Per esempio, dopo a7–a8 l'operatore deve scegliere la promozione. Due pezzi dello stesso colore scambiati tra loro mantengono la stessa osservazione: occorre controllare visivamente la disposizione iniziale e il pezzo di riserva.
+
+## Creare un profilo
+
+1. Fissare una camera sopra il piano. Mantenere costanti risoluzione, fuoco, esposizione e illuminazione. Acquisire una foto a scacchiera vuota, con tutti e quattro i bordi dell'area giocabile visibili.
+2. Usare `Calibration.detect(foto_vuota)` con a8 in alto a sinistra, h8 in alto a destra e colonne circa verticali. L'algoritmo cerca la griglia 7 × 7 degli incroci interni e stima un'omografia con tutti i punti. Verificare sempre l'orientamento: la sola griglia è simmetrica. Per altre rotazioni, forti prospettive o rilevamento fallito usare `Calibration.from_corners(foto, vertici)`. Selezionare i vertici esterni dell'area giocabile adiacenti ad a8, h8, h1 e a1, in quell'ordine.
+3. Posizionare i pezzi nella disposizione iniziale e scattare una seconda foto dalla stessa camera. `ColorModel.fit(vuota, iniziale, chess.Board().piece_map(), calibrazione)` apprende il fondo di ogni casella e due prototipi del colore dei pezzi nello spazio Lab. Entrambe le immagini devono essere classificate correttamente. È possibile usare una posizione campione nota diversa passando la mappa corrispondente.
+4. Conservare il profilo con `save_profile(percorso, calibrazione, modello)`. `load_profile(percorso)` restituisce la coppia utilizzabile per `observe(fotogramma, calibrazione, modello)`. Ripetere dopo spostamenti o variazioni d'illuminazione. `calibrazione.rectify(fotogramma)` mostra l'orientamento canonico.
+5. La misura usa il centro, la frazione di primo piano e gli angoli di ogni casella. Per le riprese di banco verificare tutte le altezze e i pezzi nei 64 punti. `background_tolerance` e `piece_tolerance` sono distanze euclidee sul Lab OpenCV a 8 bit. Le condizioni del banco e il contrasto cromatico determinano se il metodo è applicabile. Mani, ombre, pezzi decentrati e cambiamenti di esposizione possono generare errori.
+
+## Acquisizione e deduzione
+
+`SyntheticCamera` e `VideoCamera` espongono `read()` e `close()`. I file video locali si aprono con `VideoCamera.from_file(percorso)`; la webcam richiede `VideoCamera.from_device(indice, authorized=True)` dopo consenso esplicito. Chiudere la sorgente in un blocco `finally`. Una sorgente esaurita o scollegata genera un errore.
+
+`read_stable(sorgente, calibrazione, modello)` richiede tre osservazioni consecutive identiche su un massimo predefinito di dodici fotogrammi. Una casella incerta interrompe la sequenza. Su un singolo fotogramma usare `observe`; per un ciclo GUI non bloccante passare le osservazioni a `StableObserver.update` e chiamare `reset` dopo ogni errore o cambio sorgente.
+
+`infer_move(posizione_precedente, osservazione)` confronta tutte le 64 caselle con ogni successore legale. Rifiuta immagini immutate o incompatibili. Quando più promozioni sono possibili restituisce un errore `AmbiguousMove` con le candidate. Ripetere passando `promotion=chess.KNIGHT` o il tipo effettivamente scelto. Il chiamante registra la mossa solo dopo la verifica.
+
+Le prove automatiche usano tavole sintetiche, rumore deterministico, proiezioni prospettiche e video MJPEG. La precisione sulla scacchiera Dal Negro, con la webcam e l'illuminazione definitive, richiede campioni e collaudi sul banco.
