@@ -9,3 +9,5 @@ M11–M13 restano in attesa di acquisto, autorizzazione e supervisione. La modal
 5. Validare tutte le zone con le pose insegnate, firmare i risultati e ottenere autorizzazione separata per una partita supervisionata. Dopo un arresto fisico controllare pezzi, pinza e posa prima di riabilitare il sistema.
 
 L’arresto software sospende i comandi e può lasciare un movimento già accettato dal firmware in esecuzione. Il sezionamento fisico e il collaudo sotto supervisione hanno procedure dedicate. [Protocollo e banco offline](docs/PROTOCOLLO.md) · [Manuale del produttore](https://www.waveshare.com/wiki/RoArm-M3)
+
+Per la 0.3.0 misurare l'altezza di fissaggio dal riferimento ROS e il vano sotto la superficie di gioco. Controllare separatamente staffa, pressacavo e morsetto. Disporre due vassoi condivisi per 30 originali non-re. Verificare rilascio e recupero a vuoto, con vassoi parzialmente occupati e con il massimo affollamento. Provare anche il ritiro di un pedone seguito dal recupero di un pezzo catturato. Registrare il diametro nei punti di presa e controllare manualmente tipo, colore e identità durante la promozione.

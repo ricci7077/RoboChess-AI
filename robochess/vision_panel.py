@@ -469,7 +469,7 @@ class VisionPanel(QWidget):
             if self.observed is None:
                 self.notify("Promozione da confermare nella scheda Visione.")
             self.observed = sample
-            self.status.setText("Promozione. Premi «Acquisisci la posizione» e scegli il pezzo.")
+            self.status.setText("Promozione. Controlla tipo e colore del pezzo, poi acquisisci la posizione.")
         except VisionError as exc:
             self.observed = None
             self.status.setText(str(exc))

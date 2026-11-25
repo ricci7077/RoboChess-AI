@@ -58,7 +58,7 @@ def test_reject_out_of_reach_and_joint_limits():
 
 
 def test_obstacle_blocks_low_articulated_pose():
-    profile = MotionProfile(reserve_per_type=0)
+    profile = MotionProfile()
     model = ArmModel(profile.arm_origin)
     target = profile.square_xyz(chess.A1)
     low = model.inverse((target[0], target[1], target[2]+15))

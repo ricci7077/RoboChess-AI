@@ -3,12 +3,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from math import degrees, dist, radians
+from math import cos, degrees, dist, radians, sin
 from threading import Event
 
 import chess
 
-from .articulated import ArticulatedRun, obstacle_check
+from .articulated import BASE_HIGH, BASE_LOW, obstacle_check, plan_route
 from .geometry import ArmGeometry, MotionError, MotionProfile, Point
 from .kinematics import ArmModel, JointPose
 from .motion import transfer_plan
@@ -33,6 +33,9 @@ class CellResult:
     robust: bool
     notes: tuple[str, ...]
     path: tuple[Point, ...] = ()
+    recoverable: bool = False
+    deposit_checks: tuple[tuple[str,bool,bool],...] = ()
+    rerouted: int = 0
 
 
 @dataclass(frozen=True)
@@ -66,8 +69,8 @@ def reference_profile(pitch: float, model: str = "") -> MotionProfile:
         square_mm=pitch, board_mm=width, a1=(start,start,0.),
         heights=heights, radii=radii, grip_heights=grips, tool_radius_mm=8.,
         clearance_mm=2., safe_z=safe, arm_origin=(-26.,width/2,-55.), table_z=-85.,
-        capture_origin=(start,width+32.,0.), reserve_origin=(start,-35.,0.),
-        tray_pitch_mm=max(35., pitch), reserve_per_type=1, grip_tilt_deg=VERTICAL_LIMIT,
+        capture_origin=(start,width+32.,0.), second_tray_origin=(start,-35.,0.),
+        tray_pitch_mm=max(35., pitch), grip_tilt_deg=VERTICAL_LIMIT,
         arm=ArmGeometry(jaw_closed_mm=10.),
         low=(-110., -480., -85.), high=(850.,850.,safe+100.),
     )
@@ -88,25 +91,25 @@ def _interference(profile: MotionProfile, site: str, piece: chess.Piece, neighbo
     if not profile.arm.jaw_closed_mm < 2*radius <= profile.arm.jaw_open_mm:
         return "Diametro di presa fuori dalla corsa ideale della pinza."
     if neighbor:
-        gap = profile.square_mm-radius-max(profile.radii)-profile.clearance_mm
+        pitch = profile.tray_pitch_mm if site in profile.deposit_sites else profile.square_mm
+        gap = pitch-radius-max(profile.radii)-profile.clearance_mm
         if gap < profile.arm.jaw_thickness_mm:
             return "Spazio laterale insufficiente fra il pezzo e i vicini."
     return ""
 
 
 def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: str, *,
-               move_check: bool = True) -> CellResult:
+               move_check: bool = True, cancelled: Event | None = None,
+               max_alternatives: int = 5, crowded: bool = True) -> CellResult:
     x, y, plane = profile.site_xyz(site)
     away = (x,y,profile.safe_z)
-    neighbors = _neighbors(site, profile)
-    if not site.startswith("C") and not site.startswith("R"):
-        notes = ["Scenario affollato con vicini delle dimensioni del re."]
+    neighbors = _neighbors(site, profile) if crowded else {}
+    if site not in profile.deposit_sites:
+        notes = ["Scenario affollato con vicini delle dimensioni del re." if crowded else
+                 "Prova su tavola libera con il solo pezzo movimentato."]
     else:
         notes = ["Vassoio con slot adiacenti occupati."]
-        category = site[0]
-        slots = 48 if category == "C" else 8 * profile.reserve_per_type
-        for index in range(slots):
-            other = f"{category}{index}"
+        for other in profile.deposit_sites:
             if other != site and dist(profile.site_xyz(other), (x,y,plane)) <= profile.tray_pitch_mm*1.45:
                 neighbors[other] = chess.Piece(chess.KING, chess.BLACK)
     pose = None
@@ -144,6 +147,7 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
     moving = False
     robust = False
     path = ()
+    rerouted = 0
     if pose is not None:
         target = pose.tcp
         robust = all(any(clear(model.forward(q)) for q in model.solutions(
@@ -156,20 +160,22 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
                 if cause:
                     continue
                 inv = neighbors | {site: piece}
-                inv |= {key: value for key,value in _neighbors(destination, profile).items() if key != site}
+                if crowded:
+                    inv |= {key: value for key,value in _neighbors(destination, profile).items() if key != site}
                 inv.pop(destination, None)
                 try:
                     plan = transfer_plan(profile, away, inv, [(site, destination)])
-                    run = ArticulatedRun(profile, plan, above)
-                    contact = next(step for step in plan.steps if step.kind == "pick")
+                    run = plan_route(profile,plan,above,cancelled,max_alternatives=max_alternatives)
+                    contact = next(step for step in run.plan.steps if step.kind == "pick")
                     if run.at(contact, grip_target).tilt > max_tilt + 1e-8:
                         raise MotionError("L'inclinazione durante la presa supera la tolleranza.")
                 except MotionError as exc:
                     notes.append(f"{PIECES[piece.piece_type-1].capitalize()} · {exc}")
                 else:
                     completed += 1
+                    rerouted += run.used_alternative
                     if not path or piece == representative:
-                        path = plan.waypoints
+                        path = run.plan.waypoints
             moving = completed == 6
             notes.append(f"Sequenze complete verso {destination}: {completed}/6.")
     margin = min(margins, default=None)
@@ -182,15 +188,62 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
     else:
         status = "green" if robust and margin >= 8. and condition >= .12 else "yellow"
     return CellResult(site, (x,y,plane), status, picks, moving, pose.joints if pose else None,
-                      degrees(pose.tilt) if pose else None, margin, condition, robust, tuple(notes), path)
+                      degrees(pose.tilt) if pose else None, margin, condition, robust, tuple(notes),path,
+                      rerouted=rerouted)
+
+
+def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
+                  cancelled: Event | None = None, max_alternatives: int = 4) -> CellResult:
+    """Prova bidirezionale con una donna originale, gli altri originali occupano i posti."""
+    piece = chess.Piece(chess.QUEEN,chess.WHITE)
+    others = [chess.Piece(kind,color) for color in chess.COLORS
+              for kind,count in ((chess.PAWN,8),(chess.KNIGHT,2),(chess.BISHOP,2),(chess.ROOK,2),(chess.QUEEN,1))
+              for _ in range(count)]
+    others.remove(piece)
+    others.sort(key=lambda item:profile.radii[item.piece_type-1],reverse=True)
+    available = sorted((item for item in profile.deposit_sites if item != site),
+                       key=lambda item:dist(profile.site_xyz(item),profile.site_xyz(site)))
+    static = check_cell(profile,model,site,"",move_check=False)
+    notes = []
+    results, path, rerouted = [], (), 0
+    for label,count in (("Vuoto",0),("Parziale",len(available)//2),("Pieno",len(available))):
+        if cancelled and cancelled.is_set():
+            raise MotionError("Analisi di raggiungibilità annullata.")
+        occupied = dict(zip(available[:count],others))
+        directions = []
+        for source,target in (("d4",site),(site,"d4")):
+            world = occupied|{source:piece}
+            try:
+                start = (*profile.site_xyz(source)[:2],profile.safe_z)
+                above = model.inverse(start,grip=profile.arm.limits[5][0],
+                                      is_clear=obstacle_check(profile,world))
+                plan = transfer_plan(profile,start,world,[(source,target)])
+                run = plan_route(profile,plan,above,cancelled,max_alternatives=max_alternatives)
+            except MotionError as exc:
+                directions.append(False)
+                notes.append(f"{label} · {source} → {target} · {exc}")
+            else:
+                directions.append(True)
+                rerouted += run.used_alternative
+                path = run.plan.waypoints
+        results.append((label,*directions))
+    stored = all(value[1] for value in results)
+    retrieved = all(value[2] for value in results)
+    flag = "red"
+    if stored and retrieved:
+        flag = "green" if static.robust and (static.margin_deg or 0.) >= 8. else "yellow"
+    return replace(static,status=flag,transfer=stored,recoverable=retrieved,path=path,
+                   notes=(*notes,"Ogni prova usa una donna originale come carico rappresentativo."),
+                   deposit_checks=tuple(results),rerouted=rerouted)
 
 
 def survey(profile: MotionProfile, *, full: bool = True,
            cancelled: Event | None = None,
-           progress: Callable[[int,int], None] | None = None) -> Survey:
+           progress: Callable[[int,int], None] | None = None,
+           max_alternatives: int = 5, crowded: bool = True,
+           include_deposits: bool = True) -> Survey:
     model = ArmModel.from_profile(profile)
-    tasks = tuple(chess.SQUARE_NAMES) + tuple(f"C{i}" for i in range(48))
-    tasks += tuple(f"R{i}" for i in range(profile.reserve_per_type*8))
+    tasks = tuple(chess.SQUARE_NAMES) + (profile.deposit_sites if include_deposits else ())
     results = []
     for index, site in enumerate(tasks, 1):
         if cancelled and cancelled.is_set():
@@ -200,13 +253,18 @@ def survey(profile: MotionProfile, *, full: bool = True,
             col, row = chess.square_file(sq), chess.square_rank(sq)
             # Volo lungo verso il quadrante opposto, fuori dal blocco di vicini.
             destination = chess.square_name(chess.square(7 if col < 4 else 0, 7 if row < 4 else 0))
+            results.append(check_cell(profile,model,site,destination,move_check=full,
+                                      cancelled=cancelled,max_alternatives=max_alternatives,crowded=crowded))
+        elif full:
+            results.append(check_deposit(profile,model,site,cancelled=cancelled,max_alternatives=max_alternatives))
         else:
-            destination = "d4"
-        results.append(check_cell(profile, model, site, destination, move_check=full))
+            results.append(check_cell(profile,model,site,"",move_check=False))
         if progress:
             progress(index, len(tasks))
     return Survey(profile, tuple(results[:64]), tuple(results[64:]),
-                  ("Voli rappresentativi verso quadranti opposti e dai depositi a d4.",
+                  ("Voli verso quadranti opposti e deposito/recupero tra d4 e ogni sito.",
+                   "Tavola affollata." if crowded else "Tavola libera.",
+                   "Vassoi vuoti, a metà capacità e pieni con un insieme di originali non-re.",
                    "Presa entro 15° dalla verticale e sensibilità statica ±5 mm."))
 
 
@@ -234,6 +292,107 @@ def rank_mounts(profile: MotionProfile, cancelled: Event | None = None) -> list[
         for site, target in probes:
             if cancelled and cancelled.is_set():
                 raise MotionError("Analisi di raggiungibilità annullata.")
-            complete += check_cell(candidate,model,site,target).transfer
+            if site in chess.SQUARE_NAMES:
+                complete += check_cell(candidate,model,site,target,max_alternatives=0).transfer
+            elif site in candidate.deposit_sites:
+                result_deposit = check_deposit(candidate,model,site,max_alternatives=0)
+                complete += result_deposit.transfer and result_deposit.recoverable
         result.append((complete,valid,candidate))
     return sorted(result, key=lambda item: item[:2], reverse=True)
+
+
+def bench_dimensions(profile: MotionProfile) -> tuple[float,float]:
+    """Ingombro XY di tavola, vassoi e base da STL. Esclude cablaggi e corsa del braccio."""
+    angle = radians(profile.yaw_deg)
+    c,s = cos(angle),sin(angle)
+    edge = (profile.board_mm-7*profile.square_mm)/2
+    points = [(profile.a1[0]+c*x-s*y,profile.a1[1]+s*x+c*y) for x in (-edge,7*profile.square_mm+edge)
+              for y in (-edge,7*profile.square_mm+edge)]
+    for origin,_, count,columns,sign in profile.trays:
+        rows = (count+columns-1)//columns
+        points.extend(profile.tray_xyz(origin,x,y,sign)[:2] for x in (-.5,columns-.5) for y in (-.5,rows-.5))
+    angle = radians(profile.arm_yaw_deg)
+    c,s = cos(angle),sin(angle)
+    points.extend((profile.arm_origin[0]+c*x-s*y,profile.arm_origin[1]+s*x+c*y)
+                  for x in (BASE_LOW[0],BASE_HIGH[0]) for y in (BASE_LOW[1],BASE_HIGH[1]))
+    xs,ys = zip(*points)
+    return max(xs)-min(xs),max(ys)-min(ys)
+
+
+@dataclass(frozen=True)
+class LayoutRank:
+    profile: MotionProfile
+    board_probes: int
+    depot_probes: int
+    static_probes: int
+    angular_margin: float
+    travel_mm: float
+    extent: tuple[float,float]
+
+    @property
+    def score(self) -> tuple:
+        return (self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
+                -self.extent[0]*self.extent[1],-self.travel_mm)
+
+
+def layout_candidates(profile: MotionProfile) -> tuple[MotionProfile,...]:
+    """Ricerca locale deterministica con quote dei pezzi preservate."""
+    x,y,z = profile.arm_origin
+    pitch = profile.square_mm
+    variants = [
+        {"arm_origin":(x-18.,y,z),"arm_yaw_deg":12.},
+        {"arm_origin":(x-18.,y,z-18.),"safe_z":profile.safe_z+12.},
+        {"arm_origin":(x,y,z-22.),"safe_z":profile.safe_z+8.},
+        {"arm_origin":(x-12.,y+pitch,z)},
+        {"arm_origin":(x-12.,y-pitch,z)},
+        {"arm_origin":(x-12.,y,z+20.),"arm_yaw_deg":-15.},
+        {"arm_origin":(x-18.,y,z),"yaw_deg":5.},
+        {"arm_origin":(x-18.,y,z),"yaw_deg":-5.},
+    ]
+    for columns,offset,yaw,raise_mm,pitch_offset in (
+        (5,-28.,0.,0.,0.),(3,-16.,0.,0.,0.),(5,-35.,-8.,0.,0.),(5,-22.,8.,8.,0.),
+        (5,-20.,0.,-12.,0.),(6,-30.,0.,0.,0.),(6,-26.,0.,0.,-2.),(5,-24.,10.,0.,3.),
+    ):
+        first,second = profile.capture_origin,profile.second_tray_origin
+        variants.append({"arm_origin":(x-12.,y,z-10.),"tray_columns":columns,"tray_yaw_deg":yaw,
+                         "tray_pitch_mm":profile.tray_pitch_mm+pitch_offset,
+                         "capture_origin":(first[0]+offset,first[1]+abs(yaw)*2,first[2]+raise_mm),
+                         "second_tray_origin":(second[0]+offset,second[1]-abs(yaw)*2,second[2]+raise_mm)})
+    candidates = [profile]
+    for changes in variants:
+        try:
+            variant = replace(profile,**changes)
+        except MotionError:
+            continue
+        if variant not in candidates:
+            candidates.append(variant)
+    return tuple(candidates)
+
+
+def optimize_layout(profile: MotionProfile, cancelled: Event | None = None) -> list[LayoutRank]:
+    """Classifica con i portafogli di prove sentinella prima dell'analisi integrale."""
+    order = []
+    sentinels = (("a1","h8"),("h1","a8"),("a8","h1"),("h8","a1"),("h4","a8"),
+                 ("d4","h8"),("e2","a8"),("f3","a8"),("e6","a1"),("f7","a1"))
+    for candidate in layout_candidates(profile):
+        model = ArmModel.from_profile(candidate)
+        complete, static, stored, length = 0,0,0,0.
+        margins = []
+        for site,target in sentinels:
+            if cancelled and cancelled.is_set():
+                raise MotionError("Ottimizzazione annullata.")
+            cell = check_cell(candidate,model,site,target,max_alternatives=2,cancelled=cancelled)
+            complete += cell.transfer
+            static += cell.static
+            if cell.margin_deg is not None and cell.transfer:
+                margins.append(cell.margin_deg)
+            length += sum(dist(a,b) for a,b in zip(cell.path,cell.path[1:]))
+        slots = candidate.deposit_sites
+        indices = sorted({0,len(slots)//4,len(slots)//2,3*len(slots)//4,len(slots)-1}) if slots else []
+        for index in indices:
+            cell = check_deposit(candidate,model,slots[index],max_alternatives=1,cancelled=cancelled)
+            stored += cell.transfer and cell.recoverable
+            length += sum(dist(a,b) for a,b in zip(cell.path,cell.path[1:]))
+        order.append(LayoutRank(candidate,complete,stored,static,min(margins,default=0.),
+                                length,bench_dimensions(candidate)))
+    return sorted(order,key=lambda rank:rank.score,reverse=True)

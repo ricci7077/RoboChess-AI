@@ -1,5 +1,16 @@
 # Stato del progetto
 
+## 0.3.0
+
+26 novembre 2026, Windows. Milestone corrente V3-06 con rilascio locale in simulazione. Il tag `v0.2.0` resta disponibile come riferimento riprodotto.
+
+- **Completato** — V3-01–V3-06. Inventario di 32 identità, archivi con profilo, promozioni da cattura, due vassoi condivisi, gioco digitale, percorsi alternativi, editor numerico e due viste 3D sincronizzate.
+- **Test** — 176 su entrambe le versioni di Python. Quattro partite Stockfish complete con banco virtuale, scenario finale tra motori e una partita completa tra motori in digitale. Le promozioni impossibili restano bloccate prima dell'avvio. Due partite fra motori da posizione iniziale si sono arrestate su traiettorie non eseguibili.
+- **Verifica di copertura** — 18 campagne, 15 affollate e tre con tavola libera. Migliore copertura nello stress test 36/64 con 35 mm. La Dal Negro B ottiene 12/64 in montaggio di partenza. Il traguardo 64/64 e l'accesso a tutti i vassoi sono ancora aperti.
+- **Bloccato** — M11–M13. Braccio e banco non disponibili. Calibrazione, precisione, arresto fisico, visione sul banco e partita autonoma richiedono acquisto, autorizzazione e supervisione.
+- **Ripresa** — Leggere AGENTS.md, TASKS.md e HARDWARE_COMPATIBILITY.md. Per 0.4.0 partire da V4-01. Quando disponibile un banco autorizzato, eseguire M11-01 e registrare i dati fisici prima di qualsiasi partita reale.
+- **Stato verificato** — Rapporti e dati grezzi in TEST_REPORT.md, HARDWARE_COMPATIBILITY.md e `reports/robochess-030.json.gz`. La distribuzione Windows si trova nella cartella `dist`.
+
 ## 0.2.0
 
 Software verificato in simulazione: viewport interattivo, controlli, progetto hardware, campagna sulle misure richieste, GUI in otto sezioni, Stockfish, gioco completo, OpenCV e rapporti. Baseline `v0.1.0` conservata, 156 test superati per Python 3.12 e 3.13. Nessuna attività software 0.2.0 aperta. Vedere TEST_REPORT.md per i riscontri e HARDWARE_COMPATIBILITY.md per l'acquisto.

@@ -1,5 +1,12 @@
 # Cronologia
 
+## 0.3.0
+
+- Inventario persistente dei 32 originali, due vassoi condivisi, promozioni tramite pezzi catturati e modalità di partita digitale.
+- Ricerca di passaggi alternativi, collisioni di base, dita e pezzo trasportato, verifica del movimento prima dell'esecuzione.
+- Configuratore numerico, classifica dei montaggi, mappe delle caselle e dei depositi, confronto bidirezionale a tre occupazioni.
+- Viewport 3D comune in Partita e Simulatore 3D, diagnostica con filtri e verifica automatica UCI all'avvio.
+
 ## 0.2.0
 
 - Viewport 3D interattivo di banco, braccio, pinza, Staunton, catture e riserva.

@@ -2,16 +2,20 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from dataclasses import asdict
+from itertools import islice
 from pathlib import Path
+from threading import Event
 
 import chess
 import numpy as np
 
-from .articulated import ArticulatedRun, JointRun, TrajectoryError, obstacle_check
+from .articulated import ArticulatedRun, JointRun, TrajectoryError, obstacle_check, plan_route
 from .game import Game, GameError
-from .kinematics import ArmModel, JointPose
+from .kinematics import ArmModel, ArmPose, JointPose
 from .geometry import MotionError, Point, number
-from .motion import MotionPlan, MotionProfile, Simulator
+from .inventory import GRIP, InventoryError, PhysicalInventory, PromotionUnavailable, alternatives
+from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
 
@@ -19,11 +23,63 @@ class SessionError(ValueError):
     """Operazione incompatibile con la fase corrente."""
 
 
+def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = None) -> ArticulatedRun:
+    """Cerca prima uno slot e una sequenza diretta, poi prova le varianti del percorso."""
+    failures = []
+    direct = []
+    try:
+        for plan in islice(request.plans(),30):
+            if cancelled is not None and cancelled.is_set():
+                raise MotionError("Pianificazione annullata.")
+            direct.append(plan)
+            try:
+                return ArticulatedRun(request.profile,plan,pose,cancelled)
+            except MotionError as exc:
+                failures.append(exc)
+    except PromotionUnavailable:
+        raise
+    except MotionError as exc:
+        failures.append(exc)
+    if cancelled is not None and cancelled.is_set():
+        raise MotionError("Pianificazione annullata.")
+    if direct:
+        for plan in direct[:5]:
+            if cancelled is not None and cancelled.is_set():
+                raise MotionError("Pianificazione annullata.")
+            try:
+                return plan_route(request.profile,plan,pose,cancelled,max_alternatives=16)
+            except MotionError as exc:
+                failures.append(exc)
+    if failures:
+        cause = failures[-1]
+        note = ""
+        if request.move.promotion:
+            choices = alternatives(request.board,request.move,request.stock)
+            note = " Promozioni con pezzo presente: " + (", ".join(m.uci() for m in choices) or "nessuna") + "."
+        raise MotionError(f"Sequenza non eseguibile per {request.move.uci()}. {cause}{note}",target=cause.target)
+    raise MotionError("Nessuna sequenza fisica candidata.")
+
+
 class Session:
     def __init__(self, game: Game | None = None, profile: MotionProfile | None = None,
-                 human_color: chess.Color | None = chess.WHITE):
+                 human_color: chess.Color | None = chess.WHITE, *, digital: bool | None = None,
+                 stock: PhysicalInventory | None = None):
         self.game = game or Game()
-        self.sim = Simulator(self.game.board, profile or MotionProfile())
+        self.digital = self.game.settings.get("digital",False) if digital is None else digital
+        if type(self.digital) is not bool:
+            raise SessionError("Modalità archiviata non valida.")
+        if profile is None and not self.digital and self.game.physical_profile is not None:
+            try:
+                profile = MotionProfile.from_mapping(self.game.physical_profile)
+            except (TypeError,ValueError) as exc:
+                raise InventoryError(f"Profilo fisico archiviato non valido. {exc}") from exc
+        profile = profile or MotionProfile()
+        board_scene = chess.Board() if self.digital else self.game.board
+        archived = None if self.digital else self.game.physical
+        if stock is None and archived is not None:
+            stock = PhysicalInventory.load(archived,board_scene,profile)
+        self.sim = Simulator(board_scene,profile,stock)
+        self.confirmed = self.sim.stock
         self.arm_model = ArmModel.from_profile(self.sim.profile)
         self.arm_pose = self.arm_model.inverse(self.sim.position, grip=self.sim.profile.arm.limits[5][0],
                                                is_clear=obstacle_check(self.sim.profile, self.sim.inventory))
@@ -37,8 +93,14 @@ class Session:
         self.camera = SyntheticCamera(lambda: self.sim.scene)
         self.read_frame: Callable[[], np.ndarray] = self.camera.read
         self.pending: chess.Move | None = None
+        self.failed_robot_move: chess.Move | None = None
         self.fault = ""
-        self.verify(self.game.board.piece_map())
+        if not self.digital:
+            self.verify(self.game.board.piece_map())
+
+    @property
+    def scene(self) -> dict[int,chess.Piece]:
+        return self.game.board.piece_map() if self.digital else self.sim.scene
 
     @property
     def active(self) -> bool:
@@ -51,7 +113,14 @@ class Session:
             raise SessionError("Il braccio sta completando un movimento.")
 
     def verify(self, expected: Mapping[int, chess.Piece]) -> None:
-        if observe(self.read_frame()) != colors(expected):
+        observed = observe(self.read_frame())
+        target = colors(expected)
+        if observed != target:
+            changed = {chess.square_name(square) for square in target.keys() | observed.keys()
+                       if target.get(square) != observed.get(square)}
+            if self.sim.stock.held:
+                changed.add(GRIP)
+            self.sim.stock = self.sim.stock.mark_uncertain(changed)
             raise SessionError("La posizione osservata differisce da quella prevista.")
 
     def human_observation(self, observation: dict[int, bool], promotion: int | None = None) -> chess.Move:
@@ -59,6 +128,8 @@ class Session:
         board = self.game.board
         if self.game.finished or board.turn != self.human_color:
             raise SessionError("Attendi il turno del giocatore.")
+        if self.digital:
+            raise SessionError("Le mosse digitali si inseriscono dalla scacchiera o in notazione.")
         try:
             self.verify(board.piece_map())
         except Exception as exc:
@@ -71,6 +142,7 @@ class Session:
             expected.push(move)
             self.verify(expected.piece_map())
             self.game.commit(move)
+            self.confirmed = self.sim.stock
         except Exception as exc:
             self.stop(str(exc))
             raise
@@ -79,6 +151,11 @@ class Session:
     def human_move(self, move: chess.Move) -> chess.Move:
         # Il clic simula lo spostamento fatto dal giocatore davanti alla webcam.
         self.idle()
+        if self.digital:
+            if self.game.board.turn != self.human_color:
+                raise SessionError("Attendi il turno del giocatore.")
+            self.game.commit(move)
+            return move
         board = self.game.board.copy(stack=False)
         if move not in board.legal_moves:
             raise GameError("Mossa non consentita.")
@@ -88,13 +165,16 @@ class Session:
 
     def start_robot(self, move: chess.Move) -> None:
         self._robot_ready(move)
+        if self.digital:
+            self.game.commit(move)
+            return
         try:
-            plan = self.prepare_robot(move)
-            self.accept_robot(move, plan, ArticulatedRun(self.sim.profile, plan, self.arm_pose))
+            request = self.prepare_robot(move)
+            self.accept_robot(move,request,resolve_move(request,self.arm_pose))
         except Exception as exc:
             if isinstance(exc, MotionError):
                 self.collision_point = exc.target
-            self.stop(str(exc))
+            self.stop(str(exc),robot_move=move)
             raise
 
     def _robot_ready(self, move: chess.Move) -> None:
@@ -103,27 +183,32 @@ class Session:
         if board.turn == self.human_color or self.game.finished or move not in board.legal_moves:
             raise SessionError("Risposta del robot incompatibile con la partita.")
 
-    def prepare_robot(self, move: chess.Move) -> MotionPlan:
+    def prepare_robot(self, move: chess.Move) -> MoveRequest:
         self._robot_ready(move)
         board = self.game.board
         self.verify(board.piece_map())
         if self.arm_pose.joints[5] != self.sim.profile.arm.limits[5][0]:
             raise SessionError("Apri la pinza prima di avviare una mossa.")
-        return self.sim.plan(board, move)
+        return self.sim.prepare(board,move)
 
-    def accept_robot(self, move: chess.Move, plan: MotionPlan, articulated: ArticulatedRun) -> None:
+    def accept_robot(self, move: chess.Move, request: MoveRequest, articulated: ArticulatedRun) -> None:
         self._robot_ready(move)
-        if articulated.plan is not plan:
-            raise SessionError("La sequenza articolare non corrisponde al piano cartesiano.")
-        self.sim.start(plan)
+        plan = articulated.plan
+        if request.move != move or plan.final_records is None:
+            raise SessionError("La sequenza articolare non corrisponde alla mossa.")
+        expected = self.game.board.copy(stack=False)
+        expected.push(move)
+        plan.final_records.verify(expected,self.sim.profile)
+        self.sim.start_verified(request,plan)
         self.planned = plan.waypoints
+        self.collision_point = None
         self.articulated = articulated
         self.pending = move
 
     def _start(self, plan: MotionPlan) -> None:
-        articulated = ArticulatedRun(self.sim.profile, plan, self.arm_pose)
-        self.sim.start(plan)
-        self.planned = plan.waypoints
+        articulated = plan_route(self.sim.profile, plan, self.arm_pose)
+        self.sim.start_manual_route(plan,articulated.plan)
+        self.planned = articulated.plan.waypoints
         self.collision_point = None
         self.articulated = articulated
 
@@ -174,6 +259,7 @@ class Session:
                     raise SessionError("Un pezzo simulato manca o ha raggiunto una casella errata.")
                 self.verify(expected.piece_map())
                 self.game.commit(self.pending)
+                self.confirmed = self.sim.stock
                 self.pending = None
             elif not self.sim.active:
                 self.verify(self.game.board.piece_map())
@@ -183,6 +269,8 @@ class Session:
 
     def manual(self, x: float, y: float, z: float) -> None:
         self.idle()
+        if self.digital:
+            raise SessionError("Movimentazione sospesa durante la partita digitale.")
         try:
             self.verify(self.game.board.piece_map())
         except Exception as exc:
@@ -196,6 +284,8 @@ class Session:
 
     def manual_joints(self, target: JointPose) -> None:
         self.idle()
+        if self.digital:
+            raise SessionError("Movimentazione sospesa durante la partita digitale.")
         try:
             self.verify(self.game.board.piece_map())
             self.joint_run = JointRun(self.sim.profile, self.arm_pose, target, self.sim.inventory)
@@ -219,26 +309,31 @@ class Session:
         self.paused = True
         self.tick(180., force=True)
 
-    def stop(self, reason: str = "Arresto richiesto dall’operatore.") -> None:
+    def stop(self, reason: str = "Arresto richiesto dall’operatore.", *,
+             robot_move: chess.Move | None = None) -> None:
         self.sim.stop()
         self.articulated = None
         self.joint_run = None
         self.home_after_open = False
+        self.failed_robot_move = robot_move or self.pending or self.failed_robot_move
         self.fault = reason
 
     def recover(self) -> None:
-        recovered = Simulator(self.game.board, self.sim.profile)
+        board = chess.Board() if self.digital else self.game.board
+        recovered = Simulator(board,self.sim.profile,self.confirmed)
         pose = self.arm_model.inverse(recovered.position, grip=recovered.profile.arm.limits[5][0],
                                      is_clear=obstacle_check(recovered.profile, recovered.inventory))
         previous = self.sim
         self.sim = recovered
         try:
-            self.verify(self.game.board.piece_map())
+            if not self.digital:
+                self.verify(self.game.board.piece_map())
         except Exception:
             self.sim = previous
             raise
         self.arm_pose = pose
         self.pending = None
+        self.failed_robot_move = None
         self.fault = ""
         self.collision_point = None
         self.planned = ()
@@ -246,4 +341,7 @@ class Session:
 
     def save(self, path: Path) -> None:
         self.idle()
+        self.game.settings["digital"] = self.digital
+        self.game.physical = None if self.digital else self.sim.stock.dump()
+        self.game.physical_profile = None if self.digital else asdict(self.sim.profile)
         self.game.save(path)

@@ -118,11 +118,11 @@ def test_capture_storage_replay_and_stale_plan() -> None:
         sim.start(stale)
 
 
-def test_insufficient_reserve_refuses_whole_promotion() -> None:
-    board = chess.Board("1r5k/P7/8/8/8/8/8/7K w - - 0 1")
-    sim = Simulator(board, MotionProfile(reserve_per_type=0))
+def test_queen_still_on_board_refuses_whole_promotion() -> None:
+    board = chess.Board("1r5k/P7/8/8/8/8/8/4Q2K w - - 0 1")
+    sim = Simulator(board)
     start = sim.inventory
-    with pytest.raises(MotionError, match="riserva"):
+    with pytest.raises(MotionError, match="manca il pezzo"):
         sim.plan(board, chess.Move.from_uci("a7b8q"))
     assert start == sim.inventory and not sim.active
 
@@ -155,7 +155,7 @@ def test_manual_respects_elevated_empty_capture_tray() -> None:
     {"square_mm": -2}, {"board_mm": 250}, {"acceleration_mm_s2": 0},
     {"speed_mm_s": nan}, {"low": (0, nan, 0)}, {"safe_z": 80},
     {"tool_radius_mm": 25}, {"capture_origin": (18, 18, 0)}, {"heights": (2,) * 6},
-    {"reserve_per_type": True}, {"safe_z": 220}, {"high": (100., 300., 200.)},
+    {"first_tray_capacity": True}, {"safe_z": 220}, {"high": (100., 300., 200.)},
     {"board_mm": 10 ** 600},
 ])
 def test_invalid_profiles(change: dict) -> None:

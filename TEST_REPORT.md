@@ -1,5 +1,26 @@
 # Rapporto prove
 
+## 0.3.0
+
+26 novembre 2026, Windows x64, Python 3.12.16 e 3.13.3, OpenCV e Qt locali, Stockfish 19. Le prove hanno usato scena virtuale, file ottici locali e trasporti simulati.
+
+| Verifica | Esito |
+|---|---|
+| Riferimento 0.2.0 | Tag `v0.2.0` riprodotto separatamente. 156 test su entrambe le versioni di Python. Due partite terminate per matto in 26 e 40 semimosse. Coincidono anche i risultati di compatibilità 25 mm, A ottimizzata e B riportati nel documento storico. |
+| Suite 0.3.0 | 176 test su ciascuna versione, inclusi inventario, quattro promozioni, riuso dopo cattura, indisponibilità, coda degli slot, recupero, persistenza del profilo, scelta digitale e GUI. Ruff E9/F e controllo spazi Git eseguiti. |
+| Stockfish con banco simulato | Quattro partite da posizione iniziale terminano per matto con semi 31, 11, 16 e 59 a 12.000 nodi per mossa. Durate 26, 20, 36 e 26 semimosse. Le partite salvate ripristinano inventario e FEN. |
+| Arresti attesi | I semi 1, 2 e 7 si fermano dopo 21, 11 e 11 semimosse davanti alle promozioni g2h1q, g2f1r e d2c1q. Il pezzo originale del colore e tipo richiesti è assente dal deposito. È registrata anche una prova precedente a tempo con errore di discesa su a6. |
+| Partita fra motori | Scenario finale con matto d8h4 eseguito sul banco simulato con Stockfish. Da posizione iniziale sul banco virtuale, due Stockfish si arrestano dopo 38 semimosse a 500 nodi per h1e1 e dopo 29 a 12.000 nodi per l'arrocco e8c8, con errori di discesa. In digitale, la partita da posizione iniziale a 500 nodi termina per matto in 71 semimosse. |
+| Analisi hardware | 15 profili affollati, incluse le 10 misure, le due Dal Negro e tre varianti selezionate. Tre campagne aggiuntive con tavola libera. Per ogni profilo affollato 64 caselle e 30 siti, con deposizione e recupero in tre occupazioni. Dettagli, motivazioni e waypoint in JSON compresso. |
+| Visione | Regressione su foto e video, prospettiva, luminanza, occlusioni, stabilità, deduzione legale e conferma della promozione. Una discordanza rende incerto il pezzo interessato e sospende la mossa. |
+| Sicurezza | Prove di arresto durante la presa, rollback all'ultimo stato confermato, deposito esaurito, rifiuto fuori spazio o con collisioni, disconnessione, eccezioni del protocollo e annullamento. |
+| Windows | Ispezione Qt nativa con tema scuro, nove schede, visualizzazione 1230 × 810 e 950 × 723 e verifica UCI automatica. La wheel 0.3.0 è stata installata su Python 3.12.16 e provata da una cartella esterna ai sorgenti. La GUI nativa ha completato e2e4 ed e7e5, con 32 originali. Rapporto e archivio delle prove sono inclusi. |
+| Da collaudare | Braccio reale, webcam fisica, fissaggio, forze e geometria di presa, arresto fisico, ripetibilità e prestazioni sul banco. M11–M13 in attesa dell'hardware. |
+
+Gli otto fallimenti iniziali comprendevano sette riferimenti al vecchio inventario o alla vecchia GUI e una traiettoria che il nuovo preflight rifiuta per mancata continuità. I test adattati mantengono i controlli sul deposito, sulla duplicazione, sulla GUI completa e sulla differenza tra pose statiche e movimenti. Il test per promozione indisponibile ha inoltre individuato e coperto un errore nell'assegnazione delle identità da FEN.
+
+Le prove ripetibili usano `python -m scripts.verify_game --nodes 12000 --seed 31 --report .local/esito.json --save .local/partita.json`. Per due Stockfish aggiungere `--engines --digital` e usare `--nodes 500`. [Risultati e limiti](HARDWARE_COMPATIBILITY.md) · [Archivio delle evidenze](reports/robochess-030.json.gz)
+
 ## 0.2.0
 
 25 novembre 2026, Windows 11 x64, Qt nativo e Stockfish 19. L'hardware del robot è stato sostituito da trasporti di prova. La webcam è stata verificata con video locali e doppi.

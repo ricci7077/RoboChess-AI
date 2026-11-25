@@ -52,6 +52,8 @@ class Game:
     intended_draw_move: chess.Move | None = None
     timeout_color: chess.Color | None = None
     settings: dict = field(default_factory=dict)
+    physical: list[dict[str,str]] | None = None
+    physical_profile: dict | None = None
 
     def __post_init__(self) -> None:
         if not self.board.is_valid() or self.board.chess960:
@@ -85,6 +87,7 @@ class Game:
         if self.finished or move not in self.board.legal_moves:
             raise GameError("Mossa illegale o partita terminata.")
         self.board.push(move)
+        self.physical = None
 
     def claim_draw(self, intended: chess.Move | None = None) -> None:
         trial = self.board.copy()
@@ -106,6 +109,8 @@ class Game:
             "intended_draw_move": self.intended_draw_move.uci() if self.intended_draw_move else None,
             "timeout_color": self.timeout_color,
             "settings": self.settings,
+            "physical_inventory": self.physical,
+            "physical_profile": self.physical_profile,
         })
 
     def export_pgn(self, path: Path, white: str, black: str) -> None:
@@ -141,6 +146,12 @@ class Game:
             game.settings = data.get("settings", {})
             if type(game.settings) is not dict:
                 raise GameError("Preferenze archiviate non valide.")
+            game.physical = data.get("physical_inventory")
+            if game.physical is not None and type(game.physical) is not list:
+                raise GameError("Inventario archiviato non valido.")
+            game.physical_profile = data.get("physical_profile")
+            if game.physical_profile is not None and type(game.physical_profile) is not dict:
+                raise GameError("Profilo fisico archiviato non valido.")
             return game
         except (KeyError, ValueError, TypeError) as exc:
             raise GameError(f"Impossibile ripristinare la partita: {exc}") from exc

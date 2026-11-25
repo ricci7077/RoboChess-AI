@@ -13,6 +13,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QWidget
 
+from .articulated import BASE_HIGH, BASE_LOW
 from .geometry import MotionProfile, Point
 from .kinematics import ArmPose
 from .session import Session
@@ -218,13 +219,6 @@ def chessboard_coordinates(profile: MotionProfile, col: float, row: float) -> np
                                      col * profile.file_rise_mm + row * profile.rank_rise_mm)
 
 
-def tray_bounds(origin: Point, pitch: float, rows: int, direction: int) -> np.ndarray:
-    x, y, z = origin
-    a, b = sorted((y - direction * pitch / 2, y + direction * pitch * (rows - .5)))
-    return np.array(((x - pitch / 2, a, z), (x + 7.5 * pitch, a, z),
-                     (x + 7.5 * pitch, b, z), (x - pitch / 2, b, z)))
-
-
 @lru_cache(maxsize=8)
 def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
     bases, markings = MeshBuilder(), MeshBuilder()
@@ -247,26 +241,24 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
             labels.extend(((chr(97 + i), chessboard_coordinates(profile, i, edge) + .2 * UP),
                            (str(i + 1), chessboard_coordinates(profile, edge, i) + .2 * UP)))
     frame = [board, board - thickness * UP]
-    for prefix, title, origin, rows, direction in (
-        ("C", "Catture", profile.capture_origin, 6, 1),
-        ("R", "Riserva", profile.reserve_origin, profile.reserve_per_type, -1),
-    ):
-        if rows == 0:
-            continue
-        surface = tray_bounds(origin, profile.tray_pitch_mm, rows, direction)
+    for number,(origin,start,count,columns,direction) in enumerate(profile.trays,1):
+        rows = (count+columns-1)//columns
+        indices = [(-.5,-.5),(columns-.5,-.5),(columns-.5,rows-.5),(-.5,rows-.5)]
+        # La normale deve puntare verso l'alto anche quando il vassoio si estende a sud.
+        if direction < 0:
+            indices.reverse()
+        surface = np.array([profile.tray_xyz(origin,col,row,direction) for col,row in indices])
         bases.slab(surface, 9., (49, 67, 87), (44, 56, 72))
         frame.append(surface)
         edge = (surface[0] + surface[3]) / 2
-        labels.append((title, edge - (14., 0., 0.)))
-        for i in range(rows * 8):
-            xyz = profile.site_xyz(f"{prefix}{i}")
-            radius = profile.tray_pitch_mm * .38
-            # Una cella identifica ogni posto dei vassoi.
-            x, y, z = xyz
-            z += .1
-            markings.faces([[(x - radius, y - radius, z), (x + radius, y - radius, z),
-                             (x + radius, y + radius, z), (x - radius, y + radius, z)]],
-                           (42, 55, 73) if i % 2 else (45, 59, 78))
+        labels.append((f"Deposito {number}", edge - (14., 0., 0.)))
+        for i in range(count):
+            col,row = i%columns,i//columns
+            offsets = [(-.38,-.38),(.38,-.38),(.38,.38),(-.38,.38)]
+            if direction < 0:
+                offsets.reverse()
+            tile = [np.asarray(profile.tray_xyz(origin,col+x,row+y,direction)) + .1*UP for x,y in offsets]
+            markings.faces([tile],(42,55,73) if (start+i)%2 else (45,59,78))
     return bases.build(), markings.build(), np.concatenate(frame), tuple(labels)
 
 
@@ -277,6 +269,24 @@ def roarm_mesh(pose: ArmPose, profile: MotionProfile) -> Mesh:
     yaw = pose.joints[0] + radians(profile.arm_yaw_deg)
     transverse = np.array((-sin(yaw), cos(yaw), 0.))
     base, shoulder_mount = origins[:2]
+    mount_yaw = radians(profile.arm_yaw_deg)
+    x_axis = np.array((cos(mount_yaw),sin(mount_yaw),0.))
+    y_axis = np.array((-sin(mount_yaw),cos(mount_yaw),0.))
+    xmin,ymin,zmin = BASE_LOW
+    xmax,ymax,zmax = BASE_HIGH
+    # La sagoma visuale è parametrica e resta entro l'inviluppo del CAD di base.
+    chamfer = 8.
+    footprint = [
+        base+x*x_axis+y*y_axis+zmax*UP
+        for x,y in ((xmin+chamfer,ymin),(xmax-chamfer,ymin),(xmax,ymin+chamfer),
+                    (xmax,ymax-chamfer),(xmax-chamfer,ymax),(xmin+chamfer,ymax),
+                    (xmin,ymax-chamfer),(xmin,ymin+chamfer))
+    ]
+    center = np.mean(footprint,axis=0)
+    depth = (zmax-zmin)*UP
+    for start,end in zip(footprint,[*footprint[1:],footprint[0]]):
+        mesh.faces([(start,end,center,center)],STEEL)
+        mesh.faces([(start-depth,end-depth,end,start)],DARK)
 
     def casing(a, b, radius, bands, sides=12):
         levels = sorted((0., .08, .91, 1., *bands, *(p + .055 for p in bands)))

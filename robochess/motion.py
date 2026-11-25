@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import dist, hypot, sqrt
 from typing import Literal, Protocol
 
 import chess
 
 from .geometry import MotionError, MotionProfile, Point, number, point
+from .inventory import GRIP, PhysicalInventory, PieceState, move_candidates
 
 Inventory = dict[str, chess.Piece]
 Kind = Literal["move", "pick", "place"]
@@ -22,6 +23,7 @@ class Step:
     label: str
     site: str = ""
     piece: chess.Piece | None = None
+    identity: str = ""
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,8 @@ class MotionPlan:
     start_xyz: Point
     start_inventory: tuple[tuple[str, chess.Piece], ...]
     final_inventory: tuple[tuple[str, chess.Piece], ...]
+    start_records: PhysicalInventory | None = None
+    final_records: PhysicalInventory | None = None
 
     @property
     def waypoints(self) -> tuple[Point, ...]:
@@ -46,66 +50,6 @@ class Robot(Protocol):
 
 def _snapshot(inventory: Inventory) -> tuple[tuple[str, chess.Piece], ...]:
     return tuple(sorted(inventory.items()))
-
-
-def _initial(board: chess.Board, profile: MotionProfile) -> Inventory:
-    inventory = {chess.square_name(s): p for s, p in board.piece_map().items()}
-    types = (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT)
-    for group, (color, kind) in enumerate((color, kind) for color in chess.COLORS for kind in types):
-        for i in range(profile.reserve_per_type):
-            inventory[f"R{i * 8 + group}"] = chess.Piece(kind, color)
-    return inventory
-
-
-def _board_view(inventory: Inventory) -> dict[int, chess.Piece]:
-    return {chess.parse_square(site): piece for site, piece in inventory.items()
-            if site[0].islower()}
-
-
-def _transfers(board: chess.Board, move: chess.Move, inventory: Inventory) -> list[tuple[str, str]]:
-    if board.chess960 or not board.is_valid() or move not in board.legal_moves:
-        raise MotionError("Occorre una mossa legale di scacchi standard.")
-    if _board_view(inventory) != board.piece_map():
-        raise MotionError("La scena osservata non coincide con la partita.")
-    transfers: list[tuple[str, str]] = []
-    scene = inventory.copy()
-
-    def transfer(source: str, target: str) -> None:
-        if source not in scene or target in scene:
-            raise MotionError("Prelievo o deposito incompatibile con l'inventario.")
-        scene[target] = scene.pop(source)
-        transfers.append((source, target))
-
-    def store_piece(source: str) -> None:
-        target = next((f"C{i}" for i in range(48) if f"C{i}" not in scene), None)
-        if target is None:
-            raise MotionError("Deposito dei pezzi pieno.")
-        transfer(source, target)
-
-    source, target = chess.square_name(move.from_square), chess.square_name(move.to_square)
-    if board.is_capture(move):
-        square = move.to_square
-        if board.is_en_passant(move):
-            square += -8 if board.turn == chess.WHITE else 8
-        store_piece(chess.square_name(square))
-    if move.promotion:
-        promoted = chess.Piece(move.promotion, board.turn)
-        reserve = next((s for s, p in scene.items() if s.startswith(("R", "C")) and p == promoted), None)
-        if reserve is None:
-            raise MotionError("Pezzo di promozione assente dalla riserva e dal deposito.")
-        store_piece(source)
-        transfer(reserve, target)
-    else:
-        transfer(source, target)
-    if board.is_castling(move):
-        rank = source[1]
-        rook_source, rook_target = ("h", "f") if board.is_kingside_castling(move) else ("a", "d")
-        transfer(rook_source + rank, rook_target + rank)
-    expected = board.copy(stack=False)
-    expected.push(move)
-    if expected.piece_map() != _board_view(scene):
-        raise MotionError("La posizione finale prevista è incompatibile con la regola scacchistica.")
-    return transfers
 
 
 def _clear_segment(profile: MotionProfile, start: Point, step: Step, inventory: Inventory,
@@ -208,26 +152,67 @@ def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,
     return MotionPlan(tuple(steps), start, _snapshot(inventory), _snapshot(scene))
 
 
+@dataclass(frozen=True)
+class MoveRequest:
+    board: chess.Board
+    move: chess.Move
+    profile: MotionProfile
+    start: Point
+    stock: PhysicalInventory
+
+    def plans(self):
+        failure = None
+        for transfers,final in move_candidates(self.board,self.move,self.stock,self.profile,choices=30):
+            try:
+                plan = transfer_plan(self.profile,self.start,self.stock.occupancy,
+                                     [(item.source,item.target) for item in transfers])
+            except MotionError as exc:
+                failure = exc
+                continue
+            ledger, steps = self.stock, []
+            for step in plan.steps:
+                if step.kind == "pick":
+                    identity = ledger.at(step.site).identity
+                    ledger = ledger.move(step.site,GRIP,PieceState.TRANSIT)
+                    step = replace(step,identity=identity)
+                elif step.kind == "place":
+                    record = final.at(step.site)
+                    ledger = ledger.move(GRIP,step.site,record.state)
+                    step = replace(step,identity=record.identity)
+                steps.append(step)
+            if ledger != final:
+                raise MotionError("Il preflight non conserva le identità dei pezzi.")
+            yield replace(plan,steps=tuple(steps),start_records=self.stock,final_records=final)
+        if failure is not None:
+            raise failure
+
+
 class Simulator:
     """Scena indipendente, con una fase osservabile per ogni chiamata a tick."""
 
-    def __init__(self, board: chess.Board, profile: MotionProfile | None = None) -> None:
+    def __init__(self, board: chess.Board, profile: MotionProfile | None = None,
+                 stock: PhysicalInventory | None = None) -> None:
         self.profile = profile or MotionProfile()
-        self._inventory: Inventory = {}
         self._trail: deque[Point] = deque(maxlen=2000)
         self._plan: MotionPlan | None = None
         self._issued: MotionPlan | None = None
+        self._request: MoveRequest | None = None
         self._index = 0
         self._elapsed = 0.0
-        self.recover(board)
+        self.recover(board,stock)
 
     @property
     def scene(self) -> dict[int, chess.Piece]:
-        return _board_view(self._inventory)
+        return self.stock.board_view
 
     @property
     def inventory(self) -> Inventory:
-        return self._inventory.copy()
+        return self.stock.occupancy
+
+    @property
+    def held(self) -> chess.Piece | None:
+        record = self.stock.held
+        return record.piece if record else None
 
     @property
     def trajectory(self) -> tuple[Point, ...]:
@@ -251,6 +236,7 @@ class Simulator:
         self.position = position
         self._trail.append(position)
         self._issued = None
+        self._request = None
 
     def _ready(self) -> None:
         if self.stopped or self.active or self.held:
@@ -258,22 +244,24 @@ class Simulator:
 
     def stop(self) -> None:
         self._plan = self._issued = None
+        self._request = None
         self.stopped = True
         self.phase = "Arrestato"
 
-    def recover(self, board: chess.Board) -> None:
+    def recover(self, board: chess.Board, stock: PhysicalInventory | None = None) -> None:
         """Riporta solo il banco virtuale all'ultima posizione confermata, inclusi i vassoi."""
         root = board.root()
         if root.chess960 or not root.is_valid():
             raise MotionError("Posizione iniziale non valida per il banco virtuale.")
-        inventory = _initial(root, self.profile)
-        for move in board.move_stack:
-            for src, dst in _transfers(root, move, inventory):
-                inventory[dst] = inventory.pop(src)
-            root.push(move)
-        self._inventory = inventory
+        if stock is None:
+            stock = PhysicalInventory.initial(root,self.profile)
+            for move in board.move_stack:
+                _,stock = next(move_candidates(root,move,stock,self.profile,choices=1))
+                root.push(move)
+        stock.verify(board,self.profile)
+        self.stock = stock
         self._plan = self._issued = None
-        self.held: chess.Piece | None = None
+        self._request = None
         self.position: Point = (*self.profile.a1[:2], self.profile.safe_z)
         self._trail.clear()
         self._trail.append(self.position)
@@ -283,18 +271,34 @@ class Simulator:
     def sync_human(self, board: chess.Board, move: chess.Move) -> None:
         """Aggiorna la scena dopo un movimento esterno convalidato, senza muovere il TCP."""
         self._ready()
-        for src, dst in _transfers(board, move, self._inventory):
-            self._inventory[dst] = self._inventory.pop(src)
+        _, self.stock = next(move_candidates(board,move,self.stock,self.profile,choices=1))
         self._issued = None
+        self._request = None
+
+    def prepare(self, board: chess.Board, move: chess.Move) -> MoveRequest:
+        self._ready()
+        self._request = MoveRequest(board.copy(stack=False),move,self.profile,self.position,self.stock)
+        return self._request
 
     def plan(self, board: chess.Board, move: chess.Move) -> MotionPlan:
-        self._ready()
-        transfers = _transfers(board, move, self._inventory)
-        self._issued = transfer_plan(self.profile, self.position, self._inventory, transfers)
+        self._issued = next(self.prepare(board,move).plans())
         return self._issued
 
+    def start_verified(self, request: MoveRequest, plan: MotionPlan) -> None:
+        if self._request is not request or request.stock != self.stock or plan.start_records != self.stock:
+            raise MotionError("Piano scaduto. Ripetere la verifica preventiva.")
+        self._issued = plan
+        self.start(plan)
+
+    def start_manual_route(self, original: MotionPlan, route: MotionPlan) -> None:
+        if (original is not self._issued or any(step.kind != "move" for step in route.steps)
+                or not route.steps or route.steps[-1].target != original.steps[-1].target
+                or replace(route,steps=original.steps) != original):
+            raise MotionError("Il percorso manuale non corrisponde al piano verificato.")
+        self.start(self._preflight(list(route.steps),self.inventory))
+
     def _preflight(self, steps: list[Step], final: Inventory) -> MotionPlan:
-        scene = self._inventory.copy()
+        scene = self.inventory
         held = self.held
         current = self.position
         for step in steps:
@@ -307,16 +311,18 @@ class Simulator:
             current = step.target
         if held or scene != final:
             raise MotionError("Piano incoerente con la scena finale.")
-        plan = MotionPlan(tuple(steps), self.position, _snapshot(self._inventory), _snapshot(final))
+        plan = MotionPlan(tuple(steps), self.position, _snapshot(self.inventory), _snapshot(final),
+                          self.stock,self.stock)
         self._issued = plan
         return plan
 
     def start(self, plan: MotionPlan) -> None:
         self._ready()
         if (plan is not self._issued or self.position != plan.start_xyz or
-                _snapshot(self._inventory) != plan.start_inventory):
+                self.stock != plan.start_records or _snapshot(self.inventory) != plan.start_inventory):
             raise MotionError("Piano scaduto. Ripetere la verifica preventiva.")
         self._issued = None
+        self._request = None
         self._plan = plan
         self._index = 0
         self._elapsed = 0.0
@@ -333,7 +339,7 @@ class Simulator:
             steps.append(Step("move", (*self.position[:2], self.profile.safe_z), "Salita manuale"))
             steps.append(Step("move", (*goal[:2], self.profile.safe_z), "Trasferimento manuale"))
         steps.append(Step("move", goal, "Posizionamento manuale"))
-        return self._preflight(steps, self._inventory)
+        return self._preflight(steps, self.inventory)
 
     def manual_to(self, x: float, y: float, z: float) -> None:
         self.start(self.plan_manual(x, y, z))
@@ -352,7 +358,7 @@ class Simulator:
         try:
             if step.kind == "move":
                 if self._elapsed == 0:
-                    _clear_segment(self.profile, self.position, step, self._inventory, self.held)
+                    _clear_segment(self.profile, self.position, step, self.inventory, self.held)
                 length = dist(self._segment_start, step.target)
                 # Interpolazione cubica con velocità nulla ai due estremi.
                 duration = max(1.5 * length / self.profile.speed_mm_s,
@@ -371,12 +377,23 @@ class Simulator:
                 self._elapsed += dt_seconds
                 if self._elapsed < GRIP_SECONDS:
                     return False
-                self.held = _grip(self._inventory, self.held, step)
+                if step.kind == "pick":
+                    record = self.stock.at(step.site)
+                    if record is None or record.identity != step.identity:
+                        raise MotionError("Identità inattesa al prelievo.")
+                    self.stock = self.stock.move(step.site,GRIP,PieceState.TRANSIT)
+                else:
+                    record = plan.final_records.at(step.site)
+                    if record is None or record.identity != step.identity or (
+                        self.stock.held is None or self.stock.held.identity != record.identity
+                    ):
+                        raise MotionError("Identità inattesa al deposito.")
+                    self.stock = self.stock.move(GRIP,step.site,record.state)
             self._elapsed = 0.0
             self._segment_start = self.position
             self._index += 1
             if self._index == len(plan.steps):
-                if _snapshot(self._inventory) != plan.final_inventory or self.held:
+                if self.stock != plan.final_records or self.held:
                     raise MotionError("Verifica finale del movimento fallita.")
                 self._plan = None
                 self.phase = "Pronto"

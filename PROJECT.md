@@ -7,3 +7,5 @@ La postazione desktop in italiano deve mostrare scacchiera, traiettoria, coordin
 Il modello 3D deve seguire le articolazioni del RoArm-M3-S e verificare posizione, limiti, raggiungibilità e ingombri virtuali lungo il piano prima della riproduzione.
 
 La versione 0.2.0 aggiunge un centro di controllo con prove di compatibilità ripetibili, visualizzazione 3D interattiva, movimento XYZ e articolare, stima di affidabilità OpenCV, gioco con selezione del colore e fra motori, orologio, PGN, log e configurazioni persistenti. La relazione di acquisto espone i dati stimati e le misure mancanti.
+
+La 0.3.0 adotta due vassoi condivisi per i 32 originali, ripianifica attorno agli ostacoli, registra le posizioni dei pezzi e rende disponibile il gioco digitale quando il vincolo fisico impedisce una mossa legale. Il confronto per l'acquisto considera occupazione dei vassoi, continuità dei movimenti, margini cinematici e ingombri sul piano.

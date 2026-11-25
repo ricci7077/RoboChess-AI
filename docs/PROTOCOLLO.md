@@ -46,7 +46,7 @@ Per M11–M12 rilevare con supervisione il rapporto tra i riferimenti della tavo
 
 ## Riprodurre una sequenza insegnata
 
-Il banco offline `robochess.bench` abbina a ciascuna fase del piano cartesiano il punto XYZ previsto e una sequenza ordinata di campioni a sei giunti. Ogni campione passa per il controller articolare e il suo feedback. Il banco geometrico verifica il punto cartesiano al termine della fase. Il confronto con l'inventario atteso comprende scacchiera, depositi, riserva e pezzo in pinza. Un arresto intermedio conserva la scena parziale per l'ispezione.
+Il banco offline `robochess.bench` abbina a ciascuna fase del piano cartesiano il punto XYZ previsto e una sequenza ordinata di campioni a sei giunti. Ogni campione passa per il controller articolare e il suo feedback. Il banco geometrico verifica il punto cartesiano al termine della fase. Il confronto con l'inventario atteso comprende scacchiera, vassoi condivisi e pezzo in pinza. Un arresto intermedio conserva la scena parziale per l'ispezione.
 
 ```powershell
 python -m robochess.bench e2e4 --demo

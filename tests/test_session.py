@@ -79,6 +79,8 @@ def test_stale_frame_after_pick_latches_fault():
     with pytest.raises(SessionError, match="osservata"):
         finish(session)
     assert session.fault and len(session.game.board.move_stack) == 1
+    assert session.sim.stock.held is not None
+    assert session.sim.stock.held.state.value == "Posizione incerta"
     session.read_frame = session.camera.read
     session.recover()
     assert session.sim.scene == session.game.board.piece_map()

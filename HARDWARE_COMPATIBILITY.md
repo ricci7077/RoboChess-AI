@@ -1,8 +1,64 @@
-# Compatibilità hardware · RoboChess AI 0.2.0
+# Compatibilità hardware · RoboChess AI 0.3.0
 
-**Esito per l’acquisto.** I risultati giustificano un prototipo con tavola compatta e deposito riprogettato. I dati disponibili sono insufficienti per raccomandare l’acquisto del RoArm-M3-S con la Dal Negro intarsiata come combinazione già compatibile. La tavola da 25 mm è la più promettente nella simulazione. Per le due Dal Negro, A da 31,25 mm offre più sequenze complete di B da 36 mm nei montaggi provati.
+La **Dal Negro B intarsiata da 31 × 31 cm, caselle da 36 mm**, è una candidata per prove di singola presa, calibrazione e visione. Il montaggio migliore tra quelli integralmente verificati completa 12/64 caselle nel test affollato. Il modello supporta una decisione di acquisto per prototipazione supervisionata. Per un acquisto finalizzato alla partita autonoma su tutte le caselle, la copertura e il recupero dai depositi sono ancora insufficienti.
 
-## Dati e fonti
+## Campagna 0.3.0 con vassoi condivisi
+
+| Profilo affollato | Casella (mm) | Statiche 6/6 | Complete 6/6 | Deposito | Recupero | Entrambi | Ingombro XY (mm) | Base XYZ (mm) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 25 | 25 | 16/64 | 0/64 | 30/30 | 28/30 | 28/30 | 304 × 464 | -26 / 111 / -55 |
+| 30 | 30 | 24/64 | 0/64 | 30/30 | 24/30 | 24/30 | 344 × 504 | -26 / 131 / -55 |
+| 31.25 | 31,25 | 28/64 | 18/64 | 30/30 | 23/30 | 23/30 | 354 × 514 | -26 / 136 / -55 |
+| 32 | 32 | 32/64 | 22/64 | 30/30 | 22/30 | 22/30 | 360 × 520 | -26 / 139 / -55 |
+| 33 | 33 | 34/64 | 28/64 | 30/30 | 22/30 | 22/30 | 368 × 528 | -26 / 143 / -55 |
+| 35 | 35 | 44/64 | 34/64 | 30/30 | 18/30 | 18/30 | 384 × 544 | -26 / 151 / -55 |
+| 36 | 36 | 52/64 | 12/64 | 29/30 | 16/30 | 16/30 | 392 × 557 | -26 / 155 / -55 |
+| 40 | 40 | 64/64 | 12/64 | 24/30 | 10/30 | 10/30 | 424 × 609 | -26 / 171 / -55 |
+| 45 | 45 | 64/64 | 6/64 | 16/30 | 5/30 | 5/30 | 464 × 674 | -26 / 191 / -55 |
+| 50 | 50 | 58/64 | 2/64 | 11/30 | 3/30 | 3/30 | 504 × 739 | -26 / 211 / -55 |
+| A | 31,25 | 26/64 | 24/64 | 30/30 | 16/30 | 16/30 | 382 × 542 | -26 / 150 / -55 |
+| B | 36 | 52/64 | 12/64 | 29/30 | 16/30 | 16/30 | 392 × 557 | -26 / 155 / -55 |
+| A variante | 31,25 | 25/64 | 23/64 | 28/30 | 16/30 | 16/30 | 402,6 × 542 | -44 / 150 / -55 |
+| B variante | 36 | 52/64 | 10/64 | 30/30 | 16/30 | 16/30 | 412,7 × 557 | -38 / 155 / -35 |
+| 35 variante | 35 | 44/64 | 36/64 | 30/30 | 16/30 | 16/30 | 404,7 × 544 | -38 / 151 / -35 |
+
+**Criterio caselle.** Ogni posizione viene verificata alle sei altezze di presa del profilo, entro 15° dalla verticale. Il percorso prova presa, salita, trasporto verso il quadrante opposto, discesa e rilascio. Le prove affollate usano vicini con l'ingombro del re vicino all'origine e alla destinazione. È un caso di stress geometrico. Le posizioni e le mosse di partita legali formano una prova separata. Il margine verde richiede inoltre almeno 8° dal limite di giunto, indice cinematico normalizzato ≥ 0,12 e riuscita delle sei perturbazioni statiche del re a ±5 mm. Il giallo indica che la sequenza è riuscita con almeno un margine inferiore. Per ciascuna sequenza si provano fino a cinque alternative oltre al percorso diretto. Un rosso comprende sia limiti geometrici sia tentativi esauriti entro questo budget.
+
+**Criterio depositi.** I due vassoi da 15 posti sono condivisi per colore e funzione. La deposizione va da d4 al posto e il recupero segue il tragitto inverso. Ogni direzione deve riuscire con occupazione vuota, a metà e alla capacità massima per un singolo trasferimento. La prova usa una donna e fino a 29 altri originali non-re. Le capacità della tabella contano posti con tutte e tre le prove positive. Si provano quattro alternative per sequenza. Il gioco usa il pezzo e l'occupazione effettivi. I 30 posti sono la capacità geometrico-logica massima perché due re restano sulla scacchiera. I risultati accessibili indicano una capacità operativa stimata sotto uno specifico carico.
+
+**Ottimizzazione.** La ricerca confronta variazioni di XYZ e orientamento della base e della tavola, quota di sicurezza, posizione, livello, passo, orientamento e colonne dei vassoi. Classifica i candidati con traiettorie sentinella, deposito e recupero, pose statiche, margine articolare, area e distanza del percorso come proxy di durata. La tabella mostra anche il risultato integrale della variante selezionata sulle sentinelle. Per A e B l'esito integrale favorisce il profilo di partenza. Le quote dei pezzi restano corrispondenti a ciascun profilo. Le dimensioni delle dita, i margini e il punto di presa si possono impostare nella GUI per ripetere il confronto con dati misurati.
+
+## Verifica con tavola libera
+
+| Profilo | Pose statiche, tavola libera | Complete, tavola libera | Complete, affollata |
+| --- | ---: | ---: | ---: |
+| 25 | 64/64 | 60/64 | 0/64 |
+| 35 | 64/64 | 50/64 | 34/64 |
+| B | 64/64 | 16/64 | 12/64 |
+
+La tavola libera separa l'effetto dell'affollamento dall'accesso geometrico del braccio e della pinza. Anche questa prova mantiene i limiti e i controlli di collisione. Il confronto non usa i vassoi.
+
+## Scelta della postazione e sensibilità
+
+- Il **35 mm generico** offre il compromesso più equilibrato tra i profili con maggiore copertura. Il profilo centrato completa **34/64** caselle, con **18/30** posti verificati in entrambe le direzioni. La variante spostata e rialzata ne completa **36/64**, con **16/30** posti bidirezionali e ingombro **404,7 × 544 mm**. Base della variante a ovest in XYZ **−38 / 151 / −35 mm**, imbardata −15°. La quota Z indica l'origine ROS rispetto alla superficie di gioco. Vassoi da **175 × 105 mm** ciascuno, cinque colonne e tre righe, passo 35 mm. Le quote sono sintetiche. La tavola del profilo è larga 302 mm.
+- Nel profilo da 35 mm, re alto **62,22 mm** con base di diametro **24,3 mm**. Le altezze in ordine pedone, cavallo, alfiere, torre, donna e re sono 37,33 / 46,67 / 50,40 / 42,93 / 56,00 / 62,22 mm. La variante ha margine articolare minimo **11,25°** tra le caselle complete, 16 verdi e 20 gialle. Dal Negro B ha altrettanti posti bidirezionali e solo 12 caselle complete, con margine minimo **10,75°**. Il profilo da 25 mm è più compatto e accede in entrambe le direzioni a 28 posti, però con i vicini di prova completa 0/64 caselle. Non si conferma quindi la raccomandazione da 25 mm della 0.2.0 per il test affollato.
+- Le prove a tavola libera indicano dove l'affollamento influenza il risultato. Per B restano incomplete 48 caselle anche nel test libero. Sul 25 mm si scende da 60 a 0 sequenze complete aggiungendo i vicini. Le discese devono tenere conto della larghezza dell'inviluppo della pinza e del polso lungo il tragitto. Provare anzitutto pezzi misurati e una pinza con apertura di avvicinamento regolata per pezzo.
+
+- Con la Dal Negro B, l'inviluppo XY scende da **392 × 593 mm** della 0.2.0 a **392 × 557 mm**, pari al **6,1%** di area rettangolare in meno. La capacità nominale passa da 56 a 30 posizioni, con riuso per entrambe le direzioni. Per 25 mm l'area del rettangolo scende del **23,2%** da 368 × 499 a 304 × 464 mm. Il calcolo è applicato a tavola, vassoi e involucro della base. Gli ingombri sotto piano, il volume spazzato, i cavi e l'accesso per l'operatore vanno aggiunti.
+- Rispetto a 0.2.0 cambiano verifica di autocollisione, base, pinza, corpi trasportati e recupero a depositi occupati. Per 25 mm i riferimenti erano 64/64 caselle complete e 23/56 siti con prova del singolo tragitto. Per A ottimizzata erano 54/64 e 16/56. Per B erano 48/64 e 12/56. I due metodi producono confronti descrittivi e usano soglie differenti. La variante 35 mm recupera due caselle rispetto al proprio profilo 0.3.0, al costo di due posti con esito bidirezionale e di circa 21 mm in larghezza.
+- L'inviluppo della base deriva dai vertici del file STL nel riferimento `base_link`: X da −56 a 42,522 mm, Y da −40,8 a 40,8 mm, Z da −71,1 a 1,5 mm. La collisione usa l'inviluppo, i link usano capsule parametriche e le dita rimangono stimate. Il CAD STEP, il disegno 2D, il Xacro/URDF e le mesh ufficiali sono stati riesaminati. Il profilo virtuale con base abbassata va tradotto in un fissaggio compatibile con il vano sotto il piano. [STL ufficiale](https://raw.githubusercontent.com/waveshareteam/roarm_ws/40dbd84b553695212fab713e8465f817ba95454d/src/roarm_main/roarm_description/meshes/roarm_m3/base_link.stl)
+- Il banco richiede misura della pinza al vero punto di presa, corsa, forza, spessore utile delle dita, larghezza della testa/busto, massa dei pezzi, gioco dei giunti, staffa di fissaggio e cablaggi. I diametri di profilo sono guardie conservative e la pinza stimata ha apertura 10–40 mm e dita da 4 × 28 mm. Come prima ipotesi provare ganasce con apertura regolata sul singolo pezzo e dita più sottili solo dopo misurazione di rigidità e forza. Il test statico ±5 mm riguarda singole pose e non qualifica la ripetibilità in movimento.
+- Se il requisito d'acquisto è l'autonomia su 64 caselle, dare precedenza a un collaudo con campione e diritto di reso. Una struttura cartesiana sopra la tavola con discesa verticale oppure un altro braccio con accesso sopra tutti gli angoli sono alternative da confrontare. Lo scambio di un pedone può comunque richiedere un pezzo supplementare secondo le regole ordinarie. Il vincolo dei 32 originali rimane volontario e si può passare al gioco digitale.
+
+## Riproduzione
+
+`python -m scripts.hardware_survey --out .local/compatibilita-030` produce i 14 scenari principali. Per la variante 35 usare `--optimize --only-optimized --label 35` e una cartella separata. Per le prove a tavola libera usare `--clear-board --label B --label 35 --label 25`. L'archivio include profili, mappe, esiti, fallimenti per casella e partite registrate. [Evidenze della campagna](reports/robochess-030.json.gz) · [Rapporto prove](TEST_REPORT.md) · [Preparazione del banco](HARDWARE_SETUP.md)
+
+## Campagna storica 0.2.0
+
+**Esito storico per l’acquisto.** I risultati giustificano un prototipo con tavola compatta e deposito riprogettato. I dati disponibili sono insufficienti per raccomandare l’acquisto del RoArm-M3-S con la Dal Negro intarsiata come combinazione già compatibile. La tavola da 25 mm è la più promettente nella simulazione. Per le due Dal Negro, A da 31,25 mm offre più sequenze complete di B da 36 mm nei montaggi provati.
+
+### Dati e fonti
 
 | Categoria | Valori e provenienza |
 |---|---|
@@ -16,7 +72,7 @@
 
 [Specifiche Waveshare](https://www.waveshare.com/product/robotics/roarm-m3.htm) · [Scheda e disegni](https://docs.waveshare.net/RoArm-M3/) · [STEP](https://files.waveshare.com/wiki/RoArm-M3/RoArm-M3_STEP_260310.zip) · [Disegno PDF in ZIP](https://files.waveshare.com/wiki/RoArm-M3/RoArm-M3_2Dsize.zip) · [Modello ROS Waveshare](https://github.com/waveshareteam/roarm_ws/tree/40dbd84b553695212fab713e8465f817ba95454d/src/roarm_main/roarm_description) · [Comandi firmware](https://docs.waveshare.net/RoArm-M3/JSON-Command-Control/)
 
-## Risultati delle 64 caselle
+### Risultati delle 64 caselle
 
 | Configurazione | Casella (mm) | Statiche 6/6 | Verdi | Gialle | Rosse | Grigie | Depositi completi | Base XYZ |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -39,7 +95,7 @@
 
 I riferimenti numerici scalano i pezzi con la casella. Il re di riferimento per 25 mm è alto 44,44 mm, con base circa Ø17,36 mm. Il re di A è alto 60 mm con base stimata Ø21,70 mm. Quello di B è alto 64 mm con base Ø25 mm. Il margine geometrico residuo stimato fra due re adiacenti, sottratti 2 mm di margine e una parete della pinza da 4 mm, è rispettivamente 1,64 mm, 3,55 mm e 5 mm. Il valore riguarda il modello cilindrico centrato. La prova ±5 mm è statica e non rappresenta la tolleranza dinamica garantita.
 
-## Montaggio e prossime verifiche
+### Montaggio documentato per 0.2.0
 
 - Montaggio di partenza per 25 mm: base a ovest, X −26 mm, Y 111 mm, Z −55 mm rispetto al piano della tavola. La coordinata Z è riferita all’origine world del modello ROS. Prima di costruire una staffa, ricavare la quota della superficie reale di fissaggio dal disegno e misurare l’assetto del banco.
 - A con base a ovest spostata di una casella verso nord mantiene 54/64 sequenze e migliora i depositi da 12 a 16. B centrata completa 48/64. Lo spostamento a nord porta B a 47/64 e migliora i depositi da 12 a 16. Il confronto parte da sei montaggi per ciascun profilo, con tre quote Z, variazioni orizzontali, 384 pose statiche e 11 sequenze sentinella. La campagna completa verifica sia il montaggio iniziale sia il vincitore della preanalisi.
@@ -47,4 +103,4 @@ I riferimenti numerici scalano i pezzi con la casella. Il re di riferimento per 
 - Riposizionare o dividere i depositi per mantenerli vicini al robot. I 56 siti sono 48 posizioni di cattura e otto di riserva. Anche nella configurazione più favorevole 33 siti non completano la prova. Prima di acquistare per uso autonomo, richiedere al venditore le quote della pinza oppure fare una prova con diritto di reso e confermare deposito, tutti i tipi e le tolleranze con un campione reale.
 - Dal Negro B è adatta al confronto ottico e alla prova di presa come campione, con buon spazio laterale nominale. La larghezza penalizza la continuità verso le colonne lontane. Evitare un acquisto combinato destinato subito alle partite su 64 caselle.
 
-Campagna rigenerabile con `python scripts/hardware_survey.py --out .local/compatibilita-020`. Il comando salva dettagli e waypoint per casella in JSON e la tabella aggregata. In **Hardware** si possono ripetere analisi, confrontare le basi, ispezionare le celle e consultare questo rapporto. [Procedura futura](HARDWARE_SETUP.md)
+Campagna rigenerabile dal tag `v0.2.0` con `python -m scripts.hardware_survey --out .local/compatibilita-020`. Il comando salva dettagli e waypoint per casella in JSON e la tabella aggregata. In **Hardware** si possono ripetere analisi, confrontare le basi, ispezionare le celle e consultare questo rapporto. [Procedura futura](HARDWARE_SETUP.md)

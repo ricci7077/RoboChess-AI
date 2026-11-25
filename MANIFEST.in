@@ -4,3 +4,4 @@ recursive-include .codex *.toml
 recursive-include docs *.md
 recursive-include scripts *.py *.ps1
 recursive-include tests *.py
+include reports/robochess-030.json.gz

@@ -4,7 +4,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import asdict
-import json
 from pathlib import Path
 import sys
 from threading import Event
@@ -12,27 +11,30 @@ from threading import Event
 import chess
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QFileDialog, QFormLayout, QGridLayout, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QScrollArea, QSplitter, QTextBrowser, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QGridLayout,
+    QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QStackedWidget,
+    QTextBrowser, QVBoxLayout, QWidget,
 )
 
 from .game import write_json
 from .geometry import MotionProfile, Point
-from .reachability import SQUARE_SIZES, Survey, rank_mounts, reference_profile, survey
+from .reachability import PIECES, SQUARE_SIZES, Survey, bench_dimensions, optimize_layout, reference_profile, survey
 
 FIELD_LABELS = {
     "arm_origin": "Origine base XYZ (mm)", "arm_yaw_deg": "Orientamento base (°)",
     "a1": "Centro a1 XYZ (mm)", "yaw_deg": "Orientamento scacchiera (°)",
     "board_mm": "Lato tavola (mm)", "square_mm": "Casella (mm)",
-    "board_thickness_mm": "Spessore tavola (mm)", "table_z": "Piano di lavoro Z (mm o null)",
+    "board_thickness_mm": "Spessore tavola (mm)", "table_z": "Piano di lavoro Z (mm)",
     "file_rise_mm": "Inclinazione per colonna (mm)", "rank_rise_mm": "Inclinazione per riga (mm)",
     "heights": "Altezze dei sei tipi (mm)", "radii": "Raggi delle basi (mm)",
     "grip_heights": "Quote di presa (mm)", "low": "Limiti XYZ minimi (mm)",
     "high": "Limiti XYZ massimi (mm)", "safe_z": "Altezza sicura Z (mm)",
     "speed_mm_s": "Limite velocità (mm/s)", "acceleration_mm_s2": "Limite accelerazione (mm/s²)",
     "clearance_mm": "Margine di collisione (mm)", "tool_radius_mm": "Raggio utensile (mm)",
-    "capture_origin": "Origine catture XYZ (mm)", "reserve_origin": "Origine riserve XYZ (mm)",
-    "tray_pitch_mm": "Passo dei vassoi (mm)", "reserve_per_type": "Riserve per tipo e colore",
+    "capture_origin": "Origine deposito 1 XYZ (mm)", "second_tray_origin": "Origine deposito 2 XYZ (mm)",
+    "tray_pitch_mm": "Passo dei vassoi (mm)", "tray_yaw_deg": "Orientamento vassoi (°)",
+    "tray_columns": "Colonne per vassoio", "first_tray_capacity": "Posti del deposito 1",
+    "second_tray_capacity": "Posti del deposito 2",
     "position_tolerance_mm": "Tolleranza posizione (mm)", "grip_tilt_deg": "Inclinazione massima di presa (°)",
     "arm.name": "Modello (RoArm-M3-S o Personalizzato)", "arm.base_height": "Altezza riferimento base (mm)",
     "arm.shoulder_offset": "Offset spalla (mm)", "arm.upper": "Braccio e offset (mm)",
@@ -46,13 +48,106 @@ COLORS = {"green": "#28664e", "yellow": "#82632e", "red": "#7f4148", "gray": "#3
 LABELS = {"green":"Verde", "yellow":"Giallo", "red":"Rosso", "gray":"Grigio"}
 
 
+def map_style(status: str) -> str:
+    return f"background:{COLORS[status]};padding:4px 6px"
+
+
+class NumberField(QWidget):
+    """Editori numerici, compresi vettori e coppie di limiti, senza JSON esposto."""
+    def __init__(self,key,template,edited):
+        super().__init__()
+        self.key = key
+        self.template = template
+        self.parts = []
+        form = QGridLayout(self)
+        form.setContentsMargins(0,0,0,0)
+        if key == "arm.name":
+            self.model = QComboBox()
+            self.model.addItems(["RoArm-M3-S","Personalizzato"])
+            self.model.currentIndexChanged.connect(edited)
+            form.addWidget(self.model,0,0)
+            return
+        self.optional = QCheckBox("Attivo") if template is None else None
+        if self.optional is not None:
+            form.addWidget(self.optional,0,0)
+            self.optional.toggled.connect(edited)
+        nested = isinstance(template,(tuple,list)) and isinstance(template[0],(tuple,list))
+        self.groups = [len(pair) for pair in template] if nested else None
+        values = [x for pair in template for x in pair] if nested else (
+            list(template) if isinstance(template,(tuple,list)) else [template])
+        for index,value in enumerate(values):
+            if key in ("tray_columns","first_tray_capacity","second_tray_capacity"):
+                field = QSpinBox()
+                field.setRange(1 if key=="tray_columns" else 0,15 if key=="tray_columns" else 30)
+            else:
+                field = QDoubleSpinBox()
+                field.setDecimals(4 if key=="arm.limits" else 2)
+                field.setRange(-100000,100000)
+                field.setSingleStep(.05 if key=="arm.limits" else 1.)
+            axis = "XYZ"[index] if len(values) == 3 else ""
+            field.setAccessibleName(FIELD_LABELS[key]+f" {axis or index+1}")
+            if len(values) > 1:
+                field.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
+                field.setMinimumWidth(83)
+            field.editingFinished.connect(edited)
+            self.parts.append(field)
+            if nested:
+                if index%2 == 0:
+                    form.addWidget(QLabel(("Base","Spalla","Gomito","Polso","Rotazione","Pinza")[index//2]),
+                                   index//2,0)
+                form.addWidget(field,index//2,1+index%2)
+            else:
+                if len(values) == 6:
+                    form.addWidget(QLabel(PIECES[index].capitalize()),index//3*2,index%3)
+                    form.addWidget(field,index//3*2+1,index%3)
+                elif axis:
+                    form.addWidget(QLabel(axis),0,index)
+                    form.addWidget(field,1,index)
+                else:
+                    form.addWidget(field,0,index+bool(self.optional))
+            if self.optional is not None:
+                self.optional.toggled.connect(field.setEnabled)
+
+    def set(self,value):
+        if self.key == "arm.name":
+            self.model.setCurrentText(value)
+            return
+        if self.optional is not None:
+            self.optional.setChecked(value is not None)
+            self.parts[0].setEnabled(value is not None)
+        values = [x for pair in value for x in pair] if self.groups else (
+            value if isinstance(value,(tuple,list)) else [0. if value is None else value])
+        for field,entry in zip(self.parts,values):
+            field.setValue(entry)
+        self.original = value
+
+    def read(self):
+        if self.key == "arm.name":
+            return self.model.currentText()
+        if self.optional is not None and not self.optional.isChecked():
+            return None
+        # Conserva quote ROS e valori importati a piena precisione finché non sono editati.
+        values = [field.value() for field in self.parts]
+        original = [x for pair in self.original for x in pair] if self.groups else (
+            list(self.original) if isinstance(self.original,(list,tuple)) else [self.original])
+        for index,(field,number) in enumerate(zip(self.parts,original)):
+            if number is not None and (isinstance(field,QSpinBox) or round(number,field.decimals())==values[index]):
+                if isinstance(field,QDoubleSpinBox) or values[index]==number:
+                    values[index] = number
+        if self.groups:
+            return tuple(tuple(values[i:i+2]) for i in range(0,len(values),2))
+        return tuple(values) if isinstance(self.template,(tuple,list)) else values[0]
+
+
 class HardwarePanel(QWidget):
     def __init__(self, profile: MotionProfile, apply_profile: Callable[[MotionProfile],None],
-                 show_path: Callable[[tuple[Point,...],MotionProfile],None]):
+                 show_path: Callable[[tuple[Point,...],MotionProfile],None],
+                 occupancy: Callable[[],dict] = dict):
         super().__init__()
         self.apply_profile = apply_profile
         self.show_path = show_path
-        self.fields: dict[str,QLineEdit] = {}
+        self.occupancy = occupancy
+        self.fields: dict[str,NumberField] = {}
         self.result: Survey | None = None
         self.future: Future | None = None
         self.cancel = Event()
@@ -73,22 +168,25 @@ class HardwarePanel(QWidget):
         self.active = profile
         self.preset.currentIndexChanged.connect(self.select_profile)
         form_widget = QWidget()
-        form = QFormLayout(form_widget)
-        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form_widget.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
+        form = QVBoxLayout(form_widget)
+        defaults = asdict(profile)
         for key,label in FIELD_LABELS.items():
-            field = QLineEdit()
-            field.setAccessibleName(label)
-            field.setMinimumWidth(128)
-            field.editingFinished.connect(self.invalidate_if_changed)
+            template = defaults["arm"][key[4:]] if key.startswith("arm.") else defaults[key]
+            if key == "table_z":
+                template = None
+            field = NumberField(key,template,self.invalidate_if_changed)
             self.fields[key] = field
-            form.addRow(label,field)
-        explanation = QLabel("Vettori in formato [x, y, z]. Ordine dei pezzi: pedone, cavallo, alfiere, torre, donna, re.")
+            heading = QLabel(label)
+            heading.setWordWrap(True)
+            form.addWidget(heading)
+            form.addWidget(field)
+        explanation = QLabel("Le coordinate sono nell'ordine X, Y, Z. I due depositi condividono fino a 30 posti.")
         explanation.setWordWrap(True)
-        form.addRow(explanation)
+        form.addWidget(explanation)
         self.geometry_info = QLabel()
         self.geometry_info.setWordWrap(True)
-        form.addRow(self.geometry_info)
+        form.addWidget(self.geometry_info)
         scroller = QScrollArea()
         scroller.setWidgetResizable(True)
         scroller.setWidget(form_widget)
@@ -107,7 +205,7 @@ class HardwarePanel(QWidget):
         self.run_button = QPushButton("Analizza 64 caselle")
         self.run_button.clicked.connect(lambda: self.perform(self.analyse))
         controls.addWidget(self.run_button)
-        self.mount_button = QPushButton("Confronta le basi")
+        self.mount_button = QPushButton("Ottimizza postazione")
         self.mount_button.clicked.connect(lambda: self.perform(lambda: self.analyse(mounts=True)))
         controls.addWidget(self.mount_button)
         self.cancel_button = QPushButton("Annulla")
@@ -115,7 +213,13 @@ class HardwarePanel(QWidget):
         self.cancel_button.clicked.connect(lambda: self.cancel.set())
         controls.addWidget(self.cancel_button)
         right.addLayout(controls)
-        map_layout = QGridLayout()
+        self.map_choice = QComboBox()
+        self.map_choice.addItems(["Mappa delle 64 caselle","Mappa dei depositi"])
+        right.addWidget(self.map_choice)
+        self.maps = QStackedWidget()
+        right.addWidget(self.maps)
+        board_map = QWidget()
+        map_layout = QGridLayout(board_map)
         self.cells = {}
         for sq in chess.SQUARES:
             name = chess.square_name(sq)
@@ -124,7 +228,18 @@ class HardwarePanel(QWidget):
             button.clicked.connect(lambda checked=False, site=name: self.inspect(site))
             self.cells[name] = button
             map_layout.addWidget(button, 7-chess.square_rank(sq), chess.square_file(sq))
-        right.addLayout(map_layout)
+        self.maps.addWidget(board_map)
+        tray_map = QWidget()
+        layout_tray = QGridLayout(tray_map)
+        self.tray_cells = {}
+        for index in range(30):
+            name = f"C{index}"
+            control = QPushButton(name)
+            control.clicked.connect(lambda checked=False,site=name:self.inspect(site))
+            self.tray_cells[name] = control
+            layout_tray.addWidget(control,index//6,index%6)
+        self.maps.addWidget(tray_map)
+        self.map_choice.currentIndexChanged.connect(self.maps.setCurrentIndex)
         self.status = QLabel()
         self.status.setWordWrap(True)
         right.addWidget(self.status)
@@ -132,6 +247,10 @@ class HardwarePanel(QWidget):
         self.details.setOpenExternalLinks(False)
         self.details.setPlainText("Seleziona una casella dopo l’analisi per aprire i controlli e la traiettoria.")
         right.addWidget(self.details,1)
+        self.comparison = QTextBrowser()
+        self.comparison.setMaximumHeight(112)
+        self.comparison.setVisible(False)
+        right.addWidget(self.comparison)
         actions = QHBoxLayout()
         self.path_button = QPushButton("Mostra nel simulatore")
         self.path_button.clicked.connect(self.preview)
@@ -154,11 +273,11 @@ class HardwarePanel(QWidget):
         values = asdict(profile)
         for key, field in self.fields.items():
             value = values["arm"][key[4:]] if key.startswith("arm.") else values[key]
-            field.setText(value if key == "arm.name" else json.dumps(value))
-            field.setCursorPosition(0)
+            field.set(value)
+        width,depth = bench_dimensions(profile)
         self.geometry_info.setText(
             f"Cornice per lato {((profile.board_mm-8*profile.square_mm)/2):.1f} mm · "
-            f"Base–a1 {chess_distance(profile):.1f} mm in pianta."
+            f"Base–a1 {chess_distance(profile):.1f} mm · Ingombro {width:.0f} × {depth:.0f} mm."
         )
         self.invalidate_if_changed()
 
@@ -166,10 +285,7 @@ class HardwarePanel(QWidget):
         arm = {}
         data = {"arm":arm}
         for key, field in self.fields.items():
-            try:
-                value = field.text().strip() if key=="arm.name" else json.loads(field.text().replace("−","-"))
-            except ValueError as exc:
-                raise ValueError(f"Valore non leggibile in «{FIELD_LABELS[key]}».") from exc
+            value = field.read()
             if key.startswith("arm."):
                 arm[key[4:]] = value
             else:
@@ -186,10 +302,12 @@ class HardwarePanel(QWidget):
         self.result = self.selected = None
         self.path_button.setEnabled(False)
         self.export_button.setEnabled(False)
+        self.comparison.hide()
         for button in self.cells.values():
-            button.setStyleSheet(f"background:{COLORS['gray']}")
+            button.setStyleSheet(map_style("gray"))
         if self.future is None:
             self.status.setText("Grigio · verifica da avviare.")
+        self.refresh_deposits()
 
     def select_profile(self, index: int):
         if index < 3:
@@ -232,9 +350,12 @@ class HardwarePanel(QWidget):
         self.cancel_button.setEnabled(True)
 
         def run():
-            ranked = rank_mounts(profile,self.cancel) if mounts else []
-            chosen = ranked[0][2] if ranked else profile
-            return profile, survey(chosen,cancelled=self.cancel,progress=self.record_progress), ranked
+            initial = survey(profile,cancelled=self.cancel,progress=self.record_progress)
+            ranked = optimize_layout(profile,self.cancel) if mounts else []
+            chosen = ranked[0].profile if ranked else profile
+            optimized = initial if chosen == profile else survey(chosen,cancelled=self.cancel,
+                                                                  progress=self.record_progress)
+            return profile,optimized,ranked,initial
 
         self.future = self.executor.submit(run)
         self.poller.start()
@@ -257,13 +378,18 @@ class HardwarePanel(QWidget):
         self.mount_button.setEnabled(True)
         self.cancel_button.setEnabled(False)
         try:
-            original, result, ranked = future.result()
+            original,candidate,ranked,initial = future.result()
             if self.cancel.is_set():
                 self.status.setText("Analisi di raggiungibilità annullata.")
                 return
             if self.read() != original:
                 self.status.setText("I parametri sono stati modificati durante l’analisi. Esegui una nuova verifica.")
                 return
+            def evidence(survey_result):
+                return (sum(c.transfer for c in survey_result.cells),
+                        sum(c.transfer and c.recoverable for c in survey_result.deposits),
+                        sum(c.static==6 for c in survey_result.cells))
+            result = candidate if evidence(candidate) >= evidence(initial) else initial
             self.set_profile(result.profile)
         except (ValueError,RuntimeError,OSError) as exc:
             self.status.setText(str(exc))
@@ -272,18 +398,53 @@ class HardwarePanel(QWidget):
         self.selected = None
         self.export_button.setEnabled(True)
         for cell in result.cells:
-            self.cells[cell.site].setStyleSheet(f"background:{COLORS[cell.status]}")
+            self.cells[cell.site].setStyleSheet(map_style(cell.status))
             self.cells[cell.site].setToolTip(f"{LABELS[cell.status]} · {cell.static}/6 pose statiche")
         count = {key:sum(cell.status==key for cell in result.cells) for key in COLORS}
-        mounts = " · Montaggio selezionato tra 6 candidati" if ranked else ""
+        mounts = f" · {len(ranked)} montaggi valutati" if ranked else ""
         self.status.setText(f"{count['green']} verdi · {count['yellow']} gialle · {count['red']} rosse · "
                             f"{count['gray']} grigie{mounts}")
+        self.refresh_deposits()
+        if ranked:
+            def text_for(label,result,color):
+                board = sum(c.transfer for c in result.cells)
+                depots = sum(c.transfer and c.recoverable for c in result.deposits)
+                width,depth = bench_dimensions(result.profile)
+                return (f"<p>{label} · {board}/64 caselle · {depots}/{len(result.deposits)} depositi · "
+                        f"{width:.0f} × {depth:.0f} mm<br><span style='color:{color}'>"
+                        + ("━" * (board//2) or "—") + "</span></p>")
+            shown = "Variante" if result is not candidate else "Dopo"
+            summary = "<p>Le prove integrali favoriscono il profilo iniziale.</p>" if result is not candidate else ""
+            self.comparison.setHtml(text_for("Prima",initial,"#8696af")
+                                    + text_for(shown,candidate,"#78c5ae") + summary)
+            self.comparison.show()
+
+    def refresh_deposits(self):
+        stock = self.occupancy()
+        results = {cell.site:cell for cell in self.result.deposits} if self.result else {}
+        slots = self.active.deposit_sites
+        # Il vassoio analizzato può appartenere a un profilo diverso da quello attivo.
+        if self.result:
+            slots = self.result.profile.deposit_sites
+            if self.result.profile != self.active:
+                stock = {}
+        for site,button in self.tray_cells.items():
+            button.setEnabled(site in slots)
+            cell = results.get(site)
+            piece = stock.get(site)
+            state = f"Occupato · {piece.unicode_symbol()}" if piece else "Libero"
+            button.setText(f"{site} {piece.unicode_symbol() if piece else '·'}")
+            button.setStyleSheet(map_style(cell.status if cell else "gray"))
+            button.setToolTip(state+(f" · {LABELS[cell.status]}" if cell else " · verifica da avviare"))
 
     def inspect(self, site: str):
         if self.result is None:
             return
-        self.selected = self.result.cells[chess.parse_square(site)]
+        self.selected = (self.result.cells[chess.parse_square(site)] if site in chess.SQUARE_NAMES else
+                         next((c for c in self.result.deposits if c.site==site),None))
         cell = self.selected
+        if cell is None:
+            return
         angles = ", ".join(f"{angle * 180/3.14159265359:.1f}°" for angle in cell.joints) if cell.joints else "assenti"
         tilt = f"{cell.tilt_deg:.1f}°" if cell.tilt_deg is not None else "—"
         margin = f"{cell.margin_deg:.1f}°" if cell.margin_deg is not None else "—"
@@ -293,6 +454,9 @@ class HardwarePanel(QWidget):
             f"Pose statiche: {cell.static}/6 · Sequenza completa: {'sì' if cell.transfer else 'no'}\n"
             f"Giunti del re: {angles}\nInclinazione {tilt} · Margine articolare {margin} · Condizionamento {condition}\n"
             f"Robustezza statica ±5 mm: {'sì' if cell.robust else 'no'}\n\n" + "\n".join(cell.notes)
+            + "".join(f"\n{label} · deposito {'sì' if put else 'no'} · recupero {'sì' if take else 'no'}"
+                      for label,put,take in cell.deposit_checks)
+            + f"\nSequenze recuperate dalla ricerca alternativa: {cell.rerouted}"
             + ("\n\nWaypoint XYZ (mm)\n"+"\n".join(str(tuple(round(v,1) for v in p)) for p in cell.path)
                if cell.path else ""))
         self.path_button.setEnabled(bool(cell.path))

@@ -22,7 +22,7 @@ def test_all_reference_sizes_make_64_distinct_sites(pitch):
 def test_reference_demonstrates_static_is_not_complete():
     profile = reference_profile(36.,"B")
     model = ArmModel.from_profile(profile)
-    pass_case = check_cell(profile,model,"a1","h8")
+    pass_case = check_cell(profile,model,"e3","a8")
     fail_case = check_cell(profile,model,"h1","a8")
     assert pass_case.static == fail_case.static == 6
     assert pass_case.transfer and pass_case.status in ("green","yellow")

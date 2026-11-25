@@ -31,3 +31,15 @@
 | V2-05 | V2-04 | Dashboard, gioco, modalità, archivi, controlli, diagnostica, impostazioni | Completata |
 | V2-06 | V2-05 | Visione con griglia, occupazione, affidabilità e diagnostica verificata | Completata |
 | V2-07 | V2-03–06 | Suite, misure di prestazione, prova Windows, documentazione, release 0.2.0 | Completata |
+
+## Versione 0.3.0
+
+| ID | Priorità | Dipendenze | Criterio | Stato |
+|---|---|---|---|---|
+| V3-01 | Alta | v0.2.0 | Riproduzione dei 156 test, partite e tre confronti di riferimento | Completata |
+| V3-02 | Alta | V3-01 | Inventario persistente di 32 identità, promozioni e depositi condivisi, modalità digitale | Completata |
+| V3-03 | Alta | V3-02 | Ricerca alternativa, collisioni, arresto, regressione e audit dei modelli Waveshare | Completata in simulazione |
+| V3-04 | Alta | V3-03 | Ottimizzazione, campagna caselle e depositi, confronto e rapporto di acquisto | Completata. Il traguardo 64/64 resta aperto e quantificato |
+| V3-05 | Alta | V3-02–04 | GUI comune 3D, inventario, diagnostica, editor numerico e analisi | Completata |
+| V3-06 | Alta | V3-02–05 | Regressione Python 3.12 e 3.13, prove native Windows, archivi e rilascio locale | Completata |
+| V4-01 | Media | V3-04 | Ricerca di più assetti finalisti e presa a larghezza regolata, con scenari legali ripetibili | Proposta 0.4.0 |

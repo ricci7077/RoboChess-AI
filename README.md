@@ -1,6 +1,6 @@
-# RoboChess AI 0.2.0
+# RoboChess AI 0.3.0
 
-Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S.
+Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
 
 Aprire **Avvia RoboChess.cmd** oppure eseguire dalla cartella del progetto:
 
@@ -30,9 +30,9 @@ Python 3.13 è supportato. Lo script scarica Stockfish ufficiale e convalida SHA
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
-.\.venv\Scripts\python scripts/verify_game.py --save .local/prova.json
+.\.venv\Scripts\python -m scripts.verify_game --nodes 12000 --seed 1 --report .local/esito.json --save .local/prova.json
 .\.venv\Scripts\python scripts/vision_samples.py
-.\.venv\Scripts\python scripts/hardware_survey.py --out .local/compatibilita
+.\.venv\Scripts\python -m scripts.hardware_survey --out .local/compatibilita
 .\.venv\Scripts\python -m robochess.bench e2e4 --demo
 .\.venv\Scripts\python -m build
 ```

@@ -1,4 +1,12 @@
-# Audit 0.1.0
+# Audit delle versioni
+
+## Riferimento 0.2.0
+
+Tag Git `v0.2.0`, commit `03c2aea`. In un worktree separato sono stati riprodotti 156 test su entrambe le versioni di Python, due partite Stockfish terminanti per matto e i tre punteggi pubblicati per 25 mm, Dal Negro A ottimizzata e Dal Negro B standard. Le due partite di riferimento hanno avuto 26 e 40 semimosse.
+
+L'audit ha confermato gli slot di riserva aggiuntivi, le collisioni articolari approssimate e la ricerca limitata alla traiettoria cartesiana diretta. Gli archivi precedenti contengono mosse e posizione iniziale. Un FEN con più pezzi di un tipo di quanti ne esistano nella dotazione originale richiede la visualizzazione digitale. I confronti 0.3.0 applicano criteri nuovi, compresa la verifica dei vassoi in entrambe le direzioni.
+
+## Riferimento 0.1.0
 
 Riferimento riproducibile: tag Git `v0.1.0`, commit `8ae11fa`. Worktree iniziale pulito. Suite Windows Python 3.13: 130 superati in 3,69 s. Catalogo locale Codex conferma Luna basso, Sol medio/alto e Astra alto. È stata aperta una sola delega Sol alta per il nuovo viewport.
 

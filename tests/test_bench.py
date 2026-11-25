@@ -103,12 +103,12 @@ def test_scene_mismatch_after_capture_pick():
     assert "C0" not in scene.inventory
 
 
-def test_mismatch_in_reserve_before_first_sample():
-    scene, plan, table = setup_bench()
+def test_mismatch_in_deposit_before_first_sample():
+    scene, plan, table = setup_bench("k7/8/8/3pP3/8/8/8/7K w - d6 0 1", "e5d6")
 
     def observe():
         actual = scene.inventory
-        actual.pop("R0")
+        actual.pop(next(site for site in actual if site.startswith("C")))
         return actual, None
 
     with pytest.raises(ArmFault, match="osservata"):

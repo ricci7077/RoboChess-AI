@@ -8,13 +8,14 @@ import numpy as np
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from robochess.desktop_state import ChessClock
 from robochess.engine import EngineError, SearchCancellation, best_move, locate_engine
 from robochess.game import Game
 from robochess.gui import MainWindow
 from robochess.session import Session
+from robochess.viewport import BenchViewport
 from robochess.vision import assess, colors, render_scene
 
 
@@ -35,7 +36,10 @@ def test_settings_restore_and_all_tabs(window):
     for index in range(window.tabs.count()):
         window.tabs.setCurrentIndex(index)
         window.refresh()
-    assert window.tabs.count() == 8
+    assert window.tabs.count() == 9
+    assert window.inventory_table.rowCount() == 32
+    assert isinstance(window.bench,BenchViewport) and isinstance(window.large_bench,BenchViewport)
+    assert window.bench.session is window.large_bench.session is window.session
     assert window.calibration_table.item(63,0).text() == "h8"
     loaded = MainWindow(preferences=window.preferences)
     try:
@@ -61,6 +65,20 @@ def test_manual_joints_pause_step_and_home(window):
         window.step_motion()
     assert window.session.arm_pose.joints[5] == 0.
     assert window.session.arm_pose.tcp == pytest.approx(initial.tcp)
+
+
+def test_hardware_xyz_and_deposit_controls_have_distinct_values(window):
+    hardware = window.hardware
+    original = window.session.sim.profile
+    assert hardware.read() == original
+    fields = hardware.fields["arm_origin"].parts
+    assert len(fields) == 3
+    assert [part.accessibleName().split()[-1] for part in fields] == ["X","Y","Z"]
+    fields[1].setValue(original.arm_origin[1]+10)
+    changed = hardware.read()
+    assert changed.arm_origin == (original.arm_origin[0],original.arm_origin[1]+10,original.arm_origin[2])
+    assert len(hardware.tray_cells) == 30
+    assert all(cell.isEnabled() and "Libero" in cell.toolTip() for cell in hardware.tray_cells.values())
 
 
 def test_manual_base_axis_moves_actual_tcp(window):
@@ -91,6 +109,28 @@ def test_computer_vs_computer_mate_actual_engine(window):
         sleep(.005)
     assert game.result == "0-1"
     assert game.board.peek().uci() == "d8h4"
+
+
+def test_digital_continuation_reuses_blocked_stockfish_move(window,monkeypatch):
+    game = Game(chess.Board("7k/P7/8/8/8/8/8/4Q2K w - - 0 1"))
+    physical = Session(game,human_color=chess.BLACK)
+    blocked = game.board.parse_uci("a7a8q")
+    with pytest.raises(ValueError,match="manca il pezzo"):
+        physical.start_robot(blocked)
+    window.replace(physical)
+    dialogs = []
+
+    def confirm(parent,title,message):
+        dialogs.append(message)
+        return QMessageBox.StandardButton.Yes
+
+    monkeypatch.setattr(QMessageBox,"question",confirm)
+    window.continue_digital()
+    window.refresh()
+    assert "a7a8q" in dialogs[0]
+    assert window.session.digital and window.bench.isHidden()
+    assert game.board.peek() == blocked
+    assert len(game.board.pieces(chess.QUEEN,chess.WHITE)) == 2
 
 
 def test_black_and_pgn_export(window,tmp_path,monkeypatch):

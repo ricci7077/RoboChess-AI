@@ -4,4 +4,6 @@ Le righe M0–M14 in TASKS.md associano a ciascuna milestone dipendenze e prova 
 
 M4-02 e M6-02 estendono il simulatore cartesiano con modello articolato 3D, cinematica inversa e preflight dei link. Le prove della prima distribuzione sono riportate in TEST_REPORT.md. Il prossimo passaggio sul banco è M11-01.
 
-La 0.2.0 aggiunge le milestone V2-01–V2-07 in TASKS.md. La proposta 0.3.0 prevede ricerca su più rami cinematici, ottimizzazione guidata dei depositi e integrazione dei riscontri misurati sul banco quando disponibile.
+La 0.2.0 aggiunge le milestone V2-01–V2-07 in TASKS.md. Le attività V3-01–V3-06 aggiungono l'inventario degli originali, i depositi condivisi, la ricerca su più rami cinematici e la campagna comparativa.
+
+Per la 0.4.0 confrontare i profili affollati con occupazioni legali campionate e ripetibili. Cercare più rami di avvicinamento su più assetti finalisti. Quando il banco sarà disponibile e autorizzato, sostituire le stime di pinza e fissaggio con misure e ricalcolare l'intera campagna.

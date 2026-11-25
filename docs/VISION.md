@@ -1,6 +1,6 @@
 # Calibrazione della ripresa
 
-Il simulatore genera immagini BGR di 512 × 512 pixel. L'osservatore classifica ciascuna casella come vuota, bianca o nera. Il tipo di pezzo deriva dalla storia legale della partita. Per esempio, dopo a7–a8 l'operatore deve scegliere la promozione. Due pezzi dello stesso colore scambiati tra loro mantengono la stessa osservazione: occorre controllare visivamente la disposizione iniziale e il pezzo di riserva.
+Il simulatore genera immagini BGR di 512 × 512 pixel. L'osservatore classifica ciascuna casella come vuota, bianca o nera. Il tipo di pezzo deriva dalla storia legale della partita. Per esempio, dopo a7–a8 l'operatore deve scegliere la promozione. Due pezzi dello stesso colore scambiati tra loro mantengono la stessa osservazione: occorre controllare visivamente la disposizione iniziale e il pezzo originale recuperato.
 
 ## Creare un profilo
 
@@ -34,3 +34,5 @@ Nella scheda Visione caricare il profilo e selezionare **Acquisisci automaticame
 4. Durante il turno del Nero la sorgente rimane aperta. Al successivo turno del Bianco mostrare nuovamente la disposizione dopo la risposta del Nero, prima di eseguire la mossa seguente. Un filmato di prova deve lasciare il tempo alla simulazione di completare la risposta. La webcam osserva il piano di ripresa; il robot dell'applicazione continua a operare nel simulatore.
 
 Per le mosse composte completare tutti gli spostamenti senza soste sulla configurazione intermedia. Ad esempio, nell'arrocco una torre spostata per prima può produrre una posizione compatibile con una normale mossa di torre. La classificazione cromatica segnala molte occlusioni ma può confondere un oggetto dalle dimensioni e dal colore simili al pezzo. Togliere la spunta per la conferma manuale quando il banco non consente osservazioni affidabili. Arresto, errore di sessione e fine partita terminano l'acquisizione automatica.
+
+La scelta del pezzo in una promozione ottica richiede conferma manuale. Per il banco virtuale si verifica che l'inventario contenga un originale catturato corrispondente. Un fotogramma discordante interrompe la transazione e marca incerte le identità coinvolte. L'archivio confermato conserva le ubicazioni per il recupero. La regressione 0.3.0 usa foto e video di prova, con webcam e gestione delle mani da verificare sul banco.

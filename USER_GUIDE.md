@@ -1,4 +1,4 @@
-# Guida utente · RoboChess AI 0.2.0
+# Guida utente · RoboChess AI 0.3.0
 
 **Avvio.** Da Windows eseguire `Avvia RoboChess.cmd`. La GUI iniziale si apre in Partita. In Impostazioni si possono modificare motore, tempo di calcolo, abilità, tema, cartella e scheda di avvio. **Salva preferenze** memorizza le scelte localmente. Connessione robotica fisica disabilitata.
 
@@ -8,8 +8,12 @@
 
 **Calibrazione.** Aprire **Calibra tre centri** e inserire XYZ di a1, h1 e a8. Il calcolo verifica scale e orientamento e mostra i 64 centri. Salvare il profilo hardware per ripetere la prova. L’altezza di gioco, lo spessore, i diametri e le quote di presa si impostano nella scheda Hardware.
 
-**Compatibilità.** Scegliere un profilo A, B o una misura di riferimento. Modificare i parametri e premere **Analizza 64 caselle** oppure **Confronta le basi**. Selezionare una cella per aprire pose, quota, sensibilità, collisioni e traiettoria. Verde indica sequenza completa con margini secondo il modello. Giallo indica margine ridotto. Rosso indica esito negativo. Grigio indica verifica assente o parziale. **Mostra nel simulatore** apre una scena dedicata al profilo analizzato. **Esporta risultato** conserva l’evidenza JSON. **Applica alla partita** cambia il banco soltanto dopo la validazione del profilo.
+**Compatibilità.** Scegliere un profilo A, B o una misura di riferimento. Modificare i parametri e premere **Analizza 64 caselle** oppure **Ottimizza postazione**. Selezionare una cella per aprire pose, quota, sensibilità, collisioni e traiettoria. Verde indica sequenza completa con margini secondo il modello. Giallo indica margine ridotto. Rosso indica esito negativo. Grigio indica verifica assente o parziale. **Mostra nel simulatore** apre una scena dedicata al profilo analizzato. **Esporta risultato** conserva l’evidenza JSON. **Applica alla partita** cambia il banco soltanto dopo la validazione del profilo.
 
 **Visione.** Caricare una foto della tavola vuota, calibrare gli angoli in ordine a8, h8, h1, a1 e apprendere dalla disposizione iniziale. Salvare il profilo ottico. Caricare foto o video e osservare griglia, caselle occupate e caselle ambigue. Per un flusso continuo abilitare l’acquisizione automatica del giocatore. Confermare manualmente le promozioni. L’anteprima da webcam fisica richiede scelta esplicita dell’indice e consenso. [Guida a OpenCV](docs/VISION.md)
 
-**Diagnostica e banco reale.** La scheda Diagnostica mostra errori e componenti e permette di esportare il registro. L’uso fisico richiede la procedura supervisionata. [Collaudo futuro](HARDWARE_SETUP.md) · [Rapporto di acquisto](HARDWARE_COMPATIBILITY.md)
+**Diagnostica e banco reale.** La scheda Diagnostica raggruppa eventi, avvisi ed errori, con filtro ed esportazione. L’uso fisico richiede la procedura supervisionata. [Collaudo futuro](HARDWARE_SETUP.md) · [Rapporto di acquisto](HARDWARE_COMPATIBILITY.md)
+
+**Inventario.** I due vassoi partono vuoti e ricevono le catture e i pedoni ritirati. L'elenco mostra identità, colore, tipo, stato, posizione e dimensioni di tutti i 32 pezzi. La scheda Partita elenca i pezzi recuperabili per promozione. Una promozione fisica richiede un originale catturato dello stesso colore e tipo e un percorso valido. La finestra di scelta indica eventuali tipi assenti. Se un'operazione si blocca, **Continua solo in digitale** conserva le mosse confermate. Durante il gioco digitale la scacchiera segue le regole ordinarie, anche quando servono più pezzi dello stesso tipo. Il salvataggio conserva la modalità e, per la simulazione fisica confermata, la posizione di ogni originale.
+
+**Analisi dei depositi.** I posti C0–C29 sono condivisi tra i colori. Cliccare sui posti dopo l'analisi per leggere esito di rilascio e recupero per ciascun livello di occupazione. Il confronto grafico riassume le prove sentinella del montaggio iniziale e di quello proposto. Avviare l'analisi integrale sul profilo selezionato per ottenere le mappe definitive del modello.

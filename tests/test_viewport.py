@@ -74,13 +74,13 @@ def test_navigation_and_presets_do_not_change_the_session(application):
 
 def test_mesh_respects_calibrated_board_and_piece_sizes():
     profile = replace(MotionProfile(), yaw_deg=2., file_rise_mm=.25, rank_rise_mm=-.18,
-                      board_thickness_mm=22., reserve_per_type=0)
+                      board_thickness_mm=22., second_tray_capacity=0)
     for i in chess.SQUARES:
         coordinate = chessboard_coordinates(profile, chess.square_file(i), chess.square_rank(i))
         np.testing.assert_allclose(coordinate, profile.square_xyz(i), atol=1e-10)
     _, _, frame, labels = bench_mesh(profile)
     np.testing.assert_allclose((frame[:4] - frame[4:8])[:, 2], profile.board_thickness_mm)
-    assert "Catture" in {label for label, _ in labels}
+    assert "Deposito 1" in {label for label, _ in labels}
     assert "Riserva" not in {label for label, _ in labels}
     outlines = []
     for kind, (height, radius) in enumerate(zip(profile.heights, profile.radii), start=1):
@@ -109,7 +109,9 @@ def test_viewport_follows_pick_capture_paths_and_collision(application, monkeypa
     viewport.show()
     try:
         viewport.grab()
-        assert {"e4", "R0"} <= rendered[-1][1]
+        assert "e4" in rendered[-1][1]
+        assert len(rendered[-1][1]) == 32
+        assert not any(site.startswith("R") for site in rendered[-1][1])
         session.start_robot(chess.Move.from_uci("d4e3"))
         for _ in range(30):
             session.tick(10.)
