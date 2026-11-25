@@ -167,13 +167,19 @@ class MeshBuilder:
                       for field in ("faces", "colors", "normals")))
 
 
-@lru_cache(maxsize=96)
-def piece_mesh(kind: int, white: bool, height: float, radius: float) -> Mesh:
+@lru_cache(maxsize=128)
+def piece_mesh(kind: int, white: bool, height: float, radius: float, detailed: bool = True) -> Mesh:
     mesh = MeshBuilder()
     color = (242, 230, 206) if white else (69, 79, 99)
     ring = (206, 180, 140) if white else (100, 113, 139)
-    shape = BASE + PIECE_PROFILES[kind]
-    mesh.lathe([(z * height, r * radius) for z, r in shape], color, accents={.07 * height: ring})
+    silhouette = PIECE_PROFILES[kind]
+    if detailed:
+        shape = BASE + silhouette
+    else:
+        # Nei vassoi restano sagoma, diametro e altezza con meno facce.
+        shape = BASE[::2] + silhouette[::2] + (silhouette[-1],)
+    mesh.lathe([(z * height, r * radius) for z, r in shape], color,
+               sides=8 if detailed else 5, accents={.07 * height: ring})
     if kind == chess.KNIGHT:
         # Lati triangolati a partire da un punto interno e contorno estruso.
         front = np.array([(x * radius, -.31 * radius, z * height) for x, z in KNIGHT])
@@ -187,14 +193,14 @@ def piece_mesh(kind: int, white: bool, height: float, radius: float) -> Mesh:
     elif kind in (chess.ROOK, chess.QUEEN):
         is_rook = kind == chess.ROOK
         width = radius * (.185 if is_rook else .14)
-        for angle in np.linspace(0., 2 * pi, 6, endpoint=False):
+        for angle in np.linspace(0., 2 * pi, 6 if detailed else 3, endpoint=False):
             x, y = radius * (.54 if is_rook else .48) * np.array((cos(angle), sin(angle)))
             if is_rook:
                 mesh.box((x - width, y - width, .82 * height),
                          (x + width, y + width, height), color)
             else:
                 mesh.lathe(((.90 * height, width), (.98 * height, .65 * width),
-                            (height, 0.)), color, sides=5, start=(x, y, 0.), end=(x, y, 1.))
+                            (height, 0.)), color, sides=5 if detailed else 3, start=(x, y, 0.), end=(x, y, 1.))
     elif kind == chess.KING:
         width = radius * .12
         mesh.box((-width, -width, .82 * height), (width, width, height), color)
@@ -317,13 +323,14 @@ def roarm_mesh(pose: ArmPose, profile: MotionProfile) -> Mesh:
 
 
 @lru_cache(maxsize=3)
-def inventory_mesh(profile: MotionProfile, inventory: tuple) -> Mesh | None:
+def inventory_mesh(profile: MotionProfile, inventory: tuple, detailed_trays: bool = False) -> Mesh | None:
     if not inventory:
         return None
     mesh = MeshBuilder()
     for site, type_, color in inventory:
         i = type_ - 1
-        model = piece_mesh(type_, color, profile.heights[i], profile.radii[i])
+        model = piece_mesh(type_, color, profile.heights[i], profile.radii[i],
+                           detailed_trays or site in chess.SQUARE_NAMES)
         mesh.parts.append(model.translated(profile.site_xyz(site)))
     return mesh.build()
 
@@ -397,10 +404,10 @@ class BenchViewport(QWidget):
         self.update()
 
     def set_planned(self, waypoints) -> None:
-        self.planned = tuple(waypoints)
+        self.planned = None if waypoints is None else tuple(waypoints)
         self.update()
 
-    def set_collision(self, message: str = "", point: Point | None = None) -> None:
+    def set_collision(self, message: str | None = None, point: Point | None = None) -> None:
         self.collision, self.collision_point = message, point
         self.update()
 
@@ -499,7 +506,7 @@ class BenchViewport(QWidget):
 
     def _render_meshes(self, projection, board, markings, profile, arm, inventory, held) -> QImage:
         stage = [roarm_mesh(arm, profile)]
-        if pieces := inventory_mesh(profile, inventory):
+        if pieces := inventory_mesh(profile, inventory, self.camera.zoom >= 1.6):
             stage.append(pieces)
         if held is not None:
             i = held.piece_type - 1

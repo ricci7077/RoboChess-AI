@@ -237,17 +237,45 @@ def _synthetic_model() -> ColorModel:
     return ColorModel.fit(render_scene({}), render_scene(demo), demo)
 
 
-def observe(frame: Frame, calibration: Calibration | None = None,
-            model: ColorModel | None = None) -> Observation:
-    """Classifica tutte le 64 caselle. Una sola casella incerta invalida il fotogramma."""
+@dataclass(frozen=True)
+class FrameAssessment:
+    pieces: Observation
+    uncertain: tuple[int, ...]
+    luminance_offset: float
+
+    @property
+    def confidence(self) -> float:
+        """Quota delle caselle che soddisfano i criteri del modello."""
+        return 1. - len(self.uncertain)/64
+
+    def require_clear(self) -> Observation:
+        if self.uncertain:
+            names = ", ".join(chess.square_name(s) for s in self.uncertain[:8])
+            raise VisionError(f"Osservazione incerta in {names}. Liberare il campo o ricalibrare.")
+        return self.pieces
+
+
+def assess(frame: Frame, calibration: Calibration | None = None,
+           model: ColorModel | None = None) -> FrameAssessment:
+    """Restituisce anche le caselle ambigue e la correzione di esposizione."""
     if model is None:
         model = _synthetic_model()
     tiles = _tiles(frame, calibration)
+    edges = np.r_[3:6, TILE-6:TILE-3]
+    background = np.median(tiles[:,edges][:,:,edges],axis=(1,2))
+    drift = background - model.backgrounds
+    matching = np.linalg.norm(drift[:,1:],axis=1) < 7.
+    offset = 0.
+    if matching.sum() >= 48:
+        sample = drift[matching,0]
+        median = float(np.median(sample))
+        if abs(median) <= 18. and (abs(sample-median) <= 6.).sum() >= 48:
+            offset = median
+            tiles[...,0] -= offset
     delta = tiles - model.backgrounds[:, None, None, :]
     different = (delta * delta).sum(axis=-1) > model.background_tolerance ** 2
     inner = different[:, 2:-2, 2:-2].mean(axis=(1, 2))
     # I quattro angoli devono ancora mostrare la superficie del piano.
-    edges = np.r_[3:6, TILE-6:TILE-3]
     corner_change = different[:, edges][:, :, edges].mean(axis=(1, 2))
     centers = np.median(tiles[:, 9:15, 9:15], axis=(1, 2))
     white = np.linalg.norm(centers - model.white, axis=1)
@@ -256,11 +284,14 @@ def observe(frame: Frame, calibration: Calibration | None = None,
     occupied = ((inner >= 0.12) & (inner <= 0.78) & (corner_change < 0.22)
                 & (np.minimum(white, black) <= model.piece_tolerance)
                 & (np.abs(white - black) > 5))
-    uncertain = np.flatnonzero(~(empty | occupied))
-    if uncertain.size:
-        names = ", ".join(chess.square_name(s) for s in uncertain[:8])
-        raise VisionError(f"Osservazione incerta in {names}. Liberare il campo o ricalibrare.")
-    return {int(square): bool(white[square] < black[square]) for square in np.flatnonzero(occupied)}
+    return FrameAssessment({int(square): bool(white[square] < black[square]) for square in np.flatnonzero(occupied)},
+                           tuple(map(int,np.flatnonzero(~(empty | occupied)))),offset)
+
+
+def observe(frame: Frame, calibration: Calibration | None = None,
+            model: ColorModel | None = None) -> Observation:
+    """Una sola casella incerta invalida l'intero fotogramma."""
+    return assess(frame,calibration,model).require_clear()
 
 
 def infer_move(board: chess.Board, observed: Mapping[int, bool],

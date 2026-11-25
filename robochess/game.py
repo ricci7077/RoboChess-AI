@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 
 import chess
+import chess.pgn
 
 
 class GameError(ValueError):
@@ -49,6 +50,8 @@ class Game:
     board: chess.Board = field(default_factory=chess.Board)
     draw_claimed: bool = False
     intended_draw_move: chess.Move | None = None
+    timeout_color: chess.Color | None = None
+    settings: dict = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.board.is_valid() or self.board.chess960:
@@ -56,12 +59,22 @@ class Game:
 
     @property
     def finished(self) -> bool:
-        return self.draw_claimed or self.board.is_game_over()
+        return self.draw_claimed or self.timeout_color is not None or self.board.is_game_over()
+
+    @property
+    def result(self) -> str:
+        if self.timeout_color is not None:
+            if self.board.has_insufficient_material(not self.timeout_color):
+                return "1/2-1/2"
+            return "0-1" if self.timeout_color else "1-0"
+        return "1/2-1/2" if self.draw_claimed else self.board.result()
 
     @property
     def status(self) -> str:
         if self.draw_claimed:
             return "Patta reclamata · ½–½"
+        if self.timeout_color is not None:
+            return f"Tempo esaurito · {self.result}"
         outcome = self.board.outcome()
         if outcome:
             return f"{OUTCOMES[outcome.termination]} · {outcome.result()}"
@@ -91,7 +104,14 @@ class Game:
             "moves": [m.uci() for m in self.board.move_stack],
             "draw_claimed": self.draw_claimed,
             "intended_draw_move": self.intended_draw_move.uci() if self.intended_draw_move else None,
+            "timeout_color": self.timeout_color,
+            "settings": self.settings,
         })
+
+    def export_pgn(self, path: Path, white: str, black: str) -> None:
+        game = chess.pgn.Game.from_board(self.board)
+        game.headers.update(White=white, Black=black, Result=self.result)
+        Path(path).write_text(str(game)+"\n\n", encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path) -> Game:
@@ -114,6 +134,13 @@ class Game:
                 game.claim_draw(chess.Move.from_uci(intended) if intended is not None else None)
             elif data.get("intended_draw_move") is not None:
                 raise GameError("Archivio con dichiarazione di patta incoerente.")
+            flagged = data.get("timeout_color")
+            if flagged is not None and (type(flagged) is not bool or game.finished or flagged != game.board.turn):
+                raise GameError("Archivio con scadenza del tempo incoerente.")
+            game.timeout_color = flagged
+            game.settings = data.get("settings", {})
+            if type(game.settings) is not dict:
+                raise GameError("Preferenze archiviate non valide.")
             return game
         except (KeyError, ValueError, TypeError) as exc:
             raise GameError(f"Impossibile ripristinare la partita: {exc}") from exc

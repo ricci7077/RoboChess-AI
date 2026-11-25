@@ -10,13 +10,13 @@ from time import monotonic
 import chess
 import cv2
 import numpy as np
-from PySide6.QtCore import QPointF, Qt, QTimer, Signal
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
                                QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
-from .vision import (AmbiguousMove, Calibration, ColorModel, StableObserver, VideoCamera,
-                     VisionError, colors, infer_move, load_profile, observe, save_profile)
+from .vision import (AmbiguousMove, Calibration, ColorModel, FrameAssessment, StableObserver,
+                     VideoCamera, VisionError, assess, colors, infer_move, load_profile, save_profile)
 
 
 class WebcamStream:
@@ -76,6 +76,10 @@ class Preview(QLabel):
         self.frame: np.ndarray | None = None
         self.corners: list[tuple[float, float]] = []
         self.selecting_corners = False
+        self.grid = True
+        self.rectified = False
+        self.assessment: FrameAssessment | None = None
+        self.last_move: chess.Move | None = None
 
     def select_corners(self, enabled: bool) -> None:
         self.selecting_corners = enabled
@@ -83,8 +87,11 @@ class Preview(QLabel):
         self.setCursor(Qt.CursorShape.CrossCursor if enabled else Qt.CursorShape.ArrowCursor)
         self.redraw()
 
-    def show_frame(self, image: np.ndarray) -> None:
+    def show_frame(self, image: np.ndarray, *, rectified: bool = False,
+                   assessment: FrameAssessment | None = None) -> None:
         self.frame = image
+        self.rectified = rectified
+        self.assessment = assessment
         self.redraw()
 
     def redraw(self) -> None:
@@ -95,6 +102,24 @@ class Preview(QLabel):
         pixmap = QPixmap.fromImage(QImage(frame.data, width, height, frame.strides[0],
                                           QImage.Format.Format_BGR888))
         painter = QPainter(pixmap)
+        if self.grid and self.rectified:
+            sx,sy = width/8,height/8
+            painter.setPen(Qt.PenStyle.NoPen)
+            if self.assessment is not None:
+                for square in self.assessment.pieces:
+                    painter.setBrush(QColor(74,155,222,80))
+                    painter.drawRect(QRectF(chess.square_file(square)*sx,(7-chess.square_rank(square))*sy,sx,sy))
+                for square in self.assessment.uncertain:
+                    painter.setBrush(QColor(220,93,85,120))
+                    painter.drawRect(QRectF(chess.square_file(square)*sx,(7-chess.square_rank(square))*sy,sx,sy))
+            if self.last_move is not None:
+                painter.setBrush(QColor(242,184,65,120))
+                for square in (self.last_move.from_square,self.last_move.to_square):
+                    painter.drawRect(QRectF(chess.square_file(square)*sx,(7-chess.square_rank(square))*sy,sx,sy))
+            painter.setPen(QPen(QColor(164,195,231,160),1))
+            for n in range(9):
+                painter.drawLine(QPointF(n*sx,0),QPointF(n*sx,height))
+                painter.drawLine(QPointF(0,n*sy),QPointF(width,n*sy))
         painter.setPen(QPen(QColor("#e7ad4e"), max(2, width / 220)))
         for x, y in self.corners:
             painter.drawEllipse(QPointF(x, y), width*.009, width*.009)
@@ -185,12 +210,32 @@ class VisionPanel(QWidget):
         self.stop_button.clicked.connect(self.close_source)
         self.stop_button.setEnabled(False)
         side.addWidget(self.stop_button)
-        self.auto_capture = QCheckBox("Acquisisci automaticamente le mosse del Bianco")
+        self.auto_capture = QCheckBox("Acquisisci automaticamente le mosse del giocatore")
         self.auto_capture.setEnabled(reference is not None)
         self.auto_capture.toggled.connect(self.reset_turn_capture)
         side.addWidget(self.auto_capture)
+        overlay = QCheckBox("Griglia e caselle occupate")
+        overlay.setChecked(True)
+        overlay.toggled.connect(self.set_grid)
+        side.addWidget(overlay)
+        self.quality = QLabel("Caselle classificate · —")
+        self.quality.setWordWrap(True)
+        self.quality.setObjectName("metric")
+        side.addWidget(self.quality)
         side.addWidget(self.status)
         side.addStretch()
+
+    def set_grid(self, enabled: bool):
+        self.preview.grid = enabled
+        self.preview.redraw()
+
+    def annotate(self, frame: np.ndarray):
+        image = self.calibration.rectify(frame)
+        assessment = assess(frame,self.calibration,self.model)
+        self.preview.show_frame(image,rectified=True,assessment=assessment)
+        self.quality.setText(f"Caselle classificate · {64-len(assessment.uncertain)}/64 "
+                             f"({assessment.confidence:.0%})\nCorrezione luminanza {assessment.luminance_offset:+.1f}")
+        return assessment.require_clear()
 
     def run(self, callback):
         try:
@@ -207,6 +252,8 @@ class VisionPanel(QWidget):
         self.reset_turn_capture()
         self.live = False
         self.preview.select_corners(False)
+        self.preview.last_move = None
+        self.quality.setText("Caselle classificate · —")
 
     def close_source(self) -> None:
         self.stop()
@@ -229,8 +276,6 @@ class VisionPanel(QWidget):
         board = self.reference()
         if board is not None and board.is_game_over():
             raise VisionError("Partita conclusa. Acquisizione terminata.")
-        if board is not None and board.turn != chess.WHITE:
-            board = None
         fen = board.fen() if board is not None else None
         if fen != self.reference_fen:
             self.reset_turn_capture()
@@ -262,7 +307,7 @@ class VisionPanel(QWidget):
         self.model = self.calibration = None
         self.calibration = Calibration.detect(frame)
         self.status.setText("Griglia rilevata. Verifica a8 in alto a sinistra o seleziona gli angoli.")
-        self.preview.show_frame(self.calibration.rectify(frame))
+        self.preview.show_frame(self.calibration.rectify(frame),rectified=True)
 
     def manual_corners(self):
         if self.empty is None:
@@ -283,7 +328,7 @@ class VisionPanel(QWidget):
                 return
             self.model = None
             self.preview.select_corners(False)
-            self.preview.show_frame(self.calibration.rectify(self.empty))
+            self.preview.show_frame(self.calibration.rectify(self.empty),rectified=True)
             self.status.setText("Geometria impostata. Apri la foto della posizione iniziale.")
 
     def train(self):
@@ -318,8 +363,7 @@ class VisionPanel(QWidget):
         self.require_profile()
         frame = self.image_file()
         if frame is not None:
-            self.observed = observe(frame, self.calibration, self.model)
-            self.preview.show_frame(self.calibration.rectify(frame))
+            self.observed = self.annotate(frame)
             self.status.setText(f"Foto analizzata. Pezzi osservati: {len(self.observed)}. Puoi confermare la lettura.")
 
     def play(self):
@@ -382,18 +426,13 @@ class VisionPanel(QWidget):
             self.status.setText("Anteprima webcam. Carica un profilo ottico per riconoscere la posizione.")
             return
         try:
-            self.preview.show_frame(self.calibration.rectify(frame))
-        except (ValueError, cv2.error) as exc:
-            self.halt_capture(str(exc))
-            return
-        if self.auto_capture.isChecked() and board is None:
-            self.status.setText("In attesa del prossimo turno del Bianco.")
-            return
-        try:
-            sample = observe(frame, self.calibration, self.model)
+            sample = self.annotate(frame)
         except (ValueError, cv2.error) as exc:
             self.reset_reading()
             self.status.setText(str(exc))
+            return
+        if self.auto_capture.isChecked() and board is None:
+            self.status.setText("In attesa del prossimo turno del giocatore.")
             return
         now = monotonic()
         if self.last_read_time is not None and now - self.last_read_time > 0.5:
@@ -414,10 +453,10 @@ class VisionPanel(QWidget):
             self.baseline_seen = True
             self.changed_since = None
             self.observed = None
-            self.status.setText("Posizione di partenza verificata. Muovi il Bianco.")
+            self.status.setText("Posizione di partenza verificata. Esegui la tua mossa.")
             return
         if not self.baseline_seen:
-            self.status.setText("Mostra la posizione corrente prima di muovere il Bianco.")
+            self.status.setText("Mostra la posizione corrente prima di eseguire la mossa.")
             return
         if self.changed_since is None:
             self.changed_since = monotonic()
@@ -436,6 +475,8 @@ class VisionPanel(QWidget):
             self.status.setText(str(exc))
         else:
             self.status.setText(f"Mossa riconosciuta: {move.uci()}.")
+            self.preview.last_move = move
+            self.preview.redraw()
             self.reset_turn_capture()
             self.submit_stream_sample(sample)
 

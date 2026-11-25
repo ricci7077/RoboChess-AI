@@ -1,0 +1,150 @@
+import os
+from time import monotonic, sleep
+from math import radians
+
+import chess
+import chess.pgn
+import numpy as np
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+from PySide6.QtWidgets import QApplication, QFileDialog
+
+from robochess.desktop_state import ChessClock
+from robochess.engine import EngineError, SearchCancellation, best_move, locate_engine
+from robochess.game import Game
+from robochess.gui import MainWindow
+from robochess.session import Session
+from robochess.vision import assess, colors, render_scene
+
+
+@pytest.fixture
+def window(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    win = MainWindow(preferences=tmp_path/"preferences.json")
+    app.processEvents()
+    yield win
+    win.close()
+
+
+def test_settings_restore_and_all_tabs(window):
+    window.skill.setValue(7)
+    window.speed.setCurrentIndex(1)
+    window.launch_page.setCurrentIndex(2)
+    window.save_preferences()
+    for index in range(window.tabs.count()):
+        window.tabs.setCurrentIndex(index)
+        window.refresh()
+    assert window.tabs.count() == 8
+    assert window.calibration_table.item(63,0).text() == "h8"
+    loaded = MainWindow(preferences=window.preferences)
+    try:
+        assert loaded.skill.value() == 7 and loaded.speed.currentIndex() == 1
+        assert loaded.tabs.currentWidget() is loaded.robot_page
+    finally:
+        loaded.close()
+
+
+def test_manual_joints_pause_step_and_home(window):
+    initial = window.session.arm_pose
+    window.move_gripper(True)
+    window.toggle_pause()
+    window.on_tick()
+    assert window.session.arm_pose == initial
+    window.step_motion()
+    assert window.session.arm_pose.joints[5] == window.session.sim.profile.arm.limits[5][1]
+    assert window.session.sim.scene == chess.Board().piece_map()
+    window.home()
+    assert window.session.active
+    window.step_motion()
+    while window.session.active:
+        window.step_motion()
+    assert window.session.arm_pose.joints[5] == 0.
+    assert window.session.arm_pose.tcp == pytest.approx(initial.tcp)
+
+
+def test_manual_base_axis_moves_actual_tcp(window):
+    session = window.session
+    before = session.arm_pose
+    endpoint = (before.joints[0]+radians(3),*before.joints[1:])
+    session.manual_joints(endpoint)
+    session.tick(.08)
+    assert before.joints[0] < session.arm_pose.joints[0] < endpoint[0]
+    assert session.arm_pose.tcp != before.tcp
+    session.step()
+    assert session.arm_pose.joints == pytest.approx(endpoint)
+    assert session.sim.position == pytest.approx(session.arm_model.forward(endpoint).tcp)
+
+
+def test_computer_vs_computer_mate_actual_engine(window):
+    if not locate_engine():
+        pytest.skip("Stockfish non installato")
+    game = Game()
+    for uci in ("f2f3","e7e5","g2g4"):
+        game.commit(chess.Move.from_uci(uci))
+    window.replace(Session(game,human_color=None))
+    window.search_time.setValue(.1)
+    window.request_reply()
+    deadline = monotonic()+12.
+    while not game.finished and monotonic() < deadline:
+        window.on_tick()
+        sleep(.005)
+    assert game.result == "0-1"
+    assert game.board.peek().uci() == "d8h4"
+
+
+def test_black_and_pgn_export(window,tmp_path,monkeypatch):
+    profile = window.session.sim.profile
+    game = Game()
+    game.commit(chess.Move.from_uci("e2e4"))
+    window.replace(Session(game,profile,chess.BLACK))
+    window.automatic.setChecked(False)
+    window.uci.setText("e5")
+    window.submit_text()
+    assert window.session.game.board.peek().uci() == "e7e5"
+    path = tmp_path/"game.pgn"
+    monkeypatch.setattr(QFileDialog,"getSaveFileName",lambda *args:(str(path),""))
+    window.export_pgn()
+    with path.open(encoding="utf8") as stream:
+        exported = chess.pgn.read_game(stream)
+    assert exported.headers["Black"] == "Giocatore"
+    assert [move.uci() for move in exported.mainline_moves()] == ["e2e4","e7e5"]
+
+
+def test_clock_flags_and_roundtrips(tmp_path):
+    clock = ChessClock.from_settings({"clock":60})
+    assert not clock.update(chess.WHITE,True,100)
+    assert not clock.update(chess.WHITE,True,130)
+    assert clock.remaining[chess.WHITE] == 30
+    clock.update(chess.WHITE,False,135)
+    assert not clock.update(chess.WHITE,True,150)
+    assert clock.update(chess.WHITE,True,181)
+    game = Game(timeout_color=chess.WHITE,settings={"clock":60,"remaining":clock.remaining})
+    path = tmp_path/"game.json"
+    game.save(path)
+    loaded = Game.load(path)
+    assert loaded.result == "0-1" and loaded.finished
+    assert ChessClock.from_settings(loaded.settings).remaining == [60,0]
+
+
+def test_exposure_and_occlusion_assessment():
+    board = chess.Board()
+    frame = render_scene(board.piece_map())
+    brighter = np.clip(frame.astype(np.int16)+13,0,255).astype(np.uint8)
+    measured = assess(brighter)
+    assert measured.confidence == 1. and measured.pieces == colors(board.piece_map())
+    assert 5 < measured.luminance_offset < 18
+    brighter[150:340,100:280] = (0,0,255)
+    occluded = assess(brighter)
+    assert len(occluded.uncertain) > 1
+    assert occluded.confidence < 1.
+
+
+def test_cancelled_engine_refuses_to_start():
+    engine = locate_engine()
+    if not engine:
+        pytest.skip("Stockfish non installato")
+    token = SearchCancellation()
+    token.cancel()
+    with pytest.raises(EngineError,match="annullato"):
+        best_move(chess.Board(),engine,seconds=20.,cancellation=token)
