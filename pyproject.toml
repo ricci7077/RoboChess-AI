@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robochess-ai"
+version = "0.1.0"
+description = "Postazione desktop per gli scacchi robotizzati"
+requires-python = ">=3.12"
+dependencies = [
+  "python-chess>=1.999,<2",
+  "numpy>=1.26,<3",
+  "opencv-python-headless>=4.10,<6",
+  "PySide6-Essentials>=6.7,<7",
+  "pyserial>=3.5,<4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "build>=1.2"]
+
+[project.gui-scripts]
+robochess = "robochess.gui:main"
+
+[tool.setuptools.packages.find]
+include = ["robochess*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
