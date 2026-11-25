@@ -43,3 +43,17 @@ Un arresto software inibisce il passo successivo e interrompe l'attesa di posizi
 Dopo verifica dell'operatore, `recover(scene_verified=True)` legge di nuovo lo stato e riarma soltanto con telemetria valida. Per un cavo scollegato, chiudere il trasporto e autorizzare una nuova sessione. I comandi di posa non sono riprodotti. Su USB l'eventuale telemetria spontanea non contiene un identificativo transazionale. L'arrivo di una risposta valida e l'accordo fotografico con la scena vanno verificati al banco. Il feedback articolare conferma una posa entro la tolleranza. Verificare separatamente presa e deposizione con la webcam.
 
 Per M11–M12 rilevare con supervisione il rapporto tra i riferimenti della tavola e i giunti, il volume occupato da braccio e pinza durante il percorso, la risposta allo stop, la ripetibilità delle pose e il carico di ciascun pezzo. Registrare le soglie di `JointLimits` misurate, il firmware e i risultati di ogni prova. Un target articolare valido può portare il braccio a urtare tavola o ostacoli. Il trasporto da solo non costruisce né valida una traiettoria fisica. La mossa automatica sul banco dipende dal collaudo del modello e dallo stato autorizzato della postazione.
+
+## Riprodurre una sequenza insegnata
+
+Il banco offline `robochess.bench` abbina a ciascuna fase del piano cartesiano il punto XYZ previsto e una sequenza ordinata di campioni a sei giunti. Ogni campione passa per il controller articolare e il suo feedback. Il banco geometrico verifica il punto cartesiano al termine della fase. Il confronto con l'inventario atteso comprende scacchiera, depositi, riserva e pezzo in pinza. Un arresto intermedio conserva la scena parziale per l'ispezione.
+
+```powershell
+python -m robochess.bench e2e4 --demo
+python -m robochess.bench e2e4 --template insegnamento-e2e4.json
+python -m robochess.bench e2e4 --table insegnamento-e2e4.json
+```
+
+Il primo comando genera e accetta una tabella esclusivamente per l'esempio sintetico. Il secondo crea un file nuovo con `accepted` falso per ogni segmento. Per provare il terzo comando esaminare la tabella, sostituire o verificare tutti i campioni di ogni segmento, quindi impostare a `true` la sua accettazione. La console richiede `s` prima di ciascun campione. Le opzioni `--fen` e `--profile` selezionano posizione e geometria. L'impronta della tabella lega i segmenti alla scena iniziale e finale, alle coordinate e al profilo completo.
+
+Le pose della bozza rappresentano una corrispondenza sintetica generata per esercitare il protocollo. Al banco occorrerà rilevare pose e campioni con riferimenti e attrezzo reali, qualificare ciascuna tratta con il suo carico, misurare la posa iniziale e confrontare l'effettore con un riferimento esterno a ogni arrivo. In particolare verificare campo visivo su vassoi e caselle e rilevamento indipendente della presa. La prova automatica qui usa soltanto un trasporto in memoria. Accettare una tabella nell'esempio abilita la riproduzione offline di quella specifica sequenza.
