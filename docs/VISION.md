@@ -20,6 +20,10 @@ Il simulatore genera immagini BGR di 512 × 512 pixel. L'osservatore classifica 
 
 Le prove automatiche usano tavole sintetiche, rumore deterministico, proiezioni prospettiche e video MJPEG. La precisione sulla scacchiera Dal Negro, con la webcam e l'illuminazione definitive, richiede campioni e collaudi sul banco.
 
+La 0.2.0 mostra griglia rettificata, caselle colorate per occupazione e zone incerte, ultima mossa acquisita e quota delle caselle riconosciute. La luminanza è compensata fino a un offset Lab di 18 se almeno 48 caselle presentano evidenza di fondo coerente. La soglia di stabilità e il controllo delle mosse legali restano attivi.
+
+Per il gioco con posizione iniziale nota, colore e occupazione bastano per ricostruire le mosse univoche. Una promozione richiede conferma. Il riconoscimento del tipo avrebbe valore nel recupero da una posizione sconosciuta o per rilevare uno scambio fra pezzi dello stesso colore. La valutazione fisica di quel caso richiede dati etichettati della tavola e delle condizioni reali.
+
 ## Riconoscere automaticamente più turni
 
 Nella scheda Visione caricare il profilo e selezionare **Acquisisci automaticamente le mosse del Bianco**. Aprire un video locale oppure premere **Apri webcam…** e confermare indice e autorizzazione. La casella è disattivata all'avvio. Per avviare anche Stockfish dopo ogni mossa usare il controllo di risposta automatica nella scheda Partita.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robochess-ai"
-version = "0.1.0"
+version = "0.2.0"
 description = "Postazione desktop per gli scacchi robotizzati"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -24,6 +24,9 @@ robochess = "robochess.gui:main"
 
 [tool.setuptools.packages.find]
 include = ["robochess*"]
+
+[tool.setuptools.data-files]
+"share/robochess-ai" = ["HARDWARE_COMPATIBILITY.md", "TEST_REPORT.md", "USER_GUIDE.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

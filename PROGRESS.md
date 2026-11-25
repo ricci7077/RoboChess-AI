@@ -1,8 +1,12 @@
 # Stato del progetto
 
-## 0.2.0 in sviluppo
+## 0.2.0
 
-Baseline `v0.1.0` conservata e 130 test superati su Windows. Audit in AUDIT.md. Lavori aperti in TASKS.md da V2-02. Procedere con profilo robotico, verifica della presa e studio di compatibilità prima del rilascio.
+Software verificato in simulazione: viewport interattivo, controlli, progetto hardware, campagna sulle misure richieste, GUI in otto sezioni, Stockfish, gioco completo, OpenCV e rapporti. Baseline `v0.1.0` conservata, 156 test superati per Python 3.12 e 3.13. Nessuna attività software 0.2.0 aperta. Vedere TEST_REPORT.md per i riscontri e HARDWARE_COMPATIBILITY.md per l'acquisto.
+
+M11–M13 bloccate finché il braccio e il banco autorizzato non sono disponibili. La proposta software per 0.3.0 dà priorità alla ripianificazione su più rami e ai vassoi. Conservare simulazione predefinita e collaudo separato. [Procedura](HARDWARE_SETUP.md)
+
+## 0.1.0
 
 25 novembre 2026. M0–M10 e M14 completate e verificate in simulazione. RoboChess AI 0.1.0 si avvia con Python 3.12 o 3.13 e Stockfish 19 locale.
 

@@ -6,4 +6,6 @@ Dati di progetto forniti: tavola nominale 310 × 310 mm, otto caselle da 36 mm p
 
 M11–M13 sono bloccate perché il RoArm-M3-S deve essere acquistato. Il riferimento ROS del simulatore e le coordinate dei comandi firmware richiedono la verifica della corrispondenza prima di comandare una posa. [Modello virtuale](docs/SIMULAZIONE.md) · [Protocollo](docs/PROTOCOLLO.md)
 
+La campagna 0.2.0 include dieci passi di casella, Dal Negro A e Dal Negro B, e confronta montaggi in altezza e posizione. [Rapporto d’acquisto](HARDWARE_COMPATIBILITY.md) · [Guida al banco supervisionato](HARDWARE_SETUP.md)
+
 Collaudo supervisionato: fissare braccio e piano, liberare e delimitare l'area; rendere accessibile l'interruzione fisica di alimentazione e sostenere il braccio contro la caduta. Con autorizzazione, verificare firmware e sola telemetria. Misurare limiti, offset e ripetibilità. Provare arresto e recupero a velocità ridotta con spazio libero. Provare singoli avvicinamenti senza pezzi, con pezzo leggero e poi con pezzi adiacenti e depositi. Registrare errori, margini e configurazione. Autorizzare separatamente la partita reale dopo accettazione. In caso di guasto interrompere il ciclo, accertare fisicamente la scena, ripristinare posizione e calibrazione prima di ogni nuova abilitazione.
