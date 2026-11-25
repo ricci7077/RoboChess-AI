@@ -4,4 +4,6 @@ RoArm-M3-S, ESP32, cinque assi e pinza, seriale USB e rete Wi-Fi. La documentazi
 
 Dati di progetto forniti: tavola nominale 310 × 310 mm, otto caselle da 36 mm per lato (area di gioco 288 mm), pezzi Staunton. Misurare margine, altezza, diametro e quota di presa di ciascun tipo, posa e inclinazione del piano, depositi e riserva. Installare la webcam in alto e calibrare sull'area di gioco.
 
+M11–M13 sono bloccate perché il RoArm-M3-S deve essere acquistato. Il riferimento ROS del simulatore e le coordinate dei comandi firmware richiedono la verifica della corrispondenza prima di comandare una posa. [Modello virtuale](docs/SIMULAZIONE.md) · [Protocollo](docs/PROTOCOLLO.md)
+
 Collaudo supervisionato: fissare braccio e piano, liberare e delimitare l'area; rendere accessibile l'interruzione fisica di alimentazione e sostenere il braccio contro la caduta. Con autorizzazione, verificare firmware e sola telemetria. Misurare limiti, offset e ripetibilità. Provare arresto e recupero a velocità ridotta con spazio libero. Provare singoli avvicinamenti senza pezzi, con pezzo leggero e poi con pezzi adiacenti e depositi. Registrare errori, margini e configurazione. Autorizzare separatamente la partita reale dopo accettazione. In caso di guasto interrompere il ciclo, accertare fisicamente la scena, ripristinare posizione e calibrazione prima di ogni nuova abilitazione.
