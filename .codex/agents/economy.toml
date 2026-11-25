@@ -1,0 +1,5 @@
+name = "economy"
+description = "Documentazione, ricerca mirata e lettura dei log."
+model = "gpt-6-luna"
+model_reasoning_effort = "low"
+developer_instructions = "Restituisci riscontri sintetici, con riferimenti precisi. Rispetta AGENTS.md e MODEL_POLICY.md."
