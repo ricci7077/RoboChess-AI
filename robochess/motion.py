@@ -52,7 +52,7 @@ def _initial(board: chess.Board, profile: MotionProfile) -> Inventory:
     types = (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT)
     for group, (color, kind) in enumerate((color, kind) for color in chess.COLORS for kind in types):
         for i in range(profile.reserve_per_type):
-            inventory[f"R{group * profile.reserve_per_type + i}"] = chess.Piece(kind, color)
+            inventory[f"R{i * 8 + group}"] = chess.Piece(kind, color)
     return inventory
 
 
@@ -288,7 +288,7 @@ class Simulator:
         self._trail.clear()
         self._trail.append(self.position)
 
-    def manual_to(self, x: float, y: float, z: float) -> None:
+    def plan_manual(self, x: float, y: float, z: float) -> MotionPlan:
         self._ready()
         goal = point((x, y, z))
         steps: list[Step] = []
@@ -296,7 +296,10 @@ class Simulator:
             steps.append(Step("move", (*self.position[:2], self.profile.safe_z), "Salita manuale"))
             steps.append(Step("move", (*goal[:2], self.profile.safe_z), "Trasferimento manuale"))
         steps.append(Step("move", goal, "Posizionamento manuale"))
-        self.start(self._preflight(steps, self._inventory))
+        return self._preflight(steps, self._inventory)
+
+    def manual_to(self, x: float, y: float, z: float) -> None:
+        self.start(self.plan_manual(x, y, z))
 
     def tick(self, dt_seconds: float) -> bool:
         """Avanza al massimo di una fase. Restituisce True dopo l'ultima fase."""

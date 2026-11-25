@@ -42,7 +42,7 @@ class MotionProfile:
     file_rise_mm: float = 0.0
     rank_rise_mm: float = 0.0
     low: Point = (-80.0, -450.0, -10.0)
-    high: Point = (650.0, 400.0, 230.0)
+    high: Point = (650.0, 540.0, 230.0)
     safe_z: float = 155.0
     speed_mm_s: float = 220.0
     acceleration_mm_s2: float = 750.0
@@ -52,13 +52,14 @@ class MotionProfile:
     heights: tuple[float, ...] = (40.0, 49.0, 55.0, 46.0, 64.0, 70.0)
     radii: tuple[float, ...] = (11.0, 13.0, 13.0, 13.0, 14.0, 15.0)
     grip_heights: tuple[float, ...] = (19.0, 26.0, 27.0, 22.0, 32.0, 35.0)
-    capture_origin: Point = (345.0, 18.0, 0.0)
+    capture_origin: Point = (18.0, 325.0, 0.0)
     reserve_origin: Point = (18.0, -60.0, 0.0)
     tray_pitch_mm: float = 36.0
     reserve_per_type: int = 8
+    arm_origin: Point = (-29., 145., -55.)
 
     def __post_init__(self) -> None:
-        for name in ("a1", "low", "high", "capture_origin", "reserve_origin"):
+        for name in ("a1", "low", "high", "capture_origin", "reserve_origin", "arm_origin"):
             object.__setattr__(self, name, point(getattr(self, name)))
         for name in ("heights", "radii", "grip_heights"):
             values = getattr(self, name)
@@ -158,27 +159,31 @@ class MotionProfile:
         if index >= (self.reserve_per_type * 8 if is_reserve else 48):
             raise MotionError("Postazione fuori deposito.")
         origin = self.reserve_origin if is_reserve else self.capture_origin
-        cols = 8 if is_reserve else 6
+        cols = 8
         direction = -1 if is_reserve else 1
         return (origin[0] + index % cols * self.tray_pitch_mm,
                 origin[1] + direction * (index // cols) * self.tray_pitch_mm, origin[2])
 
     def surface_z(self, xyz: Point) -> float:
         """Altezza locale del supporto, inclusi i vassoi anche quando sono vuoti."""
+        return max(self.supports(xyz), default=min(self.a1[2], self.reserve_origin[2], self.capture_origin[2]))
+
+    def supports(self, xyz: Point, margin_mm: float = 0.) -> list[float]:
         angle = radians(self.yaw_deg)
         dx, dy = xyz[0] - self.a1[0], xyz[1] - self.a1[1]
         col = (dx * cos(angle) + dy * sin(angle)) / self.square_mm
         row = (-dx * sin(angle) + dy * cos(angle)) / self.square_mm
-        margin = (self.board_mm / self.square_mm - 7) / 2
+        margin = ((self.board_mm + 2 * margin_mm) / self.square_mm - 7) / 2
         surfaces = []
         if -margin <= col <= 7 + margin and -margin <= row <= 7 + margin:
             surfaces.append(self.a1[2] + col * self.file_rise_mm + row * self.rank_rise_mm)
         pitch = self.tray_pitch_mm
         for origin, columns, rows, direction in (
-            (self.capture_origin, 6, 8, 1), (self.reserve_origin, 8, self.reserve_per_type, -1),
+            (self.capture_origin, 8, 6, 1), (self.reserve_origin, 8, self.reserve_per_type, -1),
         ):
             col = (xyz[0] - origin[0]) / pitch
             row = direction * (xyz[1] - origin[1]) / pitch
-            if rows and -.5 <= col <= columns - .5 and -.5 <= row <= rows - .5:
+            pad = .5 + margin_mm / pitch
+            if rows and -pad <= col <= columns - 1 + pad and -pad <= row <= rows - 1 + pad:
                 surfaces.append(origin[2])
-        return max(surfaces, default=min(self.a1[2], self.reserve_origin[2], self.capture_origin[2]))
+        return surfaces

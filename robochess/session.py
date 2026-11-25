@@ -7,8 +7,10 @@ from pathlib import Path
 import chess
 import numpy as np
 
+from .articulated import ArticulatedRun, obstacle_check
 from .game import Game, GameError
-from .motion import MotionProfile, Simulator
+from .kinematics import ArmModel
+from .motion import MotionPlan, MotionProfile, Simulator
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
 
@@ -20,6 +22,10 @@ class Session:
     def __init__(self, game: Game | None = None, profile: MotionProfile | None = None):
         self.game = game or Game()
         self.sim = Simulator(self.game.board, profile or MotionProfile())
+        self.arm_model = ArmModel(self.sim.profile.arm_origin)
+        self.arm_pose = self.arm_model.inverse(self.sim.position,
+                                               is_clear=obstacle_check(self.sim.profile, self.sim.inventory))
+        self.articulated: ArticulatedRun | None = None
         self.camera = SyntheticCamera(lambda: self.sim.scene)
         self.read_frame: Callable[[], np.ndarray] = self.camera.read
         self.pending: chess.Move | None = None
@@ -75,11 +81,16 @@ class Session:
             raise SessionError("Risposta del robot incompatibile con la partita.")
         try:
             self.verify(board.piece_map())
-            self.sim.start(self.sim.plan(board, move))
+            self._start(self.sim.plan(board, move))
             self.pending = move
         except Exception as exc:
             self.stop(str(exc))
             raise
+
+    def _start(self, plan: MotionPlan) -> None:
+        articulated = ArticulatedRun(self.sim.profile, plan, self.arm_pose)
+        self.sim.start(plan)
+        self.articulated = articulated
 
     def tick(self, seconds: float) -> None:
         if self.fault or not self.sim.active:
@@ -100,6 +111,10 @@ class Session:
                             raise SessionError("L'area di deposito è occupata.")
                         expected_scene[square] = step.piece
             self.sim.tick(seconds)
+            if self.articulated is not None and step is not None:
+                self.arm_pose = self.articulated.at(step, self.sim.position)
+            if not self.sim.active:
+                self.articulated = None
             if verify_grip:
                 self.verify(expected_scene)
             if not self.sim.active and self.pending is not None:
@@ -123,15 +138,25 @@ class Session:
         except Exception as exc:
             self.stop(str(exc))
             raise
-        self.sim.manual_to(x, y, z)
+        self._start(self.sim.plan_manual(x, y, z))
 
     def stop(self, reason: str = "Arresto richiesto dall’operatore.") -> None:
         self.sim.stop()
+        self.articulated = None
         self.fault = reason
 
     def recover(self) -> None:
-        self.sim.recover(self.game.board)
-        self.verify(self.game.board.piece_map())
+        recovered = Simulator(self.game.board, self.sim.profile)
+        pose = self.arm_model.inverse(recovered.position,
+                                     is_clear=obstacle_check(recovered.profile, recovered.inventory))
+        previous = self.sim
+        self.sim = recovered
+        try:
+            self.verify(self.game.board.piece_map())
+        except Exception:
+            self.sim = previous
+            raise
+        self.arm_pose = pose
         self.pending = None
         self.fault = ""
 

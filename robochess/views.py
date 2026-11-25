@@ -90,7 +90,8 @@ class BenchView(QWidget):
             a, b, c = xyz
             return (a - .66 * b, .34 * a + .34 * b - .94 * c)
 
-        projection = [iso(pt) for pt in [*corners, sim.position, *sim.trajectory]]
+        arm = self.session.arm_pose
+        projection = [iso(pt) for pt in [*corners, *arm.origins, *sim.trajectory]]
         left, top = map(min, zip(*projection))
         right, bottom = map(max, zip(*projection))
         scale = min((self.width()-40)/max(right-left, 70), (self.height()-38)/max(bottom-top, 70))
@@ -136,11 +137,21 @@ class BenchView(QWidget):
         p.setPen(QPen(QColor("#e4b571"), 1.8))
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawPath(path)
-        pos = point(sim.position)
-        p.setPen(QPen(QColor("#ebc687"), 2))
-        p.drawLine(pos+QPointF(-5,0),pos+QPointF(5,0))
-        for offset in (-5, 5):
-            p.drawLine(pos+QPointF(offset,0), pos+QPointF(offset,6))
+        for idx, (start, end) in enumerate(zip(arm.origins, arm.origins[1:])):
+            width = max(3., min(11., (29.-idx*3.)*scale))
+            p.setPen(QPen(QColor("#263a34"), width+3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            p.drawLine(point(start), point(end))
+            p.setPen(QPen(QColor("#b2c8be" if idx % 2 else "#719387"), width,
+                          Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            p.drawLine(point(start), point(end))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#d8e6dd"))
+        for origin in arm.origins[1:-1]:
+            p.drawEllipse(point(origin), 3, 3)
+        p.setPen(QPen(QColor("#ebc687"), 2.4))
+        for start, end in arm.jaws:
+            p.drawLine(point(start), point(end))
+        pos = point(arm.tcp)
         if sim.held:
             p.setBrush(QColor("#f2ddbb" if sim.held.color else "#718e78"))
             p.drawEllipse(pos+QPointF(0,6), 3.5, 5)
