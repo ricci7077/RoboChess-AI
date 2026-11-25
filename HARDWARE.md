@@ -1,0 +1,7 @@
+# Banco di lavoro
+
+RoArm-M3-S, ESP32, cinque assi e pinza, seriale USB e rete Wi-Fi. La documentazione descrive il controllo JSON e la seriale a 115200 baud. La scheda commerciale indica una ripetibilità unidirezionale di circa ±5 mm a parità di carico. Questo dato richiede prove di centraggio sulla singola casella. [Wiki](https://www.waveshare.com/wiki/RoArm-M3) · [Prodotto](https://www.waveshare.com/roarm-m3.htm) · [Comandi M3-S](https://www.waveshare.com/wiki/RoArm-M3-S_Robotic_Arm_Control)
+
+Dati di progetto forniti: tavola nominale 310 × 310 mm, otto caselle da 36 mm per lato (area di gioco 288 mm), pezzi Staunton. Misurare margine, altezza, diametro e quota di presa di ciascun tipo, posa e inclinazione del piano, depositi e riserva. Installare la webcam in alto e calibrare sull'area di gioco.
+
+Collaudo supervisionato: fissare braccio e piano, liberare e delimitare l'area; rendere accessibile l'interruzione fisica di alimentazione e sostenere il braccio contro la caduta. Con autorizzazione, verificare firmware e sola telemetria. Misurare limiti, offset e ripetibilità. Provare arresto e recupero a velocità ridotta con spazio libero. Provare singoli avvicinamenti senza pezzi, con pezzo leggero e poi con pezzi adiacenti e depositi. Registrare errori, margini e configurazione. Autorizzare separatamente la partita reale dopo accettazione. In caso di guasto interrompere il ciclo, accertare fisicamente la scena, ripristinare posizione e calibrazione prima di ogni nuova abilitazione.

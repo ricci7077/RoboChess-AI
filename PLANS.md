@@ -1,0 +1,9 @@
+# Piano di implementazione
+
+1. Inventariare ambiente, verificare fonti primarie, definire responsabilità e criteri (M0).
+2. Realizzare modello legale, archivio riproducibile e adattatore UCI, verificare casi limite e motore effettivo (M1–M2).
+3. Sviluppare i sottosistemi isolabili con contratti espliciti: scena e movimento (M4–M6), trasporto senza dispositivo (M7), visione e deduzione legale (M8–M9).
+4. Collegare i sottosistemi prima di completare le azioni desktop (M3, M10). Riprodurre una partita, interrompere anche tra presa e deposito, ricaricare una partita, ispezionare la finestra e verificare errori.
+5. Eseguire regressione e installazione del pacchetto (M14). Registrare separatamente le prove al banco (M11–M13).
+
+Le dipendenze e le condizioni di chiusura sono in TASKS.md. Ordine di integrazione scelto per testare la GUI su uno stato effettivo.
