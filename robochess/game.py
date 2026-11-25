@@ -48,6 +48,7 @@ def write_json(path: Path, value: object) -> None:
 class Game:
     board: chess.Board = field(default_factory=chess.Board)
     draw_claimed: bool = False
+    intended_draw_move: chess.Move | None = None
 
     def __post_init__(self) -> None:
         if not self.board.is_valid() or self.board.chess960:
@@ -72,9 +73,15 @@ class Game:
             raise GameError("Mossa illegale o partita terminata.")
         self.board.push(move)
 
-    def claim_draw(self) -> None:
-        if self.finished or not self.board.can_claim_draw():
+    def claim_draw(self, intended: chess.Move | None = None) -> None:
+        trial = self.board.copy()
+        if intended is not None:
+            if intended not in trial.legal_moves:
+                raise GameError("La mossa dichiarata per la patta deve essere legale.")
+            trial.push(intended)
+        if self.finished or not (trial.is_repetition(3) or trial.is_fifty_moves()):
             raise GameError("La posizione non permette di reclamare la patta.")
+        self.intended_draw_move = intended
         self.draw_claimed = True
 
     def save(self, path: Path) -> None:
@@ -83,6 +90,7 @@ class Game:
             "initial_fen": self.board.root().fen(),
             "moves": [m.uci() for m in self.board.move_stack],
             "draw_claimed": self.draw_claimed,
+            "intended_draw_move": self.intended_draw_move.uci() if self.intended_draw_move else None,
         })
 
     @classmethod
@@ -100,7 +108,12 @@ class Game:
                     raise GameError("Mossa registrata non valida.")
                 game.commit(chess.Move.from_uci(uci))
             if data["draw_claimed"]:
-                game.claim_draw()
+                intended = data.get("intended_draw_move")
+                if intended is not None and not isinstance(intended, str):
+                    raise GameError("Mossa dichiarata per la patta non valida.")
+                game.claim_draw(chess.Move.from_uci(intended) if intended is not None else None)
+            elif data.get("intended_draw_move") is not None:
+                raise GameError("Archivio con dichiarazione di patta incoerente.")
             return game
         except (KeyError, ValueError, TypeError) as exc:
             raise GameError(f"Impossibile ripristinare la partita: {exc}") from exc

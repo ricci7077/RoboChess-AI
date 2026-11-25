@@ -51,3 +51,28 @@ def test_invalid_archive(tmp_path, update):
     path.write_text(json.dumps(value | update))
     with pytest.raises(GameError):
         Game.load(path)
+
+
+def test_prospective_repetition_requires_the_declared_move(tmp_path):
+    game = Game()
+    for uci in "g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1".split():
+        game.commit(chess.Move.from_uci(uci))
+    assert game.board.can_claim_draw() and not game.board.is_repetition(3)
+    with pytest.raises(GameError):
+        game.claim_draw(chess.Move.from_uci("a7a6"))
+    declared = chess.Move.from_uci("f6g8")
+    game.claim_draw(declared)
+    path = tmp_path / "reclamo.json"
+    game.save(path)
+    assert Game.load(path).intended_draw_move == declared
+    assert len(game.board.move_stack) == 7
+
+
+@pytest.mark.parametrize(("fen", "label"), [
+    ("7k/5K2/6Q1/8/8/8/8/8 b - - 0 1", "Stallo"),
+    ("7k/8/8/8/8/8/8/K7 w - - 0 1", "insufficiente"),
+    ("7k/8/8/8/8/8/8/KR6 w - - 150 80", "75 mosse"),
+])
+def test_automatic_outcomes(fen, label):
+    game = Game(chess.Board(fen))
+    assert game.finished and label in game.status
