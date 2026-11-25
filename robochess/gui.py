@@ -508,6 +508,7 @@ class MainWindow(QMainWindow):
                 try:
                     plan = self.session.prepare_robot(move)
                 except ValueError as exc:
+                    self.session.collision_point = getattr(exc,"target",None)
                     self.session.stop(str(exc))
                     raise
                 cancelled = Event()

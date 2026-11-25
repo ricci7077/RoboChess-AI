@@ -19,8 +19,7 @@ MAX_INCREMENT = .55
 
 class TrajectoryError(MotionError):
     def __init__(self, cause: str, target: Point):
-        super().__init__(cause)
-        self.target = target
+        super().__init__(cause,target=target)
 
 
 def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece]) -> Callable[[ArmPose], bool]:

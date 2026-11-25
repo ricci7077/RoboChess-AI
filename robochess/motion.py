@@ -150,7 +150,8 @@ def _clear_segment(profile: MotionProfile, start: Point, step: Step, inventory: 
         t = min(t1, max(t0, nearest))
         if hypot(start[0] + t * dx - x, start[1] + t * dy - y) < (
                 radius + profile.radii[piece.piece_type - 1] + profile.clearance_mm):
-            raise MotionError(f"Collisione prevista con il pezzo in {site}.")
+            predicted = tuple(a+(b-a)*t for a,b in zip(start,target))
+            raise MotionError(f"Collisione prevista con il pezzo in {site}.",target=predicted)
 
 
 def _grip(inventory: Inventory, held: chess.Piece | None, step: Step) -> chess.Piece | None:
@@ -190,7 +191,8 @@ def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,
                 if abs(z-xyz[2]) < profile.heights[obstacle.piece_type-1] and (
                     dist((x,y),xyz[:2]) < required + profile.arm.jaw_thickness_mm - 1e-8
                 ):
-                    raise MotionError(f"Spazio per le dita insufficiente fra {site} e {other}.")
+                    raise MotionError(f"Spazio per le dita insufficiente fra {site} e {other}.",
+                                      target=(x,y,z+grip_z))
             safe = (x, y, profile.safe_z)
             grip = (x, y, z + grip_z)
             for step in (Step("move", safe, f"Trasferimento sopra {site}"),

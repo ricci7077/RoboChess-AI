@@ -15,6 +15,10 @@ Point = tuple[float, float, float]
 class MotionError(ValueError):
     """Errore recuperabile della postazione robotica."""
 
+    def __init__(self, message: str, *, target: Point | None = None):
+        super().__init__(message)
+        self.target = target
+
 
 def number(value: object) -> bool:
     if type(value) not in (int, float):

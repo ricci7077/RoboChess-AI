@@ -10,7 +10,7 @@ import numpy as np
 from .articulated import ArticulatedRun, JointRun, TrajectoryError, obstacle_check
 from .game import Game, GameError
 from .kinematics import ArmModel, JointPose
-from .geometry import Point, number
+from .geometry import MotionError, Point, number
 from .motion import MotionPlan, MotionProfile, Simulator
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
@@ -92,7 +92,7 @@ class Session:
             plan = self.prepare_robot(move)
             self.accept_robot(move, plan, ArticulatedRun(self.sim.profile, plan, self.arm_pose))
         except Exception as exc:
-            if isinstance(exc, TrajectoryError):
+            if isinstance(exc, MotionError):
                 self.collision_point = exc.target
             self.stop(str(exc))
             raise
@@ -124,6 +124,7 @@ class Session:
         articulated = ArticulatedRun(self.sim.profile, plan, self.arm_pose)
         self.sim.start(plan)
         self.planned = plan.waypoints
+        self.collision_point = None
         self.articulated = articulated
 
     def tick(self, seconds: float, *, force: bool = False) -> None:
@@ -187,7 +188,11 @@ class Session:
         except Exception as exc:
             self.stop(str(exc))
             raise
-        self._start(self.sim.plan_manual(x, y, z))
+        try:
+            self._start(self.sim.plan_manual(x, y, z))
+        except MotionError as exc:
+            self.collision_point = exc.target
+            raise
 
     def manual_joints(self, target: JointPose) -> None:
         self.idle()
