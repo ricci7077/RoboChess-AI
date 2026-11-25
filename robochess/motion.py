@@ -12,6 +12,7 @@ from .geometry import MotionError, MotionProfile, Point, number, point
 
 Inventory = dict[str, chess.Piece]
 Kind = Literal["move", "pick", "place"]
+GRIP_SECONDS = .24
 
 
 @dataclass(frozen=True)
@@ -163,6 +164,48 @@ def _grip(inventory: Inventory, held: chess.Piece | None, step: Step) -> chess.P
     return None
 
 
+def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,
+                  transfers: list[tuple[str, str]]) -> MotionPlan:
+    scene = inventory.copy()
+    steps: list[Step] = []
+    if start[2] != profile.safe_z:
+        steps.append(Step("move", (*start[:2], profile.safe_z), "Salita in sicurezza"))
+    held = None
+    current = start
+    for src, dst in transfers:
+        if src not in scene or dst in scene or src == dst:
+            raise MotionError("Origine o destinazione del trasferimento non valida.")
+        piece = scene[src]
+        grip_z = profile.grip_heights[piece.piece_type - 1]
+        radius = profile.radii[piece.piece_type - 1]
+        if not profile.arm.jaw_closed_mm <= 2*radius <= profile.arm.jaw_open_mm:
+            raise MotionError(f"Corsa della pinza insufficiente per il pezzo in {src}.")
+        for site, action in ((src, "pick"), (dst, "place")):
+            x, y, z = profile.site_xyz(site)
+            for other, obstacle in scene.items():
+                if other == site:
+                    continue
+                xyz = profile.site_xyz(other)
+                required = radius + profile.radii[obstacle.piece_type-1] + profile.clearance_mm
+                if abs(z-xyz[2]) < profile.heights[obstacle.piece_type-1] and (
+                    dist((x,y),xyz[:2]) < required + profile.arm.jaw_thickness_mm - 1e-8
+                ):
+                    raise MotionError(f"Spazio per le dita insufficiente fra {site} e {other}.")
+            safe = (x, y, profile.safe_z)
+            grip = (x, y, z + grip_z)
+            for step in (Step("move", safe, f"Trasferimento sopra {site}"),
+                         Step("move", grip, f"Discesa su {site}", site),
+                         Step(action, grip, f"{'Presa' if action == 'pick' else 'Deposito'} in {site}", site, piece),
+                         Step("move", safe, f"Risalita da {site}", site)):
+                if step.kind == "move":
+                    _clear_segment(profile, current, step, scene, held)
+                else:
+                    held = _grip(scene, held, step)
+                steps.append(step)
+                current = step.target
+    return MotionPlan(tuple(steps), start, _snapshot(inventory), _snapshot(scene))
+
+
 class Simulator:
     """Scena indipendente, con una fase osservabile per ogni chiamata a tick."""
 
@@ -196,6 +239,16 @@ class Simulator:
     def next_step(self) -> Step | None:
         """Fase che il prossimo tick eseguirà o continuerà."""
         return self._plan.steps[self._index] if self._plan is not None else None
+
+    @property
+    def grip_progress(self) -> float:
+        return min(1., self._elapsed / GRIP_SECONDS)
+
+    def record_manual_pose(self, position: Point) -> None:
+        self._ready()
+        self.position = position
+        self._trail.append(position)
+        self._issued = None
 
     def _ready(self) -> None:
         if self.stopped or self.active or self.held:
@@ -235,26 +288,8 @@ class Simulator:
     def plan(self, board: chess.Board, move: chess.Move) -> MotionPlan:
         self._ready()
         transfers = _transfers(board, move, self._inventory)
-        scene = self._inventory.copy()
-        steps: list[Step] = []
-        if self.position[2] != self.profile.safe_z:
-            steps.append(Step("move", (*self.position[:2], self.profile.safe_z), "Salita in sicurezza"))
-        for src, dst in transfers:
-            piece = scene[src]
-            grip_z = self.profile.grip_heights[piece.piece_type - 1]
-            for site, action in ((src, "pick"), (dst, "place")):
-                x, y, z = self.profile.site_xyz(site)
-                safe = (x, y, self.profile.safe_z)
-                grip = (x, y, z + grip_z)
-                steps.append(Step("move", safe, f"Trasferimento sopra {site}"))
-                steps.append(Step("move", grip, f"Discesa su {site}", site))
-                if action == "pick":
-                    steps.append(Step("pick", grip, f"Presa in {site}", site, piece))
-                else:
-                    steps.append(Step("place", grip, f"Deposito in {site}", site, piece))
-                steps.append(Step("move", safe, f"Risalita da {site}", site))
-            scene[dst] = scene.pop(src)
-        return self._preflight(steps, scene)
+        self._issued = transfer_plan(self.profile, self.position, self._inventory, transfers)
+        return self._issued
 
     def _preflight(self, steps: list[Step], final: Inventory) -> MotionPlan:
         scene = self._inventory.copy()
@@ -331,6 +366,9 @@ class Simulator:
                 self.position = step.target
                 self._trail.append(self.position)
             else:
+                self._elapsed += dt_seconds
+                if self._elapsed < GRIP_SECONDS:
+                    return False
                 self.held = _grip(self._inventory, self.held, step)
             self._elapsed = 0.0
             self._segment_start = self.position

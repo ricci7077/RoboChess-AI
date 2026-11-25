@@ -72,14 +72,22 @@ def test_waypoint_fit_and_gripper_in_actual_session():
     session.start_robot(chess.Move.from_uci("d7d5"))
     assert isinstance(session.articulated, ArticulatedRun)
     gripped = False
+    animating = False
     while session.sim.active:
         session.tick(.15)
         joints = session.arm_pose.joints
         assert all(lo <= value <= hi for value, (lo, hi) in zip(joints, LIMITS))
         assert session.arm_pose.tcp == pytest.approx(session.sim.position, abs=2.)
-        assert bool(joints[-1]) == bool(session.sim.held)
-        gripped |= bool(joints[-1])
+        phase = session.sim.next_step
+        if phase and phase.kind in ("pick", "place") and session.sim.grip_progress:
+            assert 0 < joints[-1] < session.arm_model.grip_angle(2*session.sim.profile.radii[0])
+            assert bool(session.sim.held) == (phase.kind == "place")
+            animating = True
+        else:
+            assert bool(joints[-1]) == bool(session.sim.held)
+        gripped |= bool(session.sim.held)
     assert gripped
+    assert animating
     assert session.game.board.peek().uci() == "d7d5"
 
 
