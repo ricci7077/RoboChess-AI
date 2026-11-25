@@ -12,11 +12,11 @@ import cv2
 import numpy as np
 from PySide6.QtCore import QPointF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QMessageBox,
+from PySide6.QtWidgets import (QCheckBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
                                QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
-from .vision import (Calibration, ColorModel, StableObserver, VideoCamera,
-                     VisionError, load_profile, observe, save_profile)
+from .vision import (AmbiguousMove, Calibration, ColorModel, StableObserver, VideoCamera,
+                     VisionError, colors, infer_move, load_profile, observe, save_profile)
 
 
 class WebcamStream:
@@ -121,10 +121,14 @@ class Preview(QLabel):
 
 
 class VisionPanel(QWidget):
-    def __init__(self, accept: Callable[[dict[int, bool]], None], notify: Callable[[str], None]):
+    MOVE_SETTLE_SECONDS = 0.75
+
+    def __init__(self, accept: Callable[[dict[int, bool]], None], notify: Callable[[str], None],
+                 reference: Callable[[], chess.Board | None] | None = None):
         super().__init__()
         self.accept = accept
         self.notify = notify
+        self.reference = reference
         self.calibration = None
         self.model = None
         self.empty = None
@@ -133,6 +137,10 @@ class VisionPanel(QWidget):
         self.frame_number = 0
         self.observed = None
         self.stable = StableObserver(required=3)
+        self.reference_fen: str | None = None
+        self.baseline_seen = False
+        self.changed_since: float | None = None
+        self.last_read_time: float | None = None
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.next_frame)
         self.preview = Preview()
@@ -177,6 +185,10 @@ class VisionPanel(QWidget):
         self.stop_button.clicked.connect(self.close_source)
         self.stop_button.setEnabled(False)
         side.addWidget(self.stop_button)
+        self.auto_capture = QCheckBox("Acquisisci automaticamente le mosse del Bianco")
+        self.auto_capture.setEnabled(reference is not None)
+        self.auto_capture.toggled.connect(self.reset_turn_capture)
+        side.addWidget(self.auto_capture)
         side.addWidget(self.status)
         side.addStretch()
 
@@ -192,14 +204,43 @@ class VisionPanel(QWidget):
             self.video.close()
             self.video = None
         self.stop_button.setEnabled(False)
-        self.stable.reset()
-        self.observed = None
+        self.reset_turn_capture()
         self.live = False
         self.preview.select_corners(False)
 
     def close_source(self) -> None:
         self.stop()
         self.status.setText("Sorgente chiusa.")
+
+    def reset_turn_capture(self) -> None:
+        self.reference_fen = None
+        self.baseline_seen = False
+        self.reset_reading()
+
+    def reset_reading(self) -> None:
+        self.stable.reset()
+        self.changed_since = None
+        self.last_read_time = None
+        self.observed = None
+
+    def current_reference(self) -> chess.Board | None:
+        if not self.auto_capture.isChecked() or self.reference is None:
+            return None
+        board = self.reference()
+        if board is not None and board.is_game_over():
+            raise VisionError("Partita conclusa. Acquisizione terminata.")
+        if board is not None and board.turn != chess.WHITE:
+            board = None
+        fen = board.fen() if board is not None else None
+        if fen != self.reference_fen:
+            self.reset_turn_capture()
+            self.reference_fen = fen
+        return board
+
+    def halt_capture(self, reason: str) -> None:
+        self.stop()
+        self.status.setText(reason)
+        self.notify(reason)
 
     def image_file(self):
         path, _ = QFileDialog.getOpenFileName(self, "Apri immagine", "", "Immagini (*.png *.jpg *.jpeg *.bmp)")
@@ -314,6 +355,11 @@ class VisionPanel(QWidget):
         if self.video is None:
             return
         try:
+            board = self.current_reference()
+        except (ValueError, RuntimeError, OSError) as exc:
+            self.halt_capture(str(exc))
+            return
+        try:
             frame = self.video.read()
         except (ValueError, RuntimeError, EOFError, OSError, cv2.error) as exc:
             # In un file locale l'ultimo fotogramma decodificato resta selezionabile
@@ -323,29 +369,95 @@ class VisionPanel(QWidget):
             self.observed = last_file_sample
             detail = (f" Disponibile l'ultima lettura stabile del file (fotogramma {self.frame_number})."
                       if last_file_sample is not None else "")
-            self.status.setText(f"Lettura terminata. {exc}{detail}")
+            reason = f"Lettura terminata. {exc}{detail}"
+            self.status.setText(reason)
+            if self.auto_capture.isChecked():
+                self.notify(reason)
             return
         if frame is None:
             return
         self.frame_number += 1
+        if self.calibration is None or self.model is None:
+            self.preview.show_frame(frame)
+            self.status.setText("Anteprima webcam. Carica un profilo ottico per riconoscere la posizione.")
+            return
         try:
-            if self.calibration is None or self.model is None:
-                self.preview.show_frame(frame)
-                self.status.setText("Anteprima webcam. Carica un profilo ottico per riconoscere la posizione.")
-                return
             self.preview.show_frame(self.calibration.rectify(frame))
-            sample = observe(frame, self.calibration, self.model)
-            self.observed = dict(sample) if self.stable.update(sample) else None
-            self.status.setText("Posizione stabile. Puoi acquisire la mossa." if self.observed is not None
-                                else "In attesa di tre fotogrammi concordi.")
         except (ValueError, cv2.error) as exc:
-            self.observed = None
-            self.stable.reset()
+            self.halt_capture(str(exc))
+            return
+        if self.auto_capture.isChecked() and board is None:
+            self.status.setText("In attesa del prossimo turno del Bianco.")
+            return
+        try:
+            sample = observe(frame, self.calibration, self.model)
+        except (ValueError, cv2.error) as exc:
+            self.reset_reading()
             self.status.setText(str(exc))
+            return
+        now = monotonic()
+        if self.last_read_time is not None and now - self.last_read_time > 0.5:
+            self.reset_reading()
+        self.last_read_time = now
+        if not self.stable.update(sample):
+            self.observed = None
+            self.changed_since = None
+            self.status.setText("In attesa di tre fotogrammi concordi.")
+        elif board is None:
+            self.observed = sample
+            self.status.setText("Posizione stabile. Puoi acquisire la mossa.")
+        else:
+            self.track_turn(board, sample)
+
+    def track_turn(self, board: chess.Board, sample: dict[int, bool]) -> None:
+        if sample == colors(board.piece_map()):
+            self.baseline_seen = True
+            self.changed_since = None
+            self.observed = None
+            self.status.setText("Posizione di partenza verificata. Muovi il Bianco.")
+            return
+        if not self.baseline_seen:
+            self.status.setText("Mostra la posizione corrente prima di muovere il Bianco.")
+            return
+        if self.changed_since is None:
+            self.changed_since = monotonic()
+        if monotonic() - self.changed_since < self.MOVE_SETTLE_SECONDS:
+            self.status.setText("Verifica della posizione dopo la mossa…")
+            return
+        try:
+            move = infer_move(board, sample)
+        except AmbiguousMove:
+            if self.observed is None:
+                self.notify("Promozione da confermare nella scheda Visione.")
+            self.observed = sample
+            self.status.setText("Promozione. Premi «Acquisisci la posizione» e scegli il pezzo.")
+        except VisionError as exc:
+            self.observed = None
+            self.status.setText(str(exc))
+        else:
+            self.status.setText(f"Mossa riconosciuta: {move.uci()}.")
+            self.reset_turn_capture()
+            self.submit_stream_sample(sample)
+
+    def submit_stream_sample(self, sample: dict[int, bool]) -> None:
+        # I dialoghi Qt avviano un ciclo eventi annidato. Sospendere il timer
+        # impedisce a un nuovo fotogramma di inviare la stessa mossa due volte.
+        self.timer.stop()
+        try:
+            self.accept(sample)
+            self.current_reference()
+        except (ValueError, RuntimeError, OSError) as exc:
+            self.halt_capture(str(exc))
+            return
+        if self.video is not None:
+            self.timer.start(45)
 
     def use(self):
         if self.observed is None:
             raise VisionError("Serve una foto valida o una posizione stabile nella ripresa.")
         sample = self.observed
-        self.stop()
-        self.accept(sample)
+        if self.auto_capture.isChecked() and self.video is not None:
+            self.submit_stream_sample(sample)
+        else:
+            self.stop()
+            self.accept(sample)

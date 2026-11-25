@@ -12,7 +12,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButton
 
-from robochess.vision import SyntheticCamera, VideoCamera, VisionError, colors, render_scene
+from robochess.vision import SyntheticCamera, VideoCamera, VisionError, colors, infer_move, render_scene
 from robochess.vision_panel import VisionPanel, WebcamStream
 
 
@@ -230,3 +230,105 @@ def test_video_with_uncertain_last_frame_cannot_be_accepted(panel, tmp_path, mon
         widget.next_frame()
     click(widget, "Acquisisci la posizione")
     assert widget.observed is None and not samples
+
+
+@pytest.fixture
+def turn_camera(app, tmp_path, monkeypatch):
+    state = {"board": chess.Board(), "clock": 10.0, "fault": False}
+    moves = []
+    messages = []
+
+    def reference():
+        if state["fault"]:
+            raise VisionError("Guasto del simulatore.")
+        board = state["board"]
+        return board if board.turn else None
+
+    def accept(sample):
+        board = state["board"]
+        move = infer_move(board, sample, promotion=state.get("promotion"))
+        moves.append(move.uci())
+        board.push(move)
+
+    class FileSource:
+        def read(self):
+            return state["frame"]
+        def close(self):
+            pass
+
+    widget = VisionPanel(accept, messages.append, reference)
+    calibrate(widget, tmp_path, monkeypatch)
+    widget.auto_capture.setChecked(True)
+    monkeypatch.setattr(VideoCamera, "from_file", lambda path: FileSource())
+    select_file(monkeypatch, tmp_path / "turni.avi")
+    click(widget, "Leggi un video…")
+    monkeypatch.setattr("robochess.vision_panel.monotonic", lambda: state["clock"])
+
+    def show(position, count, interval=0.1):
+        state["frame"] = (render_scene(position.piece_map()) if isinstance(position, chess.Board)
+                          else position)
+        for _ in range(count):
+            state["clock"] += interval
+            widget.next_frame()
+
+    yield widget, state, moves, messages, show
+    widget.stop()
+    widget.close()
+    widget.deleteLater()
+    app.processEvents()
+
+
+def test_capture_two_white_turns_from_video(turn_camera):
+    widget, state, moves, _, show = turn_camera
+    board = state["board"]
+    first = board.copy()
+    first.push_uci("e2e4")
+    show(first, 15)  # Nessuna posizione di partenza acquisita.
+    assert not moves
+    show(board, 3)
+    show(first, 7)
+    show(np.zeros((512, 512, 3), np.uint8), 2)
+    show(first, 6)
+    assert not moves
+    show(first, 8)
+    assert moves == ["e2e4"] and widget.video is not None
+    show(first, 14)
+    board.push_uci("e7e5")
+    second = board.copy()
+    second.push_uci("g1f3")
+    show(second, 14)
+    assert moves == ["e2e4"]
+    show(board, 3)
+    show(second, 3)
+    show(second, 1, interval=1.2)  # Un fotogramma tardivo interrompe la sequenza.
+    show(second, 4)
+    assert moves == ["e2e4"]
+    show(second, 12)
+    show(second, 20)
+    assert moves == ["e2e4", "g1f3"] and widget.timer.isActive()
+
+
+def test_auto_promotion_waits_for_manual_choice(turn_camera):
+    widget, state, moves, messages, show = turn_camera
+    state["board"] = board = chess.Board("4k3/P7/8/8/8/8/8/4K3 w - - 0 1")
+    after = board.copy()
+    after.push_uci("a7a8r")
+    show(board, 3)
+    show(after, 18)
+    assert not moves and widget.observed
+    assert sum("Promozione" in m for m in messages) == 1
+    state["promotion"] = chess.ROOK
+    click(widget, "Acquisisci la posizione")
+    assert moves == ["a7a8r"] and widget.timer.isActive()
+    assert widget.observed is None
+
+
+@pytest.mark.parametrize("reason", ["fault", "end"])
+def test_auto_release_stream_on_unusable_session(turn_camera, reason):
+    widget, state, _, messages, show = turn_camera
+    state["fault"] = reason == "fault"
+    if reason == "end":
+        state["board"] = chess.Board("7k/8/8/8/8/8/8/K7 w - - 0 1")
+    show(state["board"], 1)
+    assert widget.video is None and not widget.timer.isActive()
+    assert messages and widget.observed is None

@@ -19,3 +19,14 @@ Il simulatore genera immagini BGR di 512 × 512 pixel. L'osservatore classifica 
 `infer_move(posizione_precedente, osservazione)` confronta tutte le 64 caselle con ogni successore legale. Rifiuta immagini immutate o incompatibili. Quando più promozioni sono possibili restituisce un errore `AmbiguousMove` con le candidate. Ripetere passando `promotion=chess.KNIGHT` o il tipo effettivamente scelto. Il chiamante registra la mossa solo dopo la verifica.
 
 Le prove automatiche usano tavole sintetiche, rumore deterministico, proiezioni prospettiche e video MJPEG. La precisione sulla scacchiera Dal Negro, con la webcam e l'illuminazione definitive, richiede campioni e collaudi sul banco.
+
+## Riconoscere automaticamente più turni
+
+Nella scheda Visione caricare il profilo e selezionare **Acquisisci automaticamente le mosse del Bianco**. Aprire un video locale oppure premere **Apri webcam…** e confermare indice e autorizzazione. La casella è disattivata all'avvio. Per avviare anche Stockfish dopo ogni mossa usare il controllo di risposta automatica nella scheda Partita.
+
+1. Prima della mossa del Bianco, lasciare visibile la posizione corrente. Dopo tre osservazioni concordi con la partita, il pannello mostra «Posizione di partenza verificata».
+2. Eseguire la mossa e liberare il campo. Tre osservazioni identiche e altri 0,75 secondi di stabilità consentono di valutare la nuova posizione. Un fotogramma incerto o un intervallo di oltre mezzo secondo tra due letture azzera la misura di stabilità. Una posizione compatibile con una sola mossa legale viene acquisita una volta.
+3. Per una promozione, attendere l'avviso, premere **Acquisisci la posizione** e scegliere il pezzo nello scambio di conferma. Per riprese manuali togliere la spunta e usare lo stesso pulsante su un'osservazione stabile.
+4. Durante il turno del Nero la sorgente rimane aperta. Al successivo turno del Bianco mostrare nuovamente la disposizione dopo la risposta del Nero, prima di eseguire la mossa seguente. Un filmato di prova deve lasciare il tempo alla simulazione di completare la risposta. La webcam osserva il piano di ripresa; il robot dell'applicazione continua a operare nel simulatore.
+
+Per le mosse composte completare tutti gli spostamenti senza soste sulla configurazione intermedia. Ad esempio, nell'arrocco una torre spostata per prima può produrre una posizione compatibile con una normale mossa di torre. La classificazione cromatica segnala molte occlusioni ma può confondere un oggetto dalle dimensioni e dal colore simili al pezzo. Togliere la spunta per la conferma manuale quando il banco non consente osservazioni affidabili. Arresto, errore di sessione e fine partita terminano l'acquisizione automatica.
