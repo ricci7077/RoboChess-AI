@@ -11,3 +11,11 @@ Simulazione predefinita e funzionamento ordinario locale. Nomi del codice in ing
 Richiedere autorizzazione esplicita prima di accesso a dispositivi fisici, movimenti, firmware, installazioni di sistema, operazioni distruttive, modifiche esterne al progetto, pubblicazione, dati personali o servizi a pagamento. Nessun movimento fisico automatico in sviluppo. Non disattivare protezioni. I test devono funzionare offline senza dispositivi. Lasciare documentato ogni impedimento, continuando con le attività indipendenti. Prima di dichiarare valida una funzione fisica richiedere il relativo verbale di collaudo supervisionato.
 
 Per la 0.3.0 usare il tag `v0.2.0` come riferimento. La simulazione fisica usa i 32 originali con identità immutabili. Le promozioni recuperano un eventuale pezzo catturato del colore e tipo richiesti. Conservare la modalità digitale per le promozioni che richiedono pezzi supplementari. Aggiornare il rapporto di acquisto con la campagna effettivamente eseguita, distinguendo le verifiche statiche, le sequenze complete e le due direzioni nei depositi.
+
+## Continuità tra computer e Codex
+
+Controllare `git status --short --branch` all'inizio. Usare `main` come base comune e un branch `codex/<attività>` per cambiamenti nuovi. Se l'attività ha già un branch, riprendere quello dopo aver verificato lo stato locale e remoto. Conservare i commit, i tag di rilascio e il lavoro altrui. Usare pull request dopo l'autorizzazione alla pubblicazione.
+
+Seguire la configurazione di [README.md](README.md). In Windows eseguire `.\.venv\Scripts\python -m pytest -q`. In Cloud usare `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q`. Registrare ambiente, esiti e test saltati in TEST_REPORT.md. Segnalare separatamente le prove native Windows e quelle che richiedono Stockfish o hardware.
+
+Prima di ogni commit condiviso esaminare le modifiche e i file in staging. Tenere in `.local/` dati di partita personali, foto, video, diagnostica, profili del banco reale e configurazioni specifiche del PC. Le evidenze versionate in `reports/` devono provenire da scenari sintetici. Conservare le credenziali nel portachiavi del sistema o nel gestore di segreti autorizzato.

@@ -1,5 +1,10 @@
 # Cronologia
 
+## Sviluppo in corso
+
+- Documentata la ripresa dello sviluppo su più PC e in Codex Cloud, con `main` come base comune e i tag esistenti come riferimenti di rilascio.
+- Estese le esclusioni Git per credenziali, database, configurazioni locali, cache e file generati.
+
 ## 0.3.0
 
 - Inventario persistente dei 32 originali, due vassoi condivisi, promozioni tramite pezzi catturati e modalità di partita digitale.

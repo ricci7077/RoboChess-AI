@@ -8,7 +8,7 @@ Aprire **Avvia RoboChess.cmd** oppure eseguire dalla cartella del progetto:
 .\.venv\Scripts\python -m robochess
 ```
 
-Python e Stockfish 19 sono già disponibili nella copia locale. Per una nuova installazione Windows x64:
+Per una nuova installazione Windows x64, eseguire questi comandi dalla radice del progetto.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -26,11 +26,42 @@ Python 3.13 è supportato. Lo script scarica Stockfish ufficiale e convalida SHA
 | Calibrazione futura e sicurezza | [Procedura del banco fisico](HARDWARE_SETUP.md) |
 | Criteri, risultati e ripresa | [Rapporto prove](TEST_REPORT.md) · [Limitazioni](KNOWN_LIMITATIONS.md) · [Progresso](PROGRESS.md) |
 
+## Sviluppo da un altro computer
+
+Autenticarsi su GitHub con un account che ha accesso al repository privato. Copiare l'URL HTTPS dal menu **Code** di GitHub, sostituirlo nel primo comando e seguire i comandi Windows riportati sopra per ricreare l'ambiente.
+
+```powershell
+git clone https://github.com/PROPRIETARIO/RoboChess-AI.git
+cd RoboChess-AI
+git fetch --tags
+git switch main
+git pull --ff-only
+git switch -c codex/descrizione-breve
+```
+
+Dopo le modifiche, eseguire i test, aggiornare i documenti e fare un commit sul branch di lavoro. Con la pubblicazione autorizzata, inviare il branch al remoto con `git push -u origin HEAD` e aprire una pull request verso `main`. Per riprendere su un altro computer usare `git fetch origin` e aprire lo stesso branch. I tag `v0.1.0`, `v0.2.0` e `v0.3.0` identificano i rilasci esistenti.
+
+Il codice Python è in `robochess/`, con test in `tests/`, comandi di verifica in `scripts/`, manuali in `docs/` e dati della simulazione riproducibile in `reports/`. Per riprendere il lavoro leggere [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) e [TASKS.md](TASKS.md). Conservare preferenze, partite personali, profili reali e credenziali in archivi locali.
+
+## Codex Cloud
+
+Nel progetto selezionare **Work in → Cloud**. Se il repository privato manca dall'elenco, collegare l'account GitHub e concedere a Codex accesso al solo repository RoboChess-AI. Se serve un ambiente riutilizzabile, scegliere **Create environment**, selezionare il repository e configurare Python 3.12. Usare `main` come base per un'attività nuova o il branch già aperto per riprenderla. [Ambienti Codex Cloud](https://learn.chatgpt.com/docs/environments/cloud-environments)
+
+Comandi per un ambiente Linux con Python 3.12.
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install ".[dev]"
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q
+```
+
+Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso con `ROBOCHESS_STOCKFISH`. In sua assenza, registrare i test di integrazione del motore saltati. Eseguire sul PC Windows le verifiche desktop native, mantenendo le verifiche robotiche e ottiche in simulazione fino al collaudo autorizzato. Consultare il diff di Codex e i risultati dei test prima di integrare la pull request.
+
 ## Verifiche e distribuzione
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
-.\.venv\Scripts\python -m scripts.verify_game --nodes 12000 --seed 1 --report .local/esito.json --save .local/prova.json
+.\.venv\Scripts\python -m scripts.verify_game --nodes 12000 --seed 31 --report .local/esito.json --save .local/prova.json
 .\.venv\Scripts\python scripts/vision_samples.py
 .\.venv\Scripts\python -m scripts.hardware_survey --out .local/compatibilita
 .\.venv\Scripts\python -m robochess.bench e2e4 --demo
