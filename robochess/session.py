@@ -16,6 +16,7 @@ from .kinematics import ArmModel, ArmPose, JointPose
 from .geometry import MotionError, Point, number
 from .inventory import GRIP, InventoryError, PhysicalInventory, PromotionUnavailable, alternatives
 from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator
+from .optics import Optics, TrayOptics
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
 
@@ -92,6 +93,9 @@ class Session:
         self.collision_point: Point | None = None
         self.camera = SyntheticCamera(lambda: self.sim.scene)
         self.read_frame: Callable[[], np.ndarray] = self.camera.read
+        self.optics: Optics | None = None
+        self.tray_optics: TrayOptics | None = None
+        self.on_robot_verify: Callable[[],None] | None = None
         self.pending: chess.Move | None = None
         self.failed_robot_move: chess.Move | None = None
         self.fault = ""
@@ -112,16 +116,26 @@ class Session:
         if self.active or self.pending is not None:
             raise SessionError("Il braccio sta completando un movimento.")
 
-    def verify(self, expected: Mapping[int, chess.Piece]) -> None:
-        observed = observe(self.read_frame())
+    def verify(self, expected: Mapping[int, chess.Piece], *,
+               inventory: Mapping[str,chess.Piece] | None = None) -> None:
+        frame = self.read_frame()
+        reading = self.optics.read(frame) if self.optics else None
+        if reading is not None and reading.sharpness < 25.:
+            raise SessionError("Riscontro della telecamera sfocato. Stabilizzare l’immagine e ripetere la verifica.")
+        observed = reading.assessment.require_clear() if reading else observe(frame)
         target = colors(expected)
-        if observed != target:
-            changed = {chess.square_name(square) for square in target.keys() | observed.keys()
-                       if target.get(square) != observed.get(square)}
+        changed = {chess.square_name(square) for square in target.keys() | observed.keys()
+                   if target.get(square) != observed.get(square)}
+        if self.tray_optics:
+            target_inventory = self.sim.inventory if inventory is None else inventory
+            changed.update(self.tray_optics.differences(frame,target_inventory))
+        if changed:
             if self.sim.stock.held:
                 changed.add(GRIP)
             self.sim.stock = self.sim.stock.mark_uncertain(changed)
-            raise SessionError("La posizione osservata differisce da quella prevista.")
+            sites = ", ".join(sorted(changed))
+            raise SessionError(f"La posizione osservata differisce da quella prevista in {sites}. "
+                               "Verificare l’inquadratura e ripristinare la scena confermata.")
 
     def human_observation(self, observation: dict[int, bool], promotion: int | None = None) -> chess.Move:
         self.idle()
@@ -199,6 +213,8 @@ class Session:
         expected = self.game.board.copy(stack=False)
         expected.push(move)
         plan.final_records.verify(expected,self.sim.profile)
+        if self.optics:
+            self.verify(self.game.board.piece_map(),inventory=dict(plan.start_inventory))
         self.sim.start_verified(request,plan)
         self.planned = plan.waypoints
         self.collision_point = None
@@ -230,6 +246,7 @@ class Session:
                 return
             step = self.sim.next_step
             expected_scene = self.sim.scene
+            expected_inventory = self.sim.inventory if self.tray_optics else None
             verify_grip = step is not None and step.kind in ("pick", "place")
             if verify_grip:
                 if self.sim.grip_progress == 0.:
@@ -243,6 +260,11 @@ class Session:
                         if square in expected_scene or step.piece is None:
                             raise SessionError("L'area di deposito è occupata.")
                         expected_scene[square] = step.piece
+                if expected_inventory is not None:
+                    if step.kind == "pick":
+                        expected_inventory.pop(step.site,None)
+                    elif step.piece is not None:
+                        expected_inventory[step.site] = step.piece
             self.sim.tick(seconds)
             completed = self.sim.next_step is not step
             if self.articulated is not None and step is not None:
@@ -251,8 +273,10 @@ class Session:
             if not self.sim.active:
                 self.articulated = None
             if verify_grip and completed:
-                self.verify(expected_scene)
+                self.verify(expected_scene,inventory=expected_inventory)
             if not self.sim.active and self.pending is not None:
+                if self.on_robot_verify:
+                    self.on_robot_verify()
                 expected = self.game.board.copy(stack=False)
                 expected.push(self.pending)
                 if expected.piece_map() != self.sim.scene:

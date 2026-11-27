@@ -1,5 +1,9 @@
 # Audit delle versioni
 
+## Riferimento 0.3.0
+
+Branch 0.4 dalla linea `main` con tag funzionale `v0.3.0`. Regressione iniziale 176 test. Le prove meccaniche hanno riprodotto i risultati per 25, 35 e 36 mm, con soglie, collisioni e geometria del braccio della 0.3.0. Restano limiti di accesso e recupero. La nuova pipeline affronta la verifica ottica e conserva questi esiti come vincoli del turno.
+
 ## Riferimento 0.2.0
 
 Tag Git `v0.2.0`, commit `03c2aea`. In un worktree separato sono stati riprodotti 156 test su entrambe le versioni di Python, due partite Stockfish terminanti per matto e i tre punteggi pubblicati per 25 mm, Dal Negro A ottimizzata e Dal Negro B standard. Le due partite di riferimento hanno avuto 26 e 40 semimosse.

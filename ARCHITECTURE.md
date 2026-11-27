@@ -15,3 +15,7 @@ Da 0.2.0 `ArmGeometry` è un parametro immutabile del profilo. `ArticulatedRun` 
 `inventory` mantiene 32 identità, dalla casella iniziale. I piani di gioco portano lo stato iniziale e quello finale e identificano i pezzi ad ogni presa e rilascio. `Session` applica la mossa a python-chess dopo i riscontri di inventario e colore. Entrambi i viewport leggono la stessa scena. In caso di divergenza visiva si sospende la transazione e si marcano incerte le identità interessate. La modalità digitale aggiorna direttamente python-chess.
 
 `move_candidates` ordina alternativamente gli slot liberi e le fonti di promozione. `plan_route` prova il percorso diretto e cerca combinazioni di assetti, rotazioni e passaggi a quota sicura. `reachability` usa lo stesso preflight senza modificare la partita. Gli archivi includono anche l'inventario confermato. Un vecchio archivio viene rigiocato per recuperare lo stato fisico quando le identità sono compatibili. In caso contrario la GUI permette l'apertura digitale.
+
+### Visione e autonomia da 0.4.0
+
+`virtual_camera` produce pixel dalle mesh, `vision` calibra e riconosce l'occupazione, `optics` misura qualità, tempo, tipo e vassoi. `AutonomousGame` coordina acquisizioni e proposte. `Session` registra il turno solo dopo validazione di inventario, percorso e riscontro ottico. Visione AI usa una coda a un fotogramma per le fonti continue. [Dettaglio e transizioni](VISION_ARCHITECTURE.md)

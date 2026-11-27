@@ -1,5 +1,14 @@
 # Stato del progetto
 
+## 0.4.0
+
+27 novembre 2026. Branch di sviluppo locale `codex/robochess-0.4`. V4-01–06 completate in simulazione. Camera virtuale, calibrazione orientata, vassoi, procedura autonoma, GUI e dossier di acquisto verificati. Riepilogo nelle prove ottiche e nell'archivio delle evidenze.
+
+- **Ultimo stato verificato** — 196 test in Python 3.12 e 3.13. Quattro partite autonome concluse contro Stockfish e una sospesa prima di una promozione impossibile. 32 pezzi originali conservati. Dataset con 330 immagini e metriche su 110 casi di test sintetici.
+- **Limiti aperti** — Portata e recupero di tutti i siti, geometria effettiva della pinza, identificazione ottica sul legno reale, webcam e visibilità del banco durante il moto. La proiezione da 800 mm inquadra i vassoi dei profili prioritari.
+- **Bloccato** — M11–M13 e V5-01 in attesa dell'acquisto, dei dati fisici e di autorizzazione. Nessun dispositivo usato in sviluppo.
+- **Ripresa** — Leggere TASKS.md, VISION_TEST_REPORT.md e PURCHASE_RECOMMENDATION.md. Per 0.5.0 iniziare dalla metrologia e dalla telemetria supervisionata secondo HARDWARE_SETUP.md.
+
 ## 0.3.0
 
 26 novembre 2026, Windows. Milestone corrente V3-06 con rilascio locale in simulazione. Il tag `v0.2.0` resta disponibile come riferimento riprodotto.

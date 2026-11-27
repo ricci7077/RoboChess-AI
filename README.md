@@ -1,4 +1,4 @@
-# RoboChess AI 0.3.0
+# RoboChess AI 0.4.0
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
 
@@ -69,3 +69,7 @@ Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso co
 ```
 
 Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Stockfish è distribuito separatamente. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
+
+## Ciclo ottico virtuale
+
+In **Visione AI** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](USER_GUIDE.md) · [Campagna ottica](VISION_TEST_REPORT.md) · [Requisiti webcam](CAMERA_REQUIREMENTS.md) · [Acquisto](PURCHASE_RECOMMENDATION.md)

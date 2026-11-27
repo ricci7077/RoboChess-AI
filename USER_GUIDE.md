@@ -1,4 +1,4 @@
-# Guida utente · RoboChess AI 0.3.0
+# Guida utente · RoboChess AI 0.4.0
 
 **Avvio.** Da Windows eseguire `Avvia RoboChess.cmd`. La GUI iniziale si apre in Partita. In Impostazioni si possono modificare motore, tempo di calcolo, abilità, tema, cartella e scheda di avvio. **Salva preferenze** memorizza le scelte localmente. Connessione robotica fisica disabilitata.
 
@@ -17,3 +17,10 @@
 **Inventario.** I due vassoi partono vuoti e ricevono le catture e i pedoni ritirati. L'elenco mostra identità, colore, tipo, stato, posizione e dimensioni di tutti i 32 pezzi. La scheda Partita elenca i pezzi recuperabili per promozione. Una promozione fisica richiede un originale catturato dello stesso colore e tipo e un percorso valido. La finestra di scelta indica eventuali tipi assenti. Se un'operazione si blocca, **Continua solo in digitale** conserva le mosse confermate. Durante il gioco digitale la scacchiera segue le regole ordinarie, anche quando servono più pezzi dello stesso tipo. Il salvataggio conserva la modalità e, per la simulazione fisica confermata, la posizione di ogni originale.
 
 **Analisi dei depositi.** I posti C0–C29 sono condivisi tra i colori. Cliccare sui posti dopo l'analisi per leggere esito di rilascio e recupero per ciascun livello di occupazione. Il confronto grafico riassume le prove sentinella del montaggio iniziale e di quello proposto. Avviare l'analisi integrale sul profilo selezionato per ottenere le mappe definitive del modello.
+
+## Visione AI e partita autonoma
+
+- In Visione AI scegli riconoscimento automatico, conferma delle mosse incerte o conferma di ogni mossa. Avvia il ciclo virtuale. Attendi posizione iniziale e 32 identità verificate. Gioca da Partita. La scena mostrata in Visione AI comprende immagine originale, rettifica, fonti di incertezza e ultima mossa. Clicca su una casella per leggerne stato, colore, tipo disponibile e indice.
+- Per un nuovo profilo da foto, carica la tavola vuota, verifica a8 o ruota il risultato, seleziona manualmente gli angoli se necessario. Acquisisci la posizione iniziale con lo stesso ritaglio e la stessa luce. Salva il profilo e provalo con foto o sequenze. In Impostazioni sorgente si possono regolare area, rotazione, esposizione se supportata e durata di stabilizzazione. La webcam richiede conferma ogni volta che viene aperta.
+- Se una mossa è ambigua o promuove, controlla tipo e colore del pezzo e usa **Conferma proposta**. Se il tipo originale è indisponibile, leggi l'errore e scegli esplicitamente se continuare in digitale. L'inventario virtuale mostra solo i 32 originali.
+- Per arrestare premi **Arresta** o Esc. In presenza di incoerenza, leggi caselle e posti segnalati. Ripristina dal Simulatore 3D confermando il ritorno all'ultimo stato valido. La Diagnostica esporta anche gli eventi del ciclo. [Architettura](VISION_ARCHITECTURE.md) · [Limiti](KNOWN_LIMITATIONS.md)

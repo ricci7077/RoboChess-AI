@@ -9,3 +9,10 @@
 - Il controllo manuale e la pianificazione possono rifiutare una posa vicina ai limiti, per evitare salti articolari. La calibrazione e le prove valgono per il profilo selezionato. 
 - La GUI è in italiano. Per la prima specializzazione meccanica personalizzata è disponibile la topologia a cinque assi più pinza, con quote e limiti configurabili. 
 - La ricerca alternativa ha un budget dichiarato. L'esaurimento del budget può indicare una configurazione difficile o incompatibile con il modello. L'altezza di presa è fissata per ciascun tipo nel profilo fino alla misura effettiva delle superfici di contatto.
+
+## Visione e autonomia 0.4.0
+
+- La scelta del tipo confronta campioni locali. Riflessi, ombre e geometrie diverse possono lasciare caselle incerte. Servono fotografie reali annotate per misurare le prestazioni sul banco finale. Il profilo cromatico può essere ricaricato. Per ritrovare il classificatore per tipo nella ripresa reale, riapprendere la posizione iniziale.
+- Il rilevamento di mani e braccio individua movimento ed effetti di occlusione dei pixel. La sicurezza fisica richiede protezioni dedicate e collaudo.
+- Il ciclo autonomo usa la camera virtuale. Foto, video e webcam esplicitamente autorizzata sono fonti di acquisizione del giocatore. Verifica dei vassoi reali, latenza dei dispositivi e posa a campo libero restano al collaudo.
+- Persistono i limiti delle traiettorie affollate e dell'inventario di 32 pezzi. Controlli e conclusioni meccaniche sono in HARDWARE_COMPATIBILITY.md.

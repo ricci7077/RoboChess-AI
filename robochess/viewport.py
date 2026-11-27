@@ -16,7 +16,10 @@ from PySide6.QtWidgets import QWidget
 from .articulated import BASE_HIGH, BASE_LOW
 from .geometry import MotionProfile, Point
 from .kinematics import ArmPose
-from .session import Session
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .session import Session
 
 UP = np.array((0., 0., 1.))
 LIGHT = np.array((-.38, -.55, .74))

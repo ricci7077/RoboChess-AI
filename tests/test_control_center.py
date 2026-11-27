@@ -10,6 +10,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
+from robochess.autonomy import Phase
 from robochess.desktop_state import ChessClock
 from robochess.engine import EngineError, SearchCancellation, best_move, locate_engine
 from robochess.game import Game
@@ -47,6 +48,30 @@ def test_settings_restore_and_all_tabs(window):
         assert loaded.tabs.currentWidget() is loaded.robot_page
     finally:
         loaded.close()
+
+
+def test_gui_virtual_optical_cycle_drives_the_shared_session(window,monkeypatch):
+    monkeypatch.setattr("robochess.gui.best_move",lambda board,*args:board.parse_uci("e7e5"))
+    window.engine_field.setText("stockfish-test")
+    window.speed.setCurrentIndex(2)
+    window.start_autonomy()
+
+    def await_state(test):
+        limit = monotonic()+7
+        while not test() and monotonic()<limit:
+            QApplication.processEvents()
+            sleep(.008)
+        assert test(),window.statusBar().currentMessage()
+
+    await_state(lambda:window.autonomy.phase is Phase.WAITING)
+    window.uci.setText("e2e4")
+    window.submit_text()
+    await_state(lambda:len(window.session.game.board.move_stack)==2)
+    assert window.session.game.board.peek().uci() == "e7e5"
+    assert window.autonomy.last_human.uci() == "e2e4"
+    assert window.optics.original.frame is not None
+    assert window.optics.preview.assessment.confidence == 1.
+    assert window.bench.session is window.autonomy.session
 
 
 def test_manual_joints_pause_step_and_home(window):

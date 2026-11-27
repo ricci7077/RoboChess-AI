@@ -1,0 +1,228 @@
+"""Qualità, stabilità, riconoscimento dei tipi e verifica dei vassoi da pixel."""
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+from time import perf_counter
+
+import chess
+import cv2
+import numpy as np
+
+from .vision import (Calibration, ColorModel, Frame, FrameAssessment, Observation,
+                     VisionError, _tiles, _validate_frame, assess)
+
+
+def _template(tiles: np.ndarray, backgrounds: np.ndarray) -> np.ndarray:
+    """Descrittori dei contorni e dei rilievi rispetto al legno locale."""
+    delta = tiles[:, 4:-4, 4:-4] - backgrounds[:,None,None,:]
+    contrast = np.minimum(np.linalg.norm(delta, axis=-1), 110.) / 110.
+    values = np.stack((contrast, tiles[:,4:-4,4:-4,0]/255.),axis=-1)
+    return values.reshape(-1,8,2,8,2,2).mean(axis=(2,4)).reshape(-1,128)
+
+
+@dataclass(frozen=True)
+class TypeModel:
+    samples: np.ndarray
+    colors: np.ndarray
+    labels: np.ndarray
+
+    @classmethod
+    def fit(cls, samples: Sequence[tuple[Frame, Mapping[int, chess.Piece]]],
+            calibration: Calibration, model: ColorModel) -> TypeModel:
+        features, shades, kinds = [], [], []
+        for image, pieces in samples:
+            vector = _template(_tiles(image,calibration),model.backgrounds)
+            for square,piece in pieces.items():
+                features.append(vector[square])
+                shades.append(piece.color)
+                kinds.append(piece.piece_type)
+        if not features:
+            raise VisionError("Servono esempi etichettati per il riconoscimento del tipo.")
+        return cls(np.stack(features),np.asarray(shades),np.asarray(kinds))
+
+    def identify(self, frame: Frame, calibration: Calibration, model: ColorModel,
+                 occupied: Observation, margin: float = .018) -> dict[int,int]:
+        vectors = _template(_tiles(frame,calibration),model.backgrounds)
+        result = {}
+        for square,color in occupied.items():
+            mask = self.colors == color
+            classes = self.labels[mask]
+            distances = np.abs(self.samples[mask] - vectors[square]).mean(axis=1)
+            scores = sorted((float(distances[classes == kind].min()),int(kind))
+                            for kind in np.unique(classes))
+            if len(scores) >= 2 and scores[0][0] <= .09 and scores[1][0]-scores[0][0] >= margin:
+                result[square] = scores[0][1]
+        return result
+
+
+@dataclass(frozen=True)
+class OpticalReading:
+    rectified: Frame
+    assessment: FrameAssessment
+    types: dict[int,int]
+    elapsed_ms: float
+    sharpness: float
+
+
+@dataclass(frozen=True)
+class Optics:
+    calibration: Calibration
+    model: ColorModel
+    type_model: TypeModel | None = None
+
+    def read(self, frame: Frame) -> OpticalReading:
+        start = perf_counter()
+        rectified = self.calibration.rectify(frame)
+        reading = assess(rectified,model=self.model, rectified=True)
+        identified = (self.type_model.identify(frame,self.calibration,self.model,reading.pieces)
+                      if self.type_model else {})
+        gray = cv2.cvtColor(rectified,cv2.COLOR_BGR2GRAY)
+        sharpness = float(cv2.Laplacian(gray,cv2.CV_32F).var())
+        return OpticalReading(rectified,reading,identified,(perf_counter()-start)*1000,sharpness)
+
+
+class OpticalState(StrEnum):
+    OCCLUDED = "Campo coperto"
+    UNCERTAIN = "Caselle incerte"
+    BLURRED = "Immagine sfocata"
+    MOTION = "Movimento nell’inquadratura"
+    SETTLING = "Posizione in stabilizzazione"
+    STABLE = "Posizione stabile"
+
+
+@dataclass(frozen=True)
+class StabilitySettings:
+    frames: int = 3
+    seconds: float = .25
+    min_sharpness: float = 25.
+    motion_fraction: float = .09
+
+    def __post_init__(self) -> None:
+        if (type(self.frames) is not int or not 2 <= self.frames <= 60 or
+                not 0 <= self.seconds <= 10 or not 0 <= self.min_sharpness <= 10000 or
+                not .01 <= self.motion_fraction <= .9):
+            raise VisionError("Impostazioni di stabilizzazione non valide.")
+
+
+class OpticalStability:
+    def __init__(self, settings: StabilitySettings | None = None) -> None:
+        self.settings = settings or StabilitySettings()
+        self.reset()
+
+    def reset(self) -> None:
+        self.previous: Observation | None = None
+        self.gray: np.ndarray | None = None
+        self.count = 0
+        self.since = 0.
+        self.last_time: float | None = None
+
+    def update(self, reading: OpticalReading, now: float) -> OpticalState:
+        if not np.isfinite(now):
+            raise VisionError("Istante del fotogramma non valido.")
+        if self.last_time is not None and now <= self.last_time:
+            self.reset()
+            raise VisionError("Fotogramma ripetuto o con orario incoerente.")
+        if self.last_time is not None and now-self.last_time > 2.:
+            self.reset()
+        self.last_time = now
+        sample = reading.assessment
+        gray = cv2.cvtColor(reading.rectified,cv2.COLOR_BGR2GRAY)
+        moved = (self.gray is not None and
+                 np.count_nonzero(cv2.absdiff(self.gray,gray) > 28)/gray.size >= self.settings.motion_fraction)
+        self.gray = gray
+        condition = None
+        if sample.occluded:
+            condition = OpticalState.OCCLUDED
+        elif reading.sharpness < self.settings.min_sharpness:
+            condition = OpticalState.BLURRED
+        elif sample.uncertain:
+            condition = OpticalState.UNCERTAIN
+        elif moved:
+            condition = OpticalState.MOTION
+        if condition is not None:
+            self.previous = None
+            self.count = 0
+            return condition
+        if sample.pieces != self.previous:
+            self.previous = sample.pieces.copy()
+            self.count = 0
+            self.since = now
+        self.count += 1
+        if self.count >= self.settings.frames and now-self.since >= self.settings.seconds:
+            return OpticalState.STABLE
+        return OpticalState.SETTLING
+
+
+@dataclass(frozen=True)
+class SlotSample:
+    center: tuple[float,float]
+    radius: float
+
+
+class SlotState(StrEnum):
+    EMPTY = "Libero"
+    WHITE = "Bianco"
+    BLACK = "Nero"
+    UNKNOWN = "Incerto"
+    OFFSCREEN = "Fuori inquadratura"
+
+
+def _slot_pixels(frame: Frame, sample: SlotSample) -> np.ndarray | None:
+    x,y = map(round,sample.center)
+    radius = round(sample.radius)
+    if radius < 4 or x-radius < 0 or y-radius < 0 or x+radius >= frame.shape[1] or y+radius >= frame.shape[0]:
+        return None
+    coords = np.arange(-radius,radius+1)
+    disk = coords[:,None]**2+coords**2 <= radius**2
+    return frame[y-radius:y+radius+1,x-radius:x+radius+1][disk]
+
+
+@dataclass(frozen=True)
+class TrayOptics:
+    samples: Mapping[str,SlotSample]
+    empty: Mapping[str,tuple[float, ...]]
+    white: np.ndarray
+    black: np.ndarray
+    shape: tuple[int,int]
+    luminance_weight: float
+
+    @classmethod
+    def fit(cls, frame: Frame, slots: Mapping[str,SlotSample], model: ColorModel) -> TrayOptics:
+        _validate_frame(frame)
+        lab = cv2.cvtColor(frame,cv2.COLOR_BGR2LAB)
+        empty = {}
+        for site,sample in slots.items():
+            pixels = _slot_pixels(lab,sample)
+            if pixels is not None:
+                empty[site] = tuple(np.median(pixels,axis=0))
+        return cls(dict(slots),empty,model.white,model.black,frame.shape[:2],model.luminance_weight)
+
+    def read(self, frame: Frame) -> dict[str,SlotState]:
+        _validate_frame(frame)
+        if frame.shape[:2] != self.shape:
+            raise VisionError("Risoluzione dei vassoi diversa da quella calibrata.")
+        lab = cv2.cvtColor(frame,cv2.COLOR_BGR2LAB)
+        reading = {}
+        for site,sample in self.samples.items():
+            pixels = _slot_pixels(lab,sample)
+            background = self.empty.get(site)
+            if pixels is None or background is None:
+                reading[site] = SlotState.OFFSCREEN
+                continue
+            changed = np.linalg.norm(pixels - background,axis=1) > 19
+            if changed.mean() < .18:
+                reading[site] = SlotState.EMPTY
+                continue
+            foreground = np.median(pixels[changed],axis=0)
+            weight = (self.luminance_weight,1.,1.)
+            dw,db = (np.linalg.norm((foreground-reference)*weight) for reference in (self.white,self.black))
+            reading[site] = (SlotState.UNKNOWN if min(dw,db)>38 or abs(dw-db)<9
+                             else SlotState.WHITE if dw<db else SlotState.BLACK)
+        return reading
+
+    def differences(self, frame: Frame, expected: Mapping[str,chess.Piece]) -> tuple[str,...]:
+        return tuple(site for site,obs in self.read(frame).items()
+                     if obs is not (SlotState.WHITE if site in expected and expected[site].color else
+                                    SlotState.BLACK if site in expected else SlotState.EMPTY))

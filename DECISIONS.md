@@ -15,3 +15,10 @@
 - Due vassoi di 15 posizioni utilizzano assegnazione condivisa. I due re restano sul piano di gioco. Al più 30 originali sono depositabili e il movimento seriale usa la pinza come unico appoggio temporaneo. Dopo la cattura di promozione, prima del ritiro del pedone restano almeno due re e il pedone in gioco, quindi c'è un posto libero per il pedone. Il recupero successivo libera lo slot del pezzo promosso.
 - La ricerca deterministica con budget conserva il preflight cartesiano e articolare. Il grafo di passaggi sopra la quota sicura consente correzioni locali ripetibili con costi contenuti. Conservare una prova affollata riproducibile per confrontare i montaggi.
 - Il modello parametrico usa l'inviluppo ufficiale della base e controlli di auto-interferenza e pinza. Il modello della presa dipende da quote e incertezze configurabili, da misurare al banco.
+
+## 0.4.0
+
+- Continuare con OpenCV e confronto di descrittori locali spiegabili. PyTorch e ONNX Runtime rimangono candidati per un confronto con un corpus reale indipendente, dopo aver misurato copertura ed errori.
+- Iniziare con una scacchiera senza marker. ArUco o AprilTag possono integrare l'orientamento se il legno o la riflessione impediscono di riconoscere i vertici. L'app può operare con quattro vertici manuali.
+- Collegare il turno autonomo e il piano verificato al medesimo inventario e viewport. Per le promozioni ottiche mantenere conferma esplicita, anche se un tipo può essere suggerito.
+- Per il gioco simulato usare una visuale libera nei riscontri della posizione. Riprodurre braccio e mani come prove di occlusione. Sul banco serve misurare una posa di osservazione sicura con campo libero.

@@ -42,4 +42,15 @@
 | V3-04 | Alta | V3-03 | Ottimizzazione, campagna caselle e depositi, confronto e rapporto di acquisto | Completata. Il traguardo 64/64 resta aperto e quantificato |
 | V3-05 | Alta | V3-02–04 | GUI comune 3D, inventario, diagnostica, editor numerico e analisi | Completata |
 | V3-06 | Alta | V3-02–05 | Regressione Python 3.12 e 3.13, prove native Windows, archivi e rilascio locale | Completata |
-| V4-01 | Media | V3-04 | Ricerca di più assetti finalisti e presa a larghezza regolata, con scenari legali ripetibili | Proposta 0.4.0 |
+
+## Versione 0.4.0
+
+| ID | Priorità | Dipendenze | Accettazione | Stato |
+|---|---|---|---|---|
+| V4-01 | Alta | v0.3.0 | Riprodurre i 176 test e identificare i limiti delle traiettorie | Verificata |
+| V4-02 | Alta | V4-01 | Misure ottiche, orientamento, mano, qualità e stabilità verificati con fotogrammi | Verificata |
+| V4-03 | Alta | V4-02 | Proiezione della scena 3D e dataset annotato, riproducibili e separati dalle osservazioni | Verificata |
+| V4-04 | Alta | V4-02–03 | Stato esplicito, verifica prima e dopo il turno, rilevazione guasti, 32 originali | Verificata |
+| V4-05 | Alta | V4-02–04 | Scheda Visione con doppia anteprima, diagnostica, configurazione e acquisizione asincrona | Verificata |
+| V4-06 | Alta | V4-03–05 | Partite e campagne ottiche, hardware, benchmark, documentazione e pacchetti Windows | Verificata |
+| V5-01 | Media | V4-06, M11 | Misurare la pinza per valutare apertura di avvicinamento regolabile e montaggi aggiuntivi | Da verificare al banco |
