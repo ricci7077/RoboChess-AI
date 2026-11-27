@@ -1,4 +1,14 @@
-# Architettura della visione 0.4.0
+# Architettura della visione
+
+## Acquisizione e scacchiera assistita 0.4.1
+
+La webcam consegna fotogrammi dal proprio thread a uno slot. Un nuovo fotogramma sostituisce quello vecchio. Qt mostra l'anteprima e accoda una sola analisi. L'acquisizione e l'analisi hanno contatori temporali indipendenti. Le generazioni scartano i risultati pendenti dopo un cambio di fonte, profilo o configurazione. Stockfish calcola su una copia della posizione in un worker UCI. Qt applica le transizioni della partita.
+
+`live_vision.py` prova gli incroci interni e, in seconda battuta, i bordi quadrilateri. La griglia chiaro/scuro in rettifica verifica i candidati e sospende la conferma se perde allineamento. Due rilevamenti simili stabilizzano la geometria iniziale. La conferma dell'orientamento controlla che h1 sia chiara. L'utente individua a8 e la disposizione iniziale verifica il lato dei colori. Il profilo conserva geometria, descrittori e opzioni video. La compatibilità con i profili cromatici precedenti è mantenuta. La lista dell'ultimo profilo conserva localmente il solo percorso.
+
+`physical_game.py` confronta colore e occupazione con la posizione confermata e i successori legali. Tiene conto del tipo visivo disponibile sulle caselle coinvolte. La stabilità aggiorna la proposta soltanto dopo più immagini coerenti. Il registro delle 32 identità usa i trasferimenti logici già esistenti. Stockfish rimane una proposta fino alla verifica della replica richiesta. Correzioni e risincronizzazione ripartono dalla posizione confermata. La vista a parte distingue tipi misurati, tipi dedotti e sola occupazione con colore. L'esportazione FEN libera usa esclusivamente tipi osservati e metadati espliciti.
+
+## Visione virtuale e ciclo con simulatore 0.4.0
 
 `vision.py` gestisce sorgenti, vertici, rettifica, colore Lab e ricerca tra successori legali. La calibrazione automatica trova 49 incroci, stima l'omografia e controlla l'errore di riproiezione. I quattro vertici manuali partono da a8. La scelta di a8 risolve la simmetria della tavola vuota. Il profilo può includere matrice della camera e coefficienti di distorsione già misurati.
 

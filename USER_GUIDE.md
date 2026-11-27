@@ -1,4 +1,6 @@
-# Guida utente · RoboChess AI 0.4.0
+# Guida utente · RoboChess AI 0.4.1
+
+Per giocare con pezzi veri, apri **Visione AI** e attiva la webcam. In **Calibrazione webcam** conferma gli angoli, acquisisci la tavola vuota e apprendi i 32 pezzi. In **Live Chess Vision** avvia la partita fisica e scegli il colore. Usa le caselle evidenziate e le istruzioni per replicare le risposte di Stockfish. [Configurazione e collaudo](LIVE_CAMERA_SETUP.md) · [Regole della modalità fisica](PHYSICAL_CHESS_MODE.md)
 
 **Avvio.** Da Windows eseguire `Avvia RoboChess.cmd`. La GUI iniziale si apre in Partita. In Impostazioni si possono modificare motore, tempo di calcolo, abilità, tema, cartella e scheda di avvio. **Salva preferenze** memorizza le scelte localmente. Connessione robotica fisica disabilitata.
 
@@ -18,7 +20,7 @@
 
 **Analisi dei depositi.** I posti C0–C29 sono condivisi tra i colori. Cliccare sui posti dopo l'analisi per leggere esito di rilascio e recupero per ciascun livello di occupazione. Il confronto grafico riassume le prove sentinella del montaggio iniziale e di quello proposto. Avviare l'analisi integrale sul profilo selezionato per ottenere le mappe definitive del modello.
 
-## Visione AI e partita autonoma
+## Foto, video e simulazione nella scheda Visione AI
 
 - In Visione AI scegli riconoscimento automatico, conferma delle mosse incerte o conferma di ogni mossa. Avvia il ciclo virtuale. Attendi posizione iniziale e 32 identità verificate. Gioca da Partita. La scena mostrata in Visione AI comprende immagine originale, rettifica, fonti di incertezza e ultima mossa. Clicca su una casella per leggerne stato, colore, tipo disponibile e indice.
 - Per un nuovo profilo da foto, carica la tavola vuota, verifica a8 o ruota il risultato, seleziona manualmente gli angoli se necessario. Acquisisci la posizione iniziale con lo stesso ritaglio e la stessa luce. Salva il profilo e provalo con foto o sequenze. In Impostazioni sorgente si possono regolare area, rotazione, esposizione se supportata e durata di stabilizzazione. La webcam richiede conferma ogni volta che viene aperta.

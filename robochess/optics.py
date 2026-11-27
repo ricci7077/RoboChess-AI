@@ -28,6 +28,15 @@ class TypeModel:
     colors: np.ndarray
     labels: np.ndarray
 
+    def __post_init__(self) -> None:
+        count = len(self.samples) if self.samples.ndim == 2 else 0
+        if (count == 0 or self.samples.shape != (count,128)
+                or self.colors.shape != (count,) or self.labels.shape != (count,)
+                or self.colors.dtype.kind != "b" or self.labels.dtype.kind not in "iu"
+                or not np.isfinite(self.samples).all() or np.any(self.samples < 0) or np.any(self.samples > 1)
+                or np.any(self.labels < 1) or np.any(self.labels > 6)):
+            raise VisionError("Descrittori dei pezzi non validi.")
+
     @classmethod
     def fit(cls, samples: Sequence[tuple[Frame, Mapping[int, chess.Piece]]],
             calibration: Calibration, model: ColorModel) -> TypeModel:
@@ -44,7 +53,11 @@ class TypeModel:
 
     def identify(self, frame: Frame, calibration: Calibration, model: ColorModel,
                  occupied: Observation, margin: float = .018) -> dict[int,int]:
-        vectors = _template(_tiles(frame,calibration),model.backgrounds)
+        return self.identify_rectified(calibration.rectify(frame),model,occupied,margin)
+
+    def identify_rectified(self, frame: Frame, model: ColorModel, occupied: Observation,
+                           margin: float = .018) -> dict[int,int]:
+        vectors = _template(_tiles(frame,None,rectified=True),model.backgrounds)
         result = {}
         for square,color in occupied.items():
             mask = self.colors == color
@@ -76,7 +89,7 @@ class Optics:
         start = perf_counter()
         rectified = self.calibration.rectify(frame)
         reading = assess(rectified,model=self.model, rectified=True)
-        identified = (self.type_model.identify(frame,self.calibration,self.model,reading.pieces)
+        identified = (self.type_model.identify_rectified(rectified,self.model,reading.pieces)
                       if self.type_model else {})
         gray = cv2.cvtColor(rectified,cv2.COLOR_BGR2GRAY)
         sharpness = float(cv2.Laplacian(gray,cv2.CV_32F).var())

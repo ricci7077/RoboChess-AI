@@ -1,6 +1,8 @@
-# RoboChess AI 0.4.0
+# RoboChess AI 0.4.1
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
+
+In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](LIVE_CAMERA_SETUP.md) · [Prima partita](PHYSICAL_CHESS_MODE.md)
 
 Aprire **Avvia RoboChess.cmd** oppure eseguire dalla cartella del progetto:
 
@@ -63,6 +65,7 @@ Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso co
 .\.venv\Scripts\python -m pytest -q
 .\.venv\Scripts\python -m scripts.verify_game --nodes 12000 --seed 31 --report .local/esito.json --save .local/prova.json
 .\.venv\Scripts\python scripts/vision_samples.py
+.\.venv\Scripts\python -m scripts.verify_live_chess --out .local/live-chess-041.json
 .\.venv\Scripts\python -m scripts.hardware_survey --out .local/compatibilita
 .\.venv\Scripts\python -m robochess.bench e2e4 --demo
 .\.venv\Scripts\python -m build
@@ -72,4 +75,4 @@ Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json
 
 ## Ciclo ottico virtuale
 
-In **Visione AI** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](USER_GUIDE.md) · [Campagna ottica](VISION_TEST_REPORT.md) · [Requisiti webcam](CAMERA_REQUIREMENTS.md) · [Acquisto](PURCHASE_RECOMMENDATION.md)
+In **Visione AI → Foto, video e simulazione** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](USER_GUIDE.md) · [Campagna ottica](VISION_TEST_REPORT.md) · [Requisiti webcam](CAMERA_REQUIREMENTS.md) · [Acquisto](PURCHASE_RECOMMENDATION.md)

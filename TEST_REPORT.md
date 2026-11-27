@@ -1,5 +1,13 @@
 # Rapporto prove
 
+## 0.4.1
+
+27 novembre 2026, Windows x64, Python 3.12.16 e 3.13.3, Stockfish 19. La baseline 0.4.0 ha superato 196 test. La regressione 0.4.1 aggiunge prove su video, riallineamento, calibrazione guidata, conferma e ripristino della partita, fallback dei backend, promozioni e trasporto asincrono. La campagna indipendente registra 92 mosse confermate in tre partite con immagini sintetiche. Tutte le repliche usano la mossa restituita dal motore e il riscontro ottico. Il ciclo assistito è esercitato anche con un sostituto che fa fallire qualsiasi invocazione alla pianificazione robotica.
+
+Suite completa **215 test superati** per ciascuna versione di Python. Controlli Ruff E9/F e diff Git superati. Distribuzione in wheel e archivio sorgente. La prova Windows Desktop carica la wheel installata in Python 3.12, apre l'anteprima sintetica a finestra visibile, conferma e2e4 dalla ripresa e verifica la replica e7e5 prodotta da Stockfish. Il dispositivo simulato viene rilasciato all'arresto.
+
+L'arrocco lungo nero e8c8 supera la verifica ottica e di inventario in modalità assistita. La segnalazione di collisione e continuità in simulazione è aperta in V42-01. Webcam reale, compatibilità effettiva dei driver, foto reali e robot restano da collaudare. [Misure](VISION_TEST_REPORT.md) · [Evidenze](reports/robochess-041.json) · [Procedura con webcam](LIVE_CAMERA_SETUP.md)
+
 ## 0.4.0
 
 27 novembre 2026, Windows x64. La regressione completa ha superato **196 test** in Python 3.12.16 e 3.13.3. Il riferimento 0.3.0 aveva riprodotto 176 test. Ruff E9/F e controllo spazi Git eseguiti.

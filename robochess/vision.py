@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 import json
 from pathlib import Path
+import sys
 from typing import Protocol
 
 import chess
@@ -248,7 +249,8 @@ class ColorModel:
         return model
 
 
-def save_profile(path: str | Path, calibration: Calibration, model: ColorModel) -> None:
+def save_profile(path: str | Path, calibration: Calibration, model: ColorModel,
+                 *, metadata: dict | None = None) -> None:
     """Scrive un profilo locale geometrico e cromatico con sostituzione atomica."""
     write_json(Path(path), {
         "version": 1,
@@ -259,6 +261,7 @@ def save_profile(path: str | Path, calibration: Calibration, model: ColorModel) 
         "piece_tolerance": model.piece_tolerance,
         "max_piece_area": model.max_piece_area, "max_corner_fill": model.max_corner_fill,
         "luminance_weight": model.luminance_weight,
+        **({"live":metadata} if metadata is not None else {}),
     })
 
 
@@ -387,6 +390,8 @@ class CameraOptions:
     roi: tuple[int, int, int, int] | None = None
     exposure: float | None = None
     brightness: float | None = None
+    focus: float | None = None
+    backend: int = cv2.CAP_ANY
 
     def __post_init__(self) -> None:
         if (type(self.width) is not int or type(self.height) is not int or
@@ -396,8 +401,10 @@ class CameraOptions:
         if self.roi is not None and (len(self.roi) != 4 or any(type(v) is not int for v in self.roi)
                                      or min(self.roi[:2]) < 0 or min(self.roi[2:]) < 32):
             raise VisionError("Area di interesse non valida.")
-        if any(v is not None and not np.isfinite(v) for v in (self.exposure,self.brightness)):
-            raise VisionError("Esposizione o luminosità non valida.")
+        if any(v is not None and not np.isfinite(v) for v in (self.exposure,self.brightness,self.focus)):
+            raise VisionError("Esposizione, luminosità o messa a fuoco non valida.")
+        if type(self.backend) is not int or self.backend not in (cv2.CAP_ANY, cv2.CAP_DSHOW, cv2.CAP_MSMF):
+            raise VisionError("Backend video non valido.")
 
     def apply(self, image: Frame) -> Frame:
         _validate_frame(image)
@@ -459,6 +466,7 @@ class VideoCamera:
                  *, configure: bool = False) -> None:
         self._capture = capture
         self.options = options or CameraOptions()
+        self.backend = ""
         self.unsupported: tuple[str, ...] = ()
         if not capture.isOpened():
             self.close()
@@ -468,7 +476,9 @@ class VideoCamera:
                         (cv2.CAP_PROP_FRAME_HEIGHT,self.options.height or None,"altezza"),
                         (cv2.CAP_PROP_FPS,self.options.fps or None,"frequenza"),
                         (cv2.CAP_PROP_EXPOSURE,self.options.exposure,"esposizione"),
-                        (cv2.CAP_PROP_BRIGHTNESS,self.options.brightness,"luminosità"))
+                        (cv2.CAP_PROP_BRIGHTNESS,self.options.brightness,"luminosità"),
+                        (cv2.CAP_PROP_AUTOFOCUS,0 if self.options.focus is not None else None,"autofocus"),
+                        (cv2.CAP_PROP_FOCUS,self.options.focus,"messa a fuoco"))
             self.unsupported = tuple(label for prop,value,label in requests
                                      if value is not None and not capture.set(prop,value))
 
@@ -486,7 +496,22 @@ class VideoCamera:
             raise PermissionError("Per aprire la webcam serve autorizzazione esplicita.")
         if type(index) is not int or index < 0:
             raise VisionError("Indice della webcam non valido.")
-        return cls(cv2.VideoCapture(index),options,configure=options is not None)
+        selected = options or CameraOptions()
+        backends = ((cv2.CAP_DSHOW,cv2.CAP_MSMF) if sys.platform == "win32" and not selected.backend
+                    else (selected.backend,))
+        for backend in backends:
+            capture = cv2.VideoCapture(index,backend)
+            try:
+                if capture.isOpened():
+                    camera = cls(capture,options,configure=True)
+                    camera.backend = capture.getBackendName()
+                    return camera
+            except Exception:
+                capture.release()
+                raise
+            capture.release()
+        raise VisionError(f"Webcam {index} non apribile. Controlla collegamento, accesso alla webcam "
+                          "per le app desktop in Windows e altri programmi che la usano.")
 
     def read(self) -> Frame:
         ok, frame = self._capture.read()

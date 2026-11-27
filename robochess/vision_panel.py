@@ -4,10 +4,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import asdict
+import json
 from math import hypot, nextafter
 from pathlib import Path
-from queue import Empty, SimpleQueue
-from threading import Event, Thread
+from collections import deque
+from threading import Event, Lock, Thread
 from time import monotonic
 
 import chess
@@ -16,26 +17,33 @@ import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
-                               QFormLayout, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-                               QPushButton, QSizePolicy, QSpinBox, QSplitter, QVBoxLayout, QWidget)
+                               QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox,
+                               QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QTabWidget,
+                               QVBoxLayout, QWidget)
 
 from .autonomy import RecognitionMode
+from .game import write_json
+from .live_vision import detect_board, grid_alignment, light_home_corner, load_live_profile, observed_fen, save_live_profile
 from .optics import OpticalReading, OpticalStability, OpticalState, Optics, StabilitySettings, TypeModel
+from .physical_game import PIECE_NAMES
 from .vision import (AmbiguousMove, Calibration, CameraOptions, ColorModel, FrameAssessment, ImageSequence,
-                     VideoCamera, VisionError, colors, infer_move, load_profile, save_profile)
+                     VideoCamera, VisionError, colors, infer_move)
 from .virtual_camera import VirtualCameraSettings
 
 
 class WebcamStream:
-    """Il driver della webcam può bloccarsi. Il ciclo Qt interroga la coda senza attendere."""
+    """Acquisizione continua con un solo fotogramma in attesa di analisi."""
 
     def __init__(self, index: int, options: CameraOptions | None = None) -> None:
         self._closed = Event()
-        self._request = Event()
-        self._results: SimpleQueue[np.ndarray | Exception] = SimpleQueue()
+        self.released = Event()
+        self._lock = Lock()
+        self._latest = None
+        self._error: Exception | None = None
         self._deadline = monotonic() + 5.0
-        self._request.set()
+        self._times: deque[float] = deque(maxlen=90)
         self.unsupported: tuple[str,...] = ()
+        self.backend = ""
         Thread(target=self._capture, args=(index,options), daemon=True, name="webcam-robochess").start()
 
     def _capture(self, index: int, options: CameraOptions | None) -> None:
@@ -44,34 +52,53 @@ class WebcamStream:
             camera = (VideoCamera.from_device(index,authorized=True,options=options) if options else
                       VideoCamera.from_device(index,authorized=True))
             self.unsupported = getattr(camera,"unsupported",())
+            self.backend = getattr(camera,"backend","")
+            missing = 0
             while not self._closed.is_set():
-                self._request.wait()
-                self._request.clear()
-                if self._closed.is_set():
-                    break
-                self._results.put(camera.read())
+                started = monotonic()
+                try:
+                    image = camera.read()
+                except VisionError:
+                    missing += 1
+                    if missing == 4:
+                        raise VisionError("Fotogrammi assenti. Verifica se la webcam è stata scollegata.")
+                    self._closed.wait(.05)
+                    continue
+                missing = 0
+                with self._lock:
+                    self._latest = image
+                    now = monotonic()
+                    self._times.append(now)
+                    self._deadline = now + 2.0
+                self._closed.wait(max(0., 1/240 - (monotonic()-started)))
         except (OSError, ValueError, RuntimeError, cv2.error) as exc:
-            self._results.put(exc)
+            with self._lock:
+                self._error = exc
         finally:
-            if camera is not None:
-                camera.close()
+            try:
+                if camera is not None:
+                    camera.close()
+            finally:
+                self.released.set()
 
     def read(self) -> np.ndarray | None:
-        try:
-            result = self._results.get_nowait()
-        except Empty:
+        with self._lock:
+            if self._error is not None:
+                raise self._error
             if monotonic() >= self._deadline:
                 raise VisionError("La webcam non risponde entro il tempo previsto.")
-            return None
-        if isinstance(result, Exception):
-            raise result
-        self._request.set()
-        self._deadline = monotonic() + 2.0
-        return result
+            result, self._latest = self._latest, None
+            return result
+
+    @property
+    def measured_fps(self) -> float | None:
+        with self._lock:
+            if len(self._times) > 1 and self._times[-1] > self._times[0]:
+                return (len(self._times)-1)/(self._times[-1]-self._times[0])
+        return None
 
     def close(self) -> None:
         self._closed.set()
-        self._request.set()
 
 
 class Preview(QLabel):
@@ -91,6 +118,8 @@ class Preview(QLabel):
         self.rectified = False
         self.assessment: FrameAssessment | None = None
         self.last_move: chess.Move | None = None
+        self.capture_square: int | None = None
+        self.board_corners: tuple | None = None
 
     def select_corners(self, enabled: bool) -> None:
         self.selecting_corners = enabled
@@ -110,6 +139,12 @@ class Preview(QLabel):
             return
         frame = np.ascontiguousarray(self.frame)
         height, width = frame.shape[:2]
+        full_width,full_height = width,height
+        if not self.rectified and not self.selecting_corners:
+            ratio = min(1., self.width()/width, self.height()/height)
+            if ratio < .9:
+                frame = cv2.resize(frame,(max(1,int(width*ratio)),max(1,int(height*ratio))),interpolation=cv2.INTER_AREA)
+                height,width = frame.shape[:2]
         pixmap = QPixmap.fromImage(QImage(frame.data, width, height, frame.strides[0],
                                           QImage.Format.Format_BGR888))
         painter = QPainter(pixmap)
@@ -130,6 +165,10 @@ class Preview(QLabel):
                 painter.setBrush(QColor(242,184,65,120))
                 for square in (self.last_move.from_square,self.last_move.to_square):
                     painter.drawRect(QRectF(chess.square_file(square)*sx,(7-chess.square_rank(square))*sy,sx,sy))
+            if self.capture_square is not None:
+                square = self.capture_square
+                painter.setBrush(QColor(215,90,94,140))
+                painter.drawRect(QRectF(chess.square_file(square)*sx,(7-chess.square_rank(square))*sy,sx,sy))
             painter.setPen(QPen(QColor(164,195,231,160),1))
             for n in range(9):
                 painter.drawLine(QPointF(n*sx,0),QPointF(n*sx,height))
@@ -149,6 +188,10 @@ class Preview(QLabel):
         painter.setPen(QPen(QColor("#e7ad4e"), max(2, width / 220)))
         for x, y in self.corners:
             painter.drawEllipse(QPointF(x, y), width*.009, width*.009)
+        if self.board_corners:
+            for a,b in zip(self.board_corners,self.board_corners[1:]+self.board_corners[:1]):
+                painter.drawLine(QPointF(a[0]*width/full_width,a[1]*height/full_height),
+                                 QPointF(b[0]*width/full_width,b[1]*height/full_height))
         painter.end()
         self.setPixmap(pixmap.scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio,
                                      Qt.TransformationMode.SmoothTransformation))
@@ -173,6 +216,61 @@ class Preview(QLabel):
                 self.square_selected.emit(chess.square(int(8*x/width),7-int(8*y/height)))
 
 
+class ObservedBoard(QWidget):
+    """Vista delle sole osservazioni, con indicazione esplicita dei tipi dedotti."""
+
+    def __init__(self):
+        super().__init__()
+        self.reading: OpticalReading | None = None
+        self.deduced: dict[int,chess.Piece] = {}
+        self.move: chess.Move | None = None
+        self.capture: int | None = None
+        self.setMinimumSize(205,160)
+        self.setAccessibleName("Scacchiera digitale osservata")
+
+    def paintEvent(self, _event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        side = max(1,min(self.width(),self.height())-29)
+        tile = side/8
+        left, top = (self.width()-side)/2, (self.height()-side)/2-3
+        reading = self.reading
+        for square in chess.SQUARES:
+            col,rank = chess.square_file(square),chess.square_rank(square)
+            box = QRectF(left+col*tile,top+(7-rank)*tile,tile,tile)
+            fill = "#d3be9b" if (col+rank)%2 else "#876b50"
+            if self.move and square in (self.move.from_square,self.move.to_square):
+                fill = "#b6a355"
+            if square == self.capture or reading and square in reading.assessment.uncertain:
+                fill = "#a35156"
+            painter.fillRect(box,QColor(fill))
+            if reading and square in reading.assessment.pieces:
+                color = reading.assessment.pieces[square]
+                kind = reading.types.get(square)
+                inferred = self.deduced.get(square)
+                guessed = kind is None and inferred is not None and inferred.color == color
+                if guessed:
+                    kind = inferred.piece_type
+                symbol = chess.Piece(kind,color).unicode_symbol() if kind else "●"
+                font = painter.font()
+                font.setFamily("Segoe UI Symbol")
+                font.setPixelSize(int(tile*.78))
+                painter.setFont(font)
+                painter.setPen(QColor("#fffae8" if color else "#182022"))
+                painter.drawText(box,Qt.AlignmentFlag.AlignCenter,symbol)
+                if guessed:
+                    painter.setPen(QColor("#2a5eab"))
+                    painter.drawText(box,Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom,"·")
+        painter.setPen(QColor("#adbcd0"))
+        font = painter.font()
+        font.setPixelSize(10)
+        painter.setFont(font)
+        for i in range(8):
+            painter.drawText(QRectF(left+i*tile,top+side,tile,15),Qt.AlignmentFlag.AlignCenter,chr(97+i))
+            painter.drawText(QRectF(left-15,top+i*tile,14,tile),Qt.AlignmentFlag.AlignCenter,str(8-i))
+        painter.end()
+
+
 class VisionPanel(QWidget):
     MOVE_SETTLE_SECONDS = 0.75
 
@@ -187,6 +285,32 @@ class VisionPanel(QWidget):
         self.empty = None
         self.video = None
         self.live = False
+        self.active_device: tuple[int,CameraOptions] | None = None
+        self.profile_device: tuple[int,CameraOptions] | None = None
+        self.physical_active = False
+        self.on_physical: Callable[[OpticalReading | None], None] | None = None
+        self.free = False
+        self.profile_pointer: Path | None = None
+        self.orientation_confirmed = False
+        self.live_setup = False
+        self.calibration_frame: np.ndarray | None = None
+        self.candidate: Calibration | None = None
+        self.geometry_hits = 0
+        self.geometry_lost = False
+        self.geometry_jobs = 0.
+        self.generation = 0
+        self.job_generation = 0
+        self.pending_frame = None
+        self.next_analysis = 0.
+        self.analysis_times: deque[float] = deque(maxlen=20)
+        self.last_capture_time: float | None = None
+        self.live_messages: deque[str] = deque(maxlen=2)
+        self.physical_stability = StabilitySettings(seconds=.75)
+        self.physical_gate = OpticalStability(self.physical_stability)
+        self.stable_at: float | None = None
+        self.scan_job: Future | None = None
+        self.scan_cancel = Event()
+        self.stopping_camera: WebcamStream | None = None
         self.frame_number = 0
         self.observed = None
         self.reference_fen: str | None = None
@@ -198,7 +322,6 @@ class VisionPanel(QWidget):
         self.virtual_stability = StabilitySettings()
         self.type_model = None
         self.latest: OpticalReading | None = None
-        self.previous_frame_time: float | None = None
         self.executor = ThreadPoolExecutor(max_workers=1,thread_name_prefix="robochess-vision")
         self.read_job: Future | None = None
         self.streaming_gate = OpticalStability(StabilitySettings(seconds=0.))
@@ -206,37 +329,59 @@ class VisionPanel(QWidget):
         self.timer.timeout.connect(self.queue_frame)
         self.original = Preview()
         self.preview = Preview()
+        self.observed_board = ObservedBoard()
         self.preview.corner_added.connect(self.set_corners)
         self.preview.square_selected.connect(self.describe_square)
-        self.status = QLabel("Per calibrare, apri una foto della tavola vuota.")
+        self.status = QLabel("Avvia la webcam per calibrare la scacchiera oppure apri una sorgente locale.")
         self.status.setWordWrap(True)
         layout = QVBoxLayout(self)
         views = QSplitter()
-        for label,view in (("Immagine originale",self.original),("Immagine rettificata",self.preview)):
+        for label,view in (("Immagine originale",self.original),("Immagine rettificata",self.preview),
+                           ("Scacchiera osservata",self.observed_board)):
             view.setMinimumSize(240,155)
             pane = QWidget()
             box = QVBoxLayout(pane)
             box.setContentsMargins(2,0,2,0)
-            box.addWidget(QLabel(label))
+            header = QHBoxLayout()
+            header.addWidget(QLabel(label),1)
+            if view is not self.preview:
+                zoom = QPushButton("Ingrandisci")
+                zoom.setAccessibleName(f"Ingrandisci {label.lower()}")
+                zoom.clicked.connect(lambda checked=False, target=view:self.run(lambda:self.enlarge(target)))
+                header.addWidget(zoom)
+            box.addLayout(header)
             box.addWidget(view,1)
             views.addWidget(pane)
-        views.setSizes([500,500])
+        views.setSizes([410,410,320])
         layout.addWidget(views,3)
         metrics = QHBoxLayout()
         self.source_metrics = QLabel("Sorgente · —")
         self.quality = QLabel("Caselle classificate · —")
         self.last_detected = QLabel("Ultima mossa · —")
-        for indicator in (self.source_metrics,self.quality,self.last_detected):
+        self.calibration_state = QLabel("Calibrazione · da eseguire")
+        for indicator in (self.source_metrics,self.quality,self.last_detected,self.calibration_state):
             indicator.setWordWrap(True)
             indicator.setObjectName("metric")
             metrics.addWidget(indicator,1)
         layout.addLayout(metrics)
         layout.addWidget(self.status)
-        self.square_detail = QLabel("Seleziona una casella nella vista rettificata.")
+        self.square_detail = QLabel("Punto blu · tipo dedotto dalle regole. Cerchio · solo colore visibile. "
+                                   "Seleziona una casella nella vista rettificata per i dettagli.")
         self.square_detail.setWordWrap(True)
         layout.addWidget(self.square_detail)
-        side = QGridLayout()
-        layout.addLayout(side)
+        controls = QTabWidget()
+        layout.addWidget(controls)
+        live_page, calibration_page, file_page = QWidget(), QWidget(), QWidget()
+        self.live_controls = QGridLayout(live_page)
+        calibration_controls = QGridLayout(calibration_page)
+        side = QGridLayout(file_page)
+        controls.addTab(live_page,"Live Chess Vision")
+        controls.addTab(calibration_page,"Calibrazione webcam")
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(file_page)
+        controls.addTab(scroll,"Foto, video e simulazione")
         actions = [
             ("Tavola vuota…", self.open_empty),
             ("Seleziona i quattro angoli", self.manual_corners),
@@ -257,14 +402,21 @@ class VisionPanel(QWidget):
             side.addWidget(button,i//4,i%4)
         camera_row = QHBoxLayout()
         camera_row.addWidget(QLabel("Webcam"))
+        self.camera_devices = QComboBox()
+        self.camera_devices.addItem("Indice manuale",None)
+        self.camera_devices.currentIndexChanged.connect(self.choose_device)
+        camera_row.addWidget(self.camera_devices)
         self.camera_index = QSpinBox()
         self.camera_index.setRange(0, 255)
         self.camera_index.setAccessibleName("Indice webcam")
         camera_row.addWidget(self.camera_index)
+        scan = QPushButton("Cerca videocamere…")
+        scan.clicked.connect(lambda: self.run(self.find_devices))
+        camera_row.addWidget(scan)
         camera_button = QPushButton("Apri webcam…")
         camera_button.clicked.connect(lambda: self.run(self.open_camera))
         camera_row.addWidget(camera_button)
-        layout.addLayout(camera_row)
+        layout.insertLayout(0,camera_row)
         self.stop_button = QPushButton("Chiudi sorgente")
         self.stop_button.clicked.connect(self.close_source)
         self.stop_button.setEnabled(False)
@@ -282,14 +434,49 @@ class VisionPanel(QWidget):
         overlay.setChecked(True)
         overlay.toggled.connect(self.set_grid)
         modes.addWidget(overlay)
-        layout.addLayout(modes)
+        side.addLayout(modes,3,0,1,4)
         self.virtual_controls = QHBoxLayout()
-        layout.addLayout(self.virtual_controls)
+        side.addLayout(self.virtual_controls,4,0,1,4)
+        self.live_mode = QComboBox()
+        self.live_mode.addItems([mode.value for mode in RecognitionMode])
+        self.live_controls.addWidget(self.live_mode,0,0,1,2)
+        setup_actions = (
+            ("Calibra automaticamente",self.auto_calibrate),
+            ("Calibra manualmente",self.manual_live),
+            ("Orienta la scacchiera…",self.orient_live),
+            ("Acquisisci tavola vuota",self.capture_empty),
+            ("Apprendi i pezzi",self.train_live),
+            ("Aggiungi foto pezzo…",self.add_piece_photo),
+            ("Salva profilo…",self.save),
+            ("Carica profilo…",self.load),
+            ("Impostazioni webcam…",self.configure_source),
+        )
+        for i,(label,callback) in enumerate(setup_actions):
+            self.live_action(label,callback,i//4,i%4,grid=calibration_controls)
+        self.live_action("Riconoscimento libero",self.toggle_free,2,2)
+        self.live_action("Esporta FEN…",self.export_fen,2,3)
+        self.live_log = QLabel("Registro visione · —")
+        self.live_log.setWordWrap(True)
+        self.live_sync = QLabel("Sincronizzazione · —")
+        self.live_sync.setWordWrap(True)
+        layout.addWidget(self.live_sync)
+        layout.addWidget(self.live_log)
         self.events = QLabel()
         self.events.setWordWrap(True)
         self.events.setObjectName("metric")
         self.events.hide()
         layout.addWidget(self.events)
+
+    def live_action(self, label, callback, row, column, *, grid=None):
+        control = QPushButton(label)
+        control.clicked.connect(lambda: self.run(callback))
+        (self.live_controls if grid is None else grid).addWidget(control,row,column)
+        return control
+
+    def log_live(self, message: str):
+        if not self.live_messages or self.live_messages[-1] != message:
+            self.live_messages.append(message)
+            self.live_log.setText("Registro visione\n" + "\n".join(self.live_messages))
 
     def set_grid(self, enabled: bool):
         self.preview.grid = enabled
@@ -301,24 +488,37 @@ class VisionPanel(QWidget):
         return reading.assessment.require_clear()
 
     def display(self, frame: np.ndarray, reading: OpticalReading | None = None,
-                *, streamed: bool = False):
-        self.original.show_frame(frame)
+                *, streamed: bool = False, original: bool = True):
+        if original:
+            self.original.show_frame(frame)
         height,width = frame.shape[:2]
         now = monotonic()
-        fps = (f"{1/(now-self.previous_frame_time):.1f}" if streamed and self.previous_frame_time is not None
-               and now>self.previous_frame_time else "—")
-        self.previous_frame_time = now if streamed else None
-        detail = f"{width} × {height} px · {fps} fotogrammi/s"
+        if streamed:
+            self.analysis_times.append(now)
+        times = self.analysis_times
+        fps = (f"{(len(times)-1)/(times[-1]-times[0]):.1f}" if streamed and len(times)>1 and times[-1]>times[0] else "—")
+        acquired = getattr(self.video,"measured_fps",None)
+        input_rate = f"{acquired:.1f}" if acquired is not None else "—"
+        detail = f"{width} × {height} px"
+        if streamed:
+            detail += f" · Acquisizione {input_rate}/s · Analisi {fps}/s"
+        backend = getattr(self.video,"backend","")
+        if backend:
+            detail += f" · {backend}"
         if getattr(self.video,"unsupported",()):
             detail += "\nParametri rifiutati: " + ", ".join(self.video.unsupported)
         self.source_metrics.setText(detail)
+        self.show_calibration_state()
         self.latest = reading
+        self.observed_board.reading = reading
+        self.observed_board.update()
         if reading is None:
+            self.quality.setText("Caselle analizzate · —")
             return
         assessment = reading.assessment
         self.preview.show_frame(reading.rectified,rectified=True,assessment=assessment)
-        self.quality.setText(f"Caselle classificate · {64-len(assessment.uncertain)}/64 "
-                             f"· {len(assessment.occluded)} coperte\nAnalisi {reading.elapsed_ms:.1f} ms")
+        self.quality.setText(f"Caselle analizzate 64/64 · {len(assessment.pieces)} pezzi · "
+                             f"{len(assessment.uncertain)} incerte\nAnalisi {reading.elapsed_ms:.1f} ms")
 
     def describe_square(self, square: int):
         if self.latest is None:
@@ -328,7 +528,13 @@ class VisionPanel(QWidget):
         label = ("Occlusa" if square in item.occluded else "Incerta" if square in item.uncertain else
                  "Vuota" if color is None else "Bianco" if color else "Nero")
         detected = self.latest.types.get(square)
-        kind = " · " + ("pedone","cavallo","alfiere","torre","regina","re")[detected-1] if detected else ""
+        inferred = self.observed_board.deduced.get(square)
+        if detected:
+            kind = f" · {PIECE_NAMES[detected-1]} (visivo)"
+        elif inferred and inferred.color == color and square not in item.uncertain:
+            kind = f" · {PIECE_NAMES[inferred.piece_type-1]} (dedotto)"
+        else:
+            kind = ""
         self.square_detail.setText(f"{chess.square_name(square)} · {label}{kind} · Indice {item.scores[square]:.2f}")
 
     def run(self, callback):
@@ -339,23 +545,36 @@ class VisionPanel(QWidget):
 
     def stop(self) -> None:
         self.timer.stop()
+        was_live = self.live
         source,self.video = self.video,None
         running,self.read_job = self.read_job,None
         if source is not None:
-            if running is not None and not running.done():
+            if isinstance(source,WebcamStream):
+                source.close()
+                self.stopping_camera = source
+            elif running is not None and not running.done():
                 running.add_done_callback(lambda _:source.close())
             else:
                 source.close()
         self.stop_button.setEnabled(False)
         self.reset_turn_capture()
         self.live = False
+        self.active_device = None
+        self.pending_frame = None
+        self.original.board_corners = None
+        self.last_capture_time = None
+        self.invalidate_live(None)
         self.preview.select_corners(False)
         self.preview.last_move = None
         self.quality.setText("Caselle classificate · —")
-        self.previous_frame_time = None
+        if was_live:
+            for view in (self.original,self.preview):
+                view.frame = None
+                view.setText("Webcam arrestata.")
 
     def shutdown(self):
         self.stop()
+        self.scan_cancel.set()
         self.executor.shutdown(wait=False,cancel_futures=True)
 
     def close_source(self) -> None:
@@ -374,7 +593,7 @@ class VisionPanel(QWidget):
         self.observed = None
 
     def current_reference(self) -> chess.Board | None:
-        if not self.auto_capture.isChecked() or self.reference is None:
+        if self.physical_active or self.free or not self.auto_capture.isChecked() or self.reference is None:
             return None
         board = self.reference()
         if board is not None and board.is_game_over():
@@ -411,6 +630,8 @@ class VisionPanel(QWidget):
         self.empty = frame
         self.model = self.calibration = None
         self.type_model = None
+        self.live_setup = self.orientation_confirmed = self.geometry_lost = False
+        self.profile_device = None
         self.calibration = Calibration.detect(frame)
         self.status.setText("Griglia rilevata. Verifica a8 in alto a sinistra o seleziona gli angoli.")
         self.preview.show_frame(self.calibration.rectify(frame),rectified=True)
@@ -436,16 +657,25 @@ class VisionPanel(QWidget):
 
     def set_corners(self):
         if self.preview.selecting_corners and len(self.preview.corners) == 4:
+            source = self.calibration_frame if self.live_setup else self.empty
             try:
-                self.calibration = Calibration.from_corners(self.empty, self.preview.corners)
+                self.calibration = Calibration.from_corners(source, self.preview.corners)
             except VisionError as exc:
                 self.preview.select_corners(True)
                 self.status.setText(f"{exc} Riseleziona a8, h8, h1, a1.")
                 return
             self.model = None
             self.preview.select_corners(False)
-            self.preview.show_frame(self.calibration.rectify(self.empty),rectified=True)
-            self.status.setText("Geometria impostata. Apri la foto della posizione iniziale.")
+            warped = self.calibration.rectify(source)
+            self.preview.show_frame(warped,rectified=True)
+            if self.live_setup:
+                self.calibration_frame = None
+                self.orientation_confirmed = light_home_corner(warped)
+                self.geometry_lost = False
+                self.status.setText("Angoli acquisiti. Acquisisci la tavola vuota." if self.orientation_confirmed
+                                    else "Verifica l'ordine degli angoli. In questa ripresa h1 risulta scura.")
+            else:
+                self.status.setText("Geometria impostata. Apri la foto della posizione iniziale.")
 
     def train(self):
         if self.calibration is None or self.empty is None:
@@ -456,6 +686,7 @@ class VisionPanel(QWidget):
             position = chess.Board().piece_map()
             self.model = ColorModel.fit(self.empty,frame,position,self.calibration)
             self.type_model = TypeModel.fit([(frame,position)],self.calibration,self.model)
+            self.orientation_confirmed = True
             self.annotate(frame)
             self.status.setText("Modello di occupazione calibrato.")
 
@@ -463,17 +694,248 @@ class VisionPanel(QWidget):
         self.require_profile()
         path, _ = QFileDialog.getSaveFileName(self, "Salva profilo ottico", "", "Profilo (*.json)")
         if path:
-            save_profile(Path(path), self.calibration, self.model)
+            save_live_profile(Path(path),self.reader(),self.options,self.camera_index.value())
+            self.remember_profile(Path(path))
             self.status.setText("Profilo ottico salvato.")
 
     def load(self):
         path, _ = QFileDialog.getOpenFileName(self, "Carica profilo ottico", "", "Profilo (*.json)")
         if path:
+            self.apply_live_profile(Path(path))
+            self.remember_profile(Path(path))
+
+    def remember_profile(self,path: Path):
+        if self.profile_pointer:
+            self.profile_pointer.parent.mkdir(parents=True,exist_ok=True)
+            write_json(self.profile_pointer,{"path":str(path.resolve())})
+
+    def restore_profile(self):
+        if self.profile_pointer and self.profile_pointer.is_file():
+            try:
+                value = json.loads(self.profile_pointer.read_text(encoding="utf-8"))
+                self.apply_live_profile(Path(value["path"]))
+            except (OSError, ValueError, TypeError, KeyError) as exc:
+                self.log_live(f"Ultimo profilo ottico indisponibile. {exc}")
+
+    def apply_live_profile(self,path: Path):
+        optics,options,index = load_live_profile(path)
+        if self.active_device is not None and self.active_device != (index,options):
             self.stop()
-            self.calibration, self.model = load_profile(Path(path))
-            self.type_model = None
-            self.empty = self.observed = None
-            self.status.setText("Profilo ottico caricato.")
+        if self.physical_active:
+            self.orientation_confirmed = False
+            self.invalidate_live(None)
+        self.calibration,self.model,self.type_model = optics.calibration,optics.model,optics.type_model
+        self.options = options
+        self.camera_index.setValue(index)
+        self.profile_device = (index,options)
+        self.empty = self.observed = None
+        self.live_setup = False
+        self.orientation_confirmed = True
+        self.geometry_lost = False
+        self.live_mode.setCurrentIndex(0)
+        self.original.board_corners = None
+        self.reset_turn_capture()
+        self.invalidate_live("Profilo caricato. Verifica orientamento e posizione prima di giocare.")
+
+    def invalidate_live(self, message: str | None):
+        self.generation += 1
+        self.physical_gate.reset()
+        self.stable_at = None
+        self.latest = None
+        self.observed_board.reading = None
+        self.observed_board.update()
+        self.show_calibration_state()
+        if self.physical_active and self.on_physical:
+            self.on_physical(None)
+        if message:
+            self.status.setText(message)
+            self.log_live(message)
+
+    def show_calibration_state(self):
+        status = ("griglia persa o coperta" if self.geometry_lost else
+                  "da eseguire" if self.calibration is None else
+                  "orientamento da confermare" if not self.orientation_confirmed else
+                  "apprendimento da completare" if self.model is None else
+                  "profilo pronto")
+        self.calibration_state.setText(f"Calibrazione · {status}")
+
+    def live_frame(self):
+        if self.video is None or self.original.frame is None:
+            raise VisionError("Avvia la webcam o apri un flusso locale prima di procedere.")
+        if self.live and (self.last_capture_time is None or monotonic()-self.last_capture_time > .55):
+            raise VisionError("Attendi un nuovo fotogramma dalla webcam.")
+        return self.original.frame.copy()
+
+    def auto_calibrate(self):
+        self.live_frame()
+        self.begin_live_setup()
+        self.status.setText("Ricerca della scacchiera 8×8. Tieni ferma la ripresa.")
+
+    def begin_live_setup(self):
+        self.live_setup = True
+        self.calibration = self.model = self.empty = self.type_model = None
+        self.calibration_frame = self.candidate = None
+        self.profile_device = None
+        self.geometry_lost = self.orientation_confirmed = False
+        self.geometry_hits = 0
+        self.geometry_jobs = 0.
+        self.preview.select_corners(False)
+        self.invalidate_live(None)
+
+    def manual_live(self):
+        frame = self.live_frame()
+        self.begin_live_setup()
+        self.calibration_frame = frame
+        self.preview.select_corners(True)
+        self.preview.show_frame(frame)
+        self.status.setText("Seleziona a8, h8, h1, a1 sulla vista rettificata, in quest’ordine.")
+
+    def orient_live(self):
+        if self.calibration is None:
+            raise VisionError("Rileva prima la griglia.")
+        choices = ["a8 in alto a sinistra","a8 in alto a destra","a8 in basso a destra","a8 in basso a sinistra"]
+        choice, ok = QInputDialog.getItem(self,"Orientamento","Dov’è a8 nel quadrilatero dell’immagine?",
+                                          choices,0,False)
+        if ok:
+            self.accept_orientation(self.live_frame(), choices.index(choice))
+
+    def accept_orientation(self, frame, turns: int):
+        # Il candidato automatico parte dall'angolo in alto a sinistra.
+        # Anche un profilo già ruotato può essere confermato o corretto.
+        calibration = self.candidate or self.calibration
+        if calibration is None:
+            raise VisionError("Rileva prima la griglia.")
+        corners = np.asarray(calibration.corners)
+        start = int(np.argmin(corners.sum(axis=1)))
+        calibration = calibration.rotated(start+turns)
+        warped = calibration.rectify(frame)
+        if not light_home_corner(warped):
+            raise VisionError("Con questo orientamento h1 risulta scura o il contrasto è insufficiente. Controlla a8.")
+        if calibration != self.calibration:
+            self.empty = self.model = self.type_model = None
+        self.calibration = calibration
+        self.orientation_confirmed = True
+        self.preview.show_frame(warped,rectified=True)
+        self.invalidate_live("Orientamento confermato. Acquisisci la tavola vuota.")
+
+    def capture_empty(self):
+        frame = self.live_frame()
+        if self.calibration is None or not self.orientation_confirmed:
+            raise VisionError("Rileva i quattro angoli e conferma l'orientamento.")
+        if grid_alignment(self.calibration.rectify(frame)) < .36:
+            raise VisionError("Allineamento incerto. Libera la scacchiera e ricontrolla gli angoli.")
+        self.empty = frame
+        self.invalidate_live("Tavola vuota acquisita. Disponi i 32 pezzi nella posizione iniziale e apprendi.")
+
+    def train_live(self):
+        frame = self.live_frame()
+        if self.empty is None or self.calibration is None or not self.orientation_confirmed:
+            raise VisionError("Conferma l'orientamento e acquisisci la tavola vuota prima di apprendere.")
+        position = chess.Board().piece_map()
+        model = ColorModel.fit(self.empty,frame,position,self.calibration)
+        types = TypeModel.fit([(frame,position)],self.calibration,model)
+        reading = Optics(self.calibration,model,types).read(frame)
+        reading.assessment.require_clear()
+        self.model,self.type_model = model,types
+        self.profile_device = self.active_device
+        self.live_setup = False
+        self.geometry_lost = False
+        self.live_mode.setCurrentIndex(0)
+        self.invalidate_live("Posizione iniziale verificata su 64 caselle. Salva il profilo o avvia la partita.")
+        self.display(frame,reading)
+
+    def add_piece_photo(self):
+        self.require_profile()
+        choices = ["Foto locale","Fotogramma corrente"]
+        source,ok = QInputDialog.getItem(self,"Campione aggiuntivo","Sorgente dell'immagine",choices,0,False)
+        if not ok:
+            return
+        if source == choices[0]:
+            path,_ = QFileDialog.getOpenFileName(self,"Foto nello stesso orientamento","",
+                                                "Immagini (*.png *.jpg *.jpeg *.bmp)")
+            if not path:
+                return
+            image = self.options.apply(cv2.imdecode(np.fromfile(path,dtype=np.uint8),cv2.IMREAD_COLOR))
+        else:
+            image = self.live_frame()
+        name,ok = QInputDialog.getItem(self,"Casella del pezzo","Casella",chess.SQUARE_NAMES,0,False)
+        if not ok:
+            return
+        square = chess.parse_square(name)
+        labels = {f"{kind.capitalize()} · {'Bianco' if color else 'Nero'}":chess.Piece(i+1,color)
+                  for color in (chess.WHITE,chess.BLACK) for i,kind in enumerate(PIECE_NAMES)}
+        label,ok = QInputDialog.getItem(self,"Tipo e colore","Pezzo visibile nella casella",list(labels),0,False)
+        if not ok:
+            return
+        optical = self.reader()
+        reading = optical.read(image)
+        piece = labels[label]
+        if (grid_alignment(reading.rectified) < .36 or square in reading.assessment.uncertain
+                or reading.assessment.pieces.get(square) != piece.color):
+            raise VisionError("Foto incompatibile con la casella, il colore o l'inquadratura del profilo.")
+        extra = TypeModel.fit([(image,{square:piece})],self.calibration,self.model)
+        current = self.type_model
+        self.type_model = (TypeModel(np.concatenate((current.samples,extra.samples)),
+                                   np.concatenate((current.colors,extra.colors)),
+                                   np.concatenate((current.labels,extra.labels))) if current else extra)
+        self.invalidate_live("Campione appreso. Salva il profilo per conservarlo.")
+
+    def toggle_free(self):
+        if self.physical_active:
+            raise VisionError("Arresta la partita fisica prima di usare il riconoscimento libero.")
+        self.free = not self.free
+        self.reset_turn_capture()
+        self.observed_board.deduced = {}
+        self.live_sync.setText("Riconoscimento libero · partita separata" if self.free else "Sincronizzazione · —")
+        self.log_live("Riconoscimento libero attivo." if self.free else "Riconoscimento libero chiuso.")
+
+    def export_fen(self):
+        if not self.free or self.latest is None:
+            raise VisionError("Attiva il riconoscimento libero e inquadra una posizione leggibile.")
+        reading = self.latest
+        pieces = reading.assessment.require_clear()
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Metadati della posizione FEN")
+        form = QFormLayout(dialog)
+        turn = QComboBox()
+        turn.addItems(["Seleziona il turno","Bianco","Nero"])
+        form.addRow("Turno",turn)
+        fields = [QLineEdit() for _ in range(4)]
+        for title,field,hint in zip(("Arrocco","En passant","Semimosse","Numero mossa"),fields,
+                                    ("KQkq oppure -","es. e3 oppure -","es. 0","es. 1")):
+            field.setPlaceholderText(hint)
+            form.addRow(title,field)
+        self._dialog_buttons(dialog,form)
+        if not dialog.exec():
+            return
+        values = [field.text().strip() for field in fields]
+        if not turn.currentIndex() or not all(values):
+            raise VisionError("Specifica tutti i metadati FEN.")
+        fen = observed_fen(pieces,reading.types,turn.currentIndex()==1,values[0],values[1],
+                           int(values[2]),int(values[3]))
+        path,_ = QFileDialog.getSaveFileName(self,"Esporta FEN","","Posizione (*.fen)")
+        if path:
+            Path(path).write_text(fen+"\n",encoding="utf-8")
+            self.log_live("Posizione osservata esportata.")
+
+    def enlarge(self, view):
+        dialog = QDialog(self)
+        dialog.resize(960,720)
+        layout = QVBoxLayout(dialog)
+        target = Preview() if isinstance(view,Preview) else ObservedBoard()
+        layout.addWidget(target)
+        def update_view():
+            if isinstance(view,Preview) and view.frame is not None:
+                if target.frame is not view.frame:
+                    target.show_frame(view.frame)
+            elif isinstance(view,ObservedBoard):
+                target.reading,target.deduced,target.move,target.capture = view.reading,view.deduced,view.move,view.capture
+                target.update()
+        timer = QTimer(dialog)
+        timer.timeout.connect(update_view)
+        timer.start(40)
+        update_view()
+        dialog.exec()
 
     def require_profile(self):
         if self.calibration is None or self.model is None:
@@ -509,7 +971,7 @@ class VisionPanel(QWidget):
         current = self.options
         entries = {}
         for label,key in (("Larghezza px","width"),("Altezza px","height"),("Fotogrammi/s","fps"),
-                          ("Esposizione","exposure"),("Luminosità","brightness")):
+                          ("Esposizione","exposure"),("Luminosità","brightness"),("Fuoco manuale","focus")):
             value = getattr(current,key)
             field = QLineEdit("" if value is None else str(value))
             field.setPlaceholderText("Predefinito")
@@ -522,21 +984,33 @@ class VisionPanel(QWidget):
         roi = QLineEdit("" if current.roi is None else ",".join(map(str,current.roi)))
         roi.setPlaceholderText("X, Y, larghezza, altezza")
         form.addRow("Area di interesse px",roi)
+        backend = QComboBox()
+        for name,code in (("Automatico",cv2.CAP_ANY),("DirectShow",cv2.CAP_DSHOW),("Media Foundation",cv2.CAP_MSMF)):
+            backend.addItem(name,code)
+        backend.setCurrentIndex(backend.findData(current.backend))
+        form.addRow("Backend",backend)
         settle = QDoubleSpinBox()
         settle.setRange(0,10)
         settle.setValue(self.MOVE_SETTLE_SECONDS)
         form.addRow("Stabilizzazione in secondi",settle)
+        frames = QSpinBox()
+        frames.setRange(2,60)
+        frames.setValue(self.physical_stability.frames)
+        form.addRow("Fotogrammi stabili minimi",frames)
         self._dialog_buttons(dialog,form)
         if dialog.exec():
             values = {key:field.text().strip() for key,field in entries.items()}
             options = CameraOptions(int(values["width"] or 0),int(values["height"] or 0),float(values["fps"] or 0),
                                     int(rotation.currentText()),tuple(map(int,roi.text().split(","))) if roi.text().strip() else None,
                                     float(values["exposure"]) if values["exposure"] else None,
-                                    float(values["brightness"]) if values["brightness"] else None)
+                                    float(values["brightness"]) if values["brightness"] else None,
+                                    float(values["focus"]) if values["focus"] else None,backend.currentData())
             self.stop()
             self.options = options
             self.MOVE_SETTLE_SECONDS = settle.value()
-            self.status.setText("Impostazioni salvate per la prossima acquisizione. Verifica il profilo ottico.")
+            self.physical_stability = StabilitySettings(frames.value(), settle.value())
+            self.physical_gate = OpticalStability(self.physical_stability)
+            self.status.setText("Impostazioni applicate alla prossima acquisizione. Verifica il profilo ottico.")
 
     def configure_virtual(self):
         dialog = QDialog(self)
@@ -575,6 +1049,9 @@ class VisionPanel(QWidget):
         form.addRow(controls)
 
     def open_camera(self) -> None:
+        self.require_released_camera()
+        if self.live:
+            raise VisionError("La webcam è già attiva. Arrestala prima di cambiare dispositivo.")
         index = self.camera_index.value()
         answer = QMessageBox.question(
             self, "Autorizza la webcam",
@@ -584,15 +1061,95 @@ class VisionPanel(QWidget):
         )
         if answer != QMessageBox.StandardButton.Yes:
             return
+        if self.scan_job is not None:
+            raise VisionError("Attendi la fine della ricerca delle videocamere.")
         self.stop()
         self.video = WebcamStream(index,self.options if self.options != CameraOptions() else None)
         self.live = True
+        self.active_device = (index,self.options)
+        if self.profile_device is not None and self.active_device != self.profile_device:
+            self.begin_live_setup()
+            self.log_live("Sorgente o impostazioni cambiate. È richiesta una calibrazione.")
         self.start_stream()
+
+    def require_released_camera(self):
+        if self.stopping_camera is not None:
+            if not self.stopping_camera.released.is_set():
+                raise VisionError("Attendi il rilascio della webcam da parte del driver.")
+            self.stopping_camera = None
+
+    def choose_device(self):
+        index = self.camera_devices.currentData()
+        if index is not None:
+            self.camera_index.setValue(index)
+
+    def find_devices(self):
+        self.require_released_camera()
+        if self.video is not None or self.scan_job is not None:
+            raise VisionError("Chiudi la sorgente e attendi eventuali ricerche in corso.")
+        answer = QMessageBox.question(self,"Ricerca webcam",
+                                      "Verificare l’apertura degli indici da 0 a 5 senza acquisire immagini?",
+                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                      QMessageBox.StandardButton.No)
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        self.scan_cancel.clear()
+        self.scan_job = Future()
+        Thread(target=self.scan_in_background,args=(self.scan_job,self.options),daemon=True,
+               name="robochess-camera-list").start()
+        self.status.setText("Ricerca delle videocamere…")
+        QTimer.singleShot(60,self.poll_devices)
+
+    def scan_in_background(self, job, options):
+        try:
+            job.set_result(self.scan_devices(options,self.scan_cancel))
+        except Exception as exc:
+            job.set_exception(exc)
+
+    @staticmethod
+    def scan_devices(options, cancelled):
+        devices = []
+        for index in range(6):
+            if cancelled.is_set():
+                break
+            try:
+                camera = VideoCamera.from_device(index,authorized=True,options=CameraOptions(backend=options.backend))
+            except (VisionError, OSError, cv2.error):
+                continue
+            try:
+                devices.append((index,getattr(camera,"backend","")))
+            finally:
+                camera.close()
+        return devices
+
+    def poll_devices(self):
+        if self.scan_job is None or self.scan_cancel.is_set():
+            return
+        if not self.scan_job.done():
+            QTimer.singleShot(60,self.poll_devices)
+            return
+        job,self.scan_job = self.scan_job,None
+        self.run(lambda: self.show_devices(job.result()))
+
+    def show_devices(self,devices):
+        self.camera_devices.clear()
+        self.camera_devices.addItem("Indice manuale",None)
+        for index,backend in devices:
+            self.camera_devices.addItem(f"Webcam {index} · {backend}",index)
+        if devices:
+            self.camera_devices.setCurrentIndex(1)
+        self.status.setText(f"Webcam apribili negli indici 0–5: {len(devices)}. "
+                            "Puoi selezionare un altro indice manualmente.")
 
     def start_stream(self) -> None:
         self.frame_number = 0
+        self.analysis_times.clear()
+        self.next_analysis = 0.
+        self.pending_frame = None
+        self.original.frame = None
+        self.original.setText("Attesa del primo fotogramma…")
         self.stop_button.setEnabled(True)
-        self.timer.start(max(15,round(1000/self.options.fps)) if self.options.fps else 45)
+        self.timer.start(25 if self.live else max(15,round(1000/self.options.fps)) if self.options.fps else 45)
         self.status.setText("Attesa del primo fotogramma…")
 
     def next_frame(self):
@@ -604,19 +1161,50 @@ class VisionPanel(QWidget):
             self.halt_capture(str(exc))
             return
         try:
-            frame,reading = self._read(self.video,self.reader())
+            frame = self.video.read()
+            result = self.process_frame(frame,self.reader(),self.check_alignment(),self.wants_detection())
         except (ValueError, RuntimeError, EOFError, OSError, cv2.error) as exc:
             self.end_stream(exc)
             return
-        self.consume(frame,reading,board)
+        self.consume_result(result,board)
 
     def reader(self):
         return Optics(self.calibration,self.model,self.type_model) if self.calibration and self.model else None
 
+    def check_alignment(self):
+        return self.live or self.physical_active or self.live_setup
+
+    def wants_detection(self):
+        now = monotonic()
+        if (self.live or self.live_setup) and self.calibration is None and not self.preview.selecting_corners:
+            if now >= self.geometry_jobs:
+                self.geometry_jobs = now + .6
+                return True
+        return False
+
     @staticmethod
-    def _read(source, optics):
-        frame = source.read()
-        return frame,optics.read(frame) if frame is not None and optics else None
+    def process_frame(frame, optics, aligned, detect):
+        if frame is None:
+            return None,None,None,None
+        reading = candidate = score = None
+        if detect:
+            try:
+                candidate = detect_board(frame)
+            except VisionError:
+                pass
+        if optics:
+            calibration = optics.calibration
+            if aligned and frame.shape[:2] != (calibration.height,calibration.width):
+                score = 0.
+            else:
+                reading = optics.read(frame)
+                if aligned:
+                    score = grid_alignment(reading.rectified)
+        return frame,reading,score,candidate
+
+    @staticmethod
+    def process_source(source, optics, aligned, detect):
+        return VisionPanel.process_frame(source.read(),optics,aligned,detect)
 
     def queue_frame(self):
         if self.video is None:
@@ -627,15 +1215,35 @@ class VisionPanel(QWidget):
             self.halt_capture(str(exc))
             return
         job = self.read_job
-        if job is None:
-            self.read_job = self.executor.submit(self._read,self.video,self.reader())
-        elif job.done():
-            self.read_job = None
-            try:
-                frame,reading = job.result()
-                self.consume(frame,reading,board)
-            except (ValueError,RuntimeError,EOFError,OSError,cv2.error) as exc:
-                self.end_stream(exc)
+        try:
+            if self.live:
+                new_frame = self.video.read()
+                if new_frame is not None:
+                    self.pending_frame = new_frame
+                    self.last_capture_time = monotonic()
+                    self.original.show_frame(new_frame)
+                elif self.last_capture_time is not None and monotonic()-self.last_capture_time > .55:
+                    if self.stable_at is not None:
+                        self.invalidate_live("Fotogrammi in ritardo. Attendi una lettura stabile.")
+            if job is not None and job.done():
+                self.read_job = None
+                result = job.result()
+                if self.job_generation == self.generation:
+                    self.consume_result(result,board,original=not self.live)
+            if self.read_job is not None or self.video is None:
+                return
+            if self.live and (self.pending_frame is None or monotonic() < self.next_analysis):
+                return
+            arguments = (self.reader(),self.check_alignment(),self.wants_detection())
+            self.job_generation = self.generation
+            if self.live:
+                frame,self.pending_frame = self.pending_frame,None
+                self.next_analysis = monotonic() + .075
+                self.read_job = self.executor.submit(self.process_frame,frame,*arguments)
+            else:
+                self.read_job = self.executor.submit(self.process_source,self.video,*arguments)
+        except (ValueError,RuntimeError,EOFError,OSError,cv2.error) as exc:
+            self.end_stream(exc)
 
     def end_stream(self, exc):
         last_sample = None if self.live or self.auto_capture.isChecked() else self.observed
@@ -645,17 +1253,60 @@ class VisionPanel(QWidget):
                   if last_sample is not None else "")
         reason = f"Lettura terminata. {exc}{detail}"
         self.status.setText(reason)
-        if self.auto_capture.isChecked():
+        self.log_live(reason)
+        if self.auto_capture.isChecked() or self.physical_active:
             self.notify(reason)
 
-    def consume(self, frame, reading, board):
+    def consume_result(self, result, board, *, original=True):
+        frame,reading,score,detected = result
+        if detected is not None and self.calibration is None:
+            self.accept_detection(detected,frame)
+        if score is not None and score < .36:
+            newly_lost = not self.geometry_lost
+            self.geometry_lost = True
+            self.original.board_corners = None
+            if newly_lost:
+                self.invalidate_live("Griglia coperta o disallineata. Libera il campo e verifica l'inquadratura.")
+            self.display(frame,streamed=True,original=original)
+            return
+        if self.geometry_lost and reading is not None:
+            self.geometry_lost = False
+            self.log_live("Griglia nuovamente allineata. Verifica la posizione.")
+        if reading is not None and self.calibration and self.live:
+            self.original.board_corners = self.calibration.corners
+        self.consume(frame,reading,board,original=original)
+
+    def accept_detection(self, detected, frame):
+        if self.candidate is None or np.max(np.abs(np.asarray(self.candidate.corners)-detected.corners)) > 5:
+            self.geometry_hits = 0
+        self.candidate = detected
+        self.geometry_hits += 1
+        if self.geometry_hits >= 2:
+            self.calibration = detected
+            self.live_setup = True
+            self.original.board_corners = detected.corners
+            self.preview.show_frame(detected.rectify(frame),rectified=True)
+            self.log_live("Griglia 8×8 rilevata. Conferma l’orientamento.")
+
+    def consume(self, frame, reading, board, *, original=True):
         if frame is None:
             return
+        if original and self.live:
+            self.last_capture_time = monotonic()
         self.frame_number += 1
-        self.display(frame,reading,streamed=True)
+        self.display(frame,reading,streamed=True,original=original)
         if reading is None:
-            self.preview.show_frame(frame)
-            self.status.setText("Anteprima webcam. Carica un profilo ottico per riconoscere la posizione.")
+            if not self.live_setup and self.calibration is None:
+                self.preview.show_frame(frame)
+                self.status.setText("Anteprima webcam. Ricerca automatica o calibrazione manuale.")
+            elif self.calibration and not self.orientation_confirmed:
+                self.status.setText("Griglia rilevata. Conferma l’orientamento prima dell’apprendimento.")
+            return
+        if self.physical_active:
+            self.consume_physical(reading)
+            return
+        if self.free:
+            self.status.setText("Riconoscimento libero · osservazioni dal fotogramma.")
             return
         if self.auto_capture.isChecked() and board is None:
             self.status.setText("In attesa del prossimo turno del giocatore.")
@@ -678,6 +1329,20 @@ class VisionPanel(QWidget):
             self.status.setText("Posizione stabile. Puoi acquisire la mossa.")
         else:
             self.track_turn(board, sample)
+
+    def consume_physical(self, reading):
+        if self.on_physical is None:
+            return
+        now = monotonic()
+        previous = self.physical_gate.last_time
+        if previous is not None and now-previous > .55:
+            self.physical_gate.reset()
+        elif previous is not None and now <= previous:
+            now = nextafter(previous,float("inf"))
+        gate = self.physical_gate.update(reading,now)
+        self.status.setText(gate.value)
+        self.stable_at = now if gate is OpticalState.STABLE else None
+        self.on_physical(reading if self.stable_at is not None else None)
 
     def track_turn(self, board: chess.Board, sample: dict[int, bool]) -> None:
         if sample == colors(board.piece_map()):
@@ -733,6 +1398,8 @@ class VisionPanel(QWidget):
             self.timer.start()
 
     def use(self):
+        if self.physical_active or self.free:
+            raise VisionError("Usa i controlli della modalità dal vivo per confermare o esportare la posizione.")
         if self.observed is None:
             raise VisionError("Serve una foto valida o una posizione stabile nella ripresa.")
         sample = self.observed

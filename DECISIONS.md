@@ -1,5 +1,10 @@
 # Decisioni
 
+## 0.4.1
+
+- Separare le mosse giocate a mano dalle traiettorie. La partita assistita condivide Game e il registro degli originali. La replica UCI resta pendente finché le osservazioni non corrispondono e la politica di conferma dà esito positivo.
+- Conservare un singolo fotogramma pendente, la calibrazione versionata e soltanto descrittori nel profilo. L'ultimo profilo viene ricaricato localmente. L'apertura della webcam resta un'azione esplicita.
+
 - Python 3.13 disponibile sulla macchina. Mantenere compatibilità dichiarata da Python 3.12 e indicare la versione effettivamente provata.
 - Stockfish è un processo UCI locale separato, selezionabile per percorso. I test generali devono distinguere un eventuale doppio dal vero motore.
 - La prima modalità di gioco assegna il Bianco all'operatore. Promozione scelta esplicitamente quando l'immagine non discrimina il tipo.

@@ -54,3 +54,15 @@
 | V4-05 | Alta | V4-02–04 | Scheda Visione con doppia anteprima, diagnostica, configurazione e acquisizione asincrona | Verificata |
 | V4-06 | Alta | V4-03–05 | Partite e campagne ottiche, hardware, benchmark, documentazione e pacchetti Windows | Verificata |
 | V5-01 | Media | V4-06, M11 | Misurare la pinza per valutare apertura di avvicinamento regolabile e montaggi aggiuntivi | Da verificare al banco |
+
+## Versione 0.4.1
+
+| ID | Priorità | Dipendenze | Accettazione | Stato |
+|---|---|---|---|---|
+| V41-01 | Alta | v0.4.0 | Regressione di partenza, piano e ripresa Git | Verificata, 196 test |
+| V41-02 | Alta | V41-01 | Acquisizione distinta dall'analisi, selezione backend, ultimo fotogramma e guasti con sorgenti doppie | Verificata con sorgenti di test |
+| V41-03 | Alta | V41-02 | Calibrazione dal vivo, profili e stabilità verificati su immagini e video | Verificata con fotogrammi e video locali |
+| V41-04 | Alta | V41-01, V41-03 | Partita con conferme ottiche e Stockfish, 32 originali e recupero senza pianificazione robotica | Verificata su tre partite e casi speciali |
+| V41-05 | Alta | V41-03–04 | Vista osservata, ritardi misurati, prove con Stockfish, guide e pacchetto Windows | Verificata, 215 test per interprete e prova nativa |
+| V41-06 | Alta | V41-05, banco webcam | Collaudo fisico avviato dall'utilizzatore | In attesa di collaudo |
+| V42-01 | Alta | v0.4.0 | Riprodurre la traiettoria e8c8. Discesa su d8: nessun assetto articolare continuo e libero per (126.0, 270.0, 22.0). Ricerca terminata dopo 16 alternative. Verificare una correzione con la stessa scena, mantenendo i controlli | Aperta |

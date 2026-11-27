@@ -9,3 +9,7 @@ La 0.2.0 aggiunge le milestone V2-01–V2-07 in TASKS.md. Le attività V3-01–V
 Per la 0.4.0 confrontare i profili affollati con occupazioni legali campionate e ripetibili. Cercare più rami di avvicinamento su più assetti finalisti. Quando il banco sarà disponibile e autorizzato, sostituire le stime di pinza e fissaggio con misure e ricalcolare l'intera campagna.
 
 La 0.4.0 introduce la visione 3D e il turno autonomo in simulazione. Seguire V4-01–06 in TASKS.md. Per la 0.5.0 raccogliere immagini e quote reali, misurare presa, apertura e ripetibilità e verificare senza moto la telemetria dopo autorizzazione. Usare i risultati per pianificare le prove progressive M11–M13.
+
+La 0.4.1 introduce webcam dal vivo e scacchiera fisica assistita. V41-01–05 riguardano software, prove offline e distribuzione. V41-06 documenta il collaudo sul set dell'utilizzatore.
+
+La 0.4.2 dà priorità a **Robotics Reliability & Motion Planning**. V42-01 parte dall'arrocco lungo nero e8c8 e dalla discesa su d8, usando la configurazione e la posizione della segnalazione quando disponibili.

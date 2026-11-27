@@ -1,4 +1,26 @@
-# Prove di visione · 0.4.0
+# Prove di visione
+
+## 0.4.1 · webcam e scacchiera assistita
+
+Prova offline su Windows 11 Pro con Ryzen 9 7950X3D, Python 3.13.3 e Stockfish 19. Fotogrammi BGR sintetici con prospettiva e set di riferimento. Il produttore Full HD è temporizzato a 30 Hz e passa attraverso lo stesso slot video e la stessa GUI della webcam. Le prove automatiche usano anche video MJPG locale, cambi di illuminazione, angoli, occlusioni, errori di sorgente e un doppio dei backend Windows.
+
+| Misura | Esito |
+|---|---:|
+| Acquisizione Full HD | 29,76 fotogrammi/s per 6,00 s |
+| Analisi effettive in GUI | 64, pari a 10,66/s |
+| Tempo per lettura ottica | mediana 3,21 ms · p95 4,51 ms |
+| Intervallo del ciclo Qt | p95 10,87 ms · massimo 14,78 ms |
+| Rilevamento iniziale 8×8 in Full HD | 25,90 ms a tavola vuota · 23,72 ms con pezzi |
+| Caselle corrette per occupazione e colore su posizioni stabilizzate | 6.080/6.080 |
+| Copertura del tipo visivo | 1.304/1.960 pezzi osservati, 66,5% |
+| Tipo corretto fra i classificati | 1.244/1.304, 95,4% |
+| Turni con conflitto di tipo sulle caselle coinvolte | 5, con verifica esplicita |
+
+La campagna ha chiuso tre partite da 86, 1 e 5 semimosse. La prima parte dalla posizione iniziale e termina con vittoria del Nero. Le altre partono da finali, una con l'utente simulato col Nero. Su 92 semimosse sono riconosciute 46 mosse del giocatore e verificate 46 repliche Stockfish. Ogni passaggio controlla tutte le 32 identità. I cinque conflitti sono confermati dallo script confrontando il tipo atteso con il tipo vero usato per generare l'immagine.
+
+Per ripetere eseguire `python -m scripts.verify_live_chess --out .local/live-chess-041.json`. Il report versionato conserva conteggi, tempi, FEN e mosse. Le percentuali valgono per queste immagini sintetiche, con ripetizioni di pezzi dello stesso set. Restano da misurare con il set dell'utente la copertura dei tipi, i falsi positivi, la frequenza reale, le condizioni del banco e i due backend. [Dati grezzi](reports/robochess-041.json) · [Collaudo webcam](LIVE_CAMERA_SETUP.md)
+
+## 0.4.0 · campagna virtuale
 
 27 novembre 2026, Windows x64. Le misure provengono dalla camera virtuale e dai test su file sintetici. Il modello è calibrato sulla disposizione iniziale. La campagna misura occupazione, colore, tipo quando disponibile e inferenza legale.
 

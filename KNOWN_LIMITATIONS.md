@@ -1,5 +1,14 @@
-# Limitazioni note · 0.3.0
+# Limitazioni note
 
+## Webcam e scacchiera assistita 0.4.1
+
+- Webcam USB e integrata, negoziazione DirectShow e Media Foundation e leggibilità sul legno reale richiedono collaudo utente. La ricerca prova gli indici 0–5. Gli indici possono cambiare al ricollegamento e dipendono dal backend.
+- La griglia alternata richiede contrasto e bordi leggibili. Rotazioni, ombre locali e cambi di fuoco importanti possono richiedere calibrazione o conferma manuale. La fase di orientamento richiede l'identificazione di a8.
+- Il tipo usa descrittori locali. Può restare senza classificazione sui pezzi simili o poco nitidi, o produrre un conflitto da correggere. Due originali identici sono otticamente indistinguibili. La mano viene rilevata tramite movimento, copertura e ambiguità dei pixel.
+- La webcam verifica l'area di gioco. Catture e pedoni ritirati si conservano a lato e l'inventario registra le identità per regola. Il conteggio ottico dei depositi resta un'attività distinta.
+- L'arrocco robotico e8c8 segnalato resta aperto in V42-01. La prova della stessa mossa nella modalità manuale riguarda soltanto la scacchiera e l'inventario.
+
+## Simulazione 0.3.0
 - Il modello articolare usa le quote ROS. Il rendering parametrico approssima forme e occlusioni. La collisione dei link usa capsule, cilindri e verifiche campionate. Le forze, attriti, giochi, elasticità, cavi e risposta dinamica dei servo richiedono dati fisici.
 - La ricerca campiona l’inclinazione e verifica la continuità della soluzione scelta. Un rosso può richiedere una traiettoria alternativa o un montaggio diverso. I waypoint a bordo e nei depositi sono una campagna rappresentativa, quindi non provano tutte le coppie di partenza e arrivo.
 - La compatibilità fisica, incluso l’arresto, resta da collaudare. I valori della pinza nei profili di studio sono stime.

@@ -1,5 +1,13 @@
 # Piano di implementazione
 
+## 0.4.1
+
+1. Riprodurre la baseline 0.4.0. Lavorare su un branch locale e registrare la segnalazione e8c8.
+2. Disaccoppiare acquisizione e analisi con un solo fotogramma disponibile. Verificare selezione dei backend, rilascio e guasti con doppi.
+3. Usare flussi e immagini note per rilevamento automatico e manuale, perdita di calibrazione, apprendimento e ripristino dei profili.
+4. Collegare una macchina a stati ottica alla partita senza invocare la pianificazione. Verificare posizione iniziale, mosse speciali, istruzioni Stockfish, errore e correzione, pausa e ripresa.
+5. Verificare la GUI Windows, misurare i flussi sintetici e concludere con regressione, guida al collaudo fisico e release locale.
+
 1. Inventariare ambiente, verificare fonti primarie, definire responsabilità e criteri (M0).
 2. Realizzare modello legale, archivio riproducibile e adattatore UCI, verificare casi limite e motore effettivo (M1–M2).
 3. Sviluppare i sottosistemi isolabili con contratti espliciti: scena e movimento (M4–M6), trasporto senza dispositivo (M7), visione e deduzione legale (M8–M9).

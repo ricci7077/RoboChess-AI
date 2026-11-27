@@ -15,9 +15,11 @@ from robochess.desktop_state import ChessClock
 from robochess.engine import EngineError, SearchCancellation, best_move, locate_engine
 from robochess.game import Game
 from robochess.gui import MainWindow
+from robochess.optics import OpticalStability, StabilitySettings
+from robochess.physical_game import PhysicalPhase
 from robochess.session import Session
 from robochess.viewport import BenchViewport
-from robochess.vision import assess, colors, render_scene
+from robochess.vision import Calibration, ColorModel, assess, colors, render_scene
 
 
 @pytest.fixture
@@ -72,6 +74,92 @@ def test_gui_virtual_optical_cycle_drives_the_shared_session(window,monkeypatch)
     assert window.optics.original.frame is not None
     assert window.optics.preview.assessment.confidence == 1.
     assert window.bench.session is window.autonomy.session
+
+
+def test_assisted_game_from_frames_preserves_pending_reply_and_blocks_simulation(window,monkeypatch,tmp_path):
+    clock = 10.
+    initial = chess.Board()
+    image = render_scene(initial.piece_map())
+
+    class Video:
+        def read(self):
+            return image
+        def close(self):
+            pass
+
+    def forbidden(*args):
+        raise AssertionError("La partita assistita non deve pianificare traiettorie.")
+
+    monkeypatch.setattr("robochess.gui.best_move", lambda board,*args:board.parse_uci("e7e5"))
+    monkeypatch.setattr("robochess.gui.resolve_move", forbidden)
+    monkeypatch.setattr("robochess.vision_panel.monotonic",lambda:clock)
+    monkeypatch.setattr("robochess.gui.monotonic",lambda:clock)
+    panel = window.optics
+    empty = render_scene({})
+    panel.calibration = Calibration.detect(empty)
+    panel.model = ColorModel.fit(empty,image,initial.piece_map(),panel.calibration)
+    panel.orientation_confirmed = True
+    panel.physical_gate = OpticalStability(StabilitySettings(seconds=.25))
+    panel.video = Video()
+    window.engine_field.setText("stockfish-doppio")
+    window.begin_physical(chess.WHITE)
+
+    def supply(board, count=6):
+        nonlocal clock,image
+        image = render_scene(board.piece_map()) if isinstance(board,chess.Board) else board
+        for _ in range(count):
+            clock += .11
+            panel.next_frame()
+
+    physical = window.physical
+    assert panel.live_mode.currentIndex() == 0
+    assert physical.phase is PhysicalPhase.SYNC
+    supply(initial)
+    assert physical.phase is PhysicalPhase.HUMAN
+    moved = initial.copy()
+    moved.push_uci("e2e4")
+    supply(moved)
+    assert window.physical_confirm.isEnabled()
+    hand = image.copy()
+    hand[45:400,40:380] = (110,160,225)
+    supply(hand,1)
+    assert not window.physical_confirm.isEnabled() and not physical.board.move_stack
+    supply(moved)
+    window.confirm_physical()
+    deadline = monotonic()+2
+    while physical.requested is None and monotonic()<deadline:
+        window.on_tick()
+        sleep(.005)
+    assert physical.requested.uci() == "e7e5"
+    assert physical.board.fen() == moved.fen()
+    assert "e7 a e5" in panel.live_sync.text()
+    assert panel.observed_board.move == physical.requested
+    bad = moved.copy()
+    bad.push_uci("d7d5")
+    supply(bad)
+    assert "Replica diversa" in panel.live_sync.text()
+    assert len(physical.board.move_stack) == 1
+    save = tmp_path/"partita assistita.json"
+    monkeypatch.setattr(QFileDialog,"getSaveFileName",lambda *args:(str(save),""))
+    window.save_game()
+    archived = Game.load(save)
+    assert len(archived.board.move_stack) == 1
+    assert archived.settings["physical_reply"] == "e7e5"
+    monkeypatch.setattr(QFileDialog,"getOpenFileName",lambda *args:(str(save),""))
+    monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.Yes)
+    window.open_game()
+    physical = window.physical
+    assert physical.phase is PhysicalPhase.SYNC
+    supply(moved)
+    assert physical.phase is PhysicalPhase.REPLY
+    moved.push_uci("e7e5")
+    supply(moved,12)
+    assert len(physical.board.move_stack) == 1
+    window.confirm_physical()
+    assert physical.board.fen() == moved.fen() and physical.phase is PhysicalPhase.HUMAN
+    window.stop_physical()
+    assert panel.video is None and physical.paused
+    assert physical.board.fen() == moved.fen()
 
 
 def test_manual_joints_pause_step_and_home(window):

@@ -1,5 +1,15 @@
 # Stato del progetto
 
+## 0.4.1
+
+27 novembre 2026. Rilascio locale sul branch codex/robochess-0.4.1 dalla baseline v0.4.0.
+
+- **Completato** — V41-01–05. Flusso video con selezione dei backend, calibrazione guidata, profili, scacchiera osservata, modalità libera e partita assistita con replica manuale Stockfish.
+- **Ultimo stato verificato** — 215 test in Python 3.12.16 e 3.13.3. Tre partite concluse su immagini sintetiche, 92 semimosse, 6.080/6.080 caselle corrette per occupazione e colore. Su flusso Full HD sintetico 29,76 FPS di acquisizione e 10,66 analisi/s. Wheel e sorgente in dist, prova Windows nativa dalla wheel.
+- **In attesa di collaudo** — V41-06 su webcam e pezzi dell'utilizzatore. M11–M13 restano in attesa del robot e della supervisione. I dati sintetici non misurano l'accuratezza sul set reale.
+- **Problema aperto** — V42-01, arrocco robotico e8c8 e discesa su d8. Il ciclo assistito supera la verifica indipendente della stessa mossa.
+- **Ripresa** — Seguire LIVE_CAMERA_SETUP.md per la prova con webcam. Per la 0.4.2 acquisire FEN, profilo e stato del braccio della segnalazione e riprodurla prima di modificare la ricerca.
+
 ## 0.4.0
 
 27 novembre 2026. Branch di sviluppo locale `codex/robochess-0.4`. V4-01–06 completate in simulazione. Camera virtuale, calibrazione orientata, vassoi, procedura autonoma, GUI e dossier di acquisto verificati. Riepilogo nelle prove ottiche e nell'archivio delle evidenze.

@@ -5,6 +5,13 @@
 - Documentata la ripresa dello sviluppo su più PC e in Codex Cloud, con `main` come base comune e i tag esistenti come riferimenti di rilascio.
 - Estese le esclusioni Git per credenziali, database, configurazioni locali, cache e file generati.
 
+## 0.4.1
+
+- Webcam attivata dall'utente con selezione del dispositivo e dei backend Windows. Acquisizione continua, anteprima e analisi asincrona dell'ultimo fotogramma.
+- Calibrazione live automatica e manuale, verifica dell'allineamento, campioni per tipo e riapertura dell'ultimo profilo.
+- Scacchiera osservata e riconoscimento libero con esportazione FEN. Vista dei tipi riconosciuti e dedotti, caselle incerte e prestazioni misurate.
+- Partita fisica contro Stockfish con replica manuale verificata, 32 originali, salvataggio della risposta pendente e risincronizzazione.
+
 ## 0.4.0
 
 - Camera virtuale 3D, regolazione ottica e sorgenti locali, calibrazione orientata e correzione della distorsione.

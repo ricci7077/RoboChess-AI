@@ -1,5 +1,13 @@
 # Requisiti della telecamera
 
+## Scacchiera fisica assistita 0.4.1
+
+Una webcam USB o integrata può essere provata con la sola area di gioco inquadrata. Monta la webcam rigida, quasi perpendicolare alla scacchiera. Lascia visibili i quattro vertici dell'area 8×8 e un bordo di contesto. Inizia con 1280×720 o 1920×1080 e controlla la nitidezza dei pezzi, la continuità degli FPS di acquisizione e la classificazione di tutte le 64 caselle. La distanza dipende dall'ottica. Usa una luce diffusa, evita ombre dirette e riflessi del legno, e limitati a un solo dispositivo aperto durante la prova.
+
+Su Windows il backend automatico tenta DirectShow e poi Media Foundation se l'apertura fallisce. I backend sono anche selezionabili singolarmente. Le proprietà supportate dipendono da driver, telecamera e backend. La GUI mostra dimensioni effettive dei fotogrammi, frequenze misurate e parametri rifiutati. La prova Full HD usa una sorgente artificiale temporizzata. [OpenCV Video I/O](https://docs.opencv.org/4.x/d4/d15/group__videoio__flags__base.html) · [Procedura Windows](LIVE_CAMERA_SETUP.md) · [Risultati](VISION_TEST_REPORT.md)
+
+## Postazione con robot e vassoi
+
 Per il prototipo con caselle da 35 o 36 mm, partire da **1080p a 30 fotogrammi/s** e campo diagonale vicino a **78°**. Montare il sensore circa **800 mm sopra il piano di gioco**, centrato fra tavola e vassoi, con asse quasi perpendicolare. Usare un supporto rigido regolabile fissato al banco con trattenuta di sicurezza. Valutare 1440p se il ritaglio riduce troppo il numero di pixel disponibili.
 
 ## Copertura stimata

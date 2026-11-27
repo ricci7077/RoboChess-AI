@@ -6,3 +6,4 @@ recursive-include scripts *.py *.ps1
 recursive-include tests *.py
 include reports/robochess-030.json.gz
 include reports/robochess-040.json.gz
+include reports/robochess-041.json
