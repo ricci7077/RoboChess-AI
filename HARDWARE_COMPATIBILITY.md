@@ -1,4 +1,18 @@
-# Compatibilità hardware · RoboChess AI 0.3.0
+# Compatibilità hardware · RoboChess AI 0.4.0
+
+## Ripetizione 0.4.0
+
+I tre profili prioritari riproducono gli esiti meccanici della 0.3.0. Il limite di collisione e il pianificatore meccanico restano quelli del riferimento.
+
+| Profilo | Statiche | Sequenze complete affollate | Vassoi in entrambe le direzioni |
+|---|---:|---:|---:|
+| 25 mm | 16/64 | 0/64 | 28/30 |
+| 35 mm | 44/64 | 34/64 | 18/30 |
+| Dal Negro B, 36 mm | 52/64 | 12/64 | 16/30 |
+
+La proiezione 1080p, campo diagonale 78° a 800 mm, inquadra geometricamente entrambi i vassoi. Il braccio può oscurare siti a seconda della posa. Questa è una verifica distinta dall'accesso meccanico e dall'esito ottico. La proposta di acquisto resta 35 mm per un prototipo e verifica sul banco prima di procedere verso il gioco autonomo. [Telecamera](CAMERA_REQUIREMENTS.md) · [Raccomandazione di acquisto](PURCHASE_RECOMMENDATION.md)
+
+## Riferimento 0.3.0
 
 La **Dal Negro B intarsiata da 31 × 31 cm, caselle da 36 mm**, è una candidata per prove di singola presa, calibrazione e visione. Il montaggio migliore tra quelli integralmente verificati completa 12/64 caselle nel test affollato. Il modello supporta una decisione di acquisto per prototipazione supervisionata. Per un acquisto finalizzato alla partita autonoma su tutte le caselle, la copertura e il recupero dai depositi sono ancora insufficienti.
 

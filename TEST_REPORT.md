@@ -1,5 +1,24 @@
 # Rapporto prove
 
+## 0.4.1
+
+27 novembre 2026, Windows x64, Python 3.12.16 e 3.13.3, Stockfish 19. La baseline 0.4.0 ha superato 196 test. La regressione 0.4.1 aggiunge prove su video, riallineamento, calibrazione guidata, conferma e ripristino della partita, fallback dei backend, promozioni e trasporto asincrono. La campagna indipendente registra 92 mosse confermate in tre partite con immagini sintetiche. Tutte le repliche usano la mossa restituita dal motore e il riscontro ottico. Il ciclo assistito è esercitato anche con un sostituto che fa fallire qualsiasi invocazione alla pianificazione robotica.
+
+Suite completa **215 test superati** per ciascuna versione di Python. Controlli Ruff E9/F e diff Git superati. Distribuzione in wheel e archivio sorgente. La prova Windows Desktop carica la wheel installata in Python 3.12, apre l'anteprima sintetica a finestra visibile, conferma e2e4 dalla ripresa e verifica la replica e7e5 prodotta da Stockfish. Il dispositivo simulato viene rilasciato all'arresto.
+
+L'arrocco lungo nero e8c8 supera la verifica ottica e di inventario in modalità assistita. La segnalazione di collisione e continuità in simulazione è aperta in V42-01. Webcam reale, compatibilità effettiva dei driver, foto reali e robot restano da collaudare. [Misure](VISION_TEST_REPORT.md) · [Evidenze](reports/robochess-041.json) · [Procedura con webcam](LIVE_CAMERA_SETUP.md)
+
+## 0.4.0
+
+27 novembre 2026, Windows x64. La regressione completa ha superato **196 test** in Python 3.12.16 e 3.13.3. Il riferimento 0.3.0 aveva riprodotto 176 test. Ruff E9/F e controllo spazi Git eseguiti.
+
+- Visione e partite. 330 fotogrammi prodotti, 110 nel gruppo di test, quattro partite autonome concluse con Stockfish 19 e una sospesa per promozione impossibile. Tutte le acquisizioni sono sintetiche. Rimangono da collaudare webcam, telemetria reale, pinza e arresto fisico.
+- Le verifiche riproducono i risultati meccanici dei tre profili 25, 35 e 36 mm. Il driver seriale e Wi-Fi è esercitato da scenari locali simulati. Si conservano i 32 originali e le protezioni della 0.3.0.
+- Windows Desktop. Verifica Qt nativa a 1240 × 890 e in vista compatta 950 × 734. Calibrazione virtuale, doppia anteprima, scelta e2e4, risposta Stockfish e7e5 e inventario verificati. La distribuzione comprende wheel e archivio sorgente. La prova della wheel usa un ambiente Python 3.12 isolato dai sorgenti.
+- Nelle prime prove, l'illuminazione del rendering aumentava il contrasto dei pezzi chiari e lasciava alcune mosse incerte. La calibrazione sintetica usa una luminanza con peso ridotto e conserva criteri di forma e occlusione. Due test Windows 3.12 hanno rivelato anche fotogrammi distinti con orario identico alla risoluzione dell'orologio. La GUI ordina queste letture senza abbreviare la durata di stabilizzazione.
+
+[Misure di visione](VISION_TEST_REPORT.md) · [Evidenze grezze](reports/robochess-040.json.gz)
+
 ## 0.3.0
 
 26 novembre 2026, Windows x64, Python 3.12.16 e 3.13.3, OpenCV e Qt locali, Stockfish 19. Le prove hanno usato scena virtuale, file ottici locali e trasporti simulati.

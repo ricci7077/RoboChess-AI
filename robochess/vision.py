@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 import json
 from pathlib import Path
+import sys
 from typing import Protocol
 
 import chess
@@ -55,6 +56,8 @@ class Calibration:
     width: int
     height: int
     corners: tuple[Point, ...]
+    intrinsics: tuple[tuple[float, ...], ...] | None = None
+    distortion: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         points = np.asarray(self.corners, dtype=np.float32)
@@ -69,6 +72,20 @@ class Calibration:
         if (not cv2.isContourConvex(points) or cv2.contourArea(points) < 1024
                 or edges.min() < 32):
             raise VisionError("Area di gioco degenere o vertici in ordine errato.")
+        if self.intrinsics is not None:
+            matrix = np.asarray(self.intrinsics, dtype=np.float64)
+            distortion = np.asarray(self.distortion, dtype=np.float64)
+            if (matrix.shape != (3, 3) or not np.isfinite(matrix).all() or
+                    min(matrix[0, 0], matrix[1, 1]) <= 0 or
+                    not np.allclose(matrix[2], (0, 0, 1)) or distortion.ndim != 1 or
+                    distortion.size not in (4, 5, 8, 12, 14) or not np.isfinite(distortion).all()):
+                raise VisionError("Parametri di distorsione ottica non validi.")
+        elif self.distortion:
+            raise VisionError("La correzione ottica richiede la matrice della telecamera.")
+
+    def rotated(self, turns: int) -> Calibration:
+        """Riassegna a8 e gli assi senza alterare i vertici rilevati."""
+        return replace(self, corners=tuple(map(tuple,np.roll(np.asarray(self.corners), -turns, axis=0))))
 
     @classmethod
     def from_corners(cls, frame: Frame, corners: Sequence[Point]) -> Calibration:
@@ -80,13 +97,19 @@ class Calibration:
         """Calibra sulla griglia vuota con a8 in alto a sinistra e file verticali."""
         _validate_frame(frame)
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        found, corners = cv2.findChessboardCornersSB(gray, (7, 7))
+        scale = min(1., 1100 / max(gray.shape))
+        reduced = gray if scale == 1 else cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+        found, corners = cv2.findChessboardCornersSB(reduced, (7, 7))
         if not found:
             raise VisionError("Griglia 7×7 non rilevata. Usare i quattro vertici manuali.")
         grid = np.float32([(col, row) for row in range(1, 8) for col in range(1, 8)])
-        transform, _ = cv2.findHomography(grid, corners.reshape(-1, 2))
+        measured = corners.reshape(-1, 2) / scale
+        transform, _ = cv2.findHomography(grid, measured)
         if transform is None:
             raise VisionError("Impossibile stimare il piano della scacchiera.")
+        residual = cv2.perspectiveTransform(grid[None], transform)[0] - measured
+        if np.sqrt(np.mean(np.sum(residual ** 2, axis=1))) > max(1.5, 2.0 / scale):
+            raise VisionError("Incastro della griglia instabile. Verificare lente e vertici.")
         perimeter = np.float32([[(0, 0), (8, 0), (8, 8), (0, 8)]])
         outer = cv2.perspectiveTransform(perimeter, transform)[0]
         # I 49 incroci sono simmetrici. Ordiniamo rispetto all'immagine.
@@ -104,7 +127,13 @@ class Calibration:
         _validate_frame(frame)
         if frame.shape[:2] != (self.height, self.width):
             raise VisionError("La risoluzione è cambiata. Ripetere la calibrazione.")
-        matrix = cv2.getPerspectiveTransform(np.float32(self.corners), _target(RECTIFIED))
+        corners = np.float32(self.corners)
+        if self.intrinsics is not None:
+            camera = np.asarray(self.intrinsics,dtype=np.float64)
+            distortion = np.asarray(self.distortion,dtype=np.float64)
+            frame = cv2.undistort(frame, camera, distortion)
+            corners = cv2.undistortPoints(corners[None],camera,distortion,P=camera).reshape(4, 2)
+        matrix = cv2.getPerspectiveTransform(corners, _target(RECTIFIED))
         return cv2.warpPerspective(frame, matrix, (RECTIFIED, RECTIFIED))
 
 
@@ -148,9 +177,13 @@ def colors(pieces: Mapping[int, chess.Piece]) -> Observation:
     return {square: piece.color for square, piece in pieces.items()}
 
 
-def _tiles(frame: Frame, calibration: Calibration | None) -> NDArray[np.float32]:
+def _tiles(frame: Frame, calibration: Calibration | None, *, rectified: bool = False) -> NDArray[np.float32]:
     _validate_frame(frame)
-    if calibration is None:
+    if rectified:
+        if frame.shape[:2] != (RECTIFIED,RECTIFIED):
+            raise VisionError("Rettifica della scacchiera con risoluzione diversa da quella prevista.")
+        image = frame
+    elif calibration is None:
         if frame.shape[:2] != (IMAGE_SIZE, IMAGE_SIZE):
             raise VisionError("Calibrare i vertici per questa risoluzione.")
         image = cv2.resize(frame, (RECTIFIED, RECTIFIED), interpolation=cv2.INTER_AREA)
@@ -172,6 +205,9 @@ class ColorModel:
     black: NDArray[np.float32]
     background_tolerance: float = 12.0
     piece_tolerance: float = 25.0
+    max_piece_area: float = .78
+    max_corner_fill: float = .22
+    luminance_weight: float = 1.
 
     def __post_init__(self) -> None:
         for array, shape in ((self.backgrounds, (64, 3)), (self.white, (3,)), (self.black, (3,))):
@@ -184,11 +220,16 @@ class ColorModel:
             raise VisionError("Tolleranze cromatiche non valide.")
         if np.linalg.norm(self.white - self.black) <= 2 * self.piece_tolerance:
             raise VisionError("I due colori dei pezzi sono troppo simili.")
+        if (not .6 <= self.max_piece_area < 1 or not .1 <= self.max_corner_fill < .75
+                or not .3 <= self.luminance_weight <= 1.):
+            raise VisionError("Limiti di occupazione ottica non validi.")
 
     @classmethod
     def fit(cls, empty: Frame, positioned: Frame, pieces: Mapping[int, chess.Piece],
             calibration: Calibration | None = None, *, background_tolerance: float = 12,
-            piece_tolerance: float = 25) -> ColorModel:
+            piece_tolerance: float = 25, max_piece_area: float = .78,
+            max_corner_fill: float = .22, luminance_quantile: float = .5,
+            luminance_weight: float = 1.) -> ColorModel:
         """Usare due immagini dello stesso banco con esposizione e fuoco fissi."""
         empty_tiles = _tiles(empty, calibration)
         backgrounds = np.median(empty_tiles[:, 3:-3, 3:-3], axis=(1, 2))
@@ -198,21 +239,29 @@ class ColorModel:
             squares = [s for s, p in pieces.items() if p.color == color]
             if not squares:
                 raise VisionError("Servono campioni di entrambi i colori.")
-            samples.append(np.median(centers[squares], axis=0))
-        model = cls(backgrounds, *samples, background_tolerance, piece_tolerance)
+            sample = np.median(centers[squares], axis=0)
+            sample[0] = np.quantile(centers[squares,0],luminance_quantile if color else 1-luminance_quantile)
+            samples.append(sample)
+        model = cls(backgrounds,*samples,background_tolerance,piece_tolerance,max_piece_area,max_corner_fill,
+                    luminance_weight)
         if observe(empty, calibration, model) or observe(positioned, calibration, model) != colors(pieces):
             raise VisionError("Campioni incompatibili con la disposizione indicata.")
         return model
 
 
-def save_profile(path: str | Path, calibration: Calibration, model: ColorModel) -> None:
+def save_profile(path: str | Path, calibration: Calibration, model: ColorModel,
+                 *, metadata: dict | None = None) -> None:
     """Scrive un profilo locale geometrico e cromatico con sostituzione atomica."""
     write_json(Path(path), {
         "version": 1,
         "width": calibration.width, "height": calibration.height, "corners": calibration.corners,
+        "intrinsics": calibration.intrinsics, "distortion": calibration.distortion,
         "backgrounds": model.backgrounds.tolist(), "white": model.white.tolist(),
         "black": model.black.tolist(), "background_tolerance": model.background_tolerance,
         "piece_tolerance": model.piece_tolerance,
+        "max_piece_area": model.max_piece_area, "max_corner_fill": model.max_corner_fill,
+        "luminance_weight": model.luminance_weight,
+        **({"live":metadata} if metadata is not None else {}),
     })
 
 
@@ -221,11 +270,16 @@ def load_profile(path: str | Path) -> tuple[Calibration, ColorModel]:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         if type(data) is not dict or type(data.get("version")) is not int or data["version"] != 1:
             raise VisionError("Versione profilo sconosciuta.")
-        calibration = Calibration(data["width"], data["height"], tuple(tuple(p) for p in data["corners"]))
+        camera = data.get("intrinsics")
+        calibration = Calibration(data["width"], data["height"], tuple(tuple(p) for p in data["corners"]),
+                                  tuple(map(tuple, camera)) if camera is not None else None,
+                                  tuple(data.get("distortion", ())))
         model = ColorModel(np.asarray(data["backgrounds"], dtype=np.float32),
                            np.asarray(data["white"], dtype=np.float32),
                            np.asarray(data["black"], dtype=np.float32),
-                           float(data["background_tolerance"]), float(data["piece_tolerance"]))
+                           float(data["background_tolerance"]), float(data["piece_tolerance"]),
+                           float(data.get("max_piece_area",.78)),float(data.get("max_corner_fill",.22)),
+                           float(data.get("luminance_weight",1.)))
         return calibration, model
     except (KeyError, ValueError, TypeError, OverflowError) as exc:
         raise VisionError(f"Profilo di visione non valido: {exc}") from exc
@@ -242,6 +296,8 @@ class FrameAssessment:
     pieces: Observation
     uncertain: tuple[int, ...]
     luminance_offset: float
+    occluded: tuple[int, ...] = ()
+    scores: tuple[float, ...] = ()
 
     @property
     def confidence(self) -> float:
@@ -256,11 +312,11 @@ class FrameAssessment:
 
 
 def assess(frame: Frame, calibration: Calibration | None = None,
-           model: ColorModel | None = None) -> FrameAssessment:
+           model: ColorModel | None = None, *, rectified: bool = False) -> FrameAssessment:
     """Restituisce anche le caselle ambigue e la correzione di esposizione."""
     if model is None:
         model = _synthetic_model()
-    tiles = _tiles(frame, calibration)
+    tiles = _tiles(frame, calibration,rectified=rectified)
     edges = np.r_[3:6, TILE-6:TILE-3]
     background = np.median(tiles[:,edges][:,:,edges],axis=(1,2))
     drift = background - model.backgrounds
@@ -278,14 +334,21 @@ def assess(frame: Frame, calibration: Calibration | None = None,
     # I quattro angoli devono ancora mostrare la superficie del piano.
     corner_change = different[:, edges][:, :, edges].mean(axis=(1, 2))
     centers = np.median(tiles[:, 9:15, 9:15], axis=(1, 2))
-    white = np.linalg.norm(centers - model.white, axis=1)
-    black = np.linalg.norm(centers - model.black, axis=1)
+    weight = (model.luminance_weight,1.,1.)
+    white = np.linalg.norm((centers - model.white)*weight, axis=1)
+    black = np.linalg.norm((centers - model.black)*weight, axis=1)
     empty = (inner <= 0.045) & (corner_change <= 0.08)
-    occupied = ((inner >= 0.12) & (inner <= 0.78) & (corner_change < 0.22)
+    occupied = ((inner >= 0.12) & (inner <= model.max_piece_area) & (corner_change < model.max_corner_fill)
                 & (np.minimum(white, black) <= model.piece_tolerance)
                 & (np.abs(white - black) > 5))
+    occluded = (corner_change >= model.max_corner_fill+.06) | (inner >= model.max_piece_area+.04)
+    color_fit = np.maximum(0.,1.-np.minimum(white,black)/model.piece_tolerance)
+    color_gap = np.minimum(1.,np.abs(white-black)/35.)
+    scores = np.where(empty,np.maximum(0.,1.-inner/.12),.6*color_fit+.4*color_gap)
+    scores[~(empty | occupied)] = 0.
     return FrameAssessment({int(square): bool(white[square] < black[square]) for square in np.flatnonzero(occupied)},
-                           tuple(map(int,np.flatnonzero(~(empty | occupied)))),offset)
+                           tuple(map(int,np.flatnonzero(~(empty | occupied)))),offset,
+                           tuple(map(int,np.flatnonzero(occluded))),tuple(map(float,scores)))
 
 
 def observe(frame: Frame, calibration: Calibration | None = None,
@@ -318,6 +381,65 @@ def infer_move(board: chess.Board, observed: Mapping[int, bool],
     return matches[0]
 
 
+@dataclass(frozen=True)
+class CameraOptions:
+    width: int = 0
+    height: int = 0
+    fps: float = 0.
+    rotation: int = 0
+    roi: tuple[int, int, int, int] | None = None
+    exposure: float | None = None
+    brightness: float | None = None
+    focus: float | None = None
+    backend: int = cv2.CAP_ANY
+
+    def __post_init__(self) -> None:
+        if (type(self.width) is not int or type(self.height) is not int or
+                not 0 <= self.width <= 7680 or not 0 <= self.height <= 4320 or
+                not 0 <= self.fps <= 240 or self.rotation not in (0, 90, 180, 270)):
+            raise VisionError("Risoluzione, frequenza o rotazione della sorgente non valida.")
+        if self.roi is not None and (len(self.roi) != 4 or any(type(v) is not int for v in self.roi)
+                                     or min(self.roi[:2]) < 0 or min(self.roi[2:]) < 32):
+            raise VisionError("Area di interesse non valida.")
+        if any(v is not None and not np.isfinite(v) for v in (self.exposure,self.brightness,self.focus)):
+            raise VisionError("Esposizione, luminosità o messa a fuoco non valida.")
+        if type(self.backend) is not int or self.backend not in (cv2.CAP_ANY, cv2.CAP_DSHOW, cv2.CAP_MSMF):
+            raise VisionError("Backend video non valido.")
+
+    def apply(self, image: Frame) -> Frame:
+        _validate_frame(image)
+        if self.rotation:
+            image = np.ascontiguousarray(np.rot90(image, -(self.rotation // 90)))
+        if self.roi is not None:
+            x,y,w,h = self.roi
+            if x+w > image.shape[1] or y+h > image.shape[0]:
+                raise VisionError("Area di interesse fuori dal fotogramma.")
+            image = image[y:y+h,x:x+w].copy()
+        return image
+
+
+class ImageSequence:
+    """Sequenza locale in ordine esplicito, senza riuso di fotogrammi persi."""
+    def __init__(self, paths: Sequence[Path], options: CameraOptions | None = None) -> None:
+        if not paths:
+            raise VisionError("Selezionare almeno un'immagine.")
+        self._paths = iter(paths)
+        self._options = options or CameraOptions()
+
+    def read(self) -> Frame:
+        path = next(self._paths,None)
+        if path is None:
+            raise VisionError("Sequenza di immagini terminata.")
+        try:
+            image = cv2.imdecode(np.fromfile(path,dtype=np.uint8),cv2.IMREAD_COLOR)
+        except (OSError,cv2.error) as exc:
+            raise VisionError(f"Immagine illeggibile: {path.name}.") from exc
+        return self._options.apply(image)
+
+    def close(self) -> None:
+        self._paths = iter(())
+
+
 class FrameSource(Protocol):
     def read(self) -> Frame: ...
     def close(self) -> None: ...
@@ -340,33 +462,62 @@ class SyntheticCamera:
 class VideoCamera:
     """Video locale o webcam aperta soltanto dopo consenso esplicito."""
 
-    def __init__(self, capture: cv2.VideoCapture) -> None:
+    def __init__(self, capture: cv2.VideoCapture, options: CameraOptions | None = None,
+                 *, configure: bool = False) -> None:
         self._capture = capture
+        self.options = options or CameraOptions()
+        self.backend = ""
+        self.unsupported: tuple[str, ...] = ()
         if not capture.isOpened():
             self.close()
             raise VisionError("Impossibile aprire la sorgente video.")
+        if configure:
+            requests = ((cv2.CAP_PROP_FRAME_WIDTH,self.options.width or None,"larghezza"),
+                        (cv2.CAP_PROP_FRAME_HEIGHT,self.options.height or None,"altezza"),
+                        (cv2.CAP_PROP_FPS,self.options.fps or None,"frequenza"),
+                        (cv2.CAP_PROP_EXPOSURE,self.options.exposure,"esposizione"),
+                        (cv2.CAP_PROP_BRIGHTNESS,self.options.brightness,"luminosità"),
+                        (cv2.CAP_PROP_AUTOFOCUS,0 if self.options.focus is not None else None,"autofocus"),
+                        (cv2.CAP_PROP_FOCUS,self.options.focus,"messa a fuoco"))
+            self.unsupported = tuple(label for prop,value,label in requests
+                                     if value is not None and not capture.set(prop,value))
 
     @classmethod
-    def from_file(cls, path: str | Path) -> VideoCamera:
+    def from_file(cls, path: str | Path, options: CameraOptions | None = None) -> VideoCamera:
         path = Path(path)
         if not path.is_file():
             raise VisionError("File video locale inesistente.")
-        return cls(cv2.VideoCapture(str(path)))
+        return cls(cv2.VideoCapture(str(path)),options)
 
     @classmethod
-    def from_device(cls, index: int, *, authorized: bool = False) -> VideoCamera:
+    def from_device(cls, index: int, *, authorized: bool = False,
+                    options: CameraOptions | None = None) -> VideoCamera:
         if authorized is not True:
             raise PermissionError("Per aprire la webcam serve autorizzazione esplicita.")
         if type(index) is not int or index < 0:
             raise VisionError("Indice della webcam non valido.")
-        return cls(cv2.VideoCapture(index))
+        selected = options or CameraOptions()
+        backends = ((cv2.CAP_DSHOW,cv2.CAP_MSMF) if sys.platform == "win32" and not selected.backend
+                    else (selected.backend,))
+        for backend in backends:
+            capture = cv2.VideoCapture(index,backend)
+            try:
+                if capture.isOpened():
+                    camera = cls(capture,options,configure=True)
+                    camera.backend = capture.getBackendName()
+                    return camera
+            except Exception:
+                capture.release()
+                raise
+            capture.release()
+        raise VisionError(f"Webcam {index} non apribile. Controlla collegamento, accesso alla webcam "
+                          "per le app desktop in Windows e altri programmi che la usano.")
 
     def read(self) -> Frame:
         ok, frame = self._capture.read()
         if not ok:
             raise VisionError("Fotogramma assente: fine video o sorgente scollegata.")
-        _validate_frame(frame)
-        return frame
+        return self.options.apply(frame)
 
     def close(self) -> None:
         self._capture.release()

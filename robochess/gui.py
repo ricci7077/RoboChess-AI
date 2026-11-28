@@ -4,12 +4,14 @@ from __future__ import annotations
 from collections.abc import Callable
 from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import asdict
 from datetime import datetime
 import json
-from math import degrees, radians
+from math import ceil, degrees, radians
 from pathlib import Path
 import sys
 from threading import Event
+from time import monotonic
 
 import chess
 from PySide6.QtCore import QLibraryInfo, Qt, QTimer, QTranslator
@@ -23,17 +25,21 @@ from PySide6.QtWidgets import (
 )
 
 from .desktop_state import ChessClock, archived_color
+from .autonomy import AutonomousGame, Phase, RecognitionMode
 from .engine import EngineError, SearchCancellation, best_move, locate_engine, probe_engine
 from .game import Game, write_json
 from .geometry import Point
 from .hardware_panel import HardwarePanel, show_report
 from .motion import MotionProfile
-from .inventory import InventoryError, PieceState, alternatives
+from .optics import OpticalReading, OpticalStability, StabilitySettings
+from .inventory import InventoryError, PhysicalInventory, PieceState, PromotionUnavailable, alternatives
+from .physical_game import PIECE_NAMES, PhysicalGame, PhysicalPhase
 from .session import Session, resolve_move
 from .views import BoardView
 from .viewport import BenchViewport
-from .vision import AmbiguousMove
-from .vision_panel import VisionPanel
+from .vision import AmbiguousMove, CameraOptions
+from .virtual_camera import VirtualCameraSettings
+from .vision_panel import Preview, VisionPanel
 
 
 STYLE = """
@@ -83,6 +89,14 @@ class MainWindow(QMainWindow):
                  verify_engine: bool = True) -> None:
         super().__init__()
         self.session = session or Session()
+        self.autonomy: AutonomousGame | None = None
+        self.physical: PhysicalGame | None = None
+        self.physical_message = ""
+        self.visual_batch: Future | None = None
+        self.visual_frames = deque()
+        self.visual_inventory = None
+        self.visual_budget = 0
+        self.visual_next = 0.
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="stockfish")
         self.future: Future[chess.Move] | None = None
         self.preflight: tuple | None = None
@@ -103,7 +117,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.3.0")
+        brand = QLabel("RoboChess AI 0.4.1")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -129,12 +143,18 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.dashboard, "Dashboard")
         play = QWidget()
         self.play_page = play
-        main = QHBoxLayout(play)
+        layout_play = QHBoxLayout(play)
+        play_split = QSplitter()
+        layout_play.addWidget(play_split)
         self.board = BoardView(self.session)
         self.board.clicked.connect(lambda square: self.action(lambda: self.select(square)))
-        main.addWidget(self.board, 3)
+        play_split.addWidget(self.board)
+        play_controls = QWidget()
+        play_split.addWidget(play_controls)
+        play_split.setStretchFactor(0,3)
+        play_split.setStretchFactor(1,2)
         side = QVBoxLayout()
-        main.addLayout(side, 2)
+        play_controls.setLayout(side)
         self.turn = QLabel()
         self.turn.setObjectName("heading")
         side.addWidget(self.turn)
@@ -150,7 +170,17 @@ class MainWindow(QMainWindow):
         side.addWidget(self.captured_text)
         self.bench = BenchViewport(self.session)
         self.bench.setMinimumSize(240,160)
-        side.addWidget(self.bench, 2)
+        scene_split = QSplitter()
+        scene_split.addWidget(self.bench)
+        self.play_camera = Preview()
+        self.play_camera.setMinimumSize(120,105)
+        self.play_camera.hide()
+        scene_split.addWidget(self.play_camera)
+        side.addWidget(scene_split,2)
+        self.optical_status = QLabel()
+        self.optical_status.setWordWrap(True)
+        self.optical_status.hide()
+        side.addWidget(self.optical_status)
         self.coords = QLabel()
         side.addWidget(self.coords)
         self.log = QTableWidget(0, 3)
@@ -180,7 +210,23 @@ class MainWindow(QMainWindow):
         self.robot_page = self.make_robot()
         self.tabs.addTab(self.robot_page, "Simulatore 3D")
         self.optics = VisionPanel(self.use_observation, self.notify, self.vision_reference)
-        self.tabs.addTab(self.optics, "Visione")
+        self.optics.profile_pointer = (preferences.parent if preferences else Path(".local"))/"last-optics.json"
+        self.optics.on_physical = self.observe_physical
+        self.physical_start = self.optics.live_action("Avvia partita fisica",lambda:self.action(self.start_physical),0,2)
+        self.physical_confirm = self.optics.live_action("Conferma mossa",lambda:self.action(self.confirm_physical),1,0)
+        self.physical_correct = self.optics.live_action("Correggi posizione",lambda:self.action(self.correct_physical),1,1)
+        self.physical_sync = self.optics.live_action("Risincronizza",lambda:self.action(self.resync_physical),1,2)
+        self.physical_pause = self.optics.live_action("Pausa",lambda:self.action(self.pause_physical),1,3)
+        self.physical_stop = self.optics.live_action("Arresta partita",lambda:self.action(self.stop_physical),2,0)
+        self.physical_digital = self.optics.live_action("Continua in digitale",lambda:self.action(self.continue_digital),2,1)
+        self.optical_toggle = button("Avvia ciclo virtuale",lambda:self.action(self.toggle_autonomy),"primary")
+        self.optics.virtual_controls.addWidget(self.optical_toggle)
+        self.optical_confirm = button("Conferma proposta",lambda:self.action(self.confirm_optical))
+        self.optical_inventory = button("Verifica inventario",lambda:self.action(self.verify_optical_inventory))
+        self.optics.virtual_controls.addWidget(self.optical_confirm)
+        self.optics.virtual_controls.addWidget(self.optical_inventory)
+        self.optics.virtual_controls.addWidget(button("Pausa / riprendi",lambda:self.action(self.toggle_pause)))
+        self.tabs.addTab(self.optics, "Visione AI")
         self.calibration_page = self.make_calibration()
         self.tabs.addTab(self.calibration_page, "Calibrazione")
         self.hardware = HardwarePanel(self.session.sim.profile,self.apply_profile,self.preview_path,
@@ -204,6 +250,7 @@ class MainWindow(QMainWindow):
         self.timer.start(25)
         self.tabs.setCurrentWidget(self.play_page)
         self.load_preferences()
+        self.optics.restore_profile()
         self.probe_timer = QTimer(self)
         self.probe_timer.setSingleShot(True)
         self.probe_timer.timeout.connect(self.check_engine)
@@ -220,7 +267,8 @@ class MainWindow(QMainWindow):
         grid = QGridLayout()
         self.system_metrics = {}
         for i, name in enumerate(("Sistema","Stockfish","Simulatore","Telecamera","Robot reale","Versione",
-                                 "Profilo","Raggiungibilità","Inventario","Depositi","Ultima collisione","Prove e limiti")):
+                                 "Profilo","Raggiungibilità","Inventario","Depositi","Ultima collisione",
+                                 "Prove e limiti","Ciclo ottico")):
             label = QLabel()
             label.setWordWrap(True)
             label.setObjectName("metric")
@@ -444,7 +492,7 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def unlocked(self):
-        if self.future is not None or self.preflight is not None:
+        if self.future is not None or self.preflight is not None or self.visual_batch is not None or self.visual_frames:
             raise ValueError("Attendi il calcolo in corso o arresta il ciclo.")
         self.session.idle()
 
@@ -503,8 +551,7 @@ class MainWindow(QMainWindow):
             move = next(m for m in moves if m.promotion == piece)
         else:
             move = moves[0]
-        self.session.human_move(move)
-        self.after_human(move)
+        self.play_human(move)
 
     def promotion_choice(self, moves=()) -> int | None:
         available = set(PROMOTIONS.values())
@@ -518,7 +565,7 @@ class MainWindow(QMainWindow):
     def vision_reference(self) -> chess.Board | None:
         if self.session.fault or self.session.game.finished:
             raise ValueError(self.session.fault or self.session.game.status)
-        if self.session.digital or self.future or self.preflight or self.session.active or self.session.game.board.turn != self.session.human_color:
+        if self.autonomy or self.session.digital or self.future or self.preflight or self.session.active or self.session.game.board.turn != self.session.human_color:
             return None
         return self.session.game.board.copy(stack=False)
 
@@ -530,12 +577,144 @@ class MainWindow(QMainWindow):
             move = self.session.game.board.parse_san(raw)
         except ValueError:
             raise ValueError("Inserisci una mossa legale, ad esempio e2e4.") from None
-        self.session.human_move(move)
+        self.play_human(move)
         self.uci.clear()
+
+    def play_human(self, move: chess.Move) -> None:
+        if self.physical:
+            raise ValueError("Sposta il pezzo sulla scacchiera fisica.")
+        if self.autonomy is None:
+            self.session.human_move(move)
+            self.after_human(move)
+            return
+        if self.autonomy.phase is not Phase.WAITING:
+            raise ValueError("Attendi la verifica iniziale o conferma la proposta ottica.")
+        stock = self.autonomy.projected_stock(move)
+        self.queue_virtual(stock.occupancy)
+
+    def start_autonomy(self):
+        self.unlocked()
+        if self.autonomy is not None:
+            raise ValueError("Il ciclo è già attivo per questa partita.")
+        self.optics.stop()
+        mode = tuple(RecognitionMode)[self.optics.recognition.currentIndex()]
+        if not self.engine_field.text().strip():
+            raise EngineError("Seleziona Stockfish prima di avviare il ciclo virtuale.")
+        self.autonomy = AutonomousGame(self.session,self.optics.virtual_settings,mode=mode,
+                                       stability=self.optics.virtual_stability)
+        self.play_camera.show()
+        self.queue_virtual(self.session.sim.inventory)
+        self.notify("Ciclo ottico virtuale avviato.")
+
+    def toggle_autonomy(self):
+        if self.autonomy is None:
+            self.start_autonomy()
+            return
+        self.unlocked()
+        self.autonomy.close()
+        self.autonomy = None
+        self.session.paused = False
+        self.play_camera.hide()
+        self.optics.status.setText("Controllo manuale attivo.")
+        self.notify("Ciclo ottico virtuale terminato.")
+
+    def queue_virtual(self, inventory):
+        self.visual_inventory = dict(inventory)
+        stability = self.autonomy.gate.settings
+        self.visual_budget = max(stability.frames,ceil(stability.seconds/self.visual_period())+1)
+        self.submit_virtual_sample()
+
+    def submit_virtual_sample(self):
+        self.visual_budget -= 1
+        self.visual_batch = self.executor.submit(self.autonomy.camera.render,self.visual_inventory)
+
+    def visual_period(self) -> float:
+        stability = self.autonomy.gate.settings
+        return min(1.25,max(.14,stability.seconds/(stability.frames-1)+.01))
+
+    def poll_virtual(self):
+        current = self.autonomy
+        if current is None or current.phase is Phase.PAUSED:
+            return
+        if self.visual_batch is not None and self.visual_batch.done():
+            job,self.visual_batch = self.visual_batch,None
+            try:
+                self.visual_frames.append(job.result())
+            except (RuntimeError,ValueError,OSError) as exc:
+                message = str(exc)
+                current.fail(message)
+                self.visual_inventory = None
+                self.notify(message,"Errore")
+                self.refresh()
+                return
+        if not self.visual_frames or monotonic() < self.visual_next:
+            return
+        def advance_image():
+            frame = self.visual_frames.popleft()
+            self.visual_next = monotonic()+self.visual_period()
+            try:
+                move = current.feed(frame)
+            except (ValueError,RuntimeError,OSError):
+                self.visual_frames.clear()
+                self.visual_inventory = None
+                raise
+            self.optics.display(frame,current.latest,streamed=True)
+            self.play_camera.show_frame(frame)
+            self.optics.status.setText(current.phase.value)
+            if current.proposal:
+                legal = ", ".join(move.uci() for move in current.proposal.moves)
+                self.optics.last_detected.setText(f"Proposta · {legal} · indice {current.proposal.score:.2f}")
+            if move is not None:
+                self.visual_frames.clear()
+                self.visual_inventory = None
+                self.show_optical_move(move)
+            elif not self.visual_frames:
+                if current.phase in (Phase.SETTLING,Phase.MOVEMENT) and self.visual_budget:
+                    self.submit_virtual_sample()
+                    return
+                self.visual_inventory = None
+                if current.phase is Phase.ENGINE:
+                    self.request_reply()
+                elif current.phase in (Phase.SETTLING,Phase.MOVEMENT):
+                    message = "La camera virtuale non ha confermato la posizione. Verifica inquadratura e impostazioni."
+                    current.fail(message)
+                    raise ValueError(message)
+        self.action(advance_image)
+
+    def show_optical_move(self, move):
+        self.optics.preview.last_move = move
+        self.optics.preview.redraw()
+        self.optics.last_detected.setText(f"Ultima mossa · {move.uci()} · legale")
         self.after_human(move)
+
+    def confirm_optical(self):
+        current = self.autonomy
+        if current is None or current.proposal is None:
+            raise ValueError("Non c'è una proposta ottica da confermare.")
+        moves = current.proposal.moves
+        if len(moves) == 1:
+            move = moves[0]
+        else:
+            piece = self.promotion_choice(moves)
+            if piece is None:
+                return
+            move = next(candidate for candidate in moves if candidate.promotion == piece)
+        self.show_optical_move(current.confirm(move))
+
+    def verify_optical_inventory(self):
+        self.unlocked()
+        if self.autonomy is None:
+            raise ValueError("Avvia la telecamera virtuale per osservare i vassoi.")
+        self.session.verify(self.session.game.board.piece_map())
+        self.session.sim.stock.verify(self.session.game.board,self.session.sim.profile)
+        self.optics.status.setText("Inventario verificato dalla camera virtuale · 32 originali.")
 
     def use_observation(self, sample: dict[int, bool]) -> None:
         self.unlocked()
+        if self.physical or self.optics.free:
+            raise ValueError("La partita resta separata dall’acquisizione di questa posizione.")
+        if self.autonomy:
+            raise ValueError("Per questa partita usa l’acquisizione del ciclo virtuale.")
         self.update_clock()
         try:
             move = self.session.human_observation(sample)
@@ -547,11 +726,219 @@ class MainWindow(QMainWindow):
         self.after_human(move)
         self.refresh()
 
+    def start_physical(self):
+        self.optics.require_profile()
+        if (self.optics.video is None or not self.optics.orientation_confirmed
+                or self.optics.geometry_lost or self.optics.latest is None):
+            raise ValueError("Avvia una sorgente calibrata e inquadra la posizione iniziale.")
+        if self.physical:
+            raise ValueError("Riprendi o risincronizza la partita fisica aperta.")
+        if not self.engine_field.text().strip():
+            raise EngineError("Seleziona Stockfish nelle impostazioni.")
+        if not self.can_replace():
+            return
+        name, chosen = QInputDialog.getItem(self,"Partita fisica","Con quale colore giochi?",
+                                            ["Bianco","Nero"],0,False)
+        if not chosen:
+            return
+        self.begin_physical(chess.WHITE if name == "Bianco" else chess.BLACK)
+
+    def begin_physical(self, human: chess.Color):
+        profile = self.session.sim.profile
+        game = Game(settings={"human":human,"clock":self.clock_minutes.value()*60})
+        physical = PhysicalGame(game,human,profile)
+        self.replace(Session(game,profile,human,digital=True),keep_source=True)
+        self.attach_physical(physical)
+        self.notify("Partita fisica. Disponi tutti i 32 originali nella posizione iniziale.")
+
+    def attach_physical(self, physical: PhysicalGame):
+        self.physical = physical
+        self.optics.free = False
+        self.optics.physical_active = True
+        self.optics.invalidate_live("Mostra la posizione confermata e attendi la verifica di 64 caselle.")
+        self.tabs.setCurrentWidget(self.optics)
+        self.update_physical_views()
+
+    def observe_physical(self, reading: OpticalReading | None):
+        physical = self.physical
+        if physical is None:
+            return
+        phase = physical.phase
+        move = None
+        if reading is None:
+            physical.proposal = None
+            physical.sync_conflict = ()
+            if self.optics.video is None or not self.optics.orientation_confirmed:
+                self.cancel_work()
+                physical.invalidate("Verifica sorgente e posizione confermata.",resync=True)
+        elif self.optics.orientation_confirmed:
+            mode = tuple(RecognitionMode)[self.optics.live_mode.currentIndex()]
+            move = physical.observe(reading,mode)
+        if move:
+            self.after_physical(move)
+            return
+        if phase is PhysicalPhase.SYNC and physical.phase is PhysicalPhase.ENGINE and self.future is None:
+            self.action(self.request_reply)
+        self.update_physical_views()
+
+    def confirm_physical(self):
+        physical = self.physical
+        if physical is None or not self.fresh_physical_reading():
+            raise ValueError("Attendi una proposta ottica stabile e recente.")
+        if physical.sync_conflict:
+            squares = physical.sync_conflict
+            names = ", ".join(map(chess.square_name,squares))
+            ok = QMessageBox.question(self,"Verifica della posizione",
+                                      f"Le caselle {names} mostrano tipi diversi dai previsti. "
+                                      "Controlla i pezzi sulla tavola e confrontali con la scheda Partita. "
+                                      "Confermi che la posizione fisica corrisponde?")
+            if ok != QMessageBox.StandardButton.Yes:
+                return
+            if self.physical is not physical or physical.sync_conflict != squares or not self.fresh_physical_reading():
+                raise ValueError("La lettura è cambiata. Attendi una nuova verifica.")
+            physical.complete_sync(verified_types=True)
+            if physical.phase is PhysicalPhase.ENGINE:
+                self.request_reply()
+            self.update_physical_views()
+            return
+        if physical.proposal is None:
+            raise ValueError("Attendi una proposta ottica stabile e recente.")
+        moves = physical.proposal.moves
+        move = moves[0]
+        if len(moves) > 1:
+            choices = {f"{m.uci()} · {next(name for name,kind in PROMOTIONS.items() if kind == m.promotion)}":m
+                       for m in moves}
+            choice,ok = QInputDialog.getItem(self,"Mosse compatibili","Quale pezzo è sulla destinazione?",
+                                              list(choices),0,False)
+            if not ok:
+                return
+            move = choices[choice]
+        conflicts = physical.proposal.conflicts if physical.proposal else ()
+        if conflicts:
+            expected = physical.board.copy(stack=False)
+            expected.push(move)
+            details = ", ".join(f"{PIECE_NAMES[expected.piece_type_at(s)-1]} in {chess.square_name(s)}"
+                                for s in conflicts)
+            if QMessageBox.question(self,"Controllo del tipo",
+                                    f"La stima visiva differisce. Verifica tipo e colore sulla tavola. "
+                                    f"Confermi {details}?") != QMessageBox.StandardButton.Yes:
+                return
+        if move.promotion:
+            name = next(name for name,kind in PROMOTIONS.items() if kind == move.promotion)
+            if QMessageBox.question(self,"Verifica della promozione",
+                                    f"Hai ritirato il pedone e collocato {name.lower()} originale del colore previsto "
+                                    "sulla destinazione?") != QMessageBox.StandardButton.Yes:
+                return
+        if (self.physical is not physical or not self.fresh_physical_reading() or physical.proposal is None
+                or move not in physical.proposal.moves or physical.proposal.conflicts != conflicts):
+            raise ValueError("La lettura è cambiata. Attendi una nuova proposta.")
+        try:
+            physical.confirm(move,verified_types=bool(conflicts))
+        except PromotionUnavailable as exc:
+            self.optics.log_live(str(exc))
+            self.update_physical_views()
+            return
+        self.after_physical(move)
+
+    def fresh_physical_reading(self) -> bool:
+        return (self.optics.video is not None and self.optics.stable_at is not None
+                and monotonic()-self.optics.stable_at <= .45)
+
+    def after_physical(self, move: chess.Move):
+        self.clock.timestamp = None
+        self.optics.physical_gate.reset()
+        self.optics.stable_at = None
+        self.optics.last_detected.setText(f"Ultima mossa confermata · {move.uci()}")
+        self.optics.log_live(f"Mossa ottica confermata · {move.uci()}")
+        self.notify(f"Scacchiera fisica · {move.uci()}")
+        if self.physical.phase is PhysicalPhase.ENGINE:
+            self.action(self.request_reply)
+        self.update_physical_views()
+        if self.tabs.currentWidget() is not self.optics:
+            self.refresh()
+
+    def update_physical_views(self):
+        physical = self.physical
+        if physical is None:
+            self.physical_sync_controls()
+            return
+        move = physical.requested
+        capture = physical.capture_square(move) if move else None
+        marked = move or (physical.proposal.moves[0] if physical.proposal else physical.last)
+        self.optics.preview.last_move = self.optics.observed_board.move = marked
+        self.optics.preview.capture_square = self.optics.observed_board.capture = capture
+        # Una sagoma dedotta usa soltanto la posizione ufficiale o una proposta legale univoca.
+        self.optics.observed_board.deduced = physical.board.piece_map()
+        if physical.proposal and len(physical.proposal.moves) == 1:
+            trial = physical.board.copy(stack=False)
+            trial.push(physical.proposal.moves[0])
+            self.optics.observed_board.deduced = trial.piece_map()
+        message = ("Pausa · Risincronizza alla ripresa." if physical.paused else
+                   "Stockfish sta analizzando la posizione." if self.future else physical.status)
+        instruction = physical.instructions() if move else ""
+        if instruction and instruction != message:
+            message += "\n" + instruction
+        if message != self.physical_message:
+            self.physical_message = message
+            self.optics.live_sync.setText(message)
+            if physical.proposal or physical.sync_conflict or "Replica diversa" in message or "Nessuna mossa legale" in message:
+                self.optics.log_live(message.splitlines()[0])
+        self.optics.observed_board.update()
+        self.optics.preview.redraw()
+        self.physical_sync_controls()
+
+    def physical_sync_controls(self):
+        physical = self.physical
+        playing = bool(physical and not physical.game.finished)
+        self.physical_start.setEnabled(physical is None)
+        self.physical_confirm.setEnabled(bool(playing and (physical.proposal or physical.sync_conflict)
+                                              and not physical.paused))
+        self.physical_correct.setEnabled(playing)
+        self.physical_sync.setEnabled(playing)
+        self.physical_pause.setEnabled(playing)
+        self.physical_pause.setText("Riprendi" if playing and physical.paused else "Pausa")
+        self.physical_stop.setEnabled(physical is not None)
+        self.physical_digital.setEnabled(playing)
+
+    def correct_physical(self):
+        self.resync_physical()
+        self.optics.log_live("Ripristina le caselle indicate usando la posizione confermata nella scheda Partita.")
+
+    def resync_physical(self):
+        if not self.physical or self.physical.game.finished:
+            return
+        self.optics.invalidate_live("Rimetti i pezzi nella posizione confermata.")
+        self.physical.paused = False
+        self.physical.invalidate("Verifica della posizione confermata.",resync=True)
+        self.update_physical_views()
+
+    def pause_physical(self):
+        if not self.physical:
+            return
+        if self.physical.paused:
+            self.resync_physical()
+        else:
+            self.cancel_work()
+            self.physical.paused = True
+            self.physical.invalidate("Partita fisica in pausa.",resync=True)
+            self.optics.invalidate_live(None)
+            self.clock.timestamp = None
+            self.update_physical_views()
+
+    def stop_physical(self):
+        self.cancel_work()
+        self.optics.stop()
+        if self.physical:
+            self.physical.paused = True
+        self.optics.status.setText("Sorgente arrestata. Riattiva la webcam e premi Risincronizza per riprendere.")
+        self.optics.log_live("Acquisizione e partita fisica arrestate. Cronologia conservata.")
+        self.update_physical_views()
+
     def after_human(self, move: chess.Move) -> None:
         self.board.selected = None
         self.clock.timestamp = None
         self.notify(f"Mossa riconosciuta · {move.uci()}")
-        if self.automatic.isChecked() and not self.session.game.finished:
+        if (self.autonomy or self.automatic.isChecked()) and not self.session.game.finished:
             self.request_reply()
 
     def request_reply(self):
@@ -559,6 +946,10 @@ class MainWindow(QMainWindow):
         game = self.session.game
         if game.finished or game.board.turn == self.session.human_color:
             raise ValueError("Attendi il turno di Stockfish.")
+        if self.physical and (self.physical.paused or self.physical.phase is not PhysicalPhase.ENGINE):
+            raise ValueError("Verifica prima la posizione fisica o esegui la risposta già richiesta.")
+        if self.autonomy and self.autonomy.phase is not Phase.ENGINE:
+            raise ValueError("Il ciclo ottico non ha ancora autorizzato la risposta.")
         path = self.engine_field.text().strip()
         if not path:
             raise EngineError("Seleziona Stockfish nelle impostazioni.")
@@ -569,14 +960,26 @@ class MainWindow(QMainWindow):
 
     def on_tick(self):
         self.poll_engine()
+        self.poll_virtual()
         self.update_clock()
         def advance():
             if self.future is not None and self.future.done():
                 future, self.future = self.future, None
                 self.engine_cancellation = None
-                move = future.result()
+                try:
+                    move = future.result()
+                except (ValueError,RuntimeError,OSError) as exc:
+                    if self.autonomy:
+                        self.autonomy.fail(str(exc))
+                    raise
                 self.engine_state = "UCI verificato"
                 self.clock.timestamp = None
+                if self.physical:
+                    self.physical.request(move)
+                    self.notify(self.physical.instructions())
+                    self.optics.log_live(self.physical.instructions())
+                    self.update_physical_views()
+                    return
                 if self.session.digital:
                     self.session.start_robot(move)
                     self.notify(f"Stockfish · {move.uci()}")
@@ -585,7 +988,7 @@ class MainWindow(QMainWindow):
                         self.request_reply()
                     return
                 try:
-                    request = self.session.prepare_robot(move)
+                    request = self.autonomy.prepare(move) if self.autonomy else self.session.prepare_robot(move)
                 except ValueError as exc:
                     self.session.collision_point = getattr(exc,"target",None)
                     self.session.stop(str(exc),robot_move=move)
@@ -598,18 +1001,30 @@ class MainWindow(QMainWindow):
                 (move,request,job,_), self.preflight = self.preflight,None
                 try:
                     run = job.result()
-                    self.session.accept_robot(move,request,run)
+                    if self.autonomy:
+                        self.autonomy.start(move,request,run)
+                    else:
+                        self.session.accept_robot(move,request,run)
                 except (ValueError,RuntimeError) as exc:
                     self.session.collision_point = getattr(exc,"target",None)
-                    self.session.stop(str(exc),robot_move=move)
+                    if self.autonomy:
+                        self.autonomy.fail(str(exc),move)
+                    else:
+                        self.session.stop(str(exc),robot_move=move)
                     raise
                 path = " · percorso alternativo verificato" if getattr(run,"used_alternative",False) else ""
                 self.notify(f"Esecuzione simulata · {move.uci()}{path}")
             if self.session.active and not self.session.paused:
-                self.session.tick(.025 * (1, 4, 12)[self.speed.currentIndex()])
+                tick = self.autonomy.tick if self.autonomy else self.session.tick
+                tick(.025 * (1, 4, 12)[self.speed.currentIndex()])
                 if not self.session.active:
                     self.notify("Movimento verificato.")
                     self.clock.timestamp = None
+                    if self.autonomy:
+                        frame = self.autonomy.camera.read()
+                        self.optics.display(frame,self.autonomy.optics.read(frame))
+                        self.play_camera.show_frame(frame)
+                        self.optics.status.setText(self.autonomy.phase.value)
                     if (self.session.human_color is None and self.automatic.isChecked()
                             and not self.session.game.finished):
                         self.request_reply()
@@ -619,10 +1034,14 @@ class MainWindow(QMainWindow):
     def update_clock(self) -> None:
         game = self.session.game
         running = not (game.finished or self.session.active or self.preflight or self.session.fault
-                       or self.session.paused) and (game.board.turn == self.session.human_color or self.future is not None)
+                       or self.session.paused or self.physical and (
+                           self.physical.paused or self.physical.phase not in (PhysicalPhase.HUMAN,PhysicalPhase.ENGINE)
+                       )) and (game.board.turn == self.session.human_color or self.future is not None)
         if self.clock.update(game.board.turn,running):
             game.timeout_color = game.board.turn
             self.cancel_work()
+            if self.autonomy:
+                self.autonomy.finish()
             self.notify(game.status)
             self.refresh()
         if self.clock.initial:
@@ -631,6 +1050,12 @@ class MainWindow(QMainWindow):
                 self.clock_text.setText(label)
 
     def cancel_work(self) -> None:
+        if self.visual_batch is not None:
+            self.visual_batch.cancel()
+            self.visual_batch = None
+        self.visual_frames.clear()
+        self.visual_inventory = None
+        self.visual_budget = 0
         if self.future is not None:
             if self.engine_cancellation is not None:
                 self.engine_cancellation.cancel()
@@ -643,10 +1068,17 @@ class MainWindow(QMainWindow):
             self.preflight = None
 
     def emergency_stop(self):
+        if self.physical:
+            self.stop_physical()
+            self.refresh()
+            return
         self.optics.stop()
         self.cancel_work()
         self.hardware.cancel.set()
-        self.session.stop()
+        if self.autonomy:
+            self.autonomy.stop()
+        else:
+            self.session.stop()
         self.board.selected = None
         self.notify("Arresto software. Ripristino disponibile nel Simulatore 3D.","Avviso")
         self.refresh()
@@ -654,7 +1086,14 @@ class MainWindow(QMainWindow):
     def recover(self):
         if not self.session.fault:
             raise ValueError("Il simulatore è già operativo.")
-        self.session.recover()
+        if self.autonomy:
+            answer = QMessageBox.question(self,"Ripristino","Ripristinare la scena virtuale confermata?")
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+            self.autonomy.recover(confirmed=True)
+            self.queue_virtual(self.session.sim.inventory)
+        else:
+            self.session.recover()
         self.notify("Scena simulata ripristinata dall’ultima mossa confermata.")
 
     def claim(self):
@@ -671,10 +1110,17 @@ class MainWindow(QMainWindow):
             except ValueError:
                 raise ValueError("Inserisci una mossa legale per reclamare la patta.") from None
         game.claim_draw(intended)
+        if self.autonomy:
+            self.autonomy.finish()
         self.notify(self.session.game.status)
 
-    def jog(self):
+    def manual_unlock(self):
         self.unlocked()
+        if self.autonomy:
+            raise ValueError("Il controllo manuale è sospeso durante il ciclo ottico.")
+
+    def jog(self):
+        self.manual_unlock()
         self.session.manual(*(field.value() for field in self.xyz))
         self.notify("Posizionamento manuale in corso.")
 
@@ -691,23 +1137,35 @@ class MainWindow(QMainWindow):
             slider.blockSignals(False)
 
     def jog_joints(self):
-        self.unlocked()
+        self.manual_unlock()
         target = tuple(min(hi,max(lo,radians(field.value()))) for field,(lo,hi) in
                        zip(self.joints,self.session.sim.profile.arm.limits))
         self.session.manual_joints(target)
         self.notify("Movimento articolare verificato.")
 
     def move_gripper(self, closing: bool):
-        self.unlocked()
+        self.manual_unlock()
         angle = self.session.sim.profile.arm.limits[5][int(closing)]
         self.session.manual_joints((*self.session.arm_pose.joints[:5],angle))
 
     def home(self):
-        self.unlocked()
+        self.manual_unlock()
         self.session.home()
         self.notify("Ritorno alla posa Home virtuale.")
 
     def toggle_pause(self):
+        if self.autonomy:
+            self.autonomy.pause()
+            if self.autonomy.phase is Phase.PAUSED and self.visual_inventory is not None:
+                if self.visual_batch is not None:
+                    self.visual_batch.cancel()
+                    self.visual_batch = None
+                self.visual_frames.clear()
+            elif self.visual_inventory is not None:
+                self.queue_virtual(self.visual_inventory)
+            self.clock.timestamp = None
+            self.optics.status.setText(self.autonomy.phase.value)
+            return
         if self.session.fault:
             raise ValueError("Ripristina la scena prima di riprendere.")
         self.session.paused = not self.session.paused
@@ -718,7 +1176,7 @@ class MainWindow(QMainWindow):
             self.request_reply()
 
     def step_motion(self):
-        self.session.step()
+        (self.autonomy or self.session).step()
         self.notify("Fase simulata completata.")
 
     def apply_profile(self, profile: MotionProfile):
@@ -739,9 +1197,21 @@ class MainWindow(QMainWindow):
         layout.addWidget(button("Chiudi",dialog.accept))
         dialog.exec()
 
-    def replace(self, new_session: Session, *, keep_clock: bool = False) -> None:
+    def replace(self, new_session: Session, *, keep_clock: bool = False, keep_source: bool = False) -> None:
         clock = self.clock if keep_clock else ChessClock.from_settings(new_session.game.settings)
-        self.optics.stop()
+        if self.autonomy:
+            self.cancel_work()
+            self.autonomy.close()
+            self.autonomy = None
+            self.play_camera.hide()
+        self.physical = None
+        self.optics.physical_active = False
+        self.optics.observed_board.deduced = {}
+        self.optics.observed_board.move = self.optics.preview.last_move = None
+        self.optics.observed_board.capture = self.optics.preview.capture_square = None
+        self.physical_message = ""
+        if not keep_source:
+            self.optics.stop()
         self.optics.observed = None
         self.session = new_session
         self.clock = clock
@@ -784,6 +1254,20 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Apri partita", self.files_folder.text(), "Partita (*.json)")
         if path:
             game = Game.load(Path(path))
+            if game.settings.get("physical_assisted") is True:
+                human = archived_color(game.settings)
+                if human is None:
+                    raise ValueError("La partita fisica richiede il colore del giocatore.")
+                profile = MotionProfile.from_mapping(game.physical_profile)
+                stock = PhysicalInventory.load(game.physical,game.board,profile)
+                physical = PhysicalGame(game,human,profile,stock)
+                if (pending := game.settings.get("physical_reply")) and not game.finished:
+                    physical.request(game.board.parse_uci(pending))
+                if self.can_replace():
+                    self.replace(Session(game,profile,human,digital=True),keep_source=True)
+                    self.attach_physical(physical)
+                    self.notify("Partita fisica ripristinata. Mostra la posizione confermata alla webcam.")
+                return
             try:
                 profile = None if game.physical_profile is not None else self.session.sim.profile
                 loaded = Session(game,profile,archived_color(game.settings))
@@ -796,6 +1280,22 @@ class MainWindow(QMainWindow):
                 self.notify("Partita ripristinata.")
 
     def continue_digital(self):
+        if self.physical:
+            physical = self.physical
+            question = ("Passare al gioco digitale conservando le mosse confermate?" +
+                        (f" Verrà giocata la risposta Stockfish {physical.requested.uci()}."
+                         if physical.requested else ""))
+            if QMessageBox.question(self,"Continua in digitale?",question) != QMessageBox.StandardButton.Yes:
+                return
+            self.cancel_work()
+            for key in ("physical_assisted","physical_reply"):
+                physical.game.settings.pop(key,None)
+            if physical.requested and not physical.game.finished:
+                physical.game.commit(physical.requested)
+            self.replace(self.session,keep_clock=True)
+            self.tabs.setCurrentWidget(self.play_page)
+            self.notify("Partita digitale · cronologia conservata.")
+            return
         if self.session.digital or self.session.active or self.preflight or self.future:
             raise ValueError("Attendi la fine del calcolo o arresta la simulazione.")
         game = self.session.game
@@ -820,7 +1320,15 @@ class MainWindow(QMainWindow):
         if path:
             self.session.game.settings.update(human=self.session.human_color, clock=self.clock.initial,
                                               remaining=self.clock.remaining.copy())
-            self.session.save(Path(path))
+            if self.physical:
+                game = self.session.game
+                pending = self.physical.requested
+                game.settings.update(digital=True,physical_assisted=True,physical_reply=pending.uci() if pending else None)
+                game.physical = self.physical.stock.dump()
+                game.physical_profile = asdict(self.physical.profile)
+                game.save(Path(path))
+            else:
+                self.session.save(Path(path))
             self.notify("Partita salvata.")
 
     def export_profile(self):
@@ -866,13 +1374,16 @@ class MainWindow(QMainWindow):
 
     def refresh(self):
         sim, game = self.session.sim, self.session.game
-        self.mode_label.setText("Digitale" if self.session.digital else "Simulazione · 32 pezzi")
+        self.mode_label.setText("Scacchiera fisica · webcam" if self.physical else
+                                "Digitale" if self.session.digital else "Simulazione · 32 pezzi")
         self.bench.setVisible(not self.session.digital)
         self.coords.setVisible(not self.session.digital)
         self.tabs.setTabEnabled(self.tabs.indexOf(self.robot_page),not self.session.digital)
         self.digital_continue.setVisible(not self.session.digital and bool(self.session.fault))
         self.turn.setText("Arresto attivo" if self.session.fault else game.status)
-        if self.session.fault:
+        if self.physical:
+            message = self.physical_message or self.physical.phase.value
+        elif self.session.fault:
             message = self.session.fault
         elif self.future:
             message = "Stockfish sta analizzando la posizione."
@@ -888,7 +1399,9 @@ class MainWindow(QMainWindow):
             message = "Stockfish è pronto per l’analisi."
         self.prompt.setText(message)
         self.reply_button.setEnabled(not (self.session.fault or self.session.active or self.future or
-                                         self.preflight or game.finished or game.board.turn == self.session.human_color))
+                                         self.preflight or game.finished or game.board.turn == self.session.human_color
+                                         or self.physical and (self.physical.paused or
+                                                               self.physical.phase is not PhysicalPhase.ENGINE)))
         self.coords.setText("X %.1f   Y %.1f   Z %.1f mm   ·   %s" %
                             (*sim.position, "Pinza in presa" if sim.held else "Pinza libera"))
         history_key = (id(game), len(game.board.move_stack))
@@ -904,7 +1417,10 @@ class MainWindow(QMainWindow):
                 self.log.setItem(self.log.rowCount()-1, 1 if board.turn else 2, QTableWidgetItem(board.san(move)))
                 board.push(move)
             self.log.scrollToBottom()
-            if self.session.digital:
+            if self.physical:
+                captured = [r.piece.unicode_symbol() for r in self.physical.stock.records if r.state is PieceState.STORED]
+                self.captured_text.setText("Scacchiera fisica · 32 originali\nCatturati  " + (" ".join(captured) or "—"))
+            elif self.session.digital:
                 self.captured_text.setText("Partita digitale · promozioni secondo le regole")
             else:
                 captured = [r.piece.unicode_symbol() for r in sim.stock.records if r.state is PieceState.STORED]
@@ -914,6 +1430,8 @@ class MainWindow(QMainWindow):
         self.clock_text.setVisible(self.clock.initial > 0)
         self.pause_button.setText("Riprendi" if self.session.paused else "Pausa")
         self.step_button.setEnabled(self.session.active and not self.session.fault)
+        self.refresh_optical_status()
+        self.physical_sync_controls()
         if self.tabs.currentWidget() is self.robot_page:
             pose = self.session.arm_pose
             angles = "  ·  ".join(f"{degrees(value):.1f}°" for value in pose.joints[:5])
@@ -939,18 +1457,20 @@ class MainWindow(QMainWindow):
 
     def refresh_inventory(self):
         sim = self.session.sim
-        key = (sim.stock,sim.profile,self.session.digital,self.session.fault)
+        stock = self.physical.stock if self.physical else sim.stock
+        key = (stock,sim.profile,self.session.digital,self.session.fault,self.physical is not None)
         if key == self.inventory_key:
             return
         self.inventory_key = key
         self.inventory_table.setRowCount(0)
-        if self.session.digital:
+        if self.session.digital and self.physical is None:
             self.inventory_summary.setText("Inventario fisico separato dalla partita digitale.")
             return
-        stock = sim.stock
         counts = {state:sum(r.state is state for r in stock.records) for state in PieceState}
         available = sum(r.promotable for r in stock.records)
         self.inventory_summary.setText(
+            ("Inventario logico della scacchiera fisica · catturati da conservare a lato\n" if self.physical else "")
+            +
             f"Originali {len(stock.records)}/32 · Scacchiera {counts[PieceState.BOARD]} · "
             f"Catturati {counts[PieceState.STORED]} · Pedoni ritirati {counts[PieceState.RETIRED]} · "
             f"Recuperabili {available} · Posti liberi {len(sim.profile.deposit_sites)-counts[PieceState.STORED]-counts[PieceState.RETIRED]}"
@@ -975,16 +1495,19 @@ class MainWindow(QMainWindow):
                      if survey and survey.profile == sim.profile else "Analisi del profilo attivo da eseguire")
         return {"Sistema":self.session.fault or "Pronto", "Stockfish":self.engine_state if self.engine_field.text().strip() else "Da configurare",
                 "Simulatore":self.prompt.text(), "Telecamera":"Webcam autorizzata" if self.optics.live else
-                "Video locale" if self.optics.video is not None else "Sintetica · anteprima spenta",
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.3.0",
+                "Sorgente locale" if self.optics.video is not None else
+                "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.1",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
-                "Inventario":"Partita solo digitale" if self.session.digital else
+                "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
+                "Partita solo digitale" if self.session.digital else
                 f"{len(stock)}/32 originali · {len(sim.scene)} sulla scacchiera · "
                 f"{sum(r.state is PieceState.STORED for r in stock)} catturati",
                 "Depositi":f"{len(sim.profile.deposit_sites)-in_tray} liberi / {len(sim.profile.deposit_sites)}",
                 "Ultima collisione":self.collision_summary(),
-                "Prove e limiti":"Rapporto 0.3.0 in Diagnostica · verifica fisica pendente"}
+                "Prove e limiti":"Rapporto 0.4.1 in Diagnostica · verifica fisica pendente",
+                "Ciclo ottico":self.autonomy.phase.value if self.autonomy else "Da avviare in Visione AI"}
 
     def collision_summary(self) -> str:
         hits = [event for event in self.events if event["livello"] == "Errore"
@@ -992,6 +1515,22 @@ class MainWindow(QMainWindow):
         if not hits:
             return "Nessun evento di collisione"
         return f"{len(hits)} nel registro · {hits[-1]['descrizione']}"
+
+    def refresh_optical_status(self):
+        cycle = self.autonomy
+        self.optical_toggle.setText("Termina ciclo virtuale" if cycle else "Avvia ciclo virtuale")
+        self.optical_toggle.setEnabled(not self.session.digital)
+        self.optical_confirm.setEnabled(bool(cycle and cycle.proposal))
+        self.optical_inventory.setEnabled(bool(cycle and cycle.initial_verified and
+                                               cycle.phase is Phase.WAITING and not self.session.active))
+        self.optics.events.setVisible(bool(cycle))
+        self.optical_status.setVisible(bool(cycle))
+        if cycle:
+            self.optics.events.setText("\n".join(f"{e.phase.value} · {e.detail}" if e.detail else e.phase.value
+                                                for e in cycle.events[-2:]))
+            human = cycle.last_human.uci() if cycle.last_human else "—"
+            robot = cycle.last_robot.uci() if cycle.last_robot else "—"
+            self.optical_status.setText(f"{cycle.phase.value} · Visione {human} · Stockfish {robot}")
 
     def refresh_status(self):
         states = self.component_states()
@@ -1003,13 +1542,17 @@ class MainWindow(QMainWindow):
         filtered = [line for event,line in zip(reversed(self.events),lines)
                     if self.event_filter.currentIndex()==0 or event["livello"]==choice]
         self.diagnostics_view.setPlainText("\n".join(f"{name} · {state}" for name,state in states.items())
-                                          +"\n\n"+"\n".join(filtered))
+                                          +"\n\n"+"\n".join(filtered)
+                                          + ("\n\n"+"\n".join(f"{e.number} · {e.phase.value} · {e.detail}"
+                                               for e in self.autonomy.events) if self.autonomy else ""))
 
     def export_diagnostics(self):
         path,_ = QFileDialog.getSaveFileName(self,"Esporta diagnostica",self.output_path("diagnostica.json"),"JSON (*.json)")
         if path:
             write_json(Path(path),{"componenti":self.component_states(),"eventi":list(self.events),
                                    "collisione":self.session.collision_point,
+                                   "ciclo_ottico":[{"ordine":e.number,"fase":e.phase.value,"dettaglio":e.detail}
+                                                   for e in self.autonomy.events] if self.autonomy else [],
                                    "inventario":None if self.session.digital else self.session.sim.stock.dump()})
             self.notify("Rapporto diagnostico esportato.")
 
@@ -1047,7 +1590,11 @@ class MainWindow(QMainWindow):
                    "speed":self.speed.currentIndex(),"mode":self.game_mode.currentIndex(),
                    "minutes":self.clock_minutes.value(),"theme":self.appearance.currentIndex(),
                    "digital":self.digital_mode.isChecked(),
-                   "launch":self.launch_page.currentIndex(),"files":self.files_folder.text()})
+                   "launch":self.launch_page.currentIndex(),"files":self.files_folder.text(),
+                   "camera_options":asdict(self.optics.options),"virtual_camera":asdict(self.optics.virtual_settings),
+                   "vision_settle_seconds":self.optics.MOVE_SETTLE_SECONDS,
+                   "physical_stability":asdict(self.optics.physical_stability),
+                   "virtual_stability":asdict(self.optics.virtual_stability)})
         self.notify("Preferenze salvate.")
 
     def load_preferences(self):
@@ -1066,6 +1613,14 @@ class MainWindow(QMainWindow):
             self.appearance.setCurrentIndex(value["theme"])
             self.launch_page.setCurrentIndex(value["launch"])
             self.files_folder.setText(value["files"])
+            self.optics.options = CameraOptions(**value.get("camera_options",{}))
+            self.optics.virtual_settings = VirtualCameraSettings(**value.get("virtual_camera",{}))
+            self.optics.virtual_stability = StabilitySettings(**value.get("virtual_stability",{}))
+            settle = float(value.get("vision_settle_seconds",self.optics.MOVE_SETTLE_SECONDS))
+            if 0 <= settle <= 10:
+                self.optics.MOVE_SETTLE_SECONDS = settle
+            self.optics.physical_stability = StabilitySettings(**value.get("physical_stability",{"seconds":settle}))
+            self.optics.physical_gate = OpticalStability(self.optics.physical_stability)
             self.tabs.setCurrentWidget((self.play_page,self.dashboard,self.robot_page)[value["launch"]])
         except (TypeError,ValueError,KeyError,IndexError,OSError) as exc:
             self.notify(f"Preferenze locali illeggibili · {exc}","Errore")
@@ -1075,8 +1630,10 @@ class MainWindow(QMainWindow):
         self.probe_timer.stop()
         if self.engine_probe is not None:
             self.engine_probe[2].cancel()
-        self.optics.stop()
         self.cancel_work()
+        self.optics.shutdown()
+        if self.autonomy:
+            self.autonomy.close()
         self.hardware.shutdown()
         self.session.stop()
         self.executor.shutdown(wait=False, cancel_futures=True)

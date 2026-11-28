@@ -14,3 +14,5 @@ Selezionare il profilo minimo adeguato prima di ogni attività. Le istruzioni de
 Verifica 0.2.0: `codex debug models` conferma identificativi e livelli. Un solo sottoagente Sol alto ha sviluppato il viewport, con il resto coordinato direttamente. Astra è rimasto riservato alle escalation autorizzate.
 
 Per la 0.3.0 è stata usata una sola delega Sol alta per la ricerca cinematica. Il coordinamento, l'inventario, la campagna, la GUI e la verifica di rilascio sono svolti direttamente. I profili locali sono stati verificati con `codex debug models`.
+
+Per la 0.4.0 le attività di implementazione, campagne e prove sono state svolte direttamente. Le elaborazioni ottiche e Stockfish sono eseguiti con librerie locali, su CPU.

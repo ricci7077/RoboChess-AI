@@ -1,5 +1,9 @@
 # Architettura
 
+### Scacchiera fisica assistita da 0.4.1
+
+PhysicalGame gestisce l'avanzamento indipendentemente dalla simulazione. Condivide Game, python-chess e i trasferimenti dell'inventario dei 32 originali. Un risultato UCI viene registrato come richiesta. La partita cambia dopo una lettura stabile compatibile con la richiesta. Le sorgenti ottiche e le verifiche della calibrazione risiedono in VisionPanel e live_vision. La GUI conserva separati tipo visivo, deduzione e posizione ufficiale. [Visione](VISION_ARCHITECTURE.md) · [Guida partita](PHYSICAL_CHESS_MODE.md)
+
 Pacchetto robochess. La GUI PySide6 invia intenti al coordinatore di sessione. python-chess mantiene la posizione e lo storico delle sole mosse completate. Il motore UCI locale riceve una copia della posizione. Il sottosistema visivo trasforma fotogrammi in osservazioni per casella. Il pianificatore converte una mossa legale in trasferimenti tra caselle e vassoi condivisi. La scena simulata mantiene un inventario distinto dalla posizione logica.
 
 Confini: motion gestisce geometria, profilo configurabile, piano e robot virtuale; vision gestisce sorgenti, calibrazione e classificazione; protocol gestisce comandi e trasporti Waveshare; session coordina transazioni e verifica; gui presenta lo stato e scandisce il movimento attraverso il ciclo eventi. Il movimento reale richiede misura di giunti, ingombri, presa e arresto sul banco. Un errore sospende la transazione. La ripresa simulata ripristina la posizione confermata e le ubicazioni salvate dei pezzi originali.
@@ -15,3 +19,7 @@ Da 0.2.0 `ArmGeometry` è un parametro immutabile del profilo. `ArticulatedRun` 
 `inventory` mantiene 32 identità, dalla casella iniziale. I piani di gioco portano lo stato iniziale e quello finale e identificano i pezzi ad ogni presa e rilascio. `Session` applica la mossa a python-chess dopo i riscontri di inventario e colore. Entrambi i viewport leggono la stessa scena. In caso di divergenza visiva si sospende la transazione e si marcano incerte le identità interessate. La modalità digitale aggiorna direttamente python-chess.
 
 `move_candidates` ordina alternativamente gli slot liberi e le fonti di promozione. `plan_route` prova il percorso diretto e cerca combinazioni di assetti, rotazioni e passaggi a quota sicura. `reachability` usa lo stesso preflight senza modificare la partita. Gli archivi includono anche l'inventario confermato. Un vecchio archivio viene rigiocato per recuperare lo stato fisico quando le identità sono compatibili. In caso contrario la GUI permette l'apertura digitale.
+
+### Visione e autonomia da 0.4.0
+
+`virtual_camera` produce pixel dalle mesh, `vision` calibra e riconosce l'occupazione, `optics` misura qualità, tempo, tipo e vassoi. `AutonomousGame` coordina acquisizioni e proposte. `Session` registra il turno solo dopo validazione di inventario, percorso e riscontro ottico. Visione AI usa una coda a un fotogramma per le fonti continue. [Dettaglio e transizioni](VISION_ARCHITECTURE.md)

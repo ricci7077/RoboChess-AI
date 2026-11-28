@@ -232,6 +232,45 @@ def test_video_with_uncertain_last_frame_cannot_be_accepted(panel, tmp_path, mon
     assert widget.observed is None and not samples
 
 
+def test_guided_live_calibration_from_continuous_source(panel, tmp_path, monkeypatch):
+    widget, _ = panel
+    stamp = 10.
+    state = {"pieces": {}}
+
+    class Frames:
+        def read(self):
+            picture = render_scene(state["pieces"])
+            return cv2.copyMakeBorder(picture,24,26,38,40,cv2.BORDER_CONSTANT,value=(22,27,35))
+
+        def close(self):
+            pass
+
+    widget.video = Frames()
+    monkeypatch.setattr("robochess.vision_panel.monotonic",lambda:stamp)
+    widget.next_frame()
+    widget.auto_calibrate()
+    widget.next_frame()
+    assert widget.calibration is None
+    stamp += .7
+    widget.next_frame()
+    assert widget.calibration and not widget.orientation_confirmed
+    widget.accept_orientation(widget.live_frame(),0)
+    widget.capture_empty()
+    state["pieces"] = chess.Board().piece_map()
+    stamp += .1
+    widget.next_frame()
+    widget.train_live()
+    assert widget.latest.assessment.pieces == colors(state["pieces"])
+    path = tmp_path/"camera-live.json"
+    widget.profile_pointer = tmp_path/"last.json"
+    select_file(monkeypatch,path,saving=True)
+    widget.save()
+    widget.stop()
+    widget.calibration = widget.model = widget.type_model = None
+    widget.restore_profile()
+    assert widget.calibration and widget.model and widget.type_model and widget.video is None
+
+
 @pytest.fixture
 def turn_camera(app, tmp_path, monkeypatch):
     state = {"board": chess.Board(), "clock": 10.0, "fault": False}

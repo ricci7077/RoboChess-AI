@@ -1,5 +1,24 @@
 # Stato del progetto
 
+## 0.4.1
+
+27 novembre 2026. Rilascio locale sul branch codex/robochess-0.4.1 dalla baseline v0.4.0.
+
+- **Completato** — V41-01–05. Flusso video con selezione dei backend, calibrazione guidata, profili, scacchiera osservata, modalità libera e partita assistita con replica manuale Stockfish.
+- **Ultimo stato verificato** — 215 test in Python 3.12.16 e 3.13.3. Tre partite concluse su immagini sintetiche, 92 semimosse, 6.080/6.080 caselle corrette per occupazione e colore. Su flusso Full HD sintetico 29,76 FPS di acquisizione e 10,66 analisi/s. Wheel e sorgente in dist, prova Windows nativa dalla wheel.
+- **In attesa di collaudo** — V41-06 su webcam e pezzi dell'utilizzatore. M11–M13 restano in attesa del robot e della supervisione. I dati sintetici non misurano l'accuratezza sul set reale.
+- **Problema aperto** — V42-01, arrocco robotico e8c8 e discesa su d8. Il ciclo assistito supera la verifica indipendente della stessa mossa.
+- **Ripresa** — Seguire LIVE_CAMERA_SETUP.md per la prova con webcam. Per la 0.4.2 acquisire FEN, profilo e stato del braccio della segnalazione e riprodurla prima di modificare la ricerca.
+
+## 0.4.0
+
+27 novembre 2026. Branch di sviluppo locale `codex/robochess-0.4`. V4-01–06 completate in simulazione. Camera virtuale, calibrazione orientata, vassoi, procedura autonoma, GUI e dossier di acquisto verificati. Riepilogo nelle prove ottiche e nell'archivio delle evidenze.
+
+- **Ultimo stato verificato** — 196 test in Python 3.12 e 3.13. Quattro partite autonome concluse contro Stockfish e una sospesa prima di una promozione impossibile. 32 pezzi originali conservati. Dataset con 330 immagini e metriche su 110 casi di test sintetici.
+- **Limiti aperti** — Portata e recupero di tutti i siti, geometria effettiva della pinza, identificazione ottica sul legno reale, webcam e visibilità del banco durante il moto. La proiezione da 800 mm inquadra i vassoi dei profili prioritari.
+- **Bloccato** — M11–M13 e V5-01 in attesa dell'acquisto, dei dati fisici e di autorizzazione. Nessun dispositivo usato in sviluppo.
+- **Ripresa** — Leggere TASKS.md, VISION_TEST_REPORT.md e PURCHASE_RECOMMENDATION.md. Per 0.5.0 iniziare dalla metrologia e dalla telemetria supervisionata secondo HARDWARE_SETUP.md.
+
 ## 0.3.0
 
 26 novembre 2026, Windows. Milestone corrente V3-06 con rilascio locale in simulazione. Il tag `v0.2.0` resta disponibile come riferimento riprodotto.

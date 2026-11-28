@@ -14,8 +14,12 @@ Per la 0.3.0 usare il tag `v0.2.0` come riferimento. La simulazione fisica usa i
 
 ## Continuità tra computer e Codex
 
+Per la 0.4.1 partire da `v0.4.0`. La scacchiera fisica assistita condivide l'inventario e le regole, con replica manuale di Stockfish e conferma ottica. Il robot reale resta disabilitato. Durante lo sviluppo usare foto, file video e sorgenti simulate. Riservare l'attivazione della webcam al collaudo avviato dall'utilizzatore. Per 0.4.2 conservare il caso e8c8 in V42-01 e riprodurlo con profilo e FEN prima di cambiare la pianificazione.
+
 Controllare `git status --short --branch` all'inizio. Usare `main` come base comune e un branch `codex/<attività>` per cambiamenti nuovi. Se l'attività ha già un branch, riprendere quello dopo aver verificato lo stato locale e remoto. Conservare i commit, i tag di rilascio e il lavoro altrui. Usare pull request dopo l'autorizzazione alla pubblicazione.
 
 Seguire la configurazione di [README.md](README.md). In Windows eseguire `.\.venv\Scripts\python -m pytest -q`. In Cloud usare `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q`. Registrare ambiente, esiti e test saltati in TEST_REPORT.md. Segnalare separatamente le prove native Windows e quelle che richiedono Stockfish o hardware.
 
 Prima di ogni commit condiviso esaminare le modifiche e i file in staging. Tenere in `.local/` dati di partita personali, foto, video, diagnostica, profili del banco reale e configurazioni specifiche del PC. Le evidenze versionate in `reports/` devono provenire da scenari sintetici. Conservare le credenziali nel portachiavi del sistema o nel gestore di segreti autorizzato.
+
+Per la 0.4.0 confrontare il codice con `v0.3.0`. Verificare con pixel, posizioni indipendenti e prove riproducibili. I risultati del simulatore e delle acquisizioni reali vanno riportati separatamente, compresi arresti e caselle incerte. La conferma della promozione resta esplicita. Aggiornare VISION_TEST_REPORT.md, CAMERA_REQUIREMENTS.md e il rapporto d'acquisto quando cambiano geometria o attendibilità misurata.
