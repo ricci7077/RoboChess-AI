@@ -1,0 +1,109 @@
+# Rapporto prove
+
+## 0.4.2 in sviluppo
+
+Windows. Suite completa con Stockfish 19 locale e Qt fuori schermo, 242/242 test con Python 3.12.16 e 242/242 con Python 3.13.18. Il rapporto neurale registra il confronto ONNX e LiteRT, i due replay cronologici e la prova della distribuzione Windows installata in una cartella pulita. Le prove usano file locali e sorgenti simulate. [Rapporto neurale](AI_VISION_TEST_REPORT.md)
+
+## Piccoli spostamenti della ripresa, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16 e OpenCV 5.1.0. Nella nuova immagine dell'utilizzatore il confronto con l'ultima posizione confermata ha recuperato l'allineamento e letto 32 pezzi senza caselle incerte o mosse registrate. Una riproduzione con e2e4 e uno spostamento simulato della camera ha confermato la mossa. Superate 35 prove mirate di visione, webcam e sincronizzazione, compreso il rifiuto di uno spostamento maggiore.
+
+## Casella di partenza incerta, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. La riproduzione Qt con il nuovo fotogramma ha confermato e2e4 e il turno del Nero a partire da una lettura con e2 incerta. Il recupero richiede una sola mossa legale compatibile, variazioni visibili a entrambi gli estremi e la ricomparsa del legno nella casella di partenza. La suite ha superato 221 test, inclusi i casi in cui la destinazione è invariata o la vista è coperta.
+
+## Mossa dal vivo con riflessi, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. Una riproduzione Qt con i due fotogrammi dell'utilizzatore e il contorno indicato nell'anteprima ha registrato e2e4 nella partita virtuale e passato il turno al Nero. La suite ha superato 220 test. Le nuove prove verificano che un riflesso sul legno non venga classificato come pezzo e che il recupero delle caselle incerte conservi soltanto quelle rimaste visivamente invariate, senza intervenire su un campo coperto.
+
+## Avvio con gli incroci coperti, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. L'avvio ha riconosciuto la griglia e il colore di tutti i 32 pezzi sull'ultima immagine dell'utilizzatore, anche nella prova ridimensionata a 640 × 480. La suite ha superato 218 test. La prova sintetica aggiunta verifica la ricerca dalle traverse centrali, il riuso del profilo, mosse di entrambi i colori, una cattura e il rifiuto di un campo coperto. La prova con la webcam reale in movimento resta da eseguire.
+
+## Avvio dalla posizione iniziale, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. La regressione locale ha superato 217 test. Una sorgente sintetica in prospettiva e ruotata ha verificato l'avvio dalla webcam con i pezzi schierati, il rifiuto di una posizione con un pedone mancante e quattro semimosse dei due colori, inclusa una cattura. Lo screenshot reale con i 32 pezzi ripresi più lateralmente non ha superato la verifica iniziale. Il flusso completo resta da provare con la webcam dell'utilizzatore.
+
+## Calibrazione obliqua, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. La ricerca estesa ha trovato la griglia vuota nell'immagine laterale fornita dall'utente, dopo il fallimento della ricerca iniziale. La verifica di allineamento sulla griglia rettificata ha ottenuto 1,00. La regressione locale ha superato 216 test, compresa una prova di ricerca estesa su una scacchiera sintetica deformata in prospettiva. Resta da verificare il riconoscimento dei pezzi con la stessa inquadratura dal vivo.
+
+## 0.4.1
+
+27 novembre 2026, Windows x64, Python 3.12.16 e 3.13.3, Stockfish 19. La baseline 0.4.0 ha superato 196 test. La regressione 0.4.1 aggiunge prove su video, riallineamento, calibrazione guidata, conferma e ripristino della partita, fallback dei backend, promozioni e trasporto asincrono. La campagna indipendente registra 92 mosse confermate in tre partite con immagini sintetiche. Tutte le repliche usano la mossa restituita dal motore e il riscontro ottico. Il ciclo assistito è esercitato anche con un sostituto che fa fallire qualsiasi invocazione alla pianificazione robotica.
+
+Suite completa **215 test superati** per ciascuna versione di Python. Controlli Ruff E9/F e diff Git superati. Distribuzione in wheel e archivio sorgente. La prova Windows Desktop carica la wheel installata in Python 3.12, apre l'anteprima sintetica a finestra visibile, conferma e2e4 dalla ripresa e verifica la replica e7e5 prodotta da Stockfish. Il dispositivo simulato viene rilasciato all'arresto.
+
+L'arrocco lungo nero e8c8 supera la verifica ottica e di inventario in modalità assistita. La segnalazione di collisione e continuità in simulazione è aperta in V42-01. Webcam reale, compatibilità effettiva dei driver, foto reali e robot restano da collaudare. [Misure](VISION_TEST_REPORT.md) · [Evidenze](reports/robochess-041.json) · [Procedura con webcam](LIVE_CAMERA_SETUP.md)
+
+## 0.4.0
+
+27 novembre 2026, Windows x64. La regressione completa ha superato **196 test** in Python 3.12.16 e 3.13.3. Il riferimento 0.3.0 aveva riprodotto 176 test. Ruff E9/F e controllo spazi Git eseguiti.
+
+- Visione e partite. 330 fotogrammi prodotti, 110 nel gruppo di test, quattro partite autonome concluse con Stockfish 19 e una sospesa per promozione impossibile. Tutte le acquisizioni sono sintetiche. Rimangono da collaudare webcam, telemetria reale, pinza e arresto fisico.
+- Le verifiche riproducono i risultati meccanici dei tre profili 25, 35 e 36 mm. Il driver seriale e Wi-Fi è esercitato da scenari locali simulati. Si conservano i 32 originali e le protezioni della 0.3.0.
+- Windows Desktop. Verifica Qt nativa a 1240 × 890 e in vista compatta 950 × 734. Calibrazione virtuale, doppia anteprima, scelta e2e4, risposta Stockfish e7e5 e inventario verificati. La distribuzione comprende wheel e archivio sorgente. La prova della wheel usa un ambiente Python 3.12 isolato dai sorgenti.
+- Nelle prime prove, l'illuminazione del rendering aumentava il contrasto dei pezzi chiari e lasciava alcune mosse incerte. La calibrazione sintetica usa una luminanza con peso ridotto e conserva criteri di forma e occlusione. Due test Windows 3.12 hanno rivelato anche fotogrammi distinti con orario identico alla risoluzione dell'orologio. La GUI ordina queste letture senza abbreviare la durata di stabilizzazione.
+
+[Misure di visione](VISION_TEST_REPORT.md) · [Evidenze grezze](reports/robochess-040.json.gz)
+
+## 0.3.0
+
+26 novembre 2026, Windows x64, Python 3.12.16 e 3.13.3, OpenCV e Qt locali, Stockfish 19. Le prove hanno usato scena virtuale, file ottici locali e trasporti simulati.
+
+| Verifica | Esito |
+|---|---|
+| Riferimento 0.2.0 | Tag `v0.2.0` riprodotto separatamente. 156 test su entrambe le versioni di Python. Due partite terminate per matto in 26 e 40 semimosse. Coincidono anche i risultati di compatibilità 25 mm, A ottimizzata e B riportati nel documento storico. |
+| Suite 0.3.0 | 176 test su ciascuna versione, inclusi inventario, quattro promozioni, riuso dopo cattura, indisponibilità, coda degli slot, recupero, persistenza del profilo, scelta digitale e GUI. Ruff E9/F e controllo spazi Git eseguiti. |
+| Stockfish con banco simulato | Quattro partite da posizione iniziale terminano per matto con semi 31, 11, 16 e 59 a 12.000 nodi per mossa. Durate 26, 20, 36 e 26 semimosse. Le partite salvate ripristinano inventario e FEN. |
+| Arresti attesi | I semi 1, 2 e 7 si fermano dopo 21, 11 e 11 semimosse davanti alle promozioni g2h1q, g2f1r e d2c1q. Il pezzo originale del colore e tipo richiesti è assente dal deposito. È registrata anche una prova precedente a tempo con errore di discesa su a6. |
+| Partita fra motori | Scenario finale con matto d8h4 eseguito sul banco simulato con Stockfish. Da posizione iniziale sul banco virtuale, due Stockfish si arrestano dopo 38 semimosse a 500 nodi per h1e1 e dopo 29 a 12.000 nodi per l'arrocco e8c8, con errori di discesa. In digitale, la partita da posizione iniziale a 500 nodi termina per matto in 71 semimosse. |
+| Analisi hardware | 15 profili affollati, incluse le 10 misure, le due Dal Negro e tre varianti selezionate. Tre campagne aggiuntive con tavola libera. Per ogni profilo affollato 64 caselle e 30 siti, con deposizione e recupero in tre occupazioni. Dettagli, motivazioni e waypoint in JSON compresso. |
+| Visione | Regressione su foto e video, prospettiva, luminanza, occlusioni, stabilità, deduzione legale e conferma della promozione. Una discordanza rende incerto il pezzo interessato e sospende la mossa. |
+| Sicurezza | Prove di arresto durante la presa, rollback all'ultimo stato confermato, deposito esaurito, rifiuto fuori spazio o con collisioni, disconnessione, eccezioni del protocollo e annullamento. |
+| Windows | Ispezione Qt nativa con tema scuro, nove schede, visualizzazione 1230 × 810 e 950 × 723 e verifica UCI automatica. La wheel 0.3.0 è stata installata su Python 3.12.16 e provata da una cartella esterna ai sorgenti. La GUI nativa ha completato e2e4 ed e7e5, con 32 originali. Rapporto e archivio delle prove sono inclusi. |
+| Da collaudare | Braccio reale, webcam fisica, fissaggio, forze e geometria di presa, arresto fisico, ripetibilità e prestazioni sul banco. M11–M13 in attesa dell'hardware. |
+
+Gli otto fallimenti iniziali comprendevano sette riferimenti al vecchio inventario o alla vecchia GUI e una traiettoria che il nuovo preflight rifiuta per mancata continuità. I test adattati mantengono i controlli sul deposito, sulla duplicazione, sulla GUI completa e sulla differenza tra pose statiche e movimenti. Il test per promozione indisponibile ha inoltre individuato e coperto un errore nell'assegnazione delle identità da FEN.
+
+Le prove ripetibili usano `python -m scripts.verify_game --nodes 12000 --seed 31 --report .local/esito.json --save .local/partita.json`. Per due Stockfish aggiungere `--engines --digital` e usare `--nodes 500`. [Risultati e limiti](HARDWARE_COMPATIBILITY.md) · [Archivio delle evidenze](reports/robochess-030.json.gz)
+
+## 0.2.0
+
+25 novembre 2026, Windows 11 x64, Qt nativo e Stockfish 19. L'hardware del robot è stato sostituito da trasporti di prova. La webcam è stata verificata con video locali e doppi.
+
+| Verifica | Evidenza |
+|---|---|
+| Confronto col riferimento | `v0.1.0` con 130 test superati prima dell'intervento |
+| Regressione 0.2 | 156 test superati su Python 3.13.3 e 156 su Python 3.12.16. Ruff E9/F e controllo spazi Git superati |
+| Regole e partita | Mosse speciali, patte, archivi precedenti, PGN, colori, scadenza del tempo e modalità fra motori. Due partite da posizione iniziale contro Stockfish concluse per matto, con 26 e 20 semimosse nell'ultima esecuzione. Il replay ha ricostruito inventario e cronologia |
+| Robotica | FK confrontata con trasformazioni URDF indipendenti. IK verticale, limite, fuori portata, singolarità, spazio delle dita, animazione, arresto in presa, recupero, controllo articolare, Home e passaggio di consegne verificati |
+| Compatibilità | Tutte le dieci dimensioni, A e B e due varianti selezionate da sei montaggi per tavola. Per ogni campagna 64 caselle e 56 siti di deposito. JSON e tabella riproducibili con `scripts/hardware_survey.py` |
+| Visione | Stabilità, occlusioni, cambi di luminanza, prospettive, video, ambiguità e correzione dell'esposizione su dati sintetici e fonti locali |
+| Desktop Windows | Ispezione nativa di Dashboard, Partita, Robot 3D, Hardware, mappa B e Visione. Risposta e7e5 a e2e4, matto d8h4 in modalità fra motori, analisi B osservata mentre il ciclo Qt continuava a rispondere. Finestra ispezionata anche a 950×680 |
+| Sicurezza | Arresto con calcolo in corso, scarto delle risposte obsolete, timeout, errori di comunicazione e disconnessione su doppi. Nessuna prova meccanica o di webcam fisica |
+| Distribuzione | Wheel e archivio sorgente 0.2.0 generati. Wheel installata fuori dall'albero sorgente su Python 3.12.16. Verificati versione, rapporto hardware incluso, finestra nativa e risposta e7e5 |
+
+Durante lo sviluppo il primo collegamento della vista restituiva un errore durante il cambio partita, e l'assert di presa della 0.1 non modellava la transizione animata. I test di regressione ora verificano chiusura, momento di aggancio, apertura e deposito. Le esecuzioni finali non hanno fallimenti né salti.
+
+Misure locali indicative: avvio fino al primo paint 471 ms. Preflight di e2e4 mediano 46,5 ms su dieci chiamate. Mappa B dalla GUI 24,79 s, con 197 cicli di elaborazione eventi nel controllo nativo. Nel viewport 1240×810 il rendering durante otto rotazioni consecutive è sceso da una mediana di 64,4 ms a 44,2 ms per frame dopo la semplificazione delle mesh dei soli vassoi a basso zoom. CPU del processo 359 ms su otto frame. Working set circa 135 MiB. I risultati dipendono dalla macchina, dalla scala del display e dal carico concorrente.
+
+## 0.1.0
+
+25 novembre 2026, Windows 11 x64. OpenCV 5.1, PySide6 6.12 e Stockfish 19 ufficiale con archivio SHA-256 verificato.
+
+| Verifica | Risultato |
+|---|---|
+| Suite Python 3.13.3 | 130 superati |
+| Suite Python 3.12.16 | 130 superati |
+| Motore e sessione desktop | Stockfish reale calcola una mossa legale. La GUI esegue e verifica il movimento virtuale |
+| Partita completa con braccio articolato | Cinque partite concluse per matto in 20, 22, 26, 26 e 40 semimosse. Riapertura di ogni archivio con inventario coincidente |
+| Modellazione | Cinematica diretta confrontata con trasformazioni URDF indipendenti. Cinematica inversa, limiti, collisioni, portata, arresto con pezzo in pinza e recupero verificati |
+| Mosse speciali | Arrocco, en passant e cattura con promozione eseguiti nella sessione e ripristinati da archivio |
+| Visione | Proiezioni, occlusioni, foto, video MJPEG e più turni consecutivi verificati. Webcam sostituita con un doppio |
+| Firmware | USB e Wi-Fi esercitati con doppi, errori di telemetria, disconnessione e timeout. Banco articolare offline eseguito |
+| Distribuzione | Build wheel e archivio sorgente. Importazione dalla wheel e ciclo GUI nativo Windows fino alla risposta di Stockfish |
+| Codex | TOML validi e caricamento del contesto senza errori con `codex debug prompt-input`. Modelli ed effort presenti in `codex debug models` |
+| Controlli statici | Ruff E9/F e `git diff --check` superati |
+
+Comandi riproducibili in README.md. Le partite con calcolo limitato in secondi possono differire nel numero di semimosse. Le prove meccaniche e ottiche sul banco reale sono in attesa di hardware.

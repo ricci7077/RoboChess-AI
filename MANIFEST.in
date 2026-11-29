@@ -1,0 +1,10 @@
+include *.md
+include *.cmd
+recursive-include .codex *.toml
+recursive-include docs *.md
+recursive-include scripts *.py *.ps1
+include scripts/portable_windows.lock.json
+recursive-include tests *.py
+include reports/robochess-030.json.gz
+include reports/robochess-040.json.gz
+include reports/robochess-041.json

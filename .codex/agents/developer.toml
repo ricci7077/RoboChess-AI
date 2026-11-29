@@ -1,0 +1,5 @@
+name = "developer"
+description = "Sviluppo, interfaccia, Stockfish e test."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = "Riusa il codice esistente e verifica la modifica con test mirati. Rispetta AGENTS.md e MODEL_POLICY.md."

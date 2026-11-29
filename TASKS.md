@@ -1,0 +1,79 @@
+# Registro attività
+
+## Visione neurale 0.4.2
+
+| ID | Evidenza attesa | Stato |
+|---|---|---|
+| Visione 42-1 | Copia della versione effettivamente installata, hash dei sorgenti e ripetizione della regressione | Baseline conservata. La regressione dell'anteprima supera 242 test su Windows Python 3.12 e 242 su Windows Python 3.13. |
+| Visione 42-2 | Inferenza ONNX locale, riconoscimento libero e confronto con sistema classico | Anteprima Windows e confronto preliminare verificati. |
+| Visione 42-3 | Conferma ibrida su più fotogrammi, campo coperto e mosse speciali | Verificata su 38 sequenze sintetiche e sul caso locale e2e4. Il nuovo percorso MobileNet ha confermato 8/8 mosse nel primo video pubblico e il primo scambio nella partita fisica contro Stockfish. |
+| Visione 42-4 | Pesi generalizzabili, video indipendenti, benchmark prestazioni e distribuzione | Due video con 8/8 e 6/6 conferme, confronti fotografici e misure CPU. Pacchetto portatile per l'anteprima personale verificato da installazione pulita, con cinque modelli scaricati dalle fonti. Restano da ampliare i set indipendenti e definire i pesi per eventuali altre forme di distribuzione. |
+
+V42-01, il caso cinematico dell'arrocco lungo nero e8c8, resta assegnato alla versione dedicata all'affidabilità robotica.
+
+| ID | Priorità | Dipendenze | Attività e criterio di accettazione | Stato |
+|---|---|---|---|---|
+| M0-01 | Alta | — | Inventario, fonti, requisiti, architettura e registri presenti | Completata |
+| M1-01 | Alta | M0 | Regole, esiti e archivio con replay legale e rifiuto dei dati corrotti | Completata |
+| M2-01 | Alta | M1 | UCI con limite di calcolo, errore esplicito e risposta Stockfish verificata | Completata |
+| M3-01 | Alta | M1, M4, M10 | Desktop italiano con partita, controllo, calibrazione e persistenza verificati | Completata |
+| M4-01 | Alta | M0 | Simulatore con scena, pinza, arresto e recupero verificabili | Completata |
+| M4-02 | Alta | M4-01, M5-01 | Catena articolata dal modello Waveshare, cinematica diretta e inversa con verifica numerica e vista 3D | Completata |
+| M5-01 | Alta | M0 | Mappa calibrabile con trasformazione casella/coordinata e rifiuto dati non validi | Completata |
+| M6-01 | Alta | M4, M5 | Preflight e traiettorie con sicurezza e mosse speciali testate | Completata |
+| M6-02 | Alta | M4-02, M6-01 | Verifica articolare e collisioni del modello durante la sequenza simulata e partita completa | Completata |
+| M7-01 | Alta | M0 | Codifica Waveshare e trasporti provati con doppî locali, timeout e guasti | Completata |
+| M8-01 | Alta | M0 | Rettifica e osservazione su immagini e video di prova | Completata |
+| M9-01 | Alta | M1, M8 | Mossa dedotta soltanto da osservazione compatibile e univoca | Completata |
+| M10-01 | Alta | M1, M2, M6, M9 | Turno completo con verifiche visive, gestione guasti e partita riproducibile | Completata |
+| M11-01 | Alta | M5, M7, banco e permesso | Calibrazioni misurate e firmate | Bloccata · hardware da acquistare e collaudo autorizzato |
+| M12-01 | Alta | M11 | Precisione, arresto e collisioni collaudati con supervisione | Bloccata · hardware da acquistare e collaudo autorizzato |
+| M13-01 | Alta | M12 | Partita fisica verificata e registrata | Bloccata · hardware da acquistare e collaudo autorizzato |
+| M14-01 | Media | M10 | Distribuzione locale installabile, regressione e manuale | Completata |
+
+## Versione 0.2.0
+
+| ID | Dipendenze | Criterio di accettazione | Stato |
+|---|---|---|---|
+| V2-01 | v0.1.0 | Baseline Git, test, audit e modelli verificati | Completata |
+| V2-02 | V2-01 | Parametri meccanici validati, FK/IK riferita alle fonti, presa e collisioni riproducibili | Completata |
+| V2-03 | V2-02 | Mappa 64 caselle, dieci misure, A e B, montaggi alternativi e rapporto riproducibile | Completata |
+| V2-04 | V2-02 | Viewport interattivo e controllo reale della simulazione | Completata |
+| V2-05 | V2-04 | Dashboard, gioco, modalità, archivi, controlli, diagnostica, impostazioni | Completata |
+| V2-06 | V2-05 | Visione con griglia, occupazione, affidabilità e diagnostica verificata | Completata |
+| V2-07 | V2-03–06 | Suite, misure di prestazione, prova Windows, documentazione, release 0.2.0 | Completata |
+
+## Versione 0.3.0
+
+| ID | Priorità | Dipendenze | Criterio | Stato |
+|---|---|---|---|---|
+| V3-01 | Alta | v0.2.0 | Riproduzione dei 156 test, partite e tre confronti di riferimento | Completata |
+| V3-02 | Alta | V3-01 | Inventario persistente di 32 identità, promozioni e depositi condivisi, modalità digitale | Completata |
+| V3-03 | Alta | V3-02 | Ricerca alternativa, collisioni, arresto, regressione e audit dei modelli Waveshare | Completata in simulazione |
+| V3-04 | Alta | V3-03 | Ottimizzazione, campagna caselle e depositi, confronto e rapporto di acquisto | Completata. Il traguardo 64/64 resta aperto e quantificato |
+| V3-05 | Alta | V3-02–04 | GUI comune 3D, inventario, diagnostica, editor numerico e analisi | Completata |
+| V3-06 | Alta | V3-02–05 | Regressione Python 3.12 e 3.13, prove native Windows, archivi e rilascio locale | Completata |
+
+## Versione 0.4.0
+
+| ID | Priorità | Dipendenze | Accettazione | Stato |
+|---|---|---|---|---|
+| V4-01 | Alta | v0.3.0 | Riprodurre i 176 test e identificare i limiti delle traiettorie | Verificata |
+| V4-02 | Alta | V4-01 | Misure ottiche, orientamento, mano, qualità e stabilità verificati con fotogrammi | Verificata |
+| V4-03 | Alta | V4-02 | Proiezione della scena 3D e dataset annotato, riproducibili e separati dalle osservazioni | Verificata |
+| V4-04 | Alta | V4-02–03 | Stato esplicito, verifica prima e dopo il turno, rilevazione guasti, 32 originali | Verificata |
+| V4-05 | Alta | V4-02–04 | Scheda Visione con doppia anteprima, diagnostica, configurazione e acquisizione asincrona | Verificata |
+| V4-06 | Alta | V4-03–05 | Partite e campagne ottiche, hardware, benchmark, documentazione e pacchetti Windows | Verificata |
+| V5-01 | Media | V4-06, M11 | Misurare la pinza per valutare apertura di avvicinamento regolabile e montaggi aggiuntivi | Da verificare al banco |
+
+## Versione 0.4.1
+
+| ID | Priorità | Dipendenze | Accettazione | Stato |
+|---|---|---|---|---|
+| V41-01 | Alta | v0.4.0 | Regressione di partenza, piano e ripresa Git | Verificata, 196 test |
+| V41-02 | Alta | V41-01 | Acquisizione distinta dall'analisi, selezione backend, ultimo fotogramma e guasti con sorgenti doppie | Verificata con sorgenti di test |
+| V41-03 | Alta | V41-02 | Calibrazione dal vivo, profili e stabilità verificati su immagini e video | Verificata con fotogrammi e video locali |
+| V41-04 | Alta | V41-01, V41-03 | Partita con conferme ottiche e Stockfish, 32 originali e recupero senza pianificazione robotica | Verificata su tre partite e casi speciali |
+| V41-05 | Alta | V41-03–04 | Vista osservata, ritardi misurati, prove con Stockfish, guide e pacchetto Windows | Verificata, 215 test per interprete e prova nativa |
+| V41-06 | Alta | V41-05, banco webcam | Collaudo fisico avviato dall'utilizzatore | In attesa di collaudo |
+| V42-01 | Alta | v0.4.0 | Riprodurre la traiettoria e8c8. Discesa su d8: nessun assetto articolare continuo e libero per (126.0, 270.0, 22.0). Ricerca terminata dopo 16 alternative. Verificare una correzione con la stessa scena, mantenendo i controlli | Aperta |

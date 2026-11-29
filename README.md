@@ -1,0 +1,86 @@
+# RoboChess AI 0.4.2 · anteprima
+
+Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
+
+In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](LIVE_CAMERA_SETUP.md) · [Prima partita](PHYSICAL_CHESS_MODE.md)
+
+## Anteprima portatile per Windows x64
+
+Estrai tutto lo ZIP Windows in una cartella scrivibile e apri **Avvia RoboChess.cmd**. Al primo avvio servono Internet e circa 475 MiB di download. La preparazione installa Python, Stockfish e i modelli verificati nella sottocartella `.local`. I file e le licenze dei modelli provengono dai rispettivi autori. L'anteprima con questi modelli è destinata all'uso personale e non commerciale. [Pesi e licenze](MODEL_SOURCES.md)
+
+Agli avvii successivi, apri lo stesso file. Gioco e visione funzionano offline. Su una nuova installazione la conferma ibrida è attiva e la webcam si apre quando la selezioni in **Visione AI**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
+
+## Avvio da una copia del codice
+
+Apri **Avvia RoboChess.cmd** dopo avere preparato l'ambiente virtuale, oppure esegui dalla cartella del progetto.
+
+```powershell
+.\.venv\Scripts\python -m robochess
+```
+
+Per una nuova installazione Windows x64, eseguire questi comandi dalla radice del progetto.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install ".[dev]"
+.\scripts\stockfish.ps1
+.\.venv\Scripts\python -m robochess
+```
+
+Python 3.13 è supportato. Lo script scarica Stockfish ufficiale e convalida SHA-256. Un eseguibile esistente si può selezionare in Impostazioni oppure indicare con `ROBOCHESS_STOCKFISH`. La partita ordinaria funziona offline.
+
+| Attività | Dove |
+|---|---|
+| Avvio, PGN, orologio, modalità, controllo 3D e visione | [Guida utente](USER_GUIDE.md) |
+| Mappa di raggiungibilità e acquisto | [Rapporto di compatibilità](HARDWARE_COMPATIBILITY.md) |
+| Calibrazione futura e sicurezza | [Procedura del banco fisico](HARDWARE_SETUP.md) |
+| Criteri, risultati e ripresa | [Rapporto prove](TEST_REPORT.md) · [Limitazioni](KNOWN_LIMITATIONS.md) · [Progresso](PROGRESS.md) |
+
+## Sviluppo da un altro computer
+
+Autenticarsi su GitHub con un account che ha accesso al repository privato. Copiare l'URL HTTPS dal menu **Code** di GitHub, sostituirlo nel primo comando e seguire i comandi Windows riportati sopra per ricreare l'ambiente.
+
+```powershell
+git clone https://github.com/PROPRIETARIO/RoboChess-AI.git
+cd RoboChess-AI
+git fetch --tags
+git switch main
+git pull --ff-only
+git switch -c codex/descrizione-breve
+```
+
+Dopo le modifiche, eseguire i test, aggiornare i documenti e fare un commit sul branch di lavoro. Con la pubblicazione autorizzata, inviare il branch al remoto con `git push -u origin HEAD` e aprire una pull request verso `main`. Per riprendere su un altro computer usare `git fetch origin` e aprire lo stesso branch. I tag `v0.1.0`, `v0.2.0` e `v0.3.0` identificano i rilasci esistenti.
+
+Il codice Python è in `robochess/`, con test in `tests/`, comandi di verifica in `scripts/`, manuali in `docs/` e dati della simulazione riproducibile in `reports/`. Per riprendere il lavoro leggere [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) e [TASKS.md](TASKS.md). Conservare preferenze, partite personali, profili reali e credenziali in archivi locali.
+
+## Codex Cloud
+
+Nel progetto selezionare **Work in → Cloud**. Se il repository privato manca dall'elenco, collegare l'account GitHub e concedere a Codex accesso al solo repository RoboChess-AI. Se serve un ambiente riutilizzabile, scegliere **Create environment**, selezionare il repository e configurare Python 3.12. Usare `main` come base per un'attività nuova o il branch già aperto per riprenderla. [Ambienti Codex Cloud](https://learn.chatgpt.com/docs/environments/cloud-environments)
+
+Comandi per un ambiente Linux con Python 3.12.
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install ".[dev]"
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q
+```
+
+Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso con `ROBOCHESS_STOCKFISH`. In sua assenza, registrare i test di integrazione del motore saltati. Eseguire sul PC Windows le verifiche desktop native, mantenendo le verifiche robotiche e ottiche in simulazione fino al collaudo autorizzato. Consultare il diff di Codex e i risultati dei test prima di integrare la pull request.
+
+## Verifiche e distribuzione
+
+```powershell
+.\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python -m scripts.verify_game --nodes 12000 --seed 31 --report .local/esito.json --save .local/prova.json
+.\.venv\Scripts\python scripts/vision_samples.py
+.\.venv\Scripts\python -m scripts.verify_live_chess --out .local/live-chess-041.json
+.\.venv\Scripts\python -m scripts.hardware_survey --out .local/compatibilita
+.\.venv\Scripts\python -m robochess.bench e2e4 --demo
+.\.venv\Scripts\python -m build
+```
+
+Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/robochess_ai-0.4.2.dev0-py3-none-any.whl --output dist/RoboChess-AI-0.4.2-anteprima-Windows-x64.zip`. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
+
+## Ciclo ottico virtuale
+
+In **Visione AI → Foto, video e simulazione** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](USER_GUIDE.md) · [Campagna ottica](VISION_TEST_REPORT.md) · [Requisiti webcam](CAMERA_REQUIREMENTS.md) · [Acquisto](PURCHASE_RECOMMENDATION.md)

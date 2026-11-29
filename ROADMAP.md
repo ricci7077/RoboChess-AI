@@ -1,0 +1,17 @@
+# Milestone
+
+Le righe M0–M14 in TASKS.md associano a ciascuna milestone dipendenze e prova di accettazione. M0 apre lo sviluppo. M1–M10 convergono sulla partita simulata. M11, M12 e M13 richiedono nell'ordine calibrazione, prove di precisione e partita fisica. M14 prepara il pacchetto locale e i documenti anche in assenza dell'hardware.
+
+M4-02 e M6-02 estendono il simulatore cartesiano con modello articolato 3D, cinematica inversa e preflight dei link. Le prove della prima distribuzione sono riportate in TEST_REPORT.md. Il prossimo passaggio sul banco è M11-01.
+
+La 0.2.0 aggiunge le milestone V2-01–V2-07 in TASKS.md. Le attività V3-01–V3-06 aggiungono l'inventario degli originali, i depositi condivisi, la ricerca su più rami cinematici e la campagna comparativa.
+
+Per la 0.4.0 confrontare i profili affollati con occupazioni legali campionate e ripetibili. Cercare più rami di avvicinamento su più assetti finalisti. Quando il banco sarà disponibile e autorizzato, sostituire le stime di pinza e fissaggio con misure e ricalcolare l'intera campagna.
+
+La 0.4.0 introduce la visione 3D e il turno autonomo in simulazione. Seguire V4-01–06 in TASKS.md. Per la 0.5.0 raccogliere immagini e quote reali, misurare presa, apertura e ripetibilità e verificare senza moto la telemetria dopo autorizzazione. Usare i risultati per pianificare le prove progressive M11–M13.
+
+La 0.4.1 introduce webcam dal vivo e scacchiera fisica assistita. V41-01–05 riguardano software, prove offline e distribuzione. V41-06 documenta il collaudo sul set dell'utilizzatore.
+
+La 0.4.2 dà priorità a **Pretrained Neural Vision & Real-Time Object Detection**. Lo ZIP Windows prepara ONNX, LiteRT, Stockfish e i modelli dell'anteprima personale dalle fonti verificate. Due replay pubblici misurano gli esiti con cadenze di gioco diverse. Restano le prove con mosse ravvicinate su ulteriori set e la scelta dei pesi per eventuali altre forme di distribuzione. [Confronto dei modelli](AI_MODEL_COMPARISON.md)
+
+La successiva versione dedicata all'affidabilità robotica conserva V42-01. La prova parte dall'arrocco lungo nero e8c8 e dalla discesa su d8, usando la configurazione e la posizione della segnalazione quando disponibili.

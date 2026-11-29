@@ -1,0 +1,211 @@
+{
+  "source": "fotogrammi sintetici OpenCV, Windows senza webcam",
+  "stockfish": "Stockfish 19",
+  "detection": [
+    {
+      "populated": false,
+      "ms": 25.9,
+      "grid_alignment": 1.0
+    },
+    {
+      "populated": true,
+      "ms": 23.72,
+      "grid_alignment": 0.955
+    }
+  ],
+  "stream": {
+    "seconds": 6.0,
+    "input_fps": 29.76,
+    "analysis_fps": 10.66,
+    "analysis_ms": {
+      "p50": 3.207,
+      "p95": 4.514,
+      "p100": 4.866
+    },
+    "qt_heartbeat_ms": {
+      "p50": 4.33,
+      "p95": 10.867,
+      "p100": 14.777
+    },
+    "size": [
+      1920,
+      1080
+    ],
+    "analyzed": 64
+  },
+  "games": [
+    {
+      "initial_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "human": "bianco",
+      "result": "0-1",
+      "uci": [
+        "d2d4",
+        "d7d5",
+        "g1f3",
+        "c8f5",
+        "f3h4",
+        "f5d7",
+        "h4f3",
+        "g8f6",
+        "e2e3",
+        "c7c5",
+        "c2c4",
+        "e7e6",
+        "c4d5",
+        "e6d5",
+        "f1e2",
+        "c5d4",
+        "e3d4",
+        "f8b4",
+        "b1c3",
+        "b8c6",
+        "e1g1",
+        "e8g8",
+        "c1g5",
+        "b4c3",
+        "b2c3",
+        "h7h6",
+        "g5h4",
+        "g7g5",
+        "f3g5",
+        "h6g5",
+        "h4g5",
+        "d8e7",
+        "f1e1",
+        "f8e8",
+        "a1b1",
+        "d7f5",
+        "b1b5",
+        "e7e6",
+        "d1c1",
+        "f6h7",
+        "a2a3",
+        "f5d3",
+        "b5b2",
+        "h7g5",
+        "c1g5",
+        "e6g6",
+        "g5c1",
+        "b7b6",
+        "h2h4",
+        "d3f5",
+        "e2f3",
+        "e8e1",
+        "c1e1",
+        "a8d8",
+        "b2b5",
+        "g6e6",
+        "e1d2",
+        "c6e7",
+        "d2g5",
+        "g8f8",
+        "c3c4",
+        "d8d6",
+        "h4h5",
+        "d5c4",
+        "b5e5",
+        "e6f6",
+        "g5f5",
+        "e7f5",
+        "g2g4",
+        "f5d4",
+        "e5e8",
+        "f8e8",
+        "f3a8",
+        "c4c3",
+        "g1g2",
+        "f6g7",
+        "a8c6",
+        "d6c6",
+        "g4g5",
+        "g7g5",
+        "g2f1",
+        "c3c2",
+        "f2f3",
+        "c2c1r",
+        "f1f2",
+        "g5g1"
+      ],
+      "error": "",
+      "human_moves": 43,
+      "replies_verified": 43,
+      "type_reviews": 5,
+      "originals": 32,
+      "analysis_ms": {
+        "p50": 2.466,
+        "p95": 3.271,
+        "p100": 5.382
+      },
+      "stockfish_ms": {
+        "p50": 1.09,
+        "p95": 1.942,
+        "p100": 3.739
+      },
+      "squares_correct": 5568,
+      "squares_checked": 5568,
+      "occupied_checked": 1936,
+      "visual_types": 1302,
+      "visual_types_correct": 1242
+    },
+    {
+      "initial_fen": "7k/5K2/8/6Q1/8/8/8/8 w - - 0 1",
+      "human": "nero",
+      "result": "1-0",
+      "uci": [
+        "g5h4"
+      ],
+      "error": "",
+      "human_moves": 0,
+      "replies_verified": 1,
+      "type_reviews": 0,
+      "originals": 32,
+      "analysis_ms": {
+        "p50": 1.967,
+        "p95": 2.638,
+        "p100": 2.767
+      },
+      "stockfish_ms": {
+        "p50": 3.343,
+        "p95": 3.343,
+        "p100": 3.343
+      },
+      "squares_correct": 128,
+      "squares_checked": 128,
+      "occupied_checked": 6,
+      "visual_types": 0,
+      "visual_types_correct": 0
+    },
+    {
+      "initial_fen": "7k/8/4K3/5Q2/8/8/8/8 w - - 0 1",
+      "human": "bianco",
+      "result": "1-0",
+      "uci": [
+        "f5g4",
+        "h8h7",
+        "e6f7",
+        "h7h8",
+        "g4h4"
+      ],
+      "error": "",
+      "human_moves": 3,
+      "replies_verified": 2,
+      "type_reviews": 0,
+      "originals": 32,
+      "analysis_ms": {
+        "p50": 1.897,
+        "p95": 3.041,
+        "p100": 3.201
+      },
+      "stockfish_ms": {
+        "p50": 1.171,
+        "p95": 2.795,
+        "p100": 3.075
+      },
+      "squares_correct": 384,
+      "squares_checked": 384,
+      "occupied_checked": 18,
+      "visual_types": 2,
+      "visual_types_correct": 2
+    }
+  ]
+}
