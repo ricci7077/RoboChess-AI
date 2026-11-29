@@ -18,6 +18,7 @@ def deliver(output: Path) -> int:
                "printed_joint_coupon.py", "printed_camera_coupon.py", "package_printed.py")
     paths.extend(REPOSITORY / "scripts" / script for script in scripts)
     paths.extend((REPOSITORY / "robochess/robotics").glob("printed_*.py"))
+    paths.append(REPOSITORY / "robochess/robotics/raised_recovery.py")
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", ZIP_DEFLATED, compresslevel=7) as archive:
         manifest = []

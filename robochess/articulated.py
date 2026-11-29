@@ -241,7 +241,8 @@ class ArticulatedRun:
 
     def __init__(self, profile: MotionProfile, plan: MotionPlan, initial: ArmPose,
                  cancelled: Event | None = None, *,
-                 _search_steps: Mapping[int, float | None] | None = None):
+                 _search_steps: Mapping[int, float | None] | None = None,
+                 _guided_moves: Mapping[int, tuple[JointPose, ...]] | None = None):
         _check_cancelled(cancelled)
         if plan.configuration != profile.configuration:
             raise MotionError("Traiettoria di una configurazione robotica diversa.")
@@ -253,6 +254,7 @@ class ArticulatedRun:
         self.alternatives_tested = 0
         self.original_waypoints: tuple[Point, ...] = ()
         search_steps = _search_steps or {}
+        guided_moves = _guided_moves or {}
         position = plan.start_xyz
         pose = self.model.forward(initial.joints)
         inventory = dict(plan.start_inventory)
@@ -270,8 +272,12 @@ class ArticulatedRun:
                 if step.kind == "move":
                     _clear_segment(profile, position, step, inventory, held)
                     self.origins[id(step)] = position
-                    samples = self._move(profile, step, position, pose, clear, held, cancelled,
-                                         search=index in search_steps, roll_hint=search_steps.get(index))
+                    if id(step) in guided_moves:
+                        samples = self._validate_guide(profile,step,position,pose,clear,held,cancelled,
+                                                       guided_moves[id(step)])
+                    else:
+                        samples = self._move(profile, step, position, pose, clear, held, cancelled,
+                                             search=index in search_steps, roll_hint=search_steps.get(index))
                     self.samples[id(step)] = samples
                     pose = self.model.forward(samples[-1])
                     position = step.target
@@ -320,20 +326,9 @@ class ArticulatedRun:
         if length <= 1e-9 and not search:
             return (initial.joints,)
         count = max(1, ceil(length / SAMPLE_MM))
-        site_z = profile.site_xyz(step.site)[2] if step.site else None
-        tilt = radians(profile.grip_tilt_deg)
         overhead = profile.configuration == "OVERHEAD"
-        contact_z = min(start[2], step.target[2])
         beam = [(0., initial, (initial.joints,))]
-
-        def pitch_window(z: float) -> float:
-            # La tolleranza configurata vale presso la presa. La rotazione
-            # può aumentare con l'altezza, dove si controlla il pezzo inclinato.
-            if site_z is None:
-                return pi
-            if overhead:
-                return min(pi, radians(max(0., z - contact_z) * 1.3))
-            return min(pi, tilt + radians(max(0., z - site_z - 45.)))
+        pitch_window = self._pitch_window(profile,step,start)
 
         for tick in range(1, count + 1):
             _check_cancelled(cancelled)
@@ -374,6 +369,41 @@ class ArticulatedRun:
                                       constraints=tuple(sorted(constraints)) or ("cinematica inversa",))
             beam = sorted(next_beam.values(), key=lambda entry: entry[0])[:4]
         return beam[0][2]
+
+    @staticmethod
+    def _pitch_window(profile: MotionProfile, step: Step, start: Point) -> Callable[[float],float]:
+        if not step.site:
+            return lambda z: pi
+        if profile.configuration == "OVERHEAD":
+            contact_z = min(start[2],step.target[2])
+            return lambda z: min(pi,radians(max(0.,z-contact_z)*1.3))
+        site_z = profile.site_xyz(step.site)[2]
+        tilt = radians(profile.grip_tilt_deg)
+        return lambda z: min(pi,tilt+radians(max(0.,z-site_z-45.)))
+
+    def _validate_guide(self, profile, step, start, initial, clear, held, cancelled, samples):
+        if not samples or dist(samples[0],initial.joints)>1e-8:
+            raise MotionError("Il rigioco parte da una posa articolare diversa.")
+        if dist(start,step.target)<1e-8:
+            if len(samples)!=1 or not clear(initial,step.site,held):
+                raise MotionError("La fase di rigioco senza traslazione è incoerente.")
+            return samples
+        if len(samples)<2:
+            raise MotionError("Campioni insufficienti nel tratto di rigioco.")
+        window = self._pitch_window(profile,step,start)
+        previous = None
+        for index,joints in enumerate(samples):
+            _check_cancelled(cancelled)
+            target = tuple(a+(b-a)*index/(len(samples)-1) for a,b in zip(start,step.target))
+            pose = self.model.forward(joints)
+            if (abs(joints[5]-initial.joints[5])>1e-8 or dist(pose.tcp,target)>1e-5
+                    or pose.tilt>window(target[2])+1e-8 or not clear(pose,step.site,held)):
+                raise MotionError("Campione del rigioco fuori vincolo.")
+            if previous is not None and (dist(previous.joints[:5],joints[:5])>MAX_INCREMENT
+                    or not self._clear_between(profile,previous,pose,window,clear,step.site,held)):
+                raise MotionError("Interpolazione del rigioco fuori vincolo.")
+            previous = pose
+        return samples
 
     def _candidates(self, previous: ArmPose, target: Point, window: float, search: bool,
                     roll_hint: float | None) -> list[tuple[float, JointPose]]:
@@ -501,7 +531,7 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
 
 
 def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cancelled: Event | None = None,
-               *, max_alternatives: int = 24) -> ArticulatedRun:
+               *, max_alternatives: int = 24, _retrace: bool = True) -> ArticulatedRun:
     """Prima la linea diretta, poi ricerca deterministica con limiti espliciti."""
     if type(max_alternatives) is not int or max_alternatives < 0:
         raise MotionError("Numero di alternative non valido.")
@@ -514,6 +544,22 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
 
     visited = 0
     last_failure = first_failure
+    if (_retrace and profile.printed_frame is not None and profile.printed_frame.tray_z>0
+            and any(step.kind=="pick" and step.site in profile.deposit_sites for step in plan.steps)):
+        from .robotics.raised_recovery import recovery_route
+
+        visited += 1
+        try:
+            run = recovery_route(profile,plan,initial,cancelled,max_alternatives)
+        except _PlanningCancelled:
+            raise
+        except MotionError as exc:
+            last_failure = exc
+        else:
+            run.used_alternative = True
+            run.alternatives_tested = visited
+            run.original_waypoints = plan.waypoints
+            return run
     frames = [_route_variants(profile, plan, first_failure.step_index, {}, initial.joints[4])]
     tried = set()
     while frames and visited < max_alternatives:

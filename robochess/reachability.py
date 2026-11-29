@@ -194,7 +194,7 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
 
 def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
                   cancelled: Event | None = None, max_alternatives: int = 4,
-                  board_site: str = "d4") -> CellResult:
+                  board_site: str = "d4", from_parking: bool = False) -> CellResult:
     """Prova bidirezionale tra una casella e un deposito con una donna originale."""
     piece = chess.Piece(chess.QUEEN,chess.WHITE)
     others = [chess.Piece(kind,color) for color in chess.COLORS
@@ -215,7 +215,7 @@ def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
         for source,target in ((board_site,site),(site,board_site)):
             world = occupied|{source:piece}
             try:
-                start = (*profile.site_xyz(source)[:2],profile.safe_z)
+                start = profile.home_xyz if from_parking else (*profile.site_xyz(source)[:2],profile.safe_z)
                 above = model.inverse(start,grip=profile.arm.limits[5][0],
                                       is_clear=obstacle_check(profile,world))
                 plan = transfer_plan(profile,start,world,[(source,target)])

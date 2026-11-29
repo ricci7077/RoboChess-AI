@@ -202,3 +202,37 @@ def test_raised_trays_add_clearance_without_overlapping_the_frame(tmp_path):
     assert report["parts"] == 128 and not report["raised_tray_assembly_interference_mm3"]
     trays = cq.importers.importStep(str(tmp_path/"assembly/SPERIMENTALE_vassoi_posizionati.step")).solids().vals()
     assert len(trays) == 18
+
+
+@pytest.mark.parametrize("from_parking",[False,True])
+def test_raised_recovery_reuses_checked_samples_and_original_identity(from_parking):
+    from robochess.articulated import ArticulatedRun, TrajectoryError, obstacle_check, plan_route
+    from robochess.kinematics import ArmModel
+    from robochess.motion import transfer_plan
+
+    profile = printed_profile(Frame.raised_tray_candidate())
+    model = ArmModel.from_profile(profile)
+    queen = chess.Piece(chess.QUEEN,chess.WHITE)
+    world = {"C12":queen}
+    start = profile.home_xyz if from_parking else (*profile.site_xyz("C12")[:2],profile.safe_z)
+    initial = model.inverse(start,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,world))
+    plan = transfer_plan(profile,start,world,[("C12","d4")])
+    plan = replace(plan,steps=tuple(replace(step,identity="d1") if step.kind!="move" else step
+                                    for step in plan.steps))
+    with pytest.raises(TrajectoryError):
+        plan_route(profile,plan,initial,max_alternatives=0)
+    run = plan_route(profile,plan,initial,max_alternatives=3)
+    assert run.used_alternative and run.alternatives_tested <= 3
+    assert [step for step in run.plan.steps if step.kind!="move"] == [step for step in plan.steps if step.kind!="move"]
+    assert run.plan.final_inventory == (("d4",queen),)
+    assert run.at(run.plan.steps[-1],run.plan.steps[-1].target).tcp == pytest.approx(run.plan.steps[-1].target)
+    if from_parking:
+        assert any(step.label=="Transito guidato a pinza vuota" for step in run.plan.steps)
+        return
+    bridge = [step for step in run.plan.steps if "Raccordo" in step.label]
+    assert bridge and all(step.target[2]>=profile.safe_z for step in bridge)
+    moving = bridge[0]
+    first,last = run.samples[id(moving)]
+    wrong = (*last[:5],last[5]+.1)
+    with pytest.raises(TrajectoryError,match="Campione del rigioco"):
+        ArticulatedRun(profile,run.plan,initial,_guided_moves={id(moving):(first,wrong)})

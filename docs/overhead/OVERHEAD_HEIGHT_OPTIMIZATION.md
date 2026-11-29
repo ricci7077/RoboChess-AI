@@ -85,6 +85,20 @@ Un'ulteriore verifica ha rigiocato al contrario i campioni di giunto delle sei s
 
 La campagna completa finale a H 567,5 mm verifica 64 caselle statiche, **220 trasferimenti su 384** e 44 caselle con almeno un trasferimento riuscito. Il nervato con vassoi a quota zero ne completa 280 e ne copre almeno uno su ciascuna delle 64 caselle. La quota di transito comune passa da 158 a 230 mm per consentire il passaggio sopra i pezzi sui vassoi rialzati. Le prove sui 30 slot coincidono con la campagna dedicata. Il profilo rialzato resta un confronto sperimentale. [Campagna completa del candidato rialzato](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/kinematics_full.json.gz)
 
+### Contatti per tipo di pezzo
+
+Sono stati verificati contatto verticale e presa con un unico pezzo presente, per i cinque tipi ammessi nei depositi. I risultati dipendono dalle sagome del simulatore. Il re rimane sulla scacchiera.
+
+| Pezzo | Nervato, sedi su 30 | Vassoi rialzati, sedi su 30 |
+|---|---:|---:|
+| Pedone | 8 | 26 |
+| Cavallo | 8 | 26 |
+| Alfiere | 10 | 30 |
+| Torre | 8 | 26 |
+| Donna | 10 | 30 |
+
+[Contatti per singola sede](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_contact_types.json)
+
 ```powershell
 .\.venv\Scripts\python -m scripts.printed_overhead deposit-elevations --config hardware/overhead/full_3d_printed/variants/nervato/cad/source/parameters.json --out .local/printed-raised-screen.json
 .\.venv\Scripts\python -m scripts.printed_overhead deposits --config hardware/overhead/full_3d_printed/variants/vassoi_rialzati/cad/source/parameters.json --anchor d4 --alternatives 3 --workers 4 --out .local/printed-raised-directional.json

@@ -33,32 +33,32 @@ def full_site(task):
 
 
 def deposit_from(task):
-    frame, slot, anchor, alternatives = task
+    frame, slot, anchor, alternatives, from_parking = task
     profile = printed_profile(frame)
     return check_deposit(profile, ArmModel.from_profile(profile), slot,
-                         max_alternatives=alternatives, board_site=anchor)
+                         max_alternatives=alternatives, board_site=anchor, from_parking=from_parking)
 
 
-def empty_deposit_contacts(frame):
-    """Verify vertical contact with a queen at rest and in the closed gripper."""
+def empty_deposit_contacts(frame, kind=chess.QUEEN):
+    """Verify vertical contact with the selected piece in both grasp states."""
     profile = printed_profile(frame)
     model = ArmModel.from_profile(profile)
-    queen = chess.Piece(chess.QUEEN,chess.WHITE)
-    kind = queen.piece_type-1
+    piece = chess.Piece(kind,chess.WHITE)
+    index = kind-1
     opened = profile.arm.limits[5][0]
-    closed = model.grip_angle(2*profile.radii[kind])
+    closed = model.grip_angle(2*profile.radii[index])
     carry_clear = obstacle_check(profile,{})
     slots = []
     for site in profile.deposit_sites:
         x,y,z = profile.site_xyz(site)
-        target = (x,y,z+profile.grip_heights[kind])
-        pick_clear = obstacle_check(profile,{site:queen})
+        target = (x,y,z+profile.grip_heights[index])
+        pick_clear = obstacle_check(profile,{site:piece})
         pick = sum(pick_clear(model.forward(joints),site) for joints in
                    model.solutions(target,grip=opened,pitch_window=0.))
-        place = sum(carry_clear(model.forward(joints),site,queen) for joints in
+        place = sum(carry_clear(model.forward(joints),site,piece) for joints in
                     model.solutions(target,grip=closed,pitch_window=0.))
         slots.append({"site":site,"plane_mm":(x,y,z),"pick_solutions":pick,"place_solutions":place})
-    return {"geometry":asdict(frame),"slots":slots}
+    return {"geometry":asdict(frame),"piece":chess.piece_name(kind),"slots":slots}
 
 
 def elevated_deposit_screen(frame):
@@ -154,7 +154,7 @@ def deposit_anchors(frame, pool, alternatives):
     slots = ("C0", "C7", "C21", "C29")
     anchors = ("a1", "a8", "h1", "h8", "e4", "d4")
     pairs = [(anchor, slot) for anchor in anchors for slot in slots]
-    checks = pool.map(deposit_from, ((frame, slot, anchor, alternatives) for anchor, slot in pairs))
+    checks = pool.map(deposit_from, ((frame, slot, anchor, alternatives, False) for anchor, slot in pairs))
     return {"geometry": asdict(frame), "alternatives": alternatives,
             "results": [{"anchor": anchor, "slot": slot, "result": asdict(result)}
                         for (anchor, slot), result in zip(pairs, checks, strict=True)]}
@@ -225,6 +225,8 @@ def main():
     cli.add_argument("--workers",type=int,default=4)
     cli.add_argument("--anchor",choices=chess.SQUARE_NAMES,default="d4")
     cli.add_argument("--slot",choices=tuple(f"C{i}" for i in range(30)),action="append")
+    cli.add_argument("--from-parking",action="store_true")
+    cli.add_argument("--piece",choices=chess.PIECE_NAMES[1:6],default="queen")
     args=cli.parse_args()
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
     if args.operation=="export":
@@ -238,15 +240,15 @@ def main():
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             write_json(args.out, deposit_anchors(frame, pool, args.alternatives))
     elif args.operation=="deposit-contacts":
-        write_json(args.out,empty_deposit_contacts(frame))
+        write_json(args.out,empty_deposit_contacts(frame,chess.PIECE_NAMES.index(args.piece)))
     elif args.operation=="deposit-elevations":
         write_json(args.out,elevated_deposit_screen(frame))
     elif args.operation=="deposits":
         sites = args.slot or printed_profile(frame).deposit_sites
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            results = pool.map(deposit_from,((frame,site,args.anchor,args.alternatives) for site in sites))
+            results = pool.map(deposit_from,((frame,site,args.anchor,args.alternatives,args.from_parking) for site in sites))
             write_json(args.out,{"geometry":asdict(frame),"anchor":args.anchor,"alternatives":args.alternatives,
-                                 "slots":[asdict(result) for result in results]})
+                                 "from_parking":args.from_parking,"slots":[asdict(result) for result in results]})
     elif args.operation=="deposit-retrace":
         profile = printed_profile(frame)
         results = []
