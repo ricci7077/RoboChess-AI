@@ -73,6 +73,7 @@ class Frame:
     actual_enclosure: str | None = None
     supported_materials: tuple[str, ...] | None = None
     joint: str = KEY_STANDARD
+    outer_tray_z: float | None = None
 
     def __post_init__(self):
         limits = {"height":(250,650), "width":(650,800), "depth":(650,800),
@@ -80,14 +81,17 @@ class Frame:
                   "board_thickness":(5,50), "fit":(.1,.65), "offset_x":(-30,30),
                   "offset_y":(-30,30), "camera_x":(-600,1100), "camera_y":(-800,1100),
                   "camera_z":(250,1200), "tray_distance":(20,60), "tray_z":(0,125), "tray_y":(0,385),
+                  "outer_tray_z":(0,125),
                   "nozzle":(.25,1.2), "printer_x":(155,500), "printer_y":(155,500),
                   "printer_z":(100,500), "bed_margin":(0,20), "max_nozzle_c":(180,450)}
         for key, (lo, hi) in limits.items():
             value = getattr(self,key)
-            if key in ("printer_x","printer_y","printer_z","max_nozzle_c") and value is None:
+            if key in ("printer_x","printer_y","printer_z","max_nozzle_c","outer_tray_z") and value is None:
                 continue
             if type(value) not in (int,float) or not isfinite(value) or not lo <= value <= hi:
                 raise ValueError(f"Parametro della struttura fuori intervallo: {key}.")
+        if self.outer_tray_z is not None and not 0 < self.tray_z <= self.outer_tray_z:
+            raise ValueError("Il rialzo esterno richiede vassoi rialzati e una quota almeno pari a quella interna.")
         if self.actual_enclosure is not None and self.actual_enclosure not in ("aperta","chiusa","riscaldata"):
             raise ValueError("Camera di stampa non riconosciuta.")
         if self.supported_materials is not None:
@@ -116,6 +120,10 @@ class Frame:
     @classmethod
     def raised_tray_candidate(cls):
         return replace(cls.ribbed_candidate(), tray_distance=20., tray_z=75., tray_y=172.)
+
+    @classmethod
+    def stepped_tray_candidate(cls):
+        return replace(cls.raised_tray_candidate(), outer_tray_z=85.)
 
     @property
     def sleeve_bore(self):

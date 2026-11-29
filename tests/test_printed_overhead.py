@@ -204,6 +204,30 @@ def test_raised_trays_add_clearance_without_overlapping_the_frame(tmp_path):
     assert len(trays) == 18
 
 
+def test_stepped_trays_share_site_geometry_and_collision_surfaces():
+    from robochess.robotics.overhead import tray_stands
+    from scripts.printed_overhead import empty_deposit_contacts
+
+    frame = Frame.stepped_tray_candidate()
+    profile = printed_profile(frame)
+    profile = MotionProfile.from_mapping(asdict(profile))
+    assert len(profile.trays) == 6
+    assert profile.safe_z == 240.
+    for index in range(30):
+        x,y,z = profile.site_xyz(f"C{index}")
+        assert z == (85. if index%15 >= 10 else 75.)
+        assert profile.surface_z((x,y,z)) == z
+    inner, outer = (profile.site_xyz(site) for site in ("C9","C14"))
+    boundary = tuple((a+b)/2 for a,b in zip(inner,outer))
+    assert max(profile.supports(boundary,margin_mm=.1)) == 85.
+    assert sorted(height for _,height in tray_stands(profile)) == [88.]*8 + [98.]*4
+    assert not tray_support_conflicts(profile)
+    for piece_type in range(chess.PAWN,chess.KING):
+        contacts = empty_deposit_contacts(frame,piece_type)["slots"]
+        assert len(contacts) == 30
+        assert all(slot["pick_solutions"] and slot["place_solutions"] for slot in contacts)
+
+
 @pytest.mark.parametrize("from_parking",[False,True])
 def test_raised_recovery_reuses_checked_samples_and_original_identity(from_parking):
     from robochess.articulated import ArticulatedRun, TrajectoryError, obstacle_check, plan_route

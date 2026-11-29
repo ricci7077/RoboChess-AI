@@ -1,0 +1,26 @@
+{
+  "warning": "SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI",
+  "review": [
+    "nozzle",
+    "enclosure",
+    "effective build volume",
+    "filament datasheet",
+    "layer orientation"
+  ],
+  "printer": {
+    "volume": [
+      350,
+      350,
+      250
+    ],
+    "margin": 6.0,
+    "nozzle": 0.4,
+    "temperature_limit": null,
+    "enclosure": "configurazione effettiva da verificare",
+    "materials": []
+  },
+  "candidate_material": "ASA",
+  "coupon_layer_mm": 0.2,
+  "coupon_walls": 4,
+  "coupon_infill_percent": 25
+}

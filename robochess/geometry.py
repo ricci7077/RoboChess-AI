@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, replace
+from functools import cached_property
 import json
 from math import atan2, cos, degrees, dist, hypot, isfinite, pi, radians, sin
 from pathlib import Path
@@ -183,6 +184,9 @@ class MotionProfile:
                        for count in (self.first_tray_capacity,self.second_tray_capacity))
                 or self.first_tray_capacity + self.second_tray_capacity > 30):
             raise MotionError("Disposizione dei depositi non valida. Sono ammessi fino a 30 posti complessivi.")
+        if (self.printed_frame is not None and self.printed_frame.outer_tray_z is not None
+                and (self.tray_columns, self.first_tray_capacity, self.second_tray_capacity) != (5, 15, 15)):
+            raise MotionError("I vassoi a due quote richiedono tre piastre da cinque sedi per lato.")
         locations = [self.square_xyz(sq) for sq in chess.SQUARES]
         locations += [self.site_xyz(site) for site in self.deposit_sites]
         reach = max(max(self.radii), self.tool_radius_mm)
@@ -277,19 +281,27 @@ class MotionProfile:
         second = index >= self.first_tray_capacity
         origin = self.second_tray_origin if second else self.capture_origin
         local = index-self.first_tray_capacity if second else index
-        return self.tray_xyz(origin,local%self.tray_columns,local//self.tray_columns,-1 if second else 1)
+        row = local//self.tray_columns
+        x, y, z = self.tray_xyz(origin,local%self.tray_columns,row,-1 if second else 1)
+        if row == 2 and self.printed_frame is not None and self.printed_frame.outer_tray_z is not None:
+            z = self.printed_frame.outer_tray_z
+        return x, y, z
 
     @property
     def deposit_sites(self) -> tuple[str,...]:
         return tuple(f"C{i}" for i in range(self.first_tray_capacity+self.second_tray_capacity))
 
-    @property
+    @cached_property
     def trays(self) -> tuple[tuple[Point,int,int,int,int],...]:
         """Origine XYZ, primo indice, numero di posti, colonne e segno dell'asse fila."""
-        return tuple((origin,start,count,min(count,self.tray_columns),sign) for origin,start,count,sign in (
+        sections = tuple((origin,start,count,min(count,self.tray_columns),sign) for origin,start,count,sign in (
             (self.capture_origin,0,self.first_tray_capacity,1),
             (self.second_tray_origin,self.first_tray_capacity,self.second_tray_capacity,-1),
         ) if count)
+        if self.printed_frame is None or self.printed_frame.outer_tray_z is None:
+            return sections
+        return tuple((self.site_xyz(f"C{start+row*columns}"),start+row*columns,columns,columns,sign)
+                     for _,start,_,columns,sign in sections for row in range(3))
 
     @property
     def deposit_origins(self) -> tuple[Point,...]:

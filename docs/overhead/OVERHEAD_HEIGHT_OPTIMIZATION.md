@@ -99,6 +99,10 @@ Sono stati verificati contatto verticale e presa con un unico pezzo presente, pe
 
 [Contatti per singola sede](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_contact_types.json)
 
+Una seconda scansione mantiene H 567,5 mm e cambia la quota uniforme del vassoio da 75 a 105 mm. A 75 mm le quattro sedi C10, C14, C25 e C29 mancano almeno di un contatto fra i cinque tipi. A 85 mm il pedone raggiunge tutte le sedi e risultano completi i contatti su entrambe le piastre esterne. Le piastre più vicine alla tavola sono complete a 75 mm. I risultati individuano la combinazione 75/75/85 mm per lato come candidato da verificare con tutte e sei le piastre montate, perché la quota delle piastre adiacenti può influire sulle interferenze. [Scansione per quota e per piastra](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/multitype_uniform_height_screen.json)
+
+La variante a due quote usa quattro piastre a 75 mm e due esterne a 85 mm. La quota standard di transito è 240 mm. Il preflight e l'esportazione ricavano le altezze e gli ingombri dalle stesse sedi. Con tutte e sei le piastre presenti, l'esame a vassoio vuoto verifica presa e rilascio verticali in 30/30 sedi per pedone, cavallo, alfiere, torre e donna. Il controllo riguarda le due pose di contatto di ciascuna combinazione. Copertura delle sequenze complete, occupazioni adiacenti e promozioni richiedono prove separate. [Risultati a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/multitype_mixed_height_contacts.json)
+
 ### Recupero ordinario dopo l'integrazione
 
 Con il rigioco integrato, la campagna a H 567,5 mm prova tutte le 30 sedi verso d4 con la donna, due direzioni e tre stati di occupazione. Dalla posa sopra l'origine, 36 direzioni su 180 riescono. Le sei sedi bidirezionali sono C10, C12, C14, C25, C27 e C29. La campagna precedente accettava il solo deposito nelle stesse sei sedi. [Risultati con partenza sopra l'origine](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_runtime_hover.json.gz)

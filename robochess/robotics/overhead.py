@@ -168,4 +168,5 @@ def printed_profile(frame: Frame) -> MotionProfile:
     p = profile(frame.height, board_offset=frame.offset_x, tray_z=frame.tray_z,
                 tray_distance=frame.tray_distance, tray_start_y=frame.tray_y)
     return replace(p, board_thickness_mm=frame.board_thickness, printed_frame=frame,
+                   safe_z=max(p.safe_z,(frame.outer_tray_z or frame.tray_z)+155.),
                    arm_origin=(250.+frame.offset_x,250.+frame.offset_y,frame.height-1.))

@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from .printed_beam import beam_screen
 from .printed_braces import BRACE_OFFSET, BRACE_THICKNESS, BRACE_WIDTH, LAP_HALF, PIN_DIAMETER, PIN_HOLE, brace_layout
 from .printed_frame import (
-    KEY_RETAINED, MATERIAL_DENSITY, PRINTERS, TRAY_BASE_BELOW_SEAT, TRAY_STAND_LENGTH,
+    KEY_RETAINED, MATERIAL_DENSITY, PRINTERS, TRAY_STAND_LENGTH,
     TRAY_STAND_SPACING, TRAY_STAND_WIDTH, Frame, architecture_screen, bounds, foot_centers,
     locking_sites, modules, node_directions, nodes, runs, splice_centers,
 )
@@ -206,11 +206,8 @@ def assembly_triangles(frame):
     """Same articulated-free solids used in the STEP assembly, in board coordinates."""
     cq = cad_backend()
     solids = [solid for part in frame_parts(cq,frame) for solid in placed_solids(part)]
-    if frame.tray_z > 0:
-        from .overhead import printed_profile, tray_stands
-
-        stand = raised_tray_stand(cq,frame)
-        solids.extend(stand.translate(center).val() for center,_ in tray_stands(printed_profile(frame)))
+    solids.extend(part.shape.translate(center).val()
+                  for part, centers in tray_stand_parts(cq,frame) for center in centers)
     triangles = []
     for solid in solids:
         vertices, faces = solid.tessellate(.3,.25)
@@ -219,13 +216,26 @@ def assembly_triangles(frame):
     return tuple(triangles)
 
 
-def raised_tray_stand(cq, frame):
-    height = frame.tray_z + frame.board_thickness - TRAY_BASE_BELOW_SEAT
+def raised_tray_stand(cq, height):
     w,l = TRAY_STAND_WIDTH,TRAY_STAND_LENGTH
     cap = min(4.,height/2)
     stand = box(cq,w,l,height).cut(box(cq,w-6,l-6,height-cap+.1,(0,0,-cap/2-.05)))
     peg = cq.Workplane("XY",origin=(0,0,height/2-.02)).circle(2.5).extrude(3.02)
     return stand.union(peg)
+
+
+def tray_stand_parts(cq, frame):
+    if frame.tray_z == 0:
+        return []
+    from .overhead import printed_profile, tray_stands
+
+    groups = {}
+    for center,height in tray_stands(printed_profile(frame)):
+        groups.setdefault(height,[]).append(center)
+    name = "supporto_vassoio_rialzato"
+    return [(Part(name if len(groups) == 1 else f"{name}_{height:g}_mm",
+                  raised_tray_stand(cq,height),len(centers)),centers)
+            for height,centers in sorted(groups.items())]
 
 
 def accessory_parts(cq, frame):
@@ -259,8 +269,6 @@ def accessory_parts(cq, frame):
         label = str(round(100*gap))
         items += [Part(f"femmina_tolleranza_{label}",tube(cq,55.,frame),1,sample=True),
                   Part(f"maschio_tolleranza_{label}",sleeve(cq,frame,fit=gap,one_side=True),1,sample=True)]
-    if frame.tray_z > 0:
-        items.append(Part("supporto_vassoio_rialzato",raised_tray_stand(cq,frame),12))
     return items
 
 
@@ -456,7 +464,7 @@ def plate_bound(rows,frame):
 
 
 def export_project(frame, folder: Path, formats=("stl","step","3mf")):
-    from .overhead import printed_profile, tray_plate_centers, tray_stands, tray_support_conflicts
+    from .overhead import printed_profile, tray_plate_centers, tray_support_conflicts
 
     cq = cad_backend()
     folder = Path(folder)
@@ -464,17 +472,16 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
               "structural_analysis","test_samples","reports","bill_of_materials")
     for relative in output:
         (folder/relative).mkdir(parents=True,exist_ok=True)
-    parts = frame_parts(cq,frame)+accessory_parts(cq,frame)
+    stands = tray_stand_parts(cq,frame)
+    parts = frame_parts(cq,frame)+accessory_parts(cq,frame)+[part for part,_ in stands]
     profile = printed_profile(frame)
     rows, stages = [], []
-    trays = []
+    trays = [part.shape.translate(center).val() for part,centers in stands for center in centers]
     for part in parts:
         shape = orient(part.shape,part.flat_axis)
         if part.name == "vassoio_5_posizioni":
             aligned = orient(shape, 1)
             trays.extend(aligned.translate(center).val() for center,_ in tray_plate_centers(profile))
-        if part.name == "supporto_vassoio_rialzato":
-            trays.extend(shape.translate(center).val() for center,_ in tray_stands(profile))
         volumes = shape.solids().vals()
         if len(volumes)!=1 or not all(body.isValid() for body in volumes):
             raise ValueError(f"Solido CAD non valido: {part.name}.")

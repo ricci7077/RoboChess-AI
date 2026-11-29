@@ -103,6 +103,7 @@ def show_panel(window):
     presets.addItem("Portale sperimentale · 567,5 mm",replace(Frame.ribbed_candidate(), architecture="Portale", tray_y=20.))
     presets.addItem("Reticolare sperimentale · 567,5 mm",Frame.lattice_candidate())
     presets.addItem("Nervato con vassoi rialzati · 75 mm",Frame.raised_tray_candidate())
+    presets.addItem("Nervato con vassoi a due quote · 75/85 mm",Frame.stepped_tray_candidate())
     layout.addWidget(presets)
     params = QPlainTextEdit(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2))
     presets.currentIndexChanged.connect(

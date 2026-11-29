@@ -10,6 +10,8 @@ Il reticolare è esportato e selezionabile come terza architettura. A H 567,5 mm
 
 La variante con piano dei vassoi rialzato di 75 mm pesa 15,40 kg e ha 12 piedistalli. Raggiunge staticamente tutte le 30 sedi della donna a vassoio vuoto. Con il recupero guidato, sei sedi superano entrambe le direzioni verso d4 nei tre stati di occupazione provati, anche dal parcheggio. Le prove composte di promozione si arrestano prima del recupero. Rimane un'opzione di confronto. [Risultati dei vassoi rialzati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
+La variante con piastre interne e intermedie a 75 mm e piastre esterne a 85 mm pesa 15,41 kg nella stima CAD. L'assieme sperimentale contiene sei piastre e dodici piedistalli. Il contatto statico a vassoio vuoto è verificato in 30 sedi per ognuno dei cinque tipi depositabili. [CAD e risultati](../../hardware/overhead/full_3d_printed/README.md)
+
 | Parametro | Candidato nervato |
 |---|---:|
 | Altezza del piano di montaggio dalla superficie di gioco | 567,5 mm |
