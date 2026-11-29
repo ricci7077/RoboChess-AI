@@ -158,7 +158,9 @@ def replay(report: dict) -> dict:
         run = resolve_move(request, pose)
     except (ValueError, RuntimeError) as error:
         return {"resolved": False, **error_detail(error)}
+    joint, degrees_to_limit, phase = run.minimum_joint_clearance()
     return {"resolved": True, "alternatives_tested": run.alternatives_tested,
+            "minimum_joint_margin": {"joint": joint, "degrees": degrees_to_limit, "phase": phase},
             "waypoints": run.plan.waypoints, "transfer_count": sum(s.kind == "place" for s in run.plan.steps)}
 
 
@@ -168,6 +170,8 @@ def recorded_cases(path: Path):
             data = json.load(stream)
     else:
         data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, dict):
+        data = data["current"]
     for case in data:
         attempted = (*[move["uci"] for move in case["moves"]],
                      *(failure["move"] for failure in case["failures"] if failure["move"]))

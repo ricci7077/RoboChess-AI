@@ -22,7 +22,7 @@
 | Visione 42-3 | Conferma ibrida su più fotogrammi, campo coperto e mosse speciali | Verificata su 38 sequenze sintetiche e sul caso locale e2e4. Il nuovo percorso MobileNet ha confermato 8/8 mosse nel primo video pubblico e il primo scambio nella partita fisica contro Stockfish. |
 | Visione 42-4 | Pesi generalizzabili, video indipendenti, benchmark prestazioni e distribuzione | Due video con 8/8 e 6/6 conferme, confronti fotografici e misure CPU. Pacchetto portatile per l'anteprima personale verificato da installazione pulita, con cinque modelli scaricati dalle fonti. Restano da ampliare i set indipendenti e definire i pesi per eventuali altre forme di distribuzione. |
 
-V42-01, il caso cinematico dell'arrocco lungo nero e8c8, resta assegnato alla versione dedicata all'affidabilità robotica.
+V42-01, il caso cinematico dell'arrocco lungo nero e8c8, è stato assegnato alla versione dedicata all'affidabilità robotica.
 
 | ID | Priorità | Dipendenze | Attività e criterio di accettazione | Stato |
 |---|---|---|---|---|
@@ -89,4 +89,4 @@ V42-01, il caso cinematico dell'arrocco lungo nero e8c8, resta assegnato alla ve
 | V41-04 | Alta | V41-01, V41-03 | Partita con conferme ottiche e Stockfish, 32 originali e recupero senza pianificazione robotica | Verificata su tre partite e casi speciali |
 | V41-05 | Alta | V41-03–04 | Vista osservata, ritardi misurati, prove con Stockfish, guide e pacchetto Windows | Verificata, 215 test per interprete e prova nativa |
 | V41-06 | Alta | V41-05, banco webcam | Collaudo fisico avviato dall'utilizzatore | In attesa di collaudo |
-| V42-01 | Alta | v0.4.0 | Riprodurre la traiettoria e8c8. Discesa su d8: nessun assetto articolare continuo e libero per (126.0, 270.0, 22.0). Ricerca terminata dopo 16 alternative. Verificare una correzione con la stessa scena, mantenendo i controlli | Aperta |
+| V42-01 | Alta | v0.4.0 | Riprodurre la traiettoria e8c8. Discesa su d8: nessun assetto articolare continuo e libero per (126.0, 270.0, 22.0). Ricerca terminata dopo 16 alternative. Verificare la correzione con la scena ricostruita, mantenendo i controlli | Simulazione verificata |

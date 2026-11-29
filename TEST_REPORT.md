@@ -1,5 +1,13 @@
 # Rapporto prove
 
+## Affidabilità robotica · 0.4.3.dev0
+
+Windows x64, Python 3.13.18, Qt offscreen e Stockfish locale. L'Anteprima 3 ha superato **245 test**. La 0.4.3.dev0 ha superato **252 test, zero falliti e zero saltati**. È rimasta presente l'intera suite precedente. Le sette nuove prove coprono i quattro arrocchi parametrizzati, il caso ricostruito V42-01, il salvataggio diagnostico di una presa interrotta con 32 originali e i montaggi su quattro lati.
+
+Una precedente esecuzione durante lo sviluppo aveva rilevato tre problemi, relativi al contratto di salvataggio dell'interfaccia di Session, all'ingombro di un montaggio e al timeout di un test Qt durante il carico concorrente. Dopo il ripristino del contratto e l'aggiornamento del montaggio, la regressione completa è passata con le soglie originali dei test.
+
+Installazione Windows offline da uno ZIP locale estratto in una cartella separata tramite la cache dei componenti vincolati da hash. La prova sull'installazione apre la GUI in offscreen, verifica il selettore webcam e i tre profili di analisi, carica ChessQ Lite V6, richiede una mossa legale al vero Stockfish e pianifica i due trasferimenti di V42-01 dalla fixture installata. Il replay ottico ha restituito le stesse letture di riferimento su tutti i 68 fotogrammi confrontati. A cadenza rallentata ha riprodotto le stesse tre conferme su sei, senza conferme errate. Il file di avvio ha risolto la wheel già installata e avviato il runtime locale. La campagna robotica e il confronto sulla compatibilità sono documentati a parte. I test con webcam, braccio e banco fisici restano da eseguire in una sessione supervisionata. [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) · [Compatibilità](HARDWARE_COMPATIBILITY.md)
+
 ## Visione semplificata · 0.4.2.dev1
 
 Windows x64, Python 3.13.18, Qt offscreen, Stockfish locale. **243 test superati**, inclusa la regressione della GUI assistita. Il nuovo test esercita attivazione esplicita, posizione iniziale incompleta, calibrazione, blocco ottico durante l’occlusione, riconoscimento della mossa, replica manuale di Stockfish, cambio modello e arresto. La sorgente e la risposta del motore sono controllate in quel test. L’integrazione reale del binario UCI è verificata separatamente nella suite.

@@ -24,7 +24,7 @@ Comando `python -m scripts.verify_robotics --max-plies 14 --workers 2 --out .loc
 | Semimosse riuscite con almeno una variante | 39 |
 | Tempo di pianificazione mediano delle semimosse completate | 0,59 s |
 
-Il denominatore include gli otto trasferimenti delle mosse rifiutate prima di avviare il robot virtuale. Le partenze e le destinazioni sono registrate per ogni arresto. Sono usati FEN, PGN, profilo, giunti, TCP, inventario iniziale e parziale. `python -m scripts.verify_robotics --replay percorso.json` riesegue un preflight sull'istantanea prima dell'errore. I risultati delle prese non misurano la forza fisica.
+I dati accoppiati, inclusi PGN e istantanee, sono in `reports/robotics-043-campaign.json.gz`. Il denominatore include gli otto trasferimenti delle mosse rifiutate prima di avviare il robot virtuale. Il replay degli otto arresti ritrova in tutti i casi almeno una collisione di posa e un rifiuto di continuità fra candidati. In quattro casi scarta anche un assetto lungo l’interpolazione. Le categorie possono coesistere nella stessa ricerca. Le partenze e le destinazioni sono registrate per ogni arresto. Sono usati FEN, PGN, profilo, giunti, TCP, inventario iniziale e parziale. `python -m scripts.verify_robotics --replay percorso.json` riesegue un preflight sull'istantanea prima dell'errore. I risultati delle prese non misurano la forza fisica.
 
 ## Confronto con Anteprima 3
 

@@ -6,7 +6,7 @@ La partita riprodotta è `e4 e5 Nf3 Nc6 Nc3 Nf6 d3 d5 exd5 Nxd5 Nxd5 Qxd5 Be3 f5
 
 Dopo il deposito del re in c8, il pianificatore trasporta la torre da a8 a d8 a quota sicura e scende a 22 mm. A posizione e assetto ricostruiti, le 73 soluzioni cinematiche del bersaglio con roll +45° sono tutte scartate dal controllo della scena. Una prova di isolamento sui solidi del simulatore ha trovato una posa libera a +45° eliminando soltanto l'alfiere d7 dalla copia diagnostica. A −45° la stessa prova ha isolato il re c8. A 0° e a +90° il controllo trova una posa libera con tutti i pezzi. Le prove di isolamento servono a spiegare il vincolo. Il percorso accettato mantiene la scena intera.
 
-Il solutore ora prova 0° quando eredita un roll non neutro, prima dei detour sopra la quota sicura. Nel caso ricostruito completa il secondo tentativo alternativo con roll finale 0°, con re originale in c8, torre originale in d8 e 32 identità. Sono provati i quattro arrocchi e i due ordini disgiunti dei trasferimenti. Per una mossa composta l'esecuzione parte soltanto dopo la verifica dell'intera sequenza. L'archivio di riproduzione è `reports/v42-01-reconstructed.json`.
+Il solutore ora prova 0° quando eredita un roll non neutro, prima dei detour sopra la quota sicura. Nel caso ricostruito completa il secondo tentativo alternativo con roll finale 0°, con re originale in c8, torre originale in d8 e 32 identità. Sono provati i quattro arrocchi e i due ordini disgiunti dei trasferimenti. Per una mossa composta l'esecuzione parte soltanto dopo la verifica dell'intera sequenza. Nel replay il minimo margine articolare campionato è 6,64° al polso durante la discesa del re su c8. L'archivio di riproduzione è `reports/v42-01-reconstructed.json`.
 
 ## Controlli e livelli di ricerca
 

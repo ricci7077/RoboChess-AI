@@ -2,7 +2,7 @@
 
 ## 0.4.3 · Stabilità robotica
 
-Il branch locale `codex/robotics-0.4.3` parte da `baseline-0.4.2-anteprima-3` sul commit `e2acddf`. Il tree coincide con quello pubblicato su main in `e28d6e1`. Baseline rieseguita con 245 test Windows, Stockfish e sorgenti controllate. V42-01 riprodotta e corretta nella scena simulata. Rapporti e comandi nei documenti [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) e [Pianificazione](MOTION_PLANNING_REPORT.md).
+Il branch locale `codex/robotics-0.4.3` parte da `baseline-0.4.2-anteprima-3` sul commit `e2acddf`. Il tree coincide con quello pubblicato su main in `e28d6e1`. Baseline rieseguita con 245 test Windows, Stockfish e sorgenti controllate. V42-01 riprodotta e corretta nella scena simulata. La campagna di 20 scenari ha portato il tasso di trasferimenti tentati dal 92,92% al 96,75%. I 68 fotogrammi ChessQ e il replay a cadenza rallentata corrispondono al riferimento. Una build di anteprima è stata avviata offline da un’installazione Windows separata. Rapporti e comandi nei documenti [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) e [Pianificazione](MOTION_PLANNING_REPORT.md).
 
 Anteprima Visione semplificata su branch `codex/vision-semplificata`. La baseline locale conserva i sorgenti esaminati prima dell’aggiornamento; i pesi sono identificati dal manifesto verificato. [Guida](USER_GUIDE.md) · [Test](TEST_REPORT.md)
 
@@ -29,7 +29,7 @@ Lo ZIP portatile Windows x64 prepara Python, Stockfish e cinque modelli dalle ri
 - **Completato** — V41-01–05. Flusso video con selezione dei backend, calibrazione guidata, profili, scacchiera osservata, modalità libera e partita assistita con replica manuale Stockfish.
 - **Ultimo stato verificato** — 215 test in Python 3.12.16 e 3.13.3. Tre partite concluse su immagini sintetiche, 92 semimosse, 6.080/6.080 caselle corrette per occupazione e colore. Su flusso Full HD sintetico 29,76 FPS di acquisizione e 10,66 analisi/s. Wheel e sorgente in dist, prova Windows nativa dalla wheel.
 - **In attesa di collaudo** — V41-06 su webcam e pezzi dell'utilizzatore. M11–M13 restano in attesa del robot e della supervisione. I dati sintetici non misurano l'accuratezza sul set reale.
-- **Problema aperto** — V42-01, arrocco robotico e8c8 e discesa su d8. Il ciclo assistito supera la verifica indipendente della stessa mossa.
+- **Segnalazione dell’Anteprima 3** — V42-01, arrocco robotico e8c8 e discesa su d8. Il ciclo assistito supera la verifica indipendente della stessa mossa.
 - **Ripresa** — Seguire LIVE_CAMERA_SETUP.md per la prova con webcam. Per la 0.4.2 acquisire FEN, profilo e stato del braccio della segnalazione e riprodurla prima di modificare la ricerca.
 
 ## 0.4.0
