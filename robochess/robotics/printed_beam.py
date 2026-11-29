@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def midpoint_deflection(length, ei, load, elements, relative_spring=None):
+def midpoint_deflection(length, ei, load, elements, relative_spring=None, uniform_load=0.):
     if elements % 6 or elements < 6:
         raise ValueError("Suddividere con un multiplo di sei elementi.")
     x = length/elements
@@ -11,15 +11,17 @@ def midpoint_deflection(length, ei, load, elements, relative_spring=None):
     matrix = np.zeros((dof,dof))
     cell = (ei/x**3)*np.array([[12,6*x,-12,6*x],[6*x,4*x*x,-6*x,2*x*x],
                               [-12,-6*x,12,-6*x],[6*x,2*x*x,-6*x,4*x*x]])
+    force = np.zeros(dof)
+    consistent = uniform_load*x*np.array([.5,x/12,.5,-x/12])
     for node in range(elements):
         indices = [2*node,joints.get(node,2*node+1),2*node+2,2*node+3]
         matrix[np.ix_(indices,indices)] += cell
+        force[indices] += consistent
     for node, second_rotation in joints.items():
         indices = [2*node+1,second_rotation]
         matrix[np.ix_(indices,indices)] += relative_spring*ei/length*np.array([[1,-1],[-1,1]])
     free = [i for i in range(dof) if i not in (0,2*elements)]
-    force = np.zeros(dof)
-    force[elements] = load
+    force[elements] += load
     displacement = np.linalg.solve(matrix[np.ix_(free,free)],force[free])
     return float(displacement[free.index(elements)])
 

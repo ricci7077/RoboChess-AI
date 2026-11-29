@@ -10,3 +10,15 @@ Modello lineare a elementi di trave Euler–Bernoulli. Campata 608 mm, sezione c
 | Due molle, ciascuna 0,1 EI/L | 0,79851 |
 
 I risultati con 6, 12 e 24 elementi coincidono entro l'arrotondamento riportato. Nella trave senza giunzioni il calcolo coincide con la soluzione analitica. Le molle hanno rigidezza ipotetica e mostrano sensibilità. Un basso valore nella trave ideale fornisce solo un riferimento. Restano fuori dal modello attrito, gioco reale, creep, torsione, carico sul giunto, fatica e dinamica, massa e peso del telaio, braccio in arresto, ancoraggio, carico utile e anisotropia. La verifica tridimensionale richiede rigidezze e leggi di contatto da provini e scenari di carico misurati. [Dati numerici](../../hardware/overhead/full_3d_printed/structural_analysis/beam_screen.json) · [Dati produttore](https://docs.waveshare.net/RoArm-M3/)
+
+## Confronto con il telaio nervato
+
+Il candidato da 94 mm ha pareti da 3,5 mm, due nervature per faccia e zone da 7 mm presso i fori. Il modello della sezione ha I di 1,732 milioni di mm⁴, circa il 12% in più del riferimento, e J a parete sottile di 2,594 milioni di mm⁴, circa il 13% in più. Il rapporto nominale luce libera su spessore passa da 8,86 a 8,29 assumendo le nervature come appoggi. Questi tre indicatori riguardano la sezione. L'effettivo trasferimento di carico nei giunti resta da misurare.
+
+La campata ideale passa da 608 a 572 mm. Con il peso proprio CAD della traversa centrale e la forza statica del braccio, la freccia ideale passa da 0,0558 a 0,0379 mm. Con due molle ipotetiche da EI/L passa da 0,2094 a 0,1421 mm. Nel caso da 0,1 EI/L passa da 1,5921 a 1,0791 mm. Il file numerico contiene anche forze ipotetiche di 2 e 3 volte il peso del braccio. Queste moltiplicazioni servono a leggere la sensibilità e non descrivono arresti o urti misurati. [Carichi combinati](../../hardware/overhead/full_3d_printed/structural_analysis/combined_static_scenarios.json)
+
+## Modello tridimensionale a telaio
+
+Le tre topologie sono confrontate anche con aste a flessione biassiale, torsione e carico assiale, E ipotetico di 1.000 MPa, peso proprio stimato delle sezioni e azione laterale di 3 N sul centro. Sono assunti nodi rigidi e incastri ideali ai piedi. Nella geometria nervata lo spostamento laterale calcolato è circa 0,082 mm per il portale, 0,017 mm con quattro montanti e 0,013 mm per il reticolo concettuale. Il portale accorcia il percorso verticale del carico ma ha la risposta laterale meno favorevole. Il reticolo richiede aste e nodi aggiuntivi e rimane un confronto concettuale. L'analisi conserva tre discretizzazioni e le reazioni globali.
+
+Il confronto giustifica la scelta dei quattro montanti per lo studio CAD. Gli incastri e i nodi reali saranno più cedevoli e mancano dati su creep, gioco, torsione dei giunti, fatica, urti, ancoraggio e comportamento in assenza di alimentazione. Nessun verificatore ha autorizzato un montaggio fisico. [Telaio tridimensionale](../../hardware/overhead/full_3d_printed/structural_analysis/spaceframe_screen.json)

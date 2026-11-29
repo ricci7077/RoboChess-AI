@@ -4,8 +4,8 @@ from __future__ import annotations
 from collections import Counter
 import csv
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 import json
-from math import ceil
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -35,6 +35,24 @@ def tube(cq, length, frame):
     section, wall = frame.section, frame.wall
     bore = section - 2*wall
     shape = box(cq,length,section,section).cut(box(cq,length+2,bore,bore))
+    if frame.ribbed:
+        # The bore and local wall at the locking holes stay constant across the lap.
+        collar = min(38.,length/2)
+        throat = frame.sleeve_bore
+        pad = (bore-throat)/2
+        if pad > 0:
+            center = (bore+throat)/4+.01
+            for offset in (-(length-collar)/2,(length-collar)/2):
+                for side in (-1,1):
+                    shape = shape.union(box(cq,collar,pad+.02,18.,(offset,side*center,0)))
+                    shape = shape.union(box(cq,collar,26.,pad+.02,(offset,0,side*center)))
+        span = length-2*collar
+        if span > 0:
+            rib_mid = bore/2-3.49
+            for sign in (-1,1):
+                for divider in (-bore/6,bore/6):
+                    shape = shape.union(box(cq,span,7.,4.,(0,sign*rib_mid,divider)))
+                    shape = shape.union(box(cq,span,4.,7.,(0,divider,sign*rib_mid)))
     for x in (18-length/2,length/2-18):
         shape = shape.cut(box(cq,10,10,section+2,(x,0,0)))
     return shape
@@ -42,7 +60,7 @@ def tube(cq, length, frame):
 
 def sleeve(cq, frame, fit=None, one_side=False):
     fit = frame.fit if fit is None else fit
-    bore = frame.section - 2*frame.wall - 2*fit
+    bore = frame.sleeve_bore - 2*fit
     length = 36. if one_side else 72.
     shape = box(cq,length,bore,bore).cut(box(cq,length+2,bore-10,bore-10))
     for x in ((0.,) if one_side else (-18.,18.)):
@@ -85,10 +103,9 @@ def frame_parts(cq, frame):
              for index,((label,length),poses) in enumerate(counts.items(),1)]
     splice_centers = []
     for run in runs(frame):
-        n = ceil(run.length/frame.segment)
-        for index in range(1,n):
-            center = list(run.start)
-            center[run.axis] += index*run.length/n
+        for mid,length in tuple(modules(frame,run))[:-1]:
+            center = list(mid)
+            center[run.axis] += length/2
             splice_centers.append((tuple(center),run.axis))
     parts.append(Part("manicotto_stampa",sleeve(cq,frame),len(splice_centers),tuple(splice_centers)))
     for index, center in enumerate(nodes(frame),1):
@@ -97,6 +114,12 @@ def frame_parts(cq, frame):
         directions = ((0,1 if a==x[0] else -1),(1,1),(1,-1)) if b==250 else (
             (0,1 if a==x[0] else -1),(1,1 if b==y[0] else -1),(2,-1))
         shape = box(cq,s,s,s)
+        if frame.ribbed or frame.pocketed_nodes:
+            # The cavity is accessible from above and leaves an 18 mm floor.
+            pocket = s-18.
+            shape = shape.cut(box(cq,s-18.,s-18.,pocket+2.,(0,0,10.)))
+            web = box(cq,9.,s-17.98,pocket,(0,0,9.))
+            shape = shape.union(web).union(box(cq,s-17.98,9.,pocket,(0,0,9.)))
         for axis, sign in directions:
             position = [0.,0.,0.]
             position[axis] = sign*(s/2+17.98)
@@ -108,6 +131,23 @@ def frame_parts(cq, frame):
     foot = box(cq,s+8,s+8,5).union(orient(sleeve(cq,frame,one_side=True),2).translate((0,0,20.5)))
     parts.append(Part("piedino",foot,4,tuple(((a,b,-frame.board_thickness-2.5),0) for a in x for b in y)))
     return parts
+
+
+def placed_solids(part):
+    return tuple(orient(part.shape,axis).translate(at).val() for at,axis in part.placement)
+
+
+@lru_cache(maxsize=3)
+def assembly_triangles(frame):
+    """Same articulated-free solids used in the STEP assembly, in board coordinates."""
+    cq = cad_backend()
+    triangles = []
+    for part in frame_parts(cq,frame):
+        for solid in placed_solids(part):
+            vertices, faces = solid.tessellate(.3,.25)
+            points = [v.toTuple() for v in vertices]
+            triangles.extend(tuple(points[i] for i in face) for face in faces)
+    return tuple(triangles)
 
 
 def accessory_parts(cq, frame):
@@ -181,13 +221,20 @@ def layout_summary(frame):
     line = frame.width-2*frame.section
     inner = frame.section-2*frame.wall
     inertia = (frame.section**4-inner**4)/12.
+    median = frame.section-frame.wall
+    flat_panel = inner/(3 if frame.ribbed else 1)
+    # Polar torsion approximation of a thin closed square tube.
+    torsion = frame.wall*median**3
     # Simply supported single tube under static robot self-weight only.
     load = .9735*9.80665
     estimates = [{"hypothetical_e_mpa":e, "deflection_mm":load*line**3/(48*e*inertia)}
                  for e in (500,1000,2000)]
     return {"status":WARNING, "architecture":architecture_screen(frame),
             "dimensions_mm":[frame.width+8,frame.depth+8,frame.height+frame.section+frame.board_thickness+5],
-            "section_i_mm4":inertia,"static_force_n":load,
+            "section_i_mm4":inertia,"thin_shell_j_mm4":torsion,
+            "assumed_flat_panel_mm":flat_panel,"panel_slenderness":flat_panel/frame.wall,
+            "locking_hole_wall_mm":max(frame.wall,7.) if frame.ribbed else frame.wall,
+            "static_force_n":load,
             "ideal_solid_span_mm":line,"ideal_beam_sensitivity":estimates,
             "beam_fem":beam_screen(line,inertia,load),
             "mount_adapter":"geometry and inverted rating unverified"}
@@ -204,8 +251,8 @@ def diagram(frame, path):
             rect(530,70,frame.width/2,frame.section/2,"#8398b2"),
             rect(530,70+frame.section/2,frame.section/2,(frame.height+frame.board_thickness)/2,"#8398b2"),
             rect(530+(frame.width-frame.section)/2,70+frame.section/2,frame.section/2,(frame.height+frame.board_thickness)/2,"#8398b2"),
-            f'<text x="28" y="468" font-family="sans-serif">Pianta · {frame.width:g} × {frame.depth:g} mm</text>',
-            f'<text x="530" y="468" font-family="sans-serif">Prospetto · H {frame.height:g} mm dalla superficie di gioco</text>',
+            f'<text x="28" y="468" font-family="sans-serif">Pianta profili · {frame.width:g} × {frame.depth:g} mm</text>',
+            f'<text x="530" y="468" font-family="sans-serif">Prospetto · H {frame.height:g} mm · Totale {frame.height+frame.section+frame.board_thickness+5:g} mm</text>',
             '</svg>']
     path.write_text("".join(svg),encoding="utf-8")
 
@@ -327,8 +374,7 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
             cq.exporters.export(shape,str(folder/"cad/step"/(name+".step")))
         if "3mf" in formats:
             write_3mf(folder/"cad/3mf"/(name+".3mf"),name,points,faces)
-        for at, axis in part.placement:
-            stages.append(orient(part.shape,axis).translate(at).val())
+        stages.extend(placed_solids(part))
         rows.append({"component":part.name,"quantity":part.quantity,
                      "x_mm":round(sizes[0],2),"y_mm":round(sizes[1],2),"z_mm":round(sizes[2],2),
                      "mass_each_g":round(grams,2),"quantity_grams":round(grams*part.quantity,2),

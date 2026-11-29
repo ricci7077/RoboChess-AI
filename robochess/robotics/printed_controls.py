@@ -70,7 +70,7 @@ OPERATIONS = {
 def show_panel(window):
     from PySide6.QtCore import QUrl
     from PySide6.QtGui import QDesktopServices
-    from PySide6.QtWidgets import (QDialog,QFileDialog,QGridLayout,QLabel,QPlainTextEdit,
+    from PySide6.QtWidgets import (QComboBox,QDialog,QFileDialog,QGridLayout,QLabel,QPlainTextEdit,
                                    QPushButton,QVBoxLayout)
     from pathlib import Path
 
@@ -79,7 +79,14 @@ def show_panel(window):
     dialog.resize(850,660)
     layout = QVBoxLayout(dialog)
     layout.addWidget(QLabel("Parametri in millimetri · Modello sperimentale"))
-    params = QPlainTextEdit(json.dumps(asdict(current_frame(window)),ensure_ascii=False,indent=2))
+    presets = QComboBox()
+    presets.addItem("Profilo corrente",current_frame(window))
+    presets.addItem("Riferimento · 575 mm",Frame())
+    presets.addItem("Nervato sperimentale · 567,5 mm",Frame.ribbed_candidate())
+    layout.addWidget(presets)
+    params = QPlainTextEdit(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2))
+    presets.currentIndexChanged.connect(
+        lambda _:params.setPlainText(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2)))
     layout.addWidget(params,1)
     buttons = QGridLayout()
     layout.addLayout(buttons)

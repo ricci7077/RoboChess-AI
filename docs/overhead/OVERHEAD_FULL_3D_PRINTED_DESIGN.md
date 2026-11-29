@@ -13,3 +13,9 @@ Il confronto è topologico. La scelta a quattro montanti è il punto di partenza
 Il menu Hardware di Overhead e la pagina web locale usano lo stesso profilo parametrico. Con CadQuery attivo, gli esportatori generano STEP, STL, 3MF e distinta. Il browser avvia gli export in una cartella locale e riporta il percorso. L'apertura nativa della cartella è un'azione Qt.
 
 I disegni, l'assieme e i campioni sono sperimentali. Le dime del RoArm servono al confronto sul banco. Staffa portante, ritenuta realmente indipendente, connettori e passaggio cavi devono essere convalidati prima di una proposta sospesa. [Sicurezza](OVERHEAD_SAFETY_REPORT.md) · [Struttura](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
+## Variante alleggerita
+
+Il candidato nervato mantiene il perimetro orizzontale e porta le travi a 94 mm di sezione. L'integrazione CAD usa nervature longitudinali, guide interne, spessore locale di 7 mm nelle sedi delle chiavette e nodi con tasche aperte. La stima è 15,02 kg contro 16,92 kg del riferimento. Il telaio a pareti piene resta nell'archivio per confronto. Il nuovo preset Qt è **Nervato sperimentale · 567,5 mm**. I medesimi parametri sono applicabili dalla vista web locale. Con CadQuery installato la vista Qt rende i solidi dell'assieme STEP. Il controllo di collisione mantiene gli inviluppi conservativi.
+
+Il provino separato con chiavetta forata e fermo trasversale dimostra l'accoppiamento geometrico. Non è una ritenuta indipendente del robot. L'assemblaggio digitale non sostituisce la misura di resistenza e giochi.

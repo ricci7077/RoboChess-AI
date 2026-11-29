@@ -406,7 +406,7 @@ def layout_candidates(profile: MotionProfile) -> tuple[MotionProfile,...]:
         f = profile.printed_frame
         return (profile, *(replace(profile, printed_frame=replace(f,height=h,camera_z=h+100.),
                                    arm_origin=(x,y,h-1.), high=(*profile.high[:2],max(profile.high[2],h)))
-                           for h in (500.,525.,550.,575.,600.,625.,650.) if h != f.height))
+                           for h in (525.,537.5,550.,562.5,567.5,575.,587.5,600.) if h != f.height))
     if profile.configuration == "OVERHEAD":
         return (profile, *(replace(profile, arm_origin=(x, y, h), high=(*profile.high[:2], max(profile.high[2], h)))
                            for h in (500., 525., 550., 575., 600., 625., 650.) if h != z))

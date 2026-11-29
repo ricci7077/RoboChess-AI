@@ -265,8 +265,21 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
     if profile.configuration == "OVERHEAD":
         from .robotics.overhead import camera_candidates, support_boxes
 
+        printed = profile.printed_frame
+        triangles = ()
+        if printed is not None and printed.architecture == "Quattro montanti":
+            from .robotics.printed_cad import assembly_triangles
+
+            try:
+                triangles = assembly_triangles(printed)
+            except RuntimeError:
+                # CadQuery is optional on the portable build.
+                pass
+        if triangles:
+            bases.faces([(a,b,c,c) for a,b,c in triangles],(99,123,150))
         for low, high in support_boxes(profile):
-            bases.box(low, high, (99, 123, 150))
+            if not triangles:
+                bases.box(low, high, (99, 123, 150))
             frame.append(np.array((low, high)))
         camera = np.array(camera_candidates(profile)[0])
         bases.box(camera - (22., 9., 10.), camera + (22., 9., 10.), (66, 87, 120))

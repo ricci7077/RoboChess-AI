@@ -43,6 +43,8 @@ class Frame:
     segment: float = 235.
     section: float = 76.
     wall: float = 7.
+    ribbed: bool = False
+    pocketed_nodes: bool = False
     board_thickness: float = 18.
     architecture: str = PRINTED_PRESET
     fit: float = .25
@@ -60,25 +62,46 @@ class Frame:
     printer_y: float | None = None
     printer_z: float | None = None
     bed_margin: float = 6.
+    max_nozzle_c: float | None = None
+    actual_enclosure: str | None = None
+    supported_materials: tuple[str, ...] | None = None
 
     def __post_init__(self):
         limits = {"height":(250,650), "width":(650,800), "depth":(650,800),
-                  "segment":(160,300), "section":(64,95), "wall":(5,12),
+                  "segment":(160,300), "section":(64,95), "wall":(3.5,12),
                   "board_thickness":(5,50), "fit":(.1,.65), "offset_x":(-30,30),
                   "offset_y":(-30,30), "camera_x":(-600,1100), "camera_y":(-800,1100),
                   "camera_z":(250,1200), "tray_distance":(20,60), "tray_z":(0,35),
                   "nozzle":(.25,1.2), "printer_x":(155,500), "printer_y":(155,500),
-                  "printer_z":(100,500), "bed_margin":(0,20)}
+                  "printer_z":(100,500), "bed_margin":(0,20), "max_nozzle_c":(180,450)}
         for key, (lo, hi) in limits.items():
             value = getattr(self,key)
-            if key in ("printer_x","printer_y","printer_z") and value is None:
+            if key in ("printer_x","printer_y","printer_z","max_nozzle_c") and value is None:
                 continue
             if type(value) not in (int,float) or not isfinite(value) or not lo <= value <= hi:
                 raise ValueError(f"Parametro della struttura fuori intervallo: {key}.")
+        if self.actual_enclosure is not None and self.actual_enclosure not in ("aperta","chiusa","riscaldata"):
+            raise ValueError("Camera di stampa non riconosciuta.")
+        if self.supported_materials is not None:
+            materials = self.supported_materials
+            if not isinstance(materials,(tuple,list)) or any(v not in MATERIAL_DENSITY for v in materials):
+                raise ValueError("Elenco dei materiali supportati non valido.")
+            object.__setattr__(self,"supported_materials",tuple(materials))
+        if type(self.ribbed) is not bool or type(self.pocketed_nodes) is not bool or self.wall < 5 and not self.ribbed:
+            raise ValueError("Una parete inferiore a 5 mm richiede la variante nervata.")
         if self.architecture not in (PRINTED_PRESET, "Portale", "Reticolare"):
             raise ValueError("Architettura della struttura sconosciuta.")
         if self.printer not in PRINTERS or self.material not in MATERIAL_DENSITY:
             raise ValueError("Stampante o materiale sconosciuto.")
+
+    @classmethod
+    def ribbed_candidate(cls):
+        return cls(height=567.5,camera_z=667.5,section=94.,wall=3.5,
+                   ribbed=True,pocketed_nodes=True)
+
+    @property
+    def sleeve_bore(self):
+        return self.section - 2*(max(self.wall,7.) if self.ribbed else self.wall)
 
     @property
     def camera(self):
@@ -88,7 +111,9 @@ class Frame:
     def printer_settings(self):
         nominal = PRINTERS[self.printer]
         xyz=tuple(n if v is None else v for v,n in zip((self.printer_x,self.printer_y,self.printer_z),nominal.volume))
-        return Printer(xyz,self.bed_margin,self.nozzle,nominal.temperature_limit,nominal.enclosure,nominal.materials)
+        return Printer(xyz,self.bed_margin,self.nozzle,self.max_nozzle_c or nominal.temperature_limit,
+                       self.actual_enclosure or nominal.enclosure,
+                       nominal.materials if self.supported_materials is None else self.supported_materials)
 
 
 @dataclass(frozen=True)
@@ -128,11 +153,18 @@ def runs(frame):
 
 def modules(frame, run):
     count = ceil(run.length/frame.segment)
-    length = run.length/count
-    for index in range(count):
+    lengths = [run.length/count]*count
+    if frame.ribbed and run.axis==2 and count>1:
+        stock = min(200.,frame.segment)
+        last = run.length-(count-1)*stock
+        if 100. <= last <= frame.segment:
+            lengths = [stock]*(count-1)+[last]
+    cursor = run.start[run.axis]
+    for length in lengths:
         center = list(run.start)
-        center[run.axis] += (index+.5)*length
-        yield tuple(center), length
+        center[run.axis] = cursor + length/2
+        yield tuple(center),length
+        cursor += length
 
 
 def nodes(frame):

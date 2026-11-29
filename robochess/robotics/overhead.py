@@ -5,7 +5,7 @@ from math import atan2, ceil, cos, hypot, pi, radians, sin
 
 from ..geometry import MotionProfile, Point
 from ..kinematics import ArmModel, ArmPose, JointPose, rotate
-from .printed_frame import Frame, bounds
+from .printed_frame import Frame, PRINTED_PRESET, bounds
 
 
 HEIGHTS = (250, 300, 350, 400, 450, 500, 550, 600)
@@ -120,7 +120,11 @@ def center_detours(profile: MotionProfile, start: Point, end: Point):
 def printed_profile(frame: Frame) -> MotionProfile:
     """L'altezza H è riferita al piano di gioco e alla faccia di appoggio virtuale."""
     from dataclasses import replace
+    from ..geometry import MotionError
 
+    if frame.architecture != PRINTED_PRESET:
+        raise MotionError("La simulazione con geometria CAD usa il telaio a quattro montanti. "
+                          "Portale e reticolare sono confronti strutturali.")
     p = profile(frame.height, board_offset=frame.offset_x, tray_z=frame.tray_z,
                 tray_distance=frame.tray_distance)
     return replace(p, board_thickness_mm=frame.board_thickness, printed_frame=frame,

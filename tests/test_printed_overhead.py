@@ -10,7 +10,8 @@ import pytest
 from robochess.geometry import MotionError, MotionProfile
 from robochess.reachability import layout_candidates
 from robochess.robotics.overhead import printed_profile, support_boxes
-from robochess.robotics.printed_cad import export_project, layout_summary
+from robochess.robotics.printed_beam import midpoint_deflection
+from robochess.robotics.printed_cad import assembly_triangles, export_project, layout_summary
 from robochess.robotics.printed_controls import decode_frame
 from robochess.robotics.printed_frame import Frame, PRINTERS, bounds, modules, runs
 from robochess.session import Session
@@ -67,3 +68,39 @@ def test_cad_step_stl_3mf_are_real_and_sized(tmp_path):
             model=ET.fromstring(z.read("3D/3dmodel.model"))
             assert model.attrib["unit"]=="millimeter"
             assert model.findall(".//{*}triangle")
+
+def test_ribbed_geometry_and_uniform_beam_test():
+    ref, lean = Frame(), Frame.ribbed_candidate()
+    comparison, thin = layout_summary(ref), layout_summary(lean)
+    assert thin["section_i_mm4"] > comparison["section_i_mm4"]
+    assert thin["thin_shell_j_mm4"] > comparison["thin_shell_j_mm4"]
+    assert thin["locking_hole_wall_mm"] == comparison["locking_hole_wall_mm"]
+    assert thin["panel_slenderness"] < comparison["panel_slenderness"]
+    assert [length for _,length in modules(lean,runs(lean)[0])] == [200.,200.,185.5]
+    assert midpoint_deflection(600.,1.6e9,0.,12,uniform_load=.02) == pytest.approx(
+        5*.02*600**4/(384*1.6e9))
+    assert replace(lean,printer="Creality K2").printer_settings.volume == (260,260,260)
+
+
+def test_cad_tessellation_matches_assembled_extent():
+    pytest.importorskip("cadquery")
+    from scripts.check_printed_exports import extent
+
+    f = Frame.ribbed_candidate()
+    triangles = assembly_triangles(f)
+    assert len(triangles) > 1000
+    measured = extent(vertex for face in triangles for vertex in face)
+    assert measured == pytest.approx(layout_summary(f)["dimensions_mm"])
+
+
+def test_spaceframe_reactions_and_lateral_topology():
+    from robochess.robotics.printed_spaceframe import solve
+
+    f = Frame.ribbed_candidate()
+    two_posts = solve(replace(f,architecture="Portale"),4,(0.,3.,-9.5468))
+    four_posts = solve(f,4,(0.,3.,-9.5468))
+    assert four_posts["support_force_n"] == pytest.approx(
+        [-value for value in four_posts["loaded_force_n"]],abs=1e-7)
+    assert 0 < four_posts["mount_delta_mm"][1] < two_posts["mount_delta_mm"][1]
+    with pytest.raises(MotionError,match="quattro montanti"):
+        printed_profile(replace(f,architecture="Reticolare"))
