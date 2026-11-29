@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from .printed_beam import beam_screen
+from .printed_braces import BRACE_OFFSET, BRACE_THICKNESS, BRACE_WIDTH, LAP_HALF, PIN_DIAMETER, PIN_HOLE, brace_layout
 from .printed_frame import (
     KEY_RETAINED, MATERIAL_DENSITY, PRINTERS, Frame, architecture_screen, bounds, foot_centers,
     locking_sites, modules, node_directions, nodes, runs, splice_centers,
@@ -100,15 +101,60 @@ class Part:
     axis: int = 0
     sample: bool = False
     flat_axis: int = 0
+    positioned: tuple = ()
+
+
+def brace_shape_at(cq, brace, station, shape):
+    plane = cq.Plane(origin=station, xDir=brace.direction, normal=brace.normal)
+    return shape.val().moved(cq.Location(plane))
+
+
+def brace_parts(cq, frame):
+    result = []
+    pins = []
+    anchors = []
+    pin = cq.Workplane("XY", origin=(0,0,-BRACE_OFFSET)).circle(PIN_DIAMETER/2).extrude(20.02)
+    pin = pin.union(cq.Workplane("XY", origin=(0,0,8.)).circle(5.).extrude(3.))
+    depth = BRACE_OFFSET + .05
+    anchor = box(cq,2*LAP_HALF,BRACE_WIDTH,depth,(0,0,-depth/2)).cut(
+        cq.Workplane("XY", origin=(0,0,-depth-1)).circle(PIN_HOLE/2).extrude(depth+2))
+    for side, brace in enumerate(brace_layout(frame), 1):
+        stride = brace.stride
+        for i in range(brace.count):
+            t = BRACE_THICKNESS/2
+            strip = box(cq,stride+2*LAP_HALF,BRACE_WIDTH,BRACE_THICKNESS,(stride/2,0,0))
+            strip = strip.cut(box(cq,2*LAP_HALF,BRACE_WIDTH+2,t+1,(0,0,-(t+1)/2)))
+            sign = -1 if i == brace.count-1 else 1
+            strip = strip.cut(box(cq,2*LAP_HALF,BRACE_WIDTH+2,t+1,(stride,0,sign*(t+1)/2)))
+            for x in (0.,stride):
+                strip = strip.cut(cq.Workplane("XY", origin=(x,0,-t-1)).circle(PIN_HOLE/2).extrude(2*t+2))
+            result.append(Part(f"controvento-{side}-{i+1}", strip, 1,
+                               positioned=(brace_shape_at(cq,brace,brace.station(i),strip),)))
+        pins.extend(brace_shape_at(cq,brace,brace.station(i),pin) for i in range(brace.count+1))
+        for station in (brace.start,brace.end):
+            post = tuple(p-n*(frame.section/2+BRACE_OFFSET) for p,n in zip(station,brace.normal))
+            anchors.append((post, brace_shape_at(cq,brace,station,anchor)))
+    result.append(Part("perno_controvento",pin,len(pins),flat_axis=2,positioned=tuple(pins)))
+    return result, anchors
 
 
 def frame_parts(cq, frame):
-    if frame.architecture == "Reticolare":
-        raise ValueError("Il reticolo richiede nodi diagonali e resta disponibile per la sola analisi strutturale.")
     counts = {}
     s = frame.section
+    diagonals, anchors = brace_parts(cq,frame) if frame.architecture == "Reticolare" else ([],[])
+    anchored_posts = []
     for run in runs(frame):
         for center,length in modules(frame,run):
+            fittings = [part for point,part in anchors if run.axis==2 and point[:2]==center[:2]
+                        and abs(point[2]-center[2]) < length/2]
+            if fittings:
+                placed = orient(tube(cq,length,frame),2).translate(center)
+                for fitting in fittings:
+                    placed = placed.union(cq.Workplane("XY").newObject([fitting]))
+                local = placed.translate(tuple(-v for v in center)).rotate((0,0,0),(0,1,0),90)
+                anchored_posts.append(Part(f"montante_con_attacco-{len(anchored_posts)+1}",local,1,
+                                           ((center,2),)))
+                continue
             key = (run.label,round(length,5))
             counts.setdefault(key,[]).append((center,run.axis))
     parts = [Part(f"{label.replace(' ','_')}-{index}",tube(cq,length,frame),len(poses),tuple(poses))
@@ -146,12 +192,12 @@ def frame_parts(cq, frame):
     foot = box(cq,s+8,s+8,5).union(orient(sleeve(cq,frame,one_side=True),2).translate((0,0,20.5)))
     feet = foot_centers(frame)
     parts.append(Part("piedino",foot,len(feet),tuple((center,0) for center in feet)))
-    return parts
+    return parts + anchored_posts + diagonals
 
 
 def placed_solids(part):
     shape = orient(part.shape,part.axis)
-    return tuple(orient(shape,axis).translate(at).val() for at,axis in part.placement)
+    return tuple(orient(shape,axis).translate(at).val() for at,axis in part.placement) + part.positioned
 
 
 @lru_cache(maxsize=3)
@@ -302,10 +348,19 @@ def exploded_diagram(frame, path):
         for a,b,c,d in points:
             paths.append(f'<line x1="{a:.1f}" y1="{b:.1f}" x2="{c:.1f}" y2="{d:.1f}" stroke="{color}" stroke-width="21"/>')
     elements.extend(paths)
+    if frame.architecture == "Reticolare":
+        for brace in brace_layout(frame):
+            for i in range(brace.count):
+                a,b = project(brace.station(i))
+                c,d = project(brace.station(i+1))
+                elements.append(f'<line x1="{a:.1f}" y1="{b:.1f}" x2="{c:.1f}" y2="{d:.1f}" stroke="#794c89" stroke-width="7"/>')
     for n in nodes(frame):
         a,b=project((n[0],n[1],n[2]+37))
         elements.append(f'<rect x="{a-10:.1f}" y="{b-10:.1f}" width="20" height="20" fill="#cc914c"/>')
-    elements.append('<text x="20" y="691" font-family="sans-serif">Blu: moduli · Ocra: nodi · Manicotti e chiavette nella distinta</text></svg>')
+    legend = "Moduli in blu · Nodi in ocra"
+    if frame.architecture == "Reticolare":
+        legend += " · Controventi in viola"
+    elements.append(f'<text x="20" y="691" font-family="sans-serif">{legend} · Fissaggi nella distinta</text></svg>')
     path.write_text("".join(elements),encoding="utf-8")
 
 

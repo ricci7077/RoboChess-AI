@@ -102,8 +102,9 @@ def test_spaceframe_reactions_and_lateral_topology():
     assert four_posts["support_force_n"] == pytest.approx(
         [-value for value in four_posts["loaded_force_n"]],abs=1e-7)
     assert 0 < four_posts["mount_delta_mm"][1] < two_posts["mount_delta_mm"][1]
-    with pytest.raises(MotionError,match="sola analisi strutturale"):
-        printed_profile(replace(f,architecture="Reticolare"))
+    lattice = solve(replace(f,architecture="Reticolare"),4,(0.,3.,-9.5468))
+    assert lattice["support_force_n"] == pytest.approx([-n for n in lattice["loaded_force_n"]],abs=1e-7)
+    assert 0 < lattice["mount_delta_mm"][1] < four_posts["mount_delta_mm"][1]
 
 
 def test_portal_exports_the_geometry_used_for_simulation(tmp_path):
@@ -146,3 +147,22 @@ def test_keeper_blocks_geometric_key_withdrawal():
     assert not assembly_interference([key.val(), keeper.val()])
     assert assembly_interference([key.translate((-2,0,0)).val(), keeper.val()])
     assert not assembly_interference([key.val(), keeper.translate((0,0,-18)).val()])
+
+
+def test_lattice_braces_are_shared_by_cad_and_collision_bounds(tmp_path):
+    cq = pytest.importorskip("cadquery")
+    from robochess.robotics.printed_braces import LAP_HALF, brace_layout
+
+    frame = replace(Frame.ribbed_candidate(), architecture="Reticolare")
+    braces = brace_layout(frame)
+    assert len(braces) == 4 and sum(b.count for b in braces) == 16
+    assert all(b.stride+2*LAP_HALF <= frame.segment for b in braces)
+    profile = printed_profile(frame)
+    assert MotionProfile.from_mapping(asdict(profile)) == profile
+    assert len(support_boxes(profile)) > len(bounds(Frame.ribbed_candidate()))
+    report = export_project(frame,tmp_path)
+    assert report["dimensions_mm"] == report["assembly_bbox_mm"] == [806.,766.,684.5]
+    assert report["parts"] == 152 and not report["solid_interference_mm3"]
+    assert not report["tray_frame_envelope_conflicts"] and not report["unassigned_sizes"]
+    assembly = cq.importers.importStep(str(tmp_path/"assembly/SPERIMENTALE_telaio_virtuale.step"))
+    assert len(assembly.solids().vals()) == 85

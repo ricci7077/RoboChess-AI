@@ -6,7 +6,7 @@ Il candidato a quattro montanti usa tubi scatolati 76 × 76 mm, pareti da 7 mm, 
 |---|---:|---:|---:|---|
 | Portale a due montanti | 9 | 6 | 2 | Confronto geometrico. Stabilità fuori piano e rinforzi da progettare |
 | Quattro montanti | 29 | 18 | 6 | Candidato CAD per distribuire gli appoggi e chiudere il perimetro superiore |
-| Reticolo tridimensionale | 29 prima delle diagonali | 18 prima delle diagonali | 6 prima delle diagonali | Richiede progetto dei controventi e dei nodi dedicati |
+| Reticolo tridimensionale | 25 + 16 diagonali | 14 manicotti e 20 sedi per perni | 6 nodi principali | CAD modulare con attacchi diagonali integrati nei montanti |
 
 Il confronto è topologico. La scelta a quattro montanti è il punto di partenza per la verifica degli ingombri. Nodi, chiavette e moduli hanno gli stessi riferimenti delle parti CAD. La vista e il pianificatore condividono gli inviluppi conservativi, con le cavità trattate come occupate nel preflight.
 
@@ -22,6 +22,6 @@ Il provino separato con chiavetta forata e fermo trasversale dimostra l'accoppia
 
 ## Portale a due montanti
 
-Il portale nervato usa i moduli a parete sottile già modellati, due nodi angolari e due piedi. A H 567,5 mm la distinta stima 56 componenti per 5,53 kg di plastica. L'ingombro del solo telaio è 768 × 102 × 684,5 mm. Nel profilo esportato i vassoi avanzano di 130 mm rispetto al profilo a quattro montanti. La verifica sui solidi STEP reimportati ha trovato zero intersezioni positive fra le sei piastre e il telaio con questo posizionamento. Mantengono lo stesso reticolo di 15 sedi per lato. Il portale si può applicare nel simulatore o esportare dal preset Qt e dal selettore di architettura web. Il reticolo rimane nell'analisi strutturale fino alla progettazione delle giunzioni diagonali.
+Il portale nervato usa i moduli a parete sottile già modellati, due nodi angolari e due piedi. A H 567,5 mm la distinta stima 56 componenti per 5,53 kg di plastica. L'ingombro del solo telaio è 768 × 102 × 684,5 mm. Nel profilo esportato i vassoi avanzano di 130 mm rispetto al profilo a quattro montanti. La verifica sui solidi STEP reimportati ha trovato zero intersezioni positive fra le sei piastre e il telaio con questo posizionamento. Mantengono lo stesso reticolo di 15 sedi per lato. Il portale si può applicare nel simulatore o esportare dal preset Qt e dal selettore di architettura web. Il reticolo è un secondo profilo di confronto applicabile dal medesimo configuratore e include quattro controventi esterni.
 
 [Rapporto degli esportati del portale](../../hardware/overhead/full_3d_printed/variants/portale/reports/cad_verification.json) · [Analisi strutturale e stabilità al ribaltamento](OVERHEAD_STRUCTURAL_ANALYSIS.md)

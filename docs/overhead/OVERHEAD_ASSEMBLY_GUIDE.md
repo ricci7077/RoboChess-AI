@@ -22,3 +22,11 @@ Il parametro `joint` seleziona **Chiavetta** o **Chiavetta con fermo**. Nel seco
 Il foro della chiavetta e il fermo hanno un gioco nominale di 0,20 mm per lato. Nella prova virtuale, spostare assialmente la chiavetta di 2 mm con il fermo in sede causa un'interferenza di 84,6 mm³. Il fermo ostacola l'estrazione lungo quell'asse. Spostando il fermo lungo il proprio asse si verifica invece un percorso libero. I test fisici dovranno quindi misurare anche lo sfilamento del fermo, il gioco dopo cicli e la resistenza del foro nelle direzioni di carico previste. La coppia serve al bloccaggio della singola giunzione. La ritenuta indipendente del robot resta da progettare e qualificare.
 
 [Parametri dell'assieme con fermi](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/cad/source/parameters.json) · [Verifica di estrazione](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/reports/joint_extraction.json) · [Controllo degli assiemi](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/reports/assembled_joint_verification.json)
+
+## Controventi esterni del reticolare
+
+I controventi corrono all'esterno delle quattro facce e partono dai moduli bassi per arrivare a quelli alti. I segmenti da 28 × 16 mm hanno a ogni incontro una sovrapposizione nominale di 18 mm con due metà complementari. Alle estremità le metà corrispondenti sono solidali con i montanti CAD. I fori nominali da 6,5 mm lasciano 0,25 mm per lato rispetto al perno stampato da 6 mm. Per identificare la faccia e l'ordine dei segmenti, usare il prefisso `controvento-<faccia>-<segmento>` e la vista esplosa.
+
+Le facce 1 e 2 sono rispettivamente a Y minore e maggiore. Le facce 3 e 4 sono a X minore e maggiore. Su ogni faccia il segmento 1 comincia all'attacco basso e i numeri aumentano verso il montante opposto.
+
+Il controllo CAD verifica allineamento, accoppiamento e ingombri. Il perno sperimentale ha una testa e il suo lato di estrazione rimane libero. Tenuta della sede, estrazione, gioco sotto cicli e resistenza della sezione dimezzata richiedono prove al banco prima di considerare un montaggio. [Vista esplosa](../../hardware/overhead/full_3d_printed/variants/reticolare/assembly/vista_esplosa.svg) · [Controllo dell'assieme](../../hardware/overhead/full_3d_printed/variants/reticolare/reports/lattice_assembly_verification.json)

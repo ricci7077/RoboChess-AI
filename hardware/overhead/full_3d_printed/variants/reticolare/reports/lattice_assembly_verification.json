@@ -1,0 +1,13 @@
+{
+  "reimported_solids": 85,
+  "interference_mm3": [],
+  "mesh_vertices_in_collision_envelopes": 33504,
+  "retained_primary_joints": {
+    "solids": 185,
+    "interference_mm3": []
+  },
+  "one_piece_posts": {
+    "solids": 55,
+    "interference_mm3": []
+  }
+}

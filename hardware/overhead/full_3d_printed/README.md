@@ -16,3 +16,5 @@ La cartella `variants/nervato` contiene la variante alleggerita e due provini se
 La variante `variants/portale` comprende il telaio nervato a due montanti, le sei piastre posizionate separatamente in STEP, i report e la distinta. Il campo `tray_y` sposta la prima fila di depositi lungo la tavola. Per confrontare il portale con i vassoi davanti ai montanti, i parametri salvati usano `tray_y=20` mm. Si tratta di una configurazione comparativa sperimentale e i limiti di appoggio sono documentati nell'analisi strutturale.
 
 La variante `variants/nervato_con_fermi` contiene il candidato nervato con 50 chiavette forate e 50 fermi posizionati. La relativa opzione è disponibile nel configuratore Qt e nel web locale. Gli ingombri aggiuntivi dei 100 elementi sono inclusi nella simulazione. I file documentano un assemblaggio sperimentale.
+
+La variante `variants/reticolare` aggiunge quattro controventi esterni modulari. Il preset **Reticolare sperimentale · 567,5 mm** usa i solidi nel simulatore e gli ingombri delle diagonali nel preflight. La geometria, il FEM e i rapporti sulle giunzioni sono sperimentali.

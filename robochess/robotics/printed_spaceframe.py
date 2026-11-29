@@ -6,11 +6,12 @@ from math import dist
 
 import numpy as np
 
+from .printed_braces import BRACE_OFFSET, BRACE_THICKNESS, BRACE_WIDTH, add, brace_layout
 from .printed_frame import MATERIAL_DENSITY, axes
 
 
 def centerlines(frame):
-    """Axes of the complete structure. Diagonals belong to the conceptual lattice."""
+    """Frame axes with diagonal attachments projected onto the post axes."""
     x, y, top = axes(frame)
     bottom = -frame.board_thickness
     portal = frame.architecture=="Portale"
@@ -21,14 +22,16 @@ def centerlines(frame):
         lines.extend(((a,first,top),(a,second,top)) for a in x
                      for first,second in ((y[0],250.),(250.,y[1])))
     if frame.architecture=="Reticolare":
-        mid = bottom + (top-bottom)/2
-        # Split the posts at their diagonal nodes so the lattice is connected.
+        braces = brace_layout(frame)
+        low,high = braces[0].start[2],braces[0].end[2]
         posts,top_lines = lines[:4],lines[4:]
-        lines = [line for low,high in posts for middle in ((low[0],low[1],mid),)
-                 for line in ((low,middle),(middle,high))]
+        lines = []
+        for start,end in posts:
+            lower,upper = (*start[:2],low),(*start[:2],high)
+            lines.extend(((start,lower),(lower,upper),(upper,end)))
         lines += top_lines
-        lines += [((x[0],b,mid),(x[1],b,top)) for b in y]
-        lines += [((a,y[0],mid),(a,y[1],top)) for a in x]
+        offset = frame.section/2 + BRACE_OFFSET
+        lines += [(add(brace.start,brace.normal,-offset),add(brace.end,brace.normal,-offset)) for brace in braces]
     return lines
 
 
@@ -66,23 +69,27 @@ def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *, self_weigh
         for xyz in stations:
             if xyz not in points:
                 points[xyz]=len(points)
-        segments.extend(zip(stations,stations[1:]))
+        diagonal = a[2]!=b[2] and a[:2]!=b[:2]
+        segments.extend((first,second,diagonal) for first,second in zip(stations,stations[1:]))
 
     inertia = (frame.section**4-(frame.section-2*frame.wall)**4)/12.
     area = frame.section**2-(frame.section-2*frame.wall)**2
     torsion = frame.wall*(frame.section-frame.wall)**3
+    w,t = BRACE_WIDTH,BRACE_THICKNESS
+    brace_section = (w*t, w*t**3/12, w*t**3*(1/3-.21*(t/w)*(1-(t/w)**4/12)))
     density = MATERIAL_DENSITY[frame.material]/1e6
     e,nu = 1000.,.35
     g = e/(2*(1+nu))
     n = len(points)*6
     matrix, force = np.zeros((n,n)), np.zeros(n)
-    for a,b in segments:
-        local,length = element(a,b,e,g,area,inertia,torsion)
+    for a,b,diagonal in segments:
+        a_section,i_section,j_section = brace_section if diagonal else (area,inertia,torsion)
+        local,length = element(a,b,e,g,a_section,i_section,j_section)
         i,j = points[a]*6,points[b]*6
         dofs = [*range(i,i+6),*range(j,j+6)]
         matrix[np.ix_(dofs,dofs)] += local
         if self_weight:
-            weight = area*length*density*9.80665
+            weight = a_section*length*density*9.80665
             force[[i+2,j+2]] -= weight/2
     top = round(axes(frame)[-1],8)
     base_axis = points[(250.,250.,top)]*6
@@ -103,5 +110,6 @@ def study(frame):
             "samples":[solve(replace(frame,architecture=kind),n,(0.,3.,-9.5468)) for n in (2,4,8)]}
            for kind in ("Portale","Quattro montanti","Reticolare")]
     return {"height_mm":frame.height,"material_scenario":"E=1000 MPa, nu=.35, homogeneous shell",
+            "diagonals":"Solid rectangular weak-axis screen, reduced laps and eccentric anchors not modeled",
             "fixed_feet":True,"rigid_joints":True,"loads":"9.5468 N vertical, 3 N hypothetical lateral and shell self-weight",
             "architectures":alt}

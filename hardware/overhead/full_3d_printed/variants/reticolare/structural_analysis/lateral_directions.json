@@ -1,0 +1,281 @@
+{
+  "scope": "Ideal rigid joints and fixed feet, E=1000 MPa; no joint clearance, arm dynamics or structural qualification",
+  "scenarios": [
+    {
+      "architecture": "Quattro montanti",
+      "direction": "X+",
+      "displacement_xy_mm": 0.015380289712893342,
+      "elements": 88,
+      "rigid_nodes": 87,
+      "total_member_mm": 5780.0,
+      "mount_delta_mm": [
+        0.015380289712893342,
+        -4.6502787933048654e-15,
+        -0.06506850913898295
+      ],
+      "support_force_n": [
+        -3.000000000003514,
+        1.9658849918703819e-13,
+        86.39061301652092
+      ],
+      "loaded_force_n": [
+        3.0,
+        0.0,
+        -86.39061301653022
+      ]
+    },
+    {
+      "architecture": "Quattro montanti",
+      "direction": "X-",
+      "displacement_xy_mm": 0.015380289712892866,
+      "elements": 88,
+      "rigid_nodes": 87,
+      "total_member_mm": 5780.0,
+      "mount_delta_mm": [
+        -0.015380289712892866,
+        1.175213007159411e-14,
+        -0.06506850913898302
+      ],
+      "support_force_n": [
+        2.9999999999993445,
+        2.073582576580545e-13,
+        86.39061301652818
+      ],
+      "loaded_force_n": [
+        -3.0,
+        0.0,
+        -86.39061301653022
+      ]
+    },
+    {
+      "architecture": "Quattro montanti",
+      "direction": "Y+",
+      "displacement_xy_mm": 0.01720587988532083,
+      "elements": 88,
+      "rigid_nodes": 87,
+      "total_member_mm": 5780.0,
+      "mount_delta_mm": [
+        -2.2721827372541745e-16,
+        0.01720587988532083,
+        -0.06506850913898309
+      ],
+      "support_force_n": [
+        -2.305394078258758e-13,
+        -3.0000000000006235,
+        86.39061301652626
+      ],
+      "loaded_force_n": [
+        0.0,
+        3.0,
+        -86.39061301653022
+      ]
+    },
+    {
+      "architecture": "Quattro montanti",
+      "direction": "Y-",
+      "displacement_xy_mm": 0.017205879885320168,
+      "elements": 88,
+      "rigid_nodes": 87,
+      "total_member_mm": 5780.0,
+      "mount_delta_mm": [
+        1.12227568626894e-15,
+        -0.017205879885320168,
+        -0.06506850913898297
+      ],
+      "support_force_n": [
+        6.30535942685684e-14,
+        3.000000000001848,
+        86.39061301652067
+      ],
+      "loaded_force_n": [
+        0.0,
+        -3.0,
+        -86.39061301653022
+      ]
+    },
+    {
+      "architecture": "Portale",
+      "direction": "X+",
+      "displacement_xy_mm": 0.02731742722261437,
+      "elements": 24,
+      "rigid_nodes": 25,
+      "total_member_mm": 1931.0,
+      "mount_delta_mm": [
+        0.02731742722261437,
+        0.0,
+        -0.032424325982101904
+      ],
+      "support_force_n": [
+        -2.999999999999629,
+        0.0,
+        35.21901504064315
+      ],
+      "loaded_force_n": [
+        3.0,
+        0.0,
+        -35.2190150406435
+      ]
+    },
+    {
+      "architecture": "Portale",
+      "direction": "X-",
+      "displacement_xy_mm": 0.027317427222613797,
+      "elements": 24,
+      "rigid_nodes": 25,
+      "total_member_mm": 1931.0,
+      "mount_delta_mm": [
+        -0.027317427222613797,
+        0.0,
+        -0.03242432598210173
+      ],
+      "support_force_n": [
+        3.000000000001218,
+        0.0,
+        35.21901504064325
+      ],
+      "loaded_force_n": [
+        -3.0,
+        0.0,
+        -35.2190150406435
+      ]
+    },
+    {
+      "architecture": "Portale",
+      "direction": "Y+",
+      "displacement_xy_mm": 0.08189552661927375,
+      "elements": 24,
+      "rigid_nodes": 25,
+      "total_member_mm": 1931.0,
+      "mount_delta_mm": [
+        2.8504889202805417e-16,
+        0.08189552661927375,
+        -0.03242432598210181
+      ],
+      "support_force_n": [
+        -8.10264226845729e-14,
+        -2.999999999999119,
+        35.21901504064311
+      ],
+      "loaded_force_n": [
+        0.0,
+        3.0,
+        -35.2190150406435
+      ]
+    },
+    {
+      "architecture": "Portale",
+      "direction": "Y-",
+      "displacement_xy_mm": 0.08189552661927375,
+      "elements": 24,
+      "rigid_nodes": 25,
+      "total_member_mm": 1931.0,
+      "mount_delta_mm": [
+        2.8504889202805417e-16,
+        -0.08189552661927375,
+        -0.03242432598210181
+      ],
+      "support_force_n": [
+        -8.10264226845729e-14,
+        2.999999999999119,
+        35.21901504064311
+      ],
+      "loaded_force_n": [
+        0.0,
+        -3.0,
+        -35.2190150406435
+      ]
+    },
+    {
+      "architecture": "Reticolare",
+      "direction": "X+",
+      "displacement_xy_mm": 0.007114212152594869,
+      "elements": 184,
+      "rigid_nodes": 179,
+      "total_member_mm": 8804.371850216472,
+      "mount_delta_mm": [
+        0.006627226295264524,
+        -0.002586868025911444,
+        -0.06568610882252733
+      ],
+      "support_force_n": [
+        -2.9999999999866613,
+        4.684591603520971e-11,
+        100.60793026291591
+      ],
+      "loaded_force_n": [
+        3.0,
+        0.0,
+        -100.60793026292318
+      ]
+    },
+    {
+      "architecture": "Reticolare",
+      "direction": "X-",
+      "displacement_xy_mm": 0.0093694564971276,
+      "elements": 184,
+      "rigid_nodes": 179,
+      "total_member_mm": 8804.371850216472,
+      "mount_delta_mm": [
+        -0.00897290611832016,
+        -0.002696974386860063,
+        -0.06603003561681033
+      ],
+      "support_force_n": [
+        3.000000000017422,
+        -9.962142222263992e-12,
+        100.60793026291404
+      ],
+      "loaded_force_n": [
+        -3.0,
+        0.0,
+        -100.60793026292318
+      ]
+    },
+    {
+      "architecture": "Reticolare",
+      "direction": "Y+",
+      "displacement_xy_mm": 0.006933456810343524,
+      "elements": 184,
+      "rigid_nodes": 179,
+      "total_member_mm": 8804.371850216472,
+      "mount_delta_mm": [
+        -0.0011177867310489603,
+        0.006842760858366298,
+        -0.06544673177707039
+      ],
+      "support_force_n": [
+        1.2705175453375794e-11,
+        -2.99999999999841,
+        100.6079302629274
+      ],
+      "loaded_force_n": [
+        0.0,
+        3.0,
+        -100.60793026292318
+      ]
+    },
+    {
+      "architecture": "Reticolare",
+      "direction": "Y-",
+      "displacement_xy_mm": 0.012188610599271087,
+      "elements": 184,
+      "rigid_nodes": 179,
+      "total_member_mm": 8804.371850216472,
+      "mount_delta_mm": [
+        -0.0012278930920055602,
+        -0.012126603271125368,
+        -0.06626941266228922
+      ],
+      "support_force_n": [
+        3.727454502282408e-12,
+        2.999999999989646,
+        100.60793026291748
+      ],
+      "loaded_force_n": [
+        0.0,
+        -3.0,
+        -100.60793026292318
+      ]
+    }
+  ]
+}

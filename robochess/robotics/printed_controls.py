@@ -101,6 +101,7 @@ def show_panel(window):
     presets.addItem("Nervato sperimentale · 567,5 mm",Frame.ribbed_candidate())
     presets.addItem("Nervato con fermi · 567,5 mm",replace(Frame.ribbed_candidate(), joint=KEY_RETAINED))
     presets.addItem("Portale sperimentale · 567,5 mm",replace(Frame.ribbed_candidate(), architecture="Portale", tray_y=20.))
+    presets.addItem("Reticolare sperimentale · 567,5 mm",replace(Frame.ribbed_candidate(), architecture="Reticolare"))
     layout.addWidget(presets)
     params = QPlainTextEdit(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2))
     presets.currentIndexChanged.connect(

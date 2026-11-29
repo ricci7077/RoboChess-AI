@@ -226,6 +226,10 @@ def bounds(frame):
     boxes.extend((tuple(v-s for v in center),tuple(v+s for v in center)) for center in nodes(frame))
     a = s+4
     boxes.extend(((u-a,v-a,z-2.5),(u+a,v+a,z+2.5)) for u,v,z in foot_centers(frame))
+    if frame.architecture == "Reticolare":
+        from .printed_braces import brace_layout
+
+        boxes.extend(box for brace in brace_layout(frame) for box in brace.bounds())
     if frame.joint == KEY_RETAINED:
         for center, axis in locking_sites(frame):
             reach = s + 9
@@ -237,12 +241,14 @@ def bounds(frame):
 def architecture_screen(frame):
     """Confronto di topologia e conteggi modulari, senza classifiche di resistenza."""
     from dataclasses import replace
+    from .printed_braces import brace_layout
     result = []
     for kind in ("Portale", PRINTED_PRESET, "Reticolare"):
         candidate = replace(frame, architecture=kind)
         segments = [ceil(run.length/frame.segment) for run in runs(candidate)]
+        diagonals = brace_layout(candidate) if kind == "Reticolare" else ()
         result.append({"architecture":kind,"posts":2 if kind=="Portale" else 4,
                        "modules":sum(segments),"splices":sum(n-1 for n in segments),
                        "nodes":len(nodes(candidate)),
-                       "diagonals_pending":kind=="Reticolare"})
+                       "diagonal_modules":sum(brace.count for brace in diagonals)})
     return result

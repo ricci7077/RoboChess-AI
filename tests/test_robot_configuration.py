@@ -103,6 +103,10 @@ def test_loopback_web_and_qt_share_configuration(tmp_path):
                               "joint": "Chiavetta con fermo", "token": token}).encode()
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
             assert code == 200 and window.session.sim.profile.printed_frame.joint == "Chiavetta con fermo"
+            form = urlencode({"operation": "applica", "frame": "{}", "architecture": "Reticolare",
+                              "token": token}).encode()
+            code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+            assert code == 200 and window.session.sim.profile.printed_frame.architecture == "Reticolare"
             window.switch_robot_configuration("DESKTOP")
             assert "Attiva: DESKTOP" in fetch(web.url)[1]
         finally:

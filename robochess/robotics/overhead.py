@@ -143,8 +143,6 @@ def printed_profile(frame: Frame) -> MotionProfile:
     from dataclasses import replace
     from ..geometry import MotionError
 
-    if frame.architecture == "Reticolare":
-        raise MotionError("Il reticolo resta disponibile per la sola analisi strutturale, in attesa dei nodi diagonali CAD.")
     p = profile(frame.height, board_offset=frame.offset_x, tray_z=frame.tray_z,
                 tray_distance=frame.tray_distance, tray_start_y=frame.tray_y)
     return replace(p, board_thickness_mm=frame.board_thickness, printed_frame=frame,
