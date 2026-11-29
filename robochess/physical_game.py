@@ -1,7 +1,7 @@
 """Partita su scacchiera fisica, con movimenti eseguiti dall'utilizzatore."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 
 import chess
@@ -10,8 +10,9 @@ from .autonomy import RecognitionMode
 from .game import Game
 from .geometry import MotionProfile
 from .inventory import InventoryError, PhysicalInventory, PromotionUnavailable, Transfer, move_candidates
-from .optics import OpticalReading
-from .vision import VisionError, colors
+from .optics import (OpticalReading, OpticalStability, OpticalState, StabilitySettings, changed_pixel_fractions,
+                     keep_unchanged_squares, reveals_wood_at_source)
+from .vision import ColorModel, Frame, VisionError, colors
 
 PIECE_NAMES = ("pedone", "cavallo", "alfiere", "torre", "regina", "re")
 
@@ -44,9 +45,10 @@ def _piece_text(piece: chess.Piece) -> str:
 
 class PhysicalGame:
     def __init__(self, game: Game, human: chess.Color, profile: MotionProfile,
-                 stock: PhysicalInventory | None = None):
+                 stock: PhysicalInventory | None = None, *, mirror: bool = False):
         self.game = game
         self.human = human
+        self.mirror = mirror
         self.profile = profile
         self.stock = stock or PhysicalInventory.initial(game.board, profile)
         self.stock.verify(game.board, profile)
@@ -55,19 +57,25 @@ class PhysicalGame:
         self.requested: chess.Move | None = None
         self.unavailable: PromotionUnavailable | None = None
         self.proposal: OpticalProposal | None = None
+        self.confirmed_image: Frame | None = None
+        self.proposal_image: Frame | None = None
         self.sync_conflict: tuple[int, ...] = ()
         self.last: chess.Move | None = None
         self.status = self.phase.value
+        self.rapid_gate = OpticalStability()
 
     @property
     def board(self) -> chess.Board:
         return self.game.board
 
     def invalidate(self, reason: str, *, resync: bool = False) -> None:
+        self.rapid_gate.reset()
         self.proposal = None
+        self.proposal_image = None
         self.sync_conflict = ()
         if resync and not self.game.finished:
             self.phase = PhysicalPhase.SYNC
+            self.confirmed_image = None
         self.status = reason
 
     def capture_square(self, move: chess.Move) -> int | None:
@@ -80,7 +88,7 @@ class PhysicalGame:
         return next(move_candidates(self.board,move,self.stock,self.profile,choices=1))
 
     def request(self, move: chess.Move) -> None:
-        if self.game.finished or self.board.turn == self.human or move not in self.board.legal_moves:
+        if self.mirror or self.game.finished or self.board.turn == self.human or move not in self.board.legal_moves:
             raise VisionError("La risposta Stockfish non corrisponde al turno corrente.")
         self.requested = move
         self.unavailable = None
@@ -113,8 +121,26 @@ class PhysicalGame:
             notes.append(f"Ritira il pedone e colloca in {target} {name}, recuperato tra i pezzi catturati.")
         return " ".join(notes)
 
+    def refine_reading(self, reading: OpticalReading, model: ColorModel) -> OpticalReading:
+        if self.confirmed_image is None or self.phase is PhysicalPhase.SYNC or self.paused:
+            return reading
+        reading = keep_unchanged_squares(reading, self.confirmed_image, colors(self.board.piece_map()))
+        sample = reading.assessment
+        if (not self.mirror or self.phase is not PhysicalPhase.HUMAN or len(sample.uncertain) != 1
+                or sample.occluded or reading.rectified.shape != self.confirmed_image.shape):
+            return reading
+        source = sample.uncertain[0]
+        candidates = [move for move in self.board.legal_moves
+                      if move.from_square == source and colors(_after(self.board, move)) == sample.pieces]
+        if len(candidates) != 1 or not reveals_wood_at_source(
+                reading, self.confirmed_image, model, source, candidates[0].to_square):
+            return reading
+        scores = tuple(.6 if square == source else score for square, score in enumerate(sample.scores))
+        return replace(reading, assessment=replace(sample, uncertain=(), scores=scores))
+
     def observe(self, reading: OpticalReading, mode: RecognitionMode) -> chess.Move | None:
         self.proposal = None
+        self.proposal_image = None
         self.sync_conflict = ()
         if self.game.finished:
             self.phase = PhysicalPhase.FINISHED
@@ -135,6 +161,7 @@ class PhysicalGame:
                 self.status = ("Posizione da verificare. Il tipo visivo differisce in "
                                f"{self._square_names(set(self.sync_conflict))}.")
             else:
+                self.confirmed_image = reading.rectified
                 self.complete_sync()
             return None
         if self.phase is PhysicalPhase.ENGINE:
@@ -147,6 +174,8 @@ class PhysicalGame:
                         if square in before and before[square].piece_type != kind}
             self.status = (f"Tipo di pezzo da verificare in {self._square_names(mismatch)}."
                            if mismatch else self.phase.value)
+            if not mismatch and self.confirmed_image is None:
+                self.confirmed_image = reading.rectified
             return None
         expected = (self.requested,) if self.phase is PhysicalPhase.REPLY else self.board.legal_moves
         matches: dict[chess.Move,tuple[int,...]] = {}
@@ -175,6 +204,7 @@ class PhysicalGame:
         review = (len(options) > 1 or conflicts or move.promotion is not None or mode is RecognitionMode.MANUAL
                   or score < threshold)
         self.proposal = OpticalProposal(options, score, conflicts)
+        self.proposal_image = reading.rectified
         if review:
             self.status = "Conferma la mossa · " + ", ".join(candidate.uci() for candidate in options)
             if conflicts:
@@ -186,11 +216,81 @@ class PhysicalGame:
             self.status = str(exc)
             return None
 
+    def observe_rapid_pair(self, reading: OpticalReading | None, mode: RecognitionMode,
+                           timestamp: float, settings: StabilitySettings) -> tuple[chess.Move, ...]:
+        if (not self.mirror or self.phase is not PhysicalPhase.HUMAN or self.paused
+                or self.game.finished or self.proposal is not None or mode is not RecognitionMode.AUTO
+                or reading is None or not reading.pixel_guarded or not reading.neural_support or self.confirmed_image is None
+                or reading.assessment.uncertain or reading.assessment.occluded):
+            self.rapid_gate.reset()
+            return ()
+        before = self.board.piece_map()
+        after = reading.assessment.pieces
+        changed = self._differences(colors(before), after)
+        pair = self._quiet_pair(before, reading, changed) if changed == set(reading.neural_support) else ()
+        if not pair:
+            self.rapid_gate.reset()
+            return ()
+        recovery = replace(settings, seconds=min(settings.seconds, .25))
+        if self.rapid_gate.settings != recovery:
+            self.rapid_gate = OpticalStability(recovery)
+        previous = self.rapid_gate.last_time
+        if previous is not None and timestamp - previous > .55:
+            self.rapid_gate.reset()
+        if self.rapid_gate.update(reading, timestamp) is not OpticalState.STABLE:
+            return ()
+        if (changed_pixel_fractions(self.confirmed_image, reading.rectified, sorted(changed)) < .25).any():
+            return ()
+        return self._commit_quiet_pair(pair, reading.rectified)
+
+    def _quiet_pair(self, before: dict[int, chess.Piece], reading: OpticalReading,
+                    changed: set[int]) -> tuple[chess.Move, ...]:
+        after = reading.assessment.pieces
+        if len(changed) != 4 or len(reading.assessment.scores) != 64:
+            return ()
+        trial = self.board.copy()
+        moves = []
+        for color in (self.board.turn, not self.board.turn):
+            origins = [square for square in changed if square in before and before[square].color == color
+                       and square not in after]
+            destinations = [square for square in changed if square not in before and after.get(square) == color]
+            if len(origins) != 1 or len(destinations) != 1:
+                return ()
+            source, target = origins[0], destinations[0]
+            if (reading.types.get(target) != before[source].piece_type
+                    or min(reading.assessment.scores[source], reading.assessment.scores[target]) < .75):
+                return ()
+            move = chess.Move(source, target)
+            if (move not in trial.legal_moves or trial.is_capture(move)
+                    or trial.is_castling(move) or trial.is_game_over()):
+                return ()
+            trial.push(move)
+            moves.append(move)
+        return tuple(moves) if colors(trial.piece_map()) == after else ()
+
+    def _commit_quiet_pair(self, moves: tuple[chess.Move, ...], image: Frame) -> tuple[chess.Move, ...]:
+        trial, stock = self.board.copy(), self.stock
+        try:
+            for move in moves:
+                _, stock = next(move_candidates(trial, move, stock, self.profile, choices=1))
+                trial.push(move)
+        except (InventoryError, StopIteration):
+            return ()
+        for move in moves:
+            self.game.commit(move)
+        self.stock = stock
+        self.last = moves[-1]
+        self.confirmed_image = image
+        self.rapid_gate.reset()
+        self.phase = PhysicalPhase.FINISHED if self.game.finished else PhysicalPhase.HUMAN
+        self.status = self.game.status if self.game.finished else self.phase.value
+        return moves
+
     def complete_sync(self, *, verified_types: bool = False) -> None:
         if self.phase is not PhysicalPhase.SYNC or self.paused or self.sync_conflict and not verified_types:
             raise VisionError("Serve un riscontro della posizione confermata.")
         self.sync_conflict = ()
-        self.phase = (PhysicalPhase.HUMAN if self.board.turn == self.human else
+        self.phase = (PhysicalPhase.HUMAN if self.mirror or self.board.turn == self.human else
                       PhysicalPhase.REPLY if self.requested else PhysicalPhase.ENGINE)
         self.status = self.phase.value
 
@@ -207,13 +307,15 @@ class PhysicalGame:
             self.status = str(exc)
             raise
         self.game.commit(move)
+        self.rapid_gate.reset()
         self.stock = stock
         self.last = move
         self.requested = None
         self.unavailable = None
         self.proposal = None
+        self.confirmed_image, self.proposal_image = self.proposal_image, None
         self.phase = (PhysicalPhase.FINISHED if self.game.finished else
-                      PhysicalPhase.HUMAN if self.board.turn == self.human else PhysicalPhase.ENGINE)
+                      PhysicalPhase.HUMAN if self.mirror or self.board.turn == self.human else PhysicalPhase.ENGINE)
         self.status = self.phase.value
         return move
 

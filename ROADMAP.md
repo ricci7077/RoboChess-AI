@@ -1,5 +1,7 @@
 # Milestone
 
+Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La pianificazione robotica per e8c8 rimane in V42-01.
+
 Le righe M0–M14 in TASKS.md associano a ciascuna milestone dipendenze e prova di accettazione. M0 apre lo sviluppo. M1–M10 convergono sulla partita simulata. M11, M12 e M13 richiedono nell'ordine calibrazione, prove di precisione e partita fisica. M14 prepara il pacchetto locale e i documenti anche in assenza dell'hardware.
 
 M4-02 e M6-02 estendono il simulatore cartesiano con modello articolato 3D, cinematica inversa e preflight dei link. Le prove della prima distribuzione sono riportate in TEST_REPORT.md. Il prossimo passaggio sul banco è M11-01.
@@ -12,4 +14,6 @@ La 0.4.0 introduce la visione 3D e il turno autonomo in simulazione. Seguire V4-
 
 La 0.4.1 introduce webcam dal vivo e scacchiera fisica assistita. V41-01–05 riguardano software, prove offline e distribuzione. V41-06 documenta il collaudo sul set dell'utilizzatore.
 
-La 0.4.2 dà priorità a **Robotics Reliability & Motion Planning**. V42-01 parte dall'arrocco lungo nero e8c8 e dalla discesa su d8, usando la configurazione e la posizione della segnalazione quando disponibili.
+La 0.4.2 dà priorità a **Pretrained Neural Vision & Real-Time Object Detection**. Lo ZIP Windows prepara ONNX, LiteRT, Stockfish e i modelli dell'anteprima personale dalle fonti verificate. Due replay pubblici misurano gli esiti con cadenze di gioco diverse. Restano le prove con mosse ravvicinate su ulteriori set e la scelta dei pesi per eventuali altre forme di distribuzione. [Confronto dei modelli](AI_MODEL_COMPARISON.md)
+
+La successiva versione dedicata all'affidabilità robotica conserva V42-01. La prova parte dall'arrocco lungo nero e8c8 e dalla discesa su d8, usando la configurazione e la posizione della segnalazione quando disponibili.

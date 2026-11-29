@@ -1,5 +1,23 @@
 # Stato del progetto
 
+Anteprima Visione semplificata su branch `codex/vision-semplificata`. La baseline locale conserva i sorgenti esaminati prima dell’aggiornamento; i pesi sono identificati dal manifesto verificato. [Guida](USER_GUIDE.md) · [Test](TEST_REPORT.md)
+
+## 0.4.2 in sviluppo
+
+28 novembre 2026. Base di sviluppo ottenuta dalla 0.4.1 effettivamente installata e identificata in `BASELINE-0.4.1.sha256`. Disponibili quattro misure ONNX locali e una prima integrazione Qt per il riconoscimento libero. I risultati preliminari sul set in legno richiedono ancora lavoro prima di scegliere il riconoscitore per le partite. [Confronto](AI_MODEL_COMPARISON.md) · [Architettura](AI_VISION_ARCHITECTURE.md) · [Test](AI_VISION_TEST_REPORT.md)
+
+La conferma ibrida opzionale è disponibile nell'anteprima e ha superato il replay e2e4 con i fotogrammi dell'utilizzatore. Il classificatore RoboChess v1 ha buona copertura di vuoto e colore sul set fotografico tenuto fuori dall'addestramento. La classificazione dei tipi resta insufficiente. L'ambiente Windows Python 3.13 è pronto nella cartella di sviluppo.
+
+L'avvio su una scacchiera già schierata usa anche i vertici proposti da ChessSight, con verifica geometrica e cromatica prima di agganciare la partita. Nel replay su una nuova inquadratura locale, l'anteprima ha ritrovato tutti i 32 pezzi e ha confermato e2e4 una sola volta dopo una copertura simulata.
+
+L'anteprima aggiunge ChessCam MobileNetV4 v2 e ChessQ Lite V6 per il riconoscimento libero. Il confronto riproducibile copre 21 fotografie ChessReD2K e il gruppo di 20 fotografie ChessQ Test con set diversi. Sono verificati i driver CPU locali su Python 3.12 e 3.13 e il caricamento Qt dalla wheel dell'anteprima.
+
+ChessCam MobileNetV4 v2 fornisce anche una lettura di riserva per la partita fisica quando il profilo classico non riesce ad apprendere la scacchiera già schierata. L'avvio richiede la verifica di tutti i tipi e del colore dei 32 pezzi. La lettura con confronto dei pixel ha confermato 8/8 mosse di un video pubblico senza false conferme. La finestra Qt ha ripetuto il risultato in modalità Segui scacchiera e ha verificato il primo scambio e2e4–e7e5 contro Stockfish 19. Restano da ampliare le prove su video e set mai visti e da definire la distribuzione dei pesi. [Confronto e limiti](AI_MODEL_COMPARISON.md)
+
+Con ChessCam LeYOLO come seconda lettura, la finestra Qt ha confermato 6/6 mosse della seconda ripresa reale, compresa la cattura. Il primo video resta a 8/8. Il selettore del riconoscimento libero espone LeYOLO e i suoi riquadri. Il percorso dell'app impiega circa 26–29 ms mediani per fotogramma sui campioni misurati. Le prove su altri set e la distribuzione dei pesi restano aperte. [Rapporto verifiche](AI_VISION_TEST_REPORT.md)
+
+Lo ZIP portatile Windows x64 prepara Python, Stockfish e cinque modelli dalle rispettive fonti. Verificati l'installazione pulita, il riutilizzo offline dei file verificati e il lancio dopo uno spostamento della cartella. L'anteprima personale ha una procedura di avvio riproducibile. La validazione su altri set indipendenti rimane aperta. [Procedura di installazione](README.md)
+
 ## 0.4.1
 
 27 novembre 2026. Rilascio locale sul branch codex/robochess-0.4.1 dalla baseline v0.4.0.

@@ -1,10 +1,10 @@
 # Prima partita su scacchiera fisica
 
 1. Seleziona un eseguibile Stockfish locale in **Impostazioni** e controlla la verifica UCI in **Diagnostica**.
-2. In **Visione AI → Live Chess Vision** attiva una webcam calibrata e disponi tutti i 32 pezzi. Premi **Avvia partita fisica**, scegli Bianco o Nero e aspetta la verifica della posizione. Se giochi col Nero, Stockfish indica la prima mossa del Bianco.
-3. Gioca sulla tavola fisica. Togli la mano dal campo. In modalità predefinita **Conferma ogni mossa** attendi la proposta ottica e premi **Conferma mossa**. La scheda **Partita** mostra la posizione ufficiale.
+2. In **Visione AI** premi **Attiva webcam** e inquadra i 32 pezzi schierati. Alla conferma della posizione premi **Gioca** e scegli colore, difficoltà, tempo e modalità di conferma. Se giochi col Nero, Stockfish indica la prima mossa del Bianco.
+3. Gioca sulla tavola fisica e togli la mano dal campo. **Automatico** attende una lettura stabile. **Conferma ogni mossa** mostra la proposta e attende il tuo clic. La scheda **Partita** mostra la posizione confermata.
 4. Leggi la risposta Stockfish nel riquadro di sincronizzazione. Sono evidenziate la partenza e la destinazione, oltre all'eventuale cattura. Esegui la mossa del computer sulla tavola. Con **Conferma ogni mossa** premi **Conferma mossa** dopo la verifica ottica. Il tuo turno inizia a conferma avvenuta.
-5. Se l'immagine mostra un'altra mossa, controlla le caselle indicate ed esegui la risposta richiesta. Se il banco è in disordine usa **Correggi posizione** o **Risincronizza**. Consulta la scheda **Partita** e ripristina lo stato confermato.
+5. Se l'immagine mostra un'altra mossa, controlla le caselle indicate ed esegui la risposta richiesta. Se il banco è in disordine usa **Risincronizza**. Consulta la scheda **Partita** e ripristina lo stato confermato.
 
 ## Conferme, catture e promozioni
 

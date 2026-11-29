@@ -1,5 +1,31 @@
 # Cronologia
 
+## 0.4.2.dev3 · Anteprima 3
+
+- Selezione della webcam e ricerca dei dispositivi ripristinate nella schermata Visione AI. La ricerca conserva l’indice selezionato.
+
+## 0.4.2.dev2 · Anteprima 2
+
+- Selettore della qualità con i profili Default, Rapida e Prudente.
+- Pulsanti della webcam e della partita con icone, stati distinti e maggiore contrasto.
+
+## 0.4.2.dev1 · Visione semplificata
+
+- ChessQ Lite V6 con Default per le nuove configurazioni, avvio webcam esplicito e verifica automatica della posizione iniziale.
+- Gioca apre la configurazione della partita fisica assistita con Stockfish. I recuperi ottici sono in Calibrazione. Diagnostica ospita i file locali e il benchmark. La telecamera virtuale si gestisce dal Simulatore 3D.
+- Rimossi i sottopannelli della precedente scheda Visione e i comandi ridondanti di ingrandimento e rotazione ciclica.
+
+## 0.4.2 in sviluppo
+
+- Preservate le correzioni 0.4.1 per avvio dalla posizione iniziale, riflessi, mossa e2e4 e riallineamento.
+- Aggiunti riconoscimento libero ONNX, profilo geometrico, riquadri dei detector e confronto con la visione classica.
+- Aggiunta in anteprima la conferma ibrida a più fotogrammi. La campagna 3D sintetica ha accettato 36 mosse e lasciato due promozioni da confermare.
+- Aggiunta la lettura di riserva ChessCam MobileNetV4 v2 per scacchiere già schierate. Il confronto con l'ultimo fotogramma confermato riduce gli errori isolati del modello e sospende la conferma quando la mano copre la scacchiera.
+- In modalità Segui scacchiera, la seconda lettura della griglia rettificata consente il recupero automatico di due mosse verso caselle libere quando entrambe sono visibili in più fotogrammi.
+- ChessCam LeYOLO è disponibile nel riconoscimento libero con riquadri. Nel gioco seguito dalla webcam conferma il tipo dei pezzi quando la stima del colore e i pixel concordano.
+- Preparazione portatile per Windows x64 con Python, Stockfish e cinque modelli verificati. Gli avvii successivi lavorano offline e la conferma ibrida è attiva al primo avvio.
+- Esportato un classificatore sperimentale a 13 classi. La scelta del modello di rilascio resta in verifica.
+
 ## Sviluppo in corso
 
 - Documentata la ripresa dello sviluppo su più PC e in Codex Cloud, con `main` come base comune e i tag esistenti come riferimenti di rilascio.

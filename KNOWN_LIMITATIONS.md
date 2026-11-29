@@ -1,5 +1,16 @@
 # Limitazioni note
 
+Per ChessQ su CPU attendi la conferma di ogni mossa. Brevissimi intervalli fra due mosse possono impedire la conferma. La robustezza dipende da luce, posa della webcam e visibilità dei pezzi. La configurazione personale al momento della prova precedente non è recuperabile dalla copia di lavoro. Il caso robotico e8c8 rimane registrato in V42-01. [Misure](PERFORMANCE_BENCHMARK.md)
+
+## Visione neurale 0.4.2 in sviluppo
+
+- Lo ZIP portatile è stato collaudato su Windows x64. La prima preparazione richiede circa 475 MiB dai fornitori ufficiali. I successivi avvii usano l'installazione locale. Le condizioni dei modelli scaricati per l'anteprima includono l'uso non commerciale. [Pesi e licenze](MODEL_SOURCES.md)
+
+- Sul set locale in legno LeYOLO ha identificato esattamente 80/96 pezzi nelle tre foto provate. La conferma ibrida ha registrato 8/8 e 6/6 mosse nelle due riprese pubbliche. Le misure coprono due inquadrature. Riflessi, coperture e pose diverse richiedono ulteriore verifica. [Misure](AI_MODEL_COMPARISON.md)
+- Con ChessCam MobileNetV4 v2 attivo, il percorso di riserva richiede la posizione iniziale completa e una breve attesa prima di muovere. Riflessi diversi, ombre estese, occlusioni e spostamenti della webcam possono sospendere la conferma. La modalità di riconoscimento libero può leggere posizioni arbitrarie con precisione variabile. [Misure](AI_MODEL_COMPARISON.md)
+- ChessSight richiede circa 0,8–0,9 secondi per fotogramma sulla CPU misurata. Le licenze e le misure di ogni candidato sono documentate prima della scelta per la distribuzione.
+- Il problema cinematico e8c8 è conservato per la versione dedicata all'affidabilità robotica.
+
 ## Webcam e scacchiera assistita 0.4.1
 
 - Webcam USB e integrata, negoziazione DirectShow e Media Foundation e leggibilità sul legno reale richiedono collaudo utente. La ricerca prova gli indici 0–5. Gli indici possono cambiare al ricollegamento e dipendono dal backend.
