@@ -64,3 +64,7 @@ La GUI nativa ha gestito e2e4/e7e5. Primo disegno dopo circa 390 ms, working set
 La regressione include orientamento, en passant, arrocchi, promozioni, occlusioni, nitidezza, sequenze, camera disconnessa, inventario incoerente e arresto durante la presa. Il tipo ottico visualizzato è informativo. La scelta della promozione rimane esplicita.
 
 [Riproduzione](DATASET.md) · [Rapporto generale](TEST_REPORT.md)
+## Visione neurale 0.4.2
+
+Il rapporto neurale registra la riproduzione Qt del caso locale e2e4 e due video pubblici con risultati di 8/8 e 6/6 con la lettura aggiuntiva LeYOLO. La partita assistita ha verificato anche e2e4 e la replica e7e5 di Stockfish 19. Il confronto include 38 sequenze 3D e cinque serie di immagini cronologiche. [Prove Windows](AI_VISION_TEST_REPORT.md) · [Misure per modello](AI_MODEL_COMPARISON.md)
+

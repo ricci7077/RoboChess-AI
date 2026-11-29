@@ -1,6 +1,7 @@
 """Geometria e profili per l'acquisizione dal vivo."""
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import asdict
 import json
 from pathlib import Path
@@ -9,8 +10,9 @@ import chess
 import cv2
 import numpy as np
 
+from .game import write_json
 from .optics import Optics, TypeModel
-from .vision import Calibration, CameraOptions, Frame, VisionError, _validate_frame, load_profile, save_profile
+from .vision import Calibration, CameraOptions, ColorModel, Frame, VisionError, _validate_frame, colors, load_profile, save_profile
 
 
 def grid_alignment(rectified: Frame) -> float:
@@ -39,6 +41,32 @@ def _ordered(points: np.ndarray) -> np.ndarray:
     points = points.reshape(4, 2)
     points = np.roll(points, -np.argmin(points.sum(axis=1)), axis=0)
     return points if points[1, 0] > points[-1, 0] else points[[0, 3, 2, 1]]
+
+
+def refine_grid_vertices(frame: Frame, calibration: Calibration, window: int) -> Calibration | None:
+    """Corregge una stima dei vertici seguendo gli incroci visibili sul piano rettificato."""
+    gray = cv2.cvtColor(calibration.rectify(frame), cv2.COLOR_BGR2GRAY)
+    size = len(gray)
+    step = size / 8
+    grid = np.float32([(col*step-.5, row*step-.5) for row in range(1, 8) for col in range(1, 8)])
+    local = cv2.cornerSubPix(gray, grid.copy(), (window, window), (-1, -1),
+                             (cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 30, .01))
+    x, y = np.rint(local).astype(int).T
+    contrast = cv2.cornerMinEigenVal(gray, 5)[y, x]
+    visible = contrast > .0005
+    if np.count_nonzero(visible) < 24:
+        return None
+    correction, inliers = cv2.findHomography(grid[visible], local[visible], cv2.RANSAC, 1.4)
+    if correction is None or int(inliers.sum()) < 24:
+        return None
+    end = size-1
+    perimeter = np.float32([[(0, 0), (end, 0), (end, end), (0, end)]])
+    fitted = cv2.perspectiveTransform(perimeter, correction)
+    if np.linalg.norm(fitted-perimeter, axis=2).max() > step*.4:
+        return None
+    unwarp = cv2.getPerspectiveTransform(perimeter[0], np.float32(calibration.corners))
+    corners = cv2.perspectiveTransform(fitted, unwarp)[0]
+    return Calibration.from_corners(frame, corners.tolist())
 
 
 def detect_board(frame: Frame) -> Calibration:
@@ -81,6 +109,45 @@ def detect_board(frame: Frame) -> Calibration:
     return best
 
 
+def _detect_middle_ranks(frame: Frame) -> Iterator[Calibration]:
+    """Ricostruisce il perimetro dagli incroci delle quattro traverse centrali libere."""
+    scale = min(1., 600/max(frame.shape[:2]))
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    if scale < 1:
+        gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    grid = np.float32([(col, row) for row in range(1, 8) for col in range(3, 6)])
+    perimeter = np.float32([[(0, 0), (8, 0), (8, 8), (0, 8)]])
+    flags = cv2.CALIB_CB_NORMALIZE_IMAGE | cv2.CALIB_CB_EXHAUSTIVE
+    for fraction in (.24, .30):
+        for center in (.50, .57, .43, .64, .36):
+            for transpose in (False, True):
+                view = gray.T if transpose else gray
+                width = view.shape[1]
+                left, right = (round(width*(center + direction*fraction/2)) for direction in (-1, 1))
+                padding = 12
+                strip = cv2.copyMakeBorder(view[:, left:right], padding, padding, padding, padding,
+                                           cv2.BORDER_REPLICATE)
+                found, corners = cv2.findChessboardCornersSB(strip, (3, 7), flags=flags)
+                if not found:
+                    continue
+                measured = corners.reshape(-1, 2) + np.float32([left-padding, -padding])
+                transform, _ = cv2.findHomography(grid, measured)
+                if transform is None:
+                    continue
+                residual = cv2.perspectiveTransform(grid[None], transform)[0] - measured
+                if np.sqrt(np.mean(np.sum(residual**2, axis=1))) > 1.6:
+                    continue
+                outer = cv2.perspectiveTransform(perimeter, transform)[0] / scale
+                if transpose:
+                    outer = outer[:, ::-1]
+                try:
+                    candidate = Calibration.from_corners(frame, _ordered(outer).tolist())
+                except VisionError:
+                    continue
+                if grid_alignment(candidate.rectify(frame)) >= .55:
+                    yield candidate
+
+
 def light_home_corner(rectified: Frame) -> bool:
     gray = cv2.cvtColor(rectified, cv2.COLOR_BGR2GRAY)
     side = len(gray)//8
@@ -91,6 +158,83 @@ def light_home_corner(rectified: Frame) -> bool:
             for corners in (tile[3:9, 3:9], tile[3:9,-9:-3], tile[-9:-3,3:9], tile[-9:-3,-9:-3]):
                 tones[(row+col)%2].append(float(np.median(corners)))
     return float(np.median(tones[0])) > float(np.median(tones[1])) + 8
+
+
+def starting_optics(frame: Frame, calibration: Calibration, existing: Optics | None = None) -> Optics:
+    """Verifica lo schieramento standard e orienta la griglia dal lato dei pezzi chiari."""
+    pieces = chess.Board().piece_map()
+    expected = colors(pieces)
+    if existing is not None:
+        reading = existing.read(frame)
+        if (grid_alignment(reading.rectified) >= .36 and not reading.assessment.uncertain
+                and reading.assessment.pieces == expected
+                and all(pieces[square].piece_type == kind for square, kind in reading.types.items())):
+            return existing
+    for turns in range(4):
+        oriented = calibration.rotated(turns)
+        rectified = oriented.rectify(frame)
+        if grid_alignment(rectified) < .36 or not light_home_corner(rectified):
+            continue
+        try:
+            model = ColorModel.fit(None, frame, pieces, oriented)
+        except VisionError:
+            try:
+                model = ColorModel.fit(None, frame, pieces, oriented, background_tolerance=16,
+                                       piece_tolerance=27, max_piece_area=.95, foreground=True)
+            except VisionError:
+                continue
+        if model.white[0] > model.black[0]:
+            return Optics(oriented, model, TypeModel.fit([(frame, pieces)], oriented, model))
+    raise VisionError("Mostra i 32 pezzi nella posizione iniziale. Tieni visibile il legno attorno ai pezzi.")
+
+
+def detect_starting_board(frame: Frame) -> tuple[Calibration | None, Optics | None]:
+    """Continua a cercare se gli incroci trovati sono traslati di una casella."""
+    _validate_frame(frame)
+    try:
+        first = detect_board(frame)
+    except VisionError:
+        first = None
+    candidates = _detect_middle_ranks(frame)
+    if first is not None:
+        try:
+            return first, starting_optics(frame, first)
+        except VisionError:
+            pass
+    tried = [first.corners] if first is not None else []
+    for candidate in candidates:
+        if any(np.max(np.abs(np.asarray(corners) - candidate.corners)) < 1.5 for corners in tried):
+            continue
+        tried.append(candidate.corners)
+        if first is None:
+            first = candidate
+        try:
+            return candidate, starting_optics(frame, candidate)
+        except VisionError:
+            continue
+    return first, None
+
+
+def save_geometry(path: Path, calibration: Calibration, options: CameraOptions, index: int) -> None:
+    write_json(path, {"version": 1, "calibration": asdict(calibration), "options": asdict(options), "index": index})
+
+
+def load_geometry(path: Path) -> tuple[Calibration, CameraOptions, int]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if type(payload["version"]) is not int or payload["version"] != 1:
+            raise ValueError("Versione del profilo geometrico sconosciuta.")
+        index = payload["index"]
+        if type(index) is not int or not 0 <= index <= 255:
+            raise ValueError("Indice webcam non valido.")
+        values = payload["calibration"]
+        values["corners"] = tuple(tuple(point) for point in values["corners"])
+        if values["intrinsics"] is not None:
+            values["intrinsics"] = tuple(tuple(row) for row in values["intrinsics"])
+        values["distortion"] = tuple(values["distortion"])
+        return Calibration(**values), CameraOptions(**payload["options"]), index
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise VisionError(f"Profilo geometrico non leggibile. {exc}") from exc
 
 
 def save_live_profile(path: Path, optics: Optics, options: CameraOptions, index: int) -> None:

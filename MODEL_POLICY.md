@@ -1,5 +1,7 @@
 # Profili Codex
 
+La politica dei modelli di sviluppo si applica anche all’aggiornamento della visione. Per i modelli scacchistici locali, usa il manifesto dei pesi e il profilo immutabile descritti in [Profili di analisi](PERFORMANCE_PROFILES.md) e [Fonti dei modelli](MODEL_SOURCES.md).
+
 La nuova sessione usa GPT-6.2 Sol medio come coordinatore. Svolge direttamente le attività che può completare da solo. Quando la delega serve, usa un solo sottoagente alla volta, senza deleghe annidate. Il catalogo locale di Codex CLI 0.171.0-alpha.13.2 espone tutti e tre i modelli richiesti e i livelli assegnati.
 
 | Profilo | Modello | Ragionamento | Impiego |

@@ -1,19 +1,16 @@
-# Prima calibrazione della webcam
+# Webcam e calibrazione di Visione AI
 
-## Inquadrare la scacchiera
+1. In **Visione AI** scegli il dispositivo dal menu **Webcam** e premi **Attiva webcam**. Usa **Cerca videocamere…** per aggiornare l’elenco. Inquadra tutta l’area di gioco con i 32 pezzi schierati e lascia visibile un margine intorno ai quattro angoli.
+2. Attendi **Scacchiera riconosciuta · Pronto per giocare**. Premi **Gioca** per avviare la partita assistita.
+3. Per cambiare webcam o regolare risoluzione, frequenza, esposizione, luminosità o fuoco, apri **Impostazioni**. Dopo il cambio riattiva la webcam. La ricerca dispositivi richiede conferma e prova gli indici 0–5. In Windows sono disponibili DirectShow e Media Foundation.
 
-1. Fissa la webcam sopra il centro, con la lente quasi perpendicolare al piano. Lascia visibili i quattro angoli dell'area di gioco, tutti i bordi e un po' di sfondo. Togli i pezzi per la prima calibrazione. Usa una luce diffusa e cerca di evitare riflessi, ombre nette e movimenti del supporto.
-2. Avvia RoboChess AI e seleziona **Visione AI → Calibrazione webcam**. Scegli l'indice, oppure premi **Cerca videocamere…** e autorizza la ricerca negli indici 0–5. La ricerca apre e richiude i dispositivi per sapere quali sono disponibili. L'opzione indice manuale permette di selezionarne un altro.
-3. Premi **Apri webcam…** e conferma. In **Impostazioni webcam…** puoi provare 1280 × 720 oppure 1920 × 1080 a 30 FPS, rotazione, ritaglio, luminosità, esposizione e fuoco manuale. Dopo il cambio riapri la webcam. I numeri dell'anteprima provengono dai fotogrammi ricevuti. La frequenza di analisi è distinta.
-4. Se l'apertura fallisce, chiudi i programmi che usano la webcam. In Windows apri **Impostazioni → Privacy e sicurezza → Fotocamera** e controlla l'accesso per le app desktop. Prova un indice diverso per la webcam USB o seleziona **DirectShow** oppure **Media Foundation** in Impostazioni webcam. [Guida Microsoft](https://support.microsoft.com/en-us/windows/privacy/manage-app-permissions-for-a-camera-in-windows)
+## Recupero della calibrazione
 
-## Calibrare e apprendere
+Tieni ferma la ripresa e riduci riflessi e ombre nette. In **Calibrazione** puoi riavviare la ricerca della griglia oppure selezionare sulla foto i quattro vertici dell’area 8×8, nell’ordine **a8, h8, h1, a1**. La traversa 1 è dal lato dei bianchi e h1 deve essere chiara. Usa **Orienta la scacchiera…** per correggere la rotazione. Il profilo geometrico conserva angoli, orientamento, risoluzione e sorgente.
 
-1. Tieni la ripresa ferma e attendi i bordi evidenziati. **Calibra automaticamente** riavvia la ricerca. Se serve, usa **Calibra manualmente** e clicca sulla foto fermata i vertici esterni dell'area 8×8, in ordine **a8, h8, h1, a1**. Usa l'angolo dell'area giocabile ed escludi le cornici decorative.
-2. Con **Orienta la scacchiera…** indica dov'è a8 nel quadrilatero mostrato. La traversa 1 è quella dei bianchi e h1 è chiara. Gli angoli manuali già in ordine possono stabilire direttamente l'orientamento. Controlla la rettifica e le coordinate.
-3. Con la tavola completamente vuota premi **Acquisisci tavola vuota**. Disponi i 32 pezzi nelle caselle di partenza in base all'orientamento e premi **Apprendi i pezzi**. Controlla l'esito sulle 64 caselle. Se una casella risulta incerta, libera l'inquadratura, migliora luce o fuoco e ripeti la fase. Usa **Salva profilo…** per un file distinto per ogni combinazione scacchiera e videocamera.
-4. All'avvio il programma ricarica l'ultimo profilo dal percorso locale. Per usare una configurazione diversa premi **Carica profilo…**. Se la camera o la tavola si sposta, riporta il quadrilatero nel riferimento oppure ricalibra. Durante una partita usa **Risincronizza** e mostra la posizione confermata.
-5. Per affinare un tipo, in **Aggiungi foto pezzo…** usa il fotogramma corrente o una foto di prova locale con lo stesso dispositivo, inquadratura e orientamento. Inquadra il pezzo su una casella nota e specifica casella, colore e tipo. Verifica il campione con **Riconoscimento libero** in **Live Chess Vision** e risalva il profilo. Evita di riprendere persone o oggetti personali.
+Gli strumenti di apprendimento per **Visione classica** compaiono quando selezioni quel modello. Consentono di acquisire la tavola vuota, apprendere campioni e salvare o ricaricare il profilo ottico. La partita con ChessQ non richiede quell’apprendimento.
+
+Se la webcam si sposta durante una partita, verifica la calibrazione e usa **Risincronizza** mentre la posizione confermata è sulla tavola.
 
 ## Collaudo da eseguire sul proprio set
 

@@ -1,5 +1,39 @@
 # Rapporto prove
 
+## Visione semplificata · 0.4.2.dev1
+
+Windows x64, Python 3.13.18, Qt offscreen, Stockfish locale. **243 test superati**, inclusa la regressione della GUI assistita. Il nuovo test esercita attivazione esplicita, posizione iniziale incompleta, calibrazione, blocco ottico durante l’occlusione, riconoscimento della mossa, replica manuale di Stockfish, cambio modello e arresto. La sorgente e la risposta del motore sono controllate in quel test. L’integrazione reale del binario UCI è verificata separatamente nella suite.
+
+Su due filmati pubblici, tutte le 68 letture ChessQ confrontate con `baseline-vision-default` coincidono alla precisione documentata. La prova alle cadenze originali e la riproduzione rallentata sono descritte nel [benchmark](PERFORMANCE_BENCHMARK.md). Questa verifica non comprende la webcam fisica dell’utilizzatore né movimenti di un braccio reale.
+
+## 0.4.2 in sviluppo
+
+Windows. Suite completa con Stockfish 19 locale e Qt fuori schermo, 242/242 test con Python 3.12.16 e 242/242 con Python 3.13.18. Il rapporto neurale registra il confronto ONNX e LiteRT, i due replay cronologici e la prova della distribuzione Windows installata in una cartella pulita. Le prove usano file locali e sorgenti simulate. [Rapporto neurale](AI_VISION_TEST_REPORT.md)
+
+## Piccoli spostamenti della ripresa, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16 e OpenCV 5.1.0. Nella nuova immagine dell'utilizzatore il confronto con l'ultima posizione confermata ha recuperato l'allineamento e letto 32 pezzi senza caselle incerte o mosse registrate. Una riproduzione con e2e4 e uno spostamento simulato della camera ha confermato la mossa. Superate 35 prove mirate di visione, webcam e sincronizzazione, compreso il rifiuto di uno spostamento maggiore.
+
+## Casella di partenza incerta, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. La riproduzione Qt con il nuovo fotogramma ha confermato e2e4 e il turno del Nero a partire da una lettura con e2 incerta. Il recupero richiede una sola mossa legale compatibile, variazioni visibili a entrambi gli estremi e la ricomparsa del legno nella casella di partenza. La suite ha superato 221 test, inclusi i casi in cui la destinazione è invariata o la vista è coperta.
+
+## Mossa dal vivo con riflessi, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. Una riproduzione Qt con i due fotogrammi dell'utilizzatore e il contorno indicato nell'anteprima ha registrato e2e4 nella partita virtuale e passato il turno al Nero. La suite ha superato 220 test. Le nuove prove verificano che un riflesso sul legno non venga classificato come pezzo e che il recupero delle caselle incerte conservi soltanto quelle rimaste visivamente invariate, senza intervenire su un campo coperto.
+
+## Avvio con gli incroci coperti, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. L'avvio ha riconosciuto la griglia e il colore di tutti i 32 pezzi sull'ultima immagine dell'utilizzatore, anche nella prova ridimensionata a 640 × 480. La suite ha superato 218 test. La prova sintetica aggiunta verifica la ricerca dalle traverse centrali, il riuso del profilo, mosse di entrambi i colori, una cattura e il rifiuto di un campo coperto. La prova con la webcam reale in movimento resta da eseguire.
+
+## Avvio dalla posizione iniziale, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. La regressione locale ha superato 217 test. Una sorgente sintetica in prospettiva e ruotata ha verificato l'avvio dalla webcam con i pezzi schierati, il rifiuto di una posizione con un pedone mancante e quattro semimosse dei due colori, inclusa una cattura. Lo screenshot reale con i 32 pezzi ripresi più lateralmente non ha superato la verifica iniziale. Il flusso completo resta da provare con la webcam dell'utilizzatore.
+
+## Calibrazione obliqua, modifica locale alla 0.4.1
+
+28 novembre 2026, Windows x64, Python 3.12.16, OpenCV 5.1.0 e Stockfish 19. La ricerca estesa ha trovato la griglia vuota nell'immagine laterale fornita dall'utente, dopo il fallimento della ricerca iniziale. La verifica di allineamento sulla griglia rettificata ha ottenuto 1,00. La regressione locale ha superato 216 test, compresa una prova di ricerca estesa su una scacchiera sintetica deformata in prospettiva. Resta da verificare il riconoscimento dei pezzi con la stessa inquadratura dal vivo.
+
 ## 0.4.1
 
 27 novembre 2026, Windows x64, Python 3.12.16 e 3.13.3, Stockfish 19. La baseline 0.4.0 ha superato 196 test. La regressione 0.4.1 aggiunge prove su video, riallineamento, calibrazione guidata, conferma e ripristino della partita, fallback dei backend, promozioni e trasporto asincrono. La campagna indipendente registra 92 mosse confermate in tre partite con immagini sintetiche. Tutte le repliche usano la mossa restituita dal motore e il riscontro ottico. Il ciclo assistito è esercitato anche con un sostituto che fa fallire qualsiasi invocazione alla pianificazione robotica.

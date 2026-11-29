@@ -101,6 +101,9 @@ class Calibration:
         reduced = gray if scale == 1 else cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
         found, corners = cv2.findChessboardCornersSB(reduced, (7, 7))
         if not found:
+            flags = cv2.CALIB_CB_NORMALIZE_IMAGE | cv2.CALIB_CB_EXHAUSTIVE
+            found, corners = cv2.findChessboardCornersSB(reduced, (7, 7), flags=flags)
+        if not found:
             raise VisionError("Griglia 7×7 non rilevata. Usare i quattro vertici manuali.")
         grid = np.float32([(col, row) for row in range(1, 8) for col in range(1, 8)])
         measured = corners.reshape(-1, 2) / scale
@@ -196,6 +199,21 @@ def _tiles(frame: Frame, calibration: Calibration | None, *, rectified: bool = F
     )
 
 
+def _foreground_colors(tiles: NDArray[np.float32], different: NDArray[np.bool_]) -> NDArray[np.float32]:
+    """Usa i pixel del pezzo distribuiti nella casella quando il centro cade sull'ombra."""
+    samples = np.median(tiles[:, 9:15, 9:15], axis=(1, 2))
+    interior = tiles[:, 4:-4, 4:-4]
+    foreground = different[:, 4:-4, 4:-4]
+    for index, (tile, mask) in enumerate(zip(interior, foreground)):
+        pixels = tile[mask]
+        if len(pixels) < 12:
+            continue
+        order = np.argsort(pixels[:, 0])
+        first, last = int(.2*len(pixels)), int(.4*len(pixels))
+        samples[index] = np.median(pixels[order[first:last]], axis=0)
+    return samples
+
+
 @dataclass(frozen=True)
 class ColorModel:
     """Campioni Lab a 8 bit del piano vuoto e dei pezzi dei due colori."""
@@ -208,6 +226,7 @@ class ColorModel:
     max_piece_area: float = .78
     max_corner_fill: float = .22
     luminance_weight: float = 1.
+    foreground: bool = False
 
     def __post_init__(self) -> None:
         for array, shape in ((self.backgrounds, (64, 3)), (self.white, (3,)), (self.black, (3,))):
@@ -221,19 +240,28 @@ class ColorModel:
         if np.linalg.norm(self.white - self.black) <= 2 * self.piece_tolerance:
             raise VisionError("I due colori dei pezzi sono troppo simili.")
         if (not .6 <= self.max_piece_area < 1 or not .1 <= self.max_corner_fill < .75
-                or not .3 <= self.luminance_weight <= 1.):
+                or not .3 <= self.luminance_weight <= 1. or type(self.foreground) is not bool):
             raise VisionError("Limiti di occupazione ottica non validi.")
 
     @classmethod
-    def fit(cls, empty: Frame, positioned: Frame, pieces: Mapping[int, chess.Piece],
+    def fit(cls, empty: Frame | None, positioned: Frame, pieces: Mapping[int, chess.Piece],
             calibration: Calibration | None = None, *, background_tolerance: float = 12,
             piece_tolerance: float = 25, max_piece_area: float = .78,
             max_corner_fill: float = .22, luminance_quantile: float = .5,
-            luminance_weight: float = 1.) -> ColorModel:
-        """Usare due immagini dello stesso banco con esposizione e fuoco fissi."""
-        empty_tiles = _tiles(empty, calibration)
-        backgrounds = np.median(empty_tiles[:, 3:-3, 3:-3], axis=(1, 2))
-        centers = np.median(_tiles(positioned, calibration)[:, 9:15, 9:15], axis=(1, 2))
+            luminance_weight: float = 1., foreground: bool = False) -> ColorModel:
+        """Stima il legno dalla tavola vuota, o dai quattro angoli visibili per casella."""
+        tiles = _tiles(positioned, calibration)
+        if empty is None:
+            edges = np.r_[3:6, TILE-6:TILE-3]
+            backgrounds = np.median(tiles[:, edges][:, :, edges], axis=(1, 2))
+        else:
+            empty_tiles = _tiles(empty, calibration)
+            backgrounds = np.median(empty_tiles[:, 3:-3, 3:-3], axis=(1, 2))
+        if foreground:
+            different = np.linalg.norm(tiles - backgrounds[:, None, None, :], axis=-1) > background_tolerance
+            centers = _foreground_colors(tiles, different)
+        else:
+            centers = np.median(tiles[:, 9:15, 9:15], axis=(1, 2))
         samples = []
         for color in (chess.WHITE, chess.BLACK):
             squares = [s for s, p in pieces.items() if p.color == color]
@@ -243,8 +271,9 @@ class ColorModel:
             sample[0] = np.quantile(centers[squares,0],luminance_quantile if color else 1-luminance_quantile)
             samples.append(sample)
         model = cls(backgrounds,*samples,background_tolerance,piece_tolerance,max_piece_area,max_corner_fill,
-                    luminance_weight)
-        if observe(empty, calibration, model) or observe(positioned, calibration, model) != colors(pieces):
+                    luminance_weight,foreground)
+        if ((empty is not None and observe(empty, calibration, model))
+                or observe(positioned, calibration, model) != colors(pieces)):
             raise VisionError("Campioni incompatibili con la disposizione indicata.")
         return model
 
@@ -261,6 +290,7 @@ def save_profile(path: str | Path, calibration: Calibration, model: ColorModel,
         "piece_tolerance": model.piece_tolerance,
         "max_piece_area": model.max_piece_area, "max_corner_fill": model.max_corner_fill,
         "luminance_weight": model.luminance_weight,
+        "foreground": model.foreground,
         **({"live":metadata} if metadata is not None else {}),
     })
 
@@ -279,7 +309,7 @@ def load_profile(path: str | Path) -> tuple[Calibration, ColorModel]:
                            np.asarray(data["black"], dtype=np.float32),
                            float(data["background_tolerance"]), float(data["piece_tolerance"]),
                            float(data.get("max_piece_area",.78)),float(data.get("max_corner_fill",.22)),
-                           float(data.get("luminance_weight",1.)))
+                           float(data.get("luminance_weight",1.)),data.get("foreground",False))
         return calibration, model
     except (KeyError, ValueError, TypeError, OverflowError) as exc:
         raise VisionError(f"Profilo di visione non valido: {exc}") from exc
@@ -333,18 +363,30 @@ def assess(frame: Frame, calibration: Calibration | None = None,
     inner = different[:, 2:-2, 2:-2].mean(axis=(1, 2))
     # I quattro angoli devono ancora mostrare la superficie del piano.
     corner_change = different[:, edges][:, :, edges].mean(axis=(1, 2))
-    centers = np.median(tiles[:, 9:15, 9:15], axis=(1, 2))
+    centers = (_foreground_colors(tiles, different) if model.foreground else
+               np.median(tiles[:, 9:15, 9:15], axis=(1, 2)))
     weight = (model.luminance_weight,1.,1.)
     white = np.linalg.norm((centers - model.white)*weight, axis=1)
     black = np.linalg.norm((centers - model.black)*weight, axis=1)
-    empty = (inner <= 0.045) & (corner_change <= 0.08)
-    occupied = ((inner >= 0.12) & (inner <= model.max_piece_area) & (corner_change < model.max_corner_fill)
-                & (np.minimum(white, black) <= model.piece_tolerance)
+    occupied = ((inner <= model.max_piece_area) & (np.minimum(white, black) <= model.piece_tolerance)
                 & (np.abs(white - black) > 5))
-    occluded = (corner_change >= model.max_corner_fill+.06) | (inner >= model.max_piece_area+.04)
+    occluded = inner >= model.max_piece_area+.04
+    if model.foreground:
+        # Un riflesso moderato sul legno cambia soprattutto la luminanza.
+        wood_delta = delta[:, 2:-2, 2:-2] * np.float32([.8, 1., 1.])
+        wood_change = (np.sum(wood_delta**2, axis=-1) > model.background_tolerance**2).mean(axis=(1, 2))
+        reflected_wood = (inner <= .36) & (wood_change <= .10)
+        empty = (inner <= .14) | reflected_wood
+        occupied &= (inner >= .24) & ~reflected_wood
+        empty_change = np.minimum(inner, wood_change)
+    else:
+        empty = (inner <= .045) & (corner_change <= .08)
+        occupied &= (inner >= .12) & (corner_change < model.max_corner_fill)
+        occluded |= corner_change >= model.max_corner_fill+.06
+        empty_change = inner
     color_fit = np.maximum(0.,1.-np.minimum(white,black)/model.piece_tolerance)
     color_gap = np.minimum(1.,np.abs(white-black)/35.)
-    scores = np.where(empty,np.maximum(0.,1.-inner/.12),.6*color_fit+.4*color_gap)
+    scores = np.where(empty,np.maximum(0.,1.-empty_change/(.24 if model.foreground else .12)),.6*color_fit+.4*color_gap)
     scores[~(empty | occupied)] = 0.
     return FrameAssessment({int(square): bool(white[square] < black[square]) for square in np.flatnonzero(occupied)},
                            tuple(map(int,np.flatnonzero(~(empty | occupied)))),offset,

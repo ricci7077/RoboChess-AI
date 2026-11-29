@@ -166,10 +166,10 @@ def test_webcam_consent_preview_recognition_and_disconnect(panel, tmp_path, monk
     monkeypatch.setattr(VideoCamera, "from_device", open_device)
     widget.camera_index.setValue(2)
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.No)
-    click(widget, "Apri webcam…")
+    click(widget, "Webcam · segui entrambi i colori…")
     assert not opened and not widget.timer.isActive()
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
-    click(widget, "Apri webcam…")
+    click(widget, "Webcam · segui entrambi i colori…")
     wait_until(lambda: widget.frame_number >= 1)
     assert widget.observed is None
     assert "Anteprima" in widget.status.text()
@@ -177,7 +177,7 @@ def test_webcam_consent_preview_recognition_and_disconnect(panel, tmp_path, monk
     assert not widget.timer.isActive() and widget.video is None
 
     calibrate(widget, tmp_path, monkeypatch)
-    click(widget, "Apri webcam…")
+    click(widget, "Webcam · segui entrambi i colori…")
     wait_until(lambda: widget.observed is not None)
     assert widget.observed == colors(board.piece_map())
     disconnected.set()

@@ -1,5 +1,18 @@
 # Registro attività
 
+**Visione semplificata** — Baseline `baseline-vision-default`, flusso webcam/gioco, preferenze, calibrazione e diagnostica. Profilo Default conservato. Collaudo con una nuova sessione della webcam dell’utilizzatore e provider GPU alternativi da verificare separatamente. V42-01 conserva il caso e8c8.
+
+## Visione neurale 0.4.2
+
+| ID | Evidenza attesa | Stato |
+|---|---|---|
+| Visione 42-1 | Copia della versione effettivamente installata, hash dei sorgenti e ripetizione della regressione | Baseline conservata. La regressione dell'anteprima supera 242 test su Windows Python 3.12 e 242 su Windows Python 3.13. |
+| Visione 42-2 | Inferenza ONNX locale, riconoscimento libero e confronto con sistema classico | Anteprima Windows e confronto preliminare verificati. |
+| Visione 42-3 | Conferma ibrida su più fotogrammi, campo coperto e mosse speciali | Verificata su 38 sequenze sintetiche e sul caso locale e2e4. Il nuovo percorso MobileNet ha confermato 8/8 mosse nel primo video pubblico e il primo scambio nella partita fisica contro Stockfish. |
+| Visione 42-4 | Pesi generalizzabili, video indipendenti, benchmark prestazioni e distribuzione | Due video con 8/8 e 6/6 conferme, confronti fotografici e misure CPU. Pacchetto portatile per l'anteprima personale verificato da installazione pulita, con cinque modelli scaricati dalle fonti. Restano da ampliare i set indipendenti e definire i pesi per eventuali altre forme di distribuzione. |
+
+V42-01, il caso cinematico dell'arrocco lungo nero e8c8, resta assegnato alla versione dedicata all'affidabilità robotica.
+
 | ID | Priorità | Dipendenze | Attività e criterio di accettazione | Stato |
 |---|---|---|---|---|
 | M0-01 | Alta | — | Inventario, fonti, requisiti, architettura e registri presenti | Completata |

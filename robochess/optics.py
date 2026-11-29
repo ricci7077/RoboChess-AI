@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from time import perf_counter
+from typing import TYPE_CHECKING
 
 import chess
 import cv2
@@ -12,6 +13,9 @@ import numpy as np
 
 from .vision import (Calibration, ColorModel, Frame, FrameAssessment, Observation,
                      VisionError, _tiles, _validate_frame, assess)
+
+if TYPE_CHECKING:
+    from .neural_vision import Detection
 
 
 def _template(tiles: np.ndarray, backgrounds: np.ndarray) -> np.ndarray:
@@ -77,6 +81,84 @@ class OpticalReading:
     types: dict[int,int]
     elapsed_ms: float
     sharpness: float
+    detections: tuple[Detection, ...] = ()
+    model_name: str = ""
+    neural_support: tuple[int, ...] = ()
+    rectified_calibration: Calibration | None = None
+    pixel_guarded: bool = False
+    weak_neural_colors: Observation | None = None
+    motion_detections: tuple[int, ...] = ()
+
+
+def changed_pixel_fractions(previous: Frame, current: Frame, squares: list[int]) -> np.ndarray:
+    before = _tiles(previous, None, rectified=True)[squares, 3:-3, 3:-3]
+    after = _tiles(current, None, rectified=True)[squares, 3:-3, 3:-3]
+    return (np.sum((after-before)**2, axis=-1) > 18**2).mean(axis=(1, 2))
+
+
+def keep_unchanged_squares(reading: OpticalReading, previous: Frame, confirmed: Observation) -> OpticalReading:
+    """Conserva la lettura nota solo dove i pixel della casella incerta sono rimasti stabili."""
+    sample = reading.assessment
+    if not sample.uncertain or sample.occluded or previous.shape != reading.rectified.shape:
+        return reading
+    uncertain = list(sample.uncertain)
+    changed = changed_pixel_fractions(previous, reading.rectified, uncertain)
+    unchanged = {square for square, fraction in zip(uncertain, changed) if fraction <= .08}
+    if not unchanged:
+        return reading
+    pieces = sample.pieces | {square: confirmed[square] for square in unchanged if square in confirmed}
+    remaining = tuple(square for square in uncertain if square not in unchanged)
+    scores = tuple(.6 if square in unchanged else score for square, score in enumerate(sample.scores))
+    return replace(reading, assessment=replace(sample, pieces=pieces, uncertain=remaining, scores=scores))
+
+
+def guard_neural_changes(reading: OpticalReading, previous: Frame, confirmed: Mapping[int, chess.Piece]) -> OpticalReading:
+    """Richiede variazioni visibili per cambiare una casella già verificata."""
+    sample = reading.assessment
+    if sample.occluded or previous.shape != reading.rectified.shape or len(sample.scores) != 64:
+        return reading
+    changed = changed_pixel_fractions(previous, reading.rectified, list(chess.SQUARES))
+    broadly_changed = np.flatnonzero(changed >= .32).tolist()
+    if len(broadly_changed) >= 10:
+        return replace(reading, assessment=replace(sample, occluded=tuple(broadly_changed),
+                                                    uncertain=tuple(sorted(set(broadly_changed) | set(sample.uncertain)))))
+    occupied, kinds = sample.pieces.copy(), reading.types.copy()
+    uncertain, scores = set(sample.uncertain), list(sample.scores)
+    for square, fraction in enumerate(changed):
+        piece = confirmed.get(square)
+        color, kind = (piece.color, piece.piece_type) if piece else (None, None)
+        if (square not in uncertain and occupied.get(square) == color and kinds.get(square) == kind):
+            continue
+        if fraction <= .08:
+            if piece is None:
+                occupied.pop(square, None)
+                kinds.pop(square, None)
+            else:
+                occupied[square], kinds[square] = color, kind
+            uncertain.discard(square)
+            scores[square] = .60
+        elif fraction < .16 and occupied.get(square) != color:
+            uncertain.add(square)
+    return replace(reading, types=kinds, pixel_guarded=True,
+                   assessment=replace(sample, pieces=occupied, scores=tuple(scores), uncertain=tuple(sorted(uncertain))))
+
+
+def reveals_wood_at_source(reading: OpticalReading, previous: Frame, model: ColorModel,
+                           source: int, target: int) -> bool:
+    """Verifica un cambiamento ai due estremi e il ritorno del legno alla partenza."""
+    squares = [source, target]
+    before = _tiles(previous, None, rectified=True)[squares, 5:-5, 5:-5]
+    current = _tiles(reading.rectified, None, rectified=True)[squares, 5:-5, 5:-5]
+    changed = (np.sum((current-before)**2, axis=-1) > 18**2).mean(axis=(1, 2))
+    if np.any(changed < .25):
+        return False
+    wood = model.backgrounds[source]
+    # Il riflesso del legno varia più in luminosità che in cromaticità.
+    weight = np.float32([.5, 1., 1.])
+    threshold = min(18., model.background_tolerance + 2.)
+    before_fit = (np.linalg.norm((before[0]-wood)*weight, axis=-1) <= threshold).mean()
+    current_fit = (np.linalg.norm((current[0]-wood)*weight, axis=-1) <= threshold).mean()
+    return bool(current_fit >= .80 and current_fit - before_fit >= .25)
 
 
 @dataclass(frozen=True)
@@ -84,6 +166,31 @@ class Optics:
     calibration: Calibration
     model: ColorModel
     type_model: TypeModel | None = None
+
+    def reread_aligned(self, frame: Frame, reading: OpticalReading, reference: Frame) -> OpticalReading | None:
+        """Compensa un piccolo spostamento rispetto all'ultima posizione confermata."""
+        if (self.calibration.intrinsics is not None or reference.shape != reading.rectified.shape
+                or reading.assessment.occluded):
+            return None
+        before = cv2.cvtColor(reference, cv2.COLOR_BGR2GRAY)
+        current = cv2.cvtColor(reading.rectified, cv2.COLOR_BGR2GRAY)
+        height, width = before.shape
+        perimeter = np.float32([[(0, 0), (width-1, 0), (width-1, height-1), (0, height-1)]])
+        try:
+            criteria = (cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 25, .0001)
+            correlation, shift = cv2.findTransformECC(before, current, np.eye(2, 3, dtype=np.float32),
+                                                      cv2.MOTION_AFFINE, criteria)
+            adjusted = cv2.transform(perimeter, shift)
+            displacement = np.linalg.norm(adjusted - perimeter, axis=2)
+            if not (correlation >= .94 and displacement.max() <= width/20):
+                return None
+            unwarp = cv2.getPerspectiveTransform(perimeter[0], np.float32(self.calibration.corners))
+            corners = cv2.perspectiveTransform(adjusted, unwarp)[0]
+            calibration = Calibration.from_corners(frame, corners.tolist())
+        except (cv2.error, VisionError):
+            return None
+        corrected = replace(self, calibration=calibration).read(frame)
+        return replace(corrected, rectified_calibration=calibration)
 
     def read(self, frame: Frame) -> OpticalReading:
         start = perf_counter()
@@ -126,6 +233,7 @@ class OpticalStability:
 
     def reset(self) -> None:
         self.previous: Observation | None = None
+        self.neural_signature: tuple[tuple[int, int | None], ...] = ()
         self.gray: np.ndarray | None = None
         self.count = 0
         self.since = 0.
@@ -158,8 +266,10 @@ class OpticalStability:
             self.previous = None
             self.count = 0
             return condition
-        if sample.pieces != self.previous:
+        signature = tuple((square, reading.types.get(square)) for square in reading.neural_support)
+        if sample.pieces != self.previous or signature != self.neural_signature:
             self.previous = sample.pieces.copy()
+            self.neural_signature = signature
             self.count = 0
             self.since = now
         self.count += 1

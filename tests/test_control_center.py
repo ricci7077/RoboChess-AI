@@ -4,6 +4,7 @@ from math import radians
 
 import chess
 import chess.pgn
+import cv2
 import numpy as np
 import pytest
 
@@ -15,6 +16,7 @@ from robochess.desktop_state import ChessClock
 from robochess.engine import EngineError, SearchCancellation, best_move, locate_engine
 from robochess.game import Game
 from robochess.gui import MainWindow
+from robochess.neural_vision import ChessCamMobileClassifier, NEURAL_MODELS, NeuralFreeOptics
 from robochess.optics import OpticalStability, StabilitySettings
 from robochess.physical_game import PhysicalPhase
 from robochess.session import Session
@@ -52,6 +54,26 @@ def test_settings_restore_and_all_tabs(window):
         loaded.close()
 
 
+def test_vision_preferences_survive_a_normal_exit_without_manual_save(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    preferences = tmp_path / "settings.json"
+    first = MainWindow(preferences=preferences, verify_engine=False)
+    first.optics.neural_selector.setCurrentText("ChessQ Lite V6")
+    first.optics.neural_boxes.setChecked(False)
+    first.optics.hybrid_confirmation.setChecked(True)
+    first.optics.camera_index.setValue(1)
+    first.close()
+    app.processEvents()
+    restored = MainWindow(preferences=preferences, verify_engine=False)
+    try:
+        assert restored.optics.neural_selector.currentText() == "ChessQ Lite V6"
+        assert not restored.optics.neural_boxes.isChecked()
+        assert restored.optics.hybrid_confirmation.isChecked()
+        assert restored.optics.camera_index.value() == 1
+    finally:
+        restored.close()
+
+
 def test_gui_virtual_optical_cycle_drives_the_shared_session(window,monkeypatch):
     monkeypatch.setattr("robochess.gui.best_move",lambda board,*args:board.parse_uci("e7e5"))
     window.engine_field.setText("stockfish-test")
@@ -74,6 +96,143 @@ def test_gui_virtual_optical_cycle_drives_the_shared_session(window,monkeypatch)
     assert window.optics.original.frame is not None
     assert window.optics.preview.assessment.confidence == 1.
     assert window.bench.session is window.autonomy.session
+
+
+def test_webcam_follows_both_colors_from_an_already_populated_board(window, monkeypatch):
+    clock = 10.
+    position = chess.Board()
+    transform = cv2.getPerspectiveTransform(
+        np.float32([(0, 0), (511, 0), (511, 511), (0, 511)]),
+        np.float32([(65, 30), (441, 52), (471, 402), (23, 383)]),
+    )
+
+    class Frames:
+        def read(self):
+            frame = cv2.rotate(render_scene(position.piece_map()), cv2.ROTATE_90_CLOCKWISE)
+            return cv2.warpPerspective(frame, transform, (512, 432))
+
+        def close(self):
+            pass
+
+    def no_engine(*args):
+        pytest.fail("Seguire la scacchiera non richiede Stockfish.")
+
+    monkeypatch.setattr("robochess.vision_panel.WebcamStream", lambda *args: Frames())
+    monkeypatch.setattr("robochess.vision_panel.monotonic", lambda: clock)
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(window, "request_reply", no_engine)
+    panel = window.optics
+    panel.open_camera()
+    panel.timer.stop()
+    assert panel.follow_start_requested and panel.empty is None
+    assert panel.preview.text() == "In attesa della griglia della scacchiera…"
+
+    def supply(count=10):
+        nonlocal clock
+        for _ in range(count):
+            clock += .12
+            panel.next_frame()
+
+    try:
+        pawn = position.remove_piece_at(chess.E2)
+        clock += 5.
+        supply()
+        assert window.physical is None
+        assert "La ricerca continua." in panel.status.text()
+        position.set_piece_at(chess.E2, pawn)
+        supply(16)
+        assert window.physical and window.physical.mirror
+        assert window.physical.phase is PhysicalPhase.HUMAN
+        assert panel.latest.assessment.pieces == colors(position.piece_map())
+        for uci in ("e2e4", "e7e5", "d2d4", "e5d4"):
+            position.push_uci(uci)
+            supply()
+            assert window.session.game.board.fen() == position.fen()
+    finally:
+        panel.video = None
+
+
+def test_hybrid_assisted_setup_uses_the_already_populated_board(window):
+    panel = window.optics
+    board = chess.Board()
+    image = render_scene(board.piece_map())
+
+    class Source:
+        def close(self):
+            pass
+
+    panel.video = Source()
+    panel.calibration = Calibration.from_corners(image, [(0, 0), (511, 0), (511, 511), (0, 511)])
+    panel.original.show_frame(image)
+    panel.hybrid_confirmation.setChecked(True)
+    assert panel.model is None and panel.empty is None
+    panel.prepare_hybrid_profile()
+    assert panel.model is not None and panel.empty is None
+    assert panel.latest.assessment.require_clear() == colors(board.piece_map())
+
+
+def test_neural_physical_fallback_uses_first_frame_and_suspends_with_the_switch(window, monkeypatch, tmp_path):
+    board = chess.Board()
+    first = render_scene(board.piece_map())
+    calibration = Calibration.from_corners(first, [(0, 0), (511, 0), (511, 511), (0, 511)])
+    classifier = object.__new__(ChessCamMobileClassifier)
+    reader = NeuralFreeOptics(calibration, NEURAL_MODELS[3], tmp_path)
+    clock = 10.
+
+    class Frames:
+        def read(self):
+            return render_scene(board.piece_map())
+
+    def classify(*_):
+        scores = np.zeros((64, 13))
+        pieces = board.piece_map()
+        if board.move_stack:
+            pieces[chess.D3] = chess.Piece(chess.PAWN, chess.WHITE)
+        for square in chess.SQUARES:
+            piece = pieces.get(square)
+            scores[square, classifier.classes.index(piece.symbol() if piece else ".")] = 1.
+        return scores
+
+    monkeypatch.setattr(classifier, "classify", classify)
+    monkeypatch.setattr(classifier, "classify_rectified", classify)
+    monkeypatch.setattr("robochess.neural_vision._free_backend", lambda *_: classifier)
+    monkeypatch.setattr("robochess.vision_panel.neural_starting_optics", lambda *_: None)
+    monkeypatch.setattr("robochess.vision_panel.start_tracking_optics", lambda *_: reader)
+    monkeypatch.setattr("robochess.vision_panel.monotonic", lambda: clock)
+    panel = window.optics
+    panel.video = Frames()
+    panel.live = True
+    panel.hybrid_confirmation.setChecked(True)
+    panel.physical_gate = OpticalStability(StabilitySettings(seconds=.25))
+    try:
+        panel.request_starting_position()
+        for tick in (10., 10.13, 10.26):
+            clock = tick
+            panel.next_frame()
+        assert window.physical.phase is PhysicalPhase.HUMAN
+        assert panel.model is None and panel.reader() is reader
+        board.push_uci("e2e4")
+        for tick in (10.39, 10.52, 10.65):
+            clock = tick
+            panel.next_frame()
+        assert window.physical.board.peek().uci() == "e2e4"
+        board.push_uci("e7e5")
+        board.push_uci("d2d4")
+        panel.physical_stability = StabilitySettings(seconds=.75)
+        panel.physical_gate = OpticalStability(panel.physical_stability)
+        for tick in (10.8, 10.93):
+            clock = tick
+            panel.next_frame()
+        assert len(window.physical.board.move_stack) == 1
+        clock = 11.06
+        panel.next_frame()
+        assert window.physical.board.move_stack == board.move_stack
+        assert "Mossa ottica recuperata · e7e5" in panel.live_log.text()
+        assert "d2d4" in panel.last_detected.text()
+        panel.hybrid_confirmation.setChecked(False)
+        assert panel.reader() is None and window.physical.board.move_stack == board.move_stack
+    finally:
+        panel.video = None
 
 
 def test_assisted_game_from_frames_preserves_pending_reply_and_blocks_simulation(window,monkeypatch,tmp_path):

@@ -10,6 +10,8 @@ from contextlib import contextmanager
 import chess
 import chess.engine
 
+BUNDLED_STOCKFISH = Path(".local/stockfish/stockfish/stockfish-windows-x86-64-universal.exe")
+
 
 class EngineError(RuntimeError):
     """Il motore locale non è disponibile o ha fornito un risultato inatteso."""
@@ -49,7 +51,7 @@ def locate_engine() -> str:
     if executable:
         return executable
     for root in (Path.cwd(), Path(__file__).resolve().parents[1]):
-        bundled = root / ".local" / "stockfish" / "stockfish" / "stockfish-windows-x86-64-universal.exe"
+        bundled = root / BUNDLED_STOCKFISH
         if bundled.is_file():
             return str(bundled)
     return ""

@@ -1,5 +1,7 @@
 # Decisioni
 
+Per ChessQ si conserva l’ingresso sul fotogramma BGR intero della baseline. La prospettiva serve alla mappa fisica e alla verifica dei cambiamenti. L’app offre Default finché un altro profilo dimostra vantaggi misurabili. Il confronto tra sottocampionamento temporale e aumento della finestra è nel [benchmark](PERFORMANCE_BENCHMARK.md).
+
 ## 0.4.1
 
 - Separare le mosse giocate a mano dalle traiettorie. La partita assistita condivide Game e il registro degli originali. La replica UCI resta pendente finché le osservazioni non corrispondono e la politica di conferma dà esito positivo.
