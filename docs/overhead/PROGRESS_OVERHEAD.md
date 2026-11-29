@@ -7,4 +7,4 @@ Baseline `baseline-overhead-0.4.3.dev1` al commit `e5428a0`. Le modifiche introd
 - `b0b560a` conserva il telaio iniziale, le dime e il collegamento al simulatore e ai configuratori.
 - `2e18deb` conserva il telaio da 15,02 kg, l'analisi strutturale comparativa e il provino per giunzione stampata.
 - `77d0542` conserva le prove integrali a tre quote nervate, nove disposizioni dei vassoi e il provino webcam indicizzato a tre posizioni.
-- [Verifica dei 28 punti](OVERHEAD_COMPLETION_AUDIT.md), [campagna sulle altezze](OVERHEAD_HEIGHT_OPTIMIZATION.md) e [stato del candidato](OVERHEAD_RELEASE_REPORT.md) documentano i risultati. Entrambe le generazioni sono incluse nella distribuzione CAD verificata.
+- [Verifica dei 28 punti](OVERHEAD_COMPLETION_AUDIT.md), [campagna sulle altezze](OVERHEAD_HEIGHT_OPTIMIZATION.md) e [stato del candidato](OVERHEAD_RELEASE_REPORT.md) documentano i risultati. Entrambe le generazioni e il portale a due montanti sono inclusi nella distribuzione CAD verificata. Il portale e la verifica degli appoggi sono conservati in `892faaa`.

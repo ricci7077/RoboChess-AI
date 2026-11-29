@@ -9,5 +9,5 @@
 
 - Conservare gli export di entrambe le generazioni, le evidenze e la distinta. Implementato.
 - Verificare l'analisi strutturale anche dal configuratore web. Implementato.
-- Estendere i controlli virtuali sui depositi senza cambiare le quote del CAD distribuito. Risultati nel rapporto cinematico.
+- Confrontare portale e quattro montanti con i vassoi fisicamente separati dai supporti. Due campagne completate. Accesso bidirezionale complessivo ancora aperto.
 - Identificare corpo webcam, interfaccia di fissaggio, orientamento e collegamenti. La dima è disponibile per il controllo geometrico.

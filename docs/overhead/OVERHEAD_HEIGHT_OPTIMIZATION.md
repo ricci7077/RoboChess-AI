@@ -52,3 +52,15 @@ La campagna su 30 slot parte sempre da d4. Un secondo esperimento ha verificato 
 ```
 
 [Dati dei 24 abbinamenti fra slot e caselle](../../hardware/overhead/full_3d_printed/reports/kinematics_deposit_anchors.json.gz)
+
+## Confronto con il portale a due montanti
+
+Le due prove integrali usano H 567,5 mm e tre alternative di traiettoria. `tray_y` sposta la prima fila dei depositi. Il centro dei montanti del portale è sulla linea Y 250 mm. I risultati dei depositi si riferiscono alla casella di prova d4.
+
+| Telaio e posizione | `tray_y` | Piastre che intersecano il telaio | Caselle statiche | Trasferimenti / 384 | Caselle con ≥1 tipo / 64 | Slot bidirezionali / 30 |
+|---|---:|---:|---:|---:|---:|---:|
+| Quattro montanti, nervato | 150 mm | 0/6 | 64 | 280 | 64 | 0 |
+| Portale, vassoi centrati | 150 mm | 6/6 | 64 | 224 | 52 | 0 |
+| Portale, vassoi avanzati | 20 mm | 0/6 | 64 | 224 | 52 | 0 |
+
+A parità di quota, avanzare le piastre elimina la loro interferenza geometrica e lascia invariata la copertura cinematica rilevata. Le due prove del portale hanno prodotto zero trasferimenti in ciascuno dei 180 controlli direzionali sui depositi. In entrambi i casi il margine statico minimo è 0,611° e i quattro riferimenti restano visibili con il braccio parcheggiato. La minore copertura dinamica del portale e la sensibilità al sollevamento dei piedi motivano la preferenza per il candidato a quattro montanti. [Dati delle due campagne](../../hardware/overhead/full_3d_printed/reports/kinematics_portal.json.gz) · [Analisi degli appoggi](OVERHEAD_STRUCTURAL_ANALYSIS.md)
