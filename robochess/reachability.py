@@ -301,22 +301,81 @@ def rank_mounts(profile: MotionProfile, cancelled: Event | None = None) -> list[
     return sorted(result, key=lambda item: item[:2], reverse=True)
 
 
+def _footprints(profile: MotionProfile) -> tuple[tuple[tuple[float, float], ...], ...]:
+    angle = radians(profile.yaw_deg)
+    c, s = cos(angle), sin(angle)
+    edge = (profile.board_mm - 7*profile.square_mm)/2
+    board = tuple((profile.a1[0]+c*x-s*y, profile.a1[1]+s*x+c*y)
+                  for x in (-edge, 7*profile.square_mm+edge) for y in (-edge, 7*profile.square_mm+edge))
+    trays = []
+    for origin, _, count, columns, sign in profile.trays:
+        rows = (count+columns-1)//columns
+        trays.append(tuple(profile.tray_xyz(origin, x, y, sign)[:2]
+                           for x in (-.5, columns-.5) for y in (-.5, rows-.5)))
+    angle = radians(profile.arm_yaw_deg)
+    c, s = cos(angle), sin(angle)
+    base = tuple((profile.arm_origin[0]+c*x-s*y, profile.arm_origin[1]+s*x+c*y)
+                 for x in (BASE_LOW[0], BASE_HIGH[0]) for y in (BASE_LOW[1], BASE_HIGH[1]))
+    return (board, *trays, base)
+
+
 def bench_dimensions(profile: MotionProfile) -> tuple[float,float]:
     """Ingombro XY di tavola, vassoi e base da STL. Esclude cablaggi e corsa del braccio."""
-    angle = radians(profile.yaw_deg)
-    c,s = cos(angle),sin(angle)
-    edge = (profile.board_mm-7*profile.square_mm)/2
-    points = [(profile.a1[0]+c*x-s*y,profile.a1[1]+s*x+c*y) for x in (-edge,7*profile.square_mm+edge)
-              for y in (-edge,7*profile.square_mm+edge)]
-    for origin,_, count,columns,sign in profile.trays:
-        rows = (count+columns-1)//columns
-        points.extend(profile.tray_xyz(origin,x,y,sign)[:2] for x in (-.5,columns-.5) for y in (-.5,rows-.5))
-    angle = radians(profile.arm_yaw_deg)
-    c,s = cos(angle),sin(angle)
-    points.extend((profile.arm_origin[0]+c*x-s*y,profile.arm_origin[1]+s*x+c*y)
-                  for x in (BASE_LOW[0],BASE_HIGH[0]) for y in (BASE_LOW[1],BASE_HIGH[1]))
-    xs,ys = zip(*points)
-    return max(xs)-min(xs),max(ys)-min(ys)
+    xs, ys = zip(*(point for footprint in _footprints(profile) for point in footprint))
+    return max(xs)-min(xs), max(ys)-min(ys)
+
+
+def _mount_clear(profile: MotionProfile) -> bool:
+    *obstacles, base = _footprints(profile)
+    # Il rettangolo d'ingombro globale è conservativo per figure ruotate.
+    padding = profile.clearance_mm
+    return all(any(max(a)+padding <= min(b) or max(b)+padding <= min(a)
+                   for a, b in zip(zip(*base), zip(*footprint))) for footprint in obstacles)
+
+
+def _side_mounts(profile: MotionProfile) -> tuple[MotionProfile, ...]:
+    board_center = tuple((a+b)/2 for a, b in zip(profile.square_xyz(chess.A1), profile.square_xyz(chess.H8)))
+    origin_z = profile.arm_origin[2]
+    spacing = profile.board_mm/2 + BASE_HIGH[0] + profile.clearance_mm + 12.
+    profiles = []
+    for heading in (0, 90, 180, -90):
+        yaw = profile.yaw_deg + heading
+        angle = radians(yaw)
+        outward = max(cos(angle)*(board_center[0]-x) + sin(angle)*(board_center[1]-y)
+                      for footprint in _footprints(profile)[:-1] for x, y in footprint)
+        outside_trays = outward + BASE_HIGH[0] + profile.clearance_mm + 1.
+        for lateral, elevation in ((0., 0.), (-2*profile.square_mm, 20.), (2*profile.square_mm, -20.)):
+            for distance in (spacing, outside_trays, outside_trays+profile.square_mm):
+                x = board_center[0] - cos(angle)*distance - sin(angle)*lateral
+                y = board_center[1] - sin(angle)*distance + cos(angle)*lateral
+                candidate = replace(profile, arm_origin=(x, y, origin_z+elevation), arm_yaw_deg=yaw)
+                if _mount_clear(candidate):
+                    profiles.append(candidate)
+                    break
+    return tuple(profiles)
+
+
+def _side_tray_mounts(profile: MotionProfile) -> tuple[MotionProfile, ...]:
+    """Per un braccio a nord o a sud, sposta la coppia di vassoi sugli altri due lati."""
+    a1, h8 = profile.square_xyz(chess.A1), profile.square_xyz(chess.H8)
+    x, y = ((a+b)/2 for a, b in zip(a1[:2], h8[:2]))
+
+    def rotate_tray(origin: Point) -> Point:
+        return (x + y - origin[1], y + origin[0] - x, origin[2])
+
+    # Two compact rows leave the outside workspace for the arm.
+    try:
+        rotated = replace(profile, capture_origin=rotate_tray(profile.capture_origin),
+                          second_tray_origin=rotate_tray(profile.second_tray_origin),
+                          tray_columns=max(8, profile.tray_columns),
+                          tray_yaw_deg=profile.tray_yaw_deg+90.)
+    except MotionError:
+        return ()
+    by_side = {}
+    for candidate in _side_mounts(rotated):
+        if candidate.arm_yaw_deg in (profile.yaw_deg+90., profile.yaw_deg-90.):
+            by_side.setdefault(candidate.arm_yaw_deg, candidate)
+    return tuple(by_side.values())
 
 
 @dataclass(frozen=True)
@@ -331,7 +390,7 @@ class LayoutRank:
 
     @property
     def score(self) -> tuple:
-        return (self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
+        return (_mount_clear(self.profile), self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
                 -self.extent[0]*self.extent[1],-self.travel_mm)
 
 
@@ -358,7 +417,7 @@ def layout_candidates(profile: MotionProfile) -> tuple[MotionProfile,...]:
                          "tray_pitch_mm":profile.tray_pitch_mm+pitch_offset,
                          "capture_origin":(first[0]+offset,first[1]+abs(yaw)*2,first[2]+raise_mm),
                          "second_tray_origin":(second[0]+offset,second[1]-abs(yaw)*2,second[2]+raise_mm)})
-    candidates = [profile]
+    candidates = [profile, *_side_mounts(profile), *_side_tray_mounts(profile)]
     for changes in variants:
         try:
             variant = replace(profile,**changes)

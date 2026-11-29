@@ -163,26 +163,29 @@ class MoveRequest:
     def plans(self):
         failure = None
         for transfers,final in move_candidates(self.board,self.move,self.stock,self.profile,choices=30):
-            try:
-                plan = transfer_plan(self.profile,self.start,self.stock.occupancy,
-                                     [(item.source,item.target) for item in transfers])
-            except MotionError as exc:
-                failure = exc
-                continue
-            ledger, steps = self.stock, []
-            for step in plan.steps:
-                if step.kind == "pick":
-                    identity = ledger.at(step.site).identity
-                    ledger = ledger.move(step.site,GRIP,PieceState.TRANSIT)
-                    step = replace(step,identity=identity)
-                elif step.kind == "place":
-                    record = final.at(step.site)
-                    ledger = ledger.move(GRIP,step.site,record.state)
-                    step = replace(step,identity=record.identity)
-                steps.append(step)
-            if ledger != final:
-                raise MotionError("Il preflight non conserva le identità dei pezzi.")
-            yield replace(plan,steps=tuple(steps),start_records=self.stock,final_records=final)
+            # In standard chess the two castling transfers have disjoint sites.
+            orders = (transfers, transfers[::-1]) if self.board.is_castling(self.move) else (transfers,)
+            for route in orders:
+                try:
+                    plan = transfer_plan(self.profile,self.start,self.stock.occupancy,
+                                         [(item.source,item.target) for item in route])
+                except MotionError as exc:
+                    failure = exc
+                    continue
+                ledger, steps = self.stock, []
+                for step in plan.steps:
+                    if step.kind == "pick":
+                        identity = ledger.at(step.site).identity
+                        ledger = ledger.move(step.site,GRIP,PieceState.TRANSIT)
+                        step = replace(step,identity=identity)
+                    elif step.kind == "place":
+                        record = final.at(step.site)
+                        ledger = ledger.move(GRIP,step.site,record.state)
+                        step = replace(step,identity=record.identity)
+                    steps.append(step)
+                if ledger != final:
+                    raise MotionError("Il preflight non conserva le identità dei pezzi.")
+                yield replace(plan,steps=tuple(steps),start_records=self.stock,final_records=final)
         if failure is not None:
             raise failure
 

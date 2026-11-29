@@ -1,4 +1,33 @@
-# Compatibilità hardware · RoboChess AI 0.4.0
+# Compatibilità hardware · RoboChess AI
+
+## 0.4.3 · Confronto abbinato
+
+Il test sentinella misura le pose statiche per sei tipi su tutte le caselle, cinque trasferimenti da posizioni affollate verso destinazioni fissate e cinque slot. Ogni slot è provato in entrambe le direzioni con vassoio vuoto, parziale e pieno. È ammessa una variante per prova. Con lo stesso input, il JSON delle dodici configurazioni principali coincide fra l'Anteprima 3 e la 0.4.3. I totali di sequenze e slot in questa tabella riguardano il campione indicato.
+
+| Configurazione | Statiche 6/6 | Trasferimenti rappresentativi 6/6 | Slot bidirezionali |
+|---|---:|---:|---:|
+| 25.0 | 16/64 | 0/5 | 4/5 |
+| 30.0 | 24/64 | 0/5 | 4/5 |
+| 31.25 | 28/64 | 0/5 | 4/5 |
+| 32.0 | 32/64 | 1/5 | 4/5 |
+| 33.0 | 34/64 | 1/5 | 4/5 |
+| 35.0 | 44/64 | 2/5 | 4/5 |
+| 36.0 | 52/64 | 2/5 | 4/5 |
+| 40.0 | 64/64 | 2/5 | 2/5 |
+| 45.0 | 64/64 | 2/5 | 2/5 |
+| 50.0 | 58/64 | 0/5 | 2/5 |
+| A | 26/64 | 0/5 | 4/5 |
+| B | 52/64 | 2/5 | 4/5 |
+
+Per il 25 mm è stata anche ripetuta l'analisi completa con 64 caselle, 30 slot e budget di cinque alternative per prova. Sia prima sia dopo risultano **16/64** statiche, **0/64** complete, **30/30** depositi in ingresso e **28/30** slot bidirezionali. L'ingombro di base, tavola e vassoi è **304 × 464 mm**.
+
+### Montaggio
+
+Per il 35 mm sono stati misurati il riferimento storico e dodici montaggi, tre per lato. Sono variati posizione, decentramento, altezza e orientamento. Lo screening delle nuove configurazioni verifica l'impronta della base contro i rettangoli d'ingombro di tavola e vassoi. L'ottimizzatore ordina per impronta compatibile, sequenze complete, slot bidirezionali, stabilità statica e margine. Le configurazioni storiche restano confrontabili. La proiezione XY del 35 mm storico si sovrappone alla tavola nel modello rettangolare. La sua buona copertura richiede verifica del montaggio e dell'eventuale sovrapposizione su quote fisiche.
+
+Il riferimento 35 mm storico completa 2/5 trasferimenti e 4/5 slot nel campione. Dei montaggi a vassoi fissi con impronta separata, due a ovest ottengono 1/5 trasferimenti e 3/5 slot. Il montaggio centrale a ovest usa `(-56,522, 151, -55) mm`, orientamento 0° e ingombro geometrico **414,5 × 544 mm**. Allontanare la base a nord o sud per lasciare i vassoi fissi riduce la copertura nel campione. Lo spostamento della coppia di vassoi a est/ovest libera il lato di montaggio. Con i vassoi ruotati, il montaggio a nord ottiene 0/5 sequenze e 2/5 siti bidirezionali, quello a sud 0/5 e 3/5. Nel campione nessuno supera il montaggio a ovest con vassoi fissi.
+
+I dati delle simulazioni e i parametri sono raccolti in `reports/robotics-043-layout-probes.json.gz`. Per ripetere il campione usare `python -m scripts.robotics_layout_probe --out .local/prove`. Per l'analisi completa usare `python -m scripts.robotics_full_survey --workers 2 --budget 5 --out .local/analisi-completa`.
 
 ## Ripetizione 0.4.0
 

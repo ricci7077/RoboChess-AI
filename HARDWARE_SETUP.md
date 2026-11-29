@@ -1,5 +1,9 @@
 # Preparazione del banco fisico
 
+## Checklist prima di qualunque attivazione fisica
+
+Registrare revisione e seriale del braccio, alimentatore, pinza, piastra e serraggio, quote del piano, orientamento e accessibilità dell'arresto. In una sessione separata e autorizzata misurare zeri dei giunti, TCP, apertura utile, quote di presa e dispersione su più tentativi. Calibrare tre centri della tavola. Solo dopo il verbale statico procedere per gradi con un pezzo in zona libera e poi con ostacoli e vassoi. La 0.4.3 verifica il software mediante doppi e simulazione.
+
 M11–M13 restano in attesa di acquisto, autorizzazione e supervisione. La modalità di gioco comanda il simulatore. L’interfaccia indica la connessione fisica disabilitata.
 
 1. Raccogliere scheda, firmware, calibro, geometria del tavolo e misure complete dei sei pezzi, vassoi e supporto. Misurare il diametro nel punto di presa. Fotografare la tavola vuota e la disposizione iniziale in luce fissa.

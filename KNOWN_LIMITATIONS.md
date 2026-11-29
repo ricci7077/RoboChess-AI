@@ -1,5 +1,9 @@
 # Limitazioni note
 
+## 0.4.3 · Banco simulato
+
+V42-01 è corretta per la scena ricostruita con il profilo predefinito. Pose e margini restano quelli del modello. Un limite di tentativi esaurito indica che la ricerca configurata non ha trovato una soluzione. L'apertura della pinza, la ripetibilità, i giochi dei servo e i volumi dei cavi richiedono il collaudo supervisionato. [Rapporto](ROBOTICS_RELIABILITY_REPORT.md)
+
 Per ChessQ su CPU attendi la conferma di ogni mossa. Brevissimi intervalli fra due mosse possono impedire la conferma. La robustezza dipende da luce, posa della webcam e visibilità dei pezzi. La configurazione personale al momento della prova precedente non è recuperabile dalla copia di lavoro. Il caso robotico e8c8 rimane registrato in V42-01. [Misure](PERFORMANCE_BENCHMARK.md)
 
 ## Visione neurale 0.4.2 in sviluppo

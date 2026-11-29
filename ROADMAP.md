@@ -1,5 +1,20 @@
 # Milestone
 
+## Sequenza concordata
+
+| Versione | Ambito |
+|---|---|
+| 0.4.3 | Robotics Reliability & Motion Planning |
+| 0.4.4 | Smart Chess Assistant |
+| 0.4.5 | Italian Voice Assistant |
+| 0.4.6 | Game Archive & Player Statistics |
+| 0.5.0 | Physical Robot Integration |
+| 0.6.0 | Autonomous Physical Gameplay |
+| 0.9.0 | Reliability & Final Testing |
+| 1.0.0 | Stable Release |
+
+Le attività da 0.4.4 in poi sono in roadmap.
+
 Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La pianificazione robotica per e8c8 rimane in V42-01.
 
 Le righe M0–M14 in TASKS.md associano a ciascuna milestone dipendenze e prova di accettazione. M0 apre lo sviluppo. M1–M10 convergono sulla partita simulata. M11, M12 e M13 richiedono nell'ordine calibrazione, prove di precisione e partita fisica. M14 prepara il pacchetto locale e i documenti anche in assenza dell'hardware.

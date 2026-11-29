@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import replace
-from math import atan2, ceil, cos, dist, hypot, pi, radians, sin, sqrt
+from math import atan2, ceil, cos, degrees, dist, hypot, pi, radians, sin, sqrt
 from threading import Event
 from typing import Protocol
 
@@ -17,6 +17,7 @@ from .motion import MotionPlan, Step, _clear_segment, _grip
 SAMPLE_MM = 12.
 MAX_INCREMENT = .55
 INTERPOLATION_INCREMENT = radians(5.)
+JOINT_LABELS = ("Base", "Spalla", "Gomito", "Polso", "Rotazione pinza")
 # Inviluppo dei vertici di base_link.stl, Waveshare roarm_ws @ 40dbd84, mm.
 # L'origine della mesh coincide con il primo giunto, non con il piano del banco.
 BASE_LOW = (-56., -40.8, -71.1)
@@ -24,9 +25,14 @@ BASE_HIGH = (42.522, 40.8, 1.5)
 
 
 class TrajectoryError(MotionError):
-    def __init__(self, cause: str, target: Point, *, step_index: int | None = None):
+    def __init__(self, cause: str, target: Point, *, step_index: int | None = None,
+                 step: Step | None = None, piece: chess.Piece | None = None,
+                 constraints: tuple[str, ...] = ()):
         super().__init__(cause, target=target)
         self.step_index = step_index
+        self.step = step
+        self.piece = piece
+        self.constraints = constraints
 
 
 class _PlanningCancelled(MotionError):
@@ -222,6 +228,7 @@ class ArticulatedRun:
         self.origins: dict[int, Point] = {}
         self.used_alternative = False
         self.alternatives_tested = 0
+        self.original_waypoints: tuple[Point, ...] = ()
         search_steps = _search_steps or {}
         position = plan.start_xyz
         pose = self.model.forward(initial.joints)
@@ -266,7 +273,7 @@ class ArticulatedRun:
                     _check_cancelled(cancelled)
                     angle = before.joints[5] + (grip - before.joints[5]) * fraction / count
                     pose = self.model.forward((*before.joints[:5], angle))
-                    if not clear(pose, step.site):
+                    if not clear(pose, step.site, held):
                         raise MotionError("Collisione durante la manovra delle dita.")
                 self.samples[id(step)] = (before.joints, pose.joints)
                 held = _grip(inventory, held, step)
@@ -276,7 +283,10 @@ class ArticulatedRun:
             except _PlanningCancelled:
                 raise
             except MotionError as exc:
-                raise TrajectoryError(f"{step.label}: {exc}", exc.target or step.target, step_index=index) from exc
+                piece = step.piece or held or inventory.get(step.site)
+                raise TrajectoryError(f"{step.label}: {exc}", exc.target or step.target,
+                                      step_index=index, step=step, piece=piece,
+                                      constraints=getattr(exc, "constraints", ())) from exc
         if held is not None or dict(plan.final_inventory) != inventory:
             raise MotionError("Il piano articolare è incoerente con la scena finale.")
 
@@ -302,6 +312,7 @@ class ArticulatedRun:
             window = pitch_window(target[2])
             next_beam = {}
             candidate_exists = False
+            constraints = set()
             for cost, previous, path in beam:
                 candidates = self._candidates(previous, target, window, search, roll_hint)
                 candidate_exists |= bool(candidates)
@@ -311,11 +322,17 @@ class ArticulatedRun:
                     if joints in next_beam and next_beam[joints][0] <= cost + score:
                         continue
                     if dist(previous.joints[:5], joints[:5]) > MAX_INCREMENT:
+                        constraints.add("continuità articolare")
                         continue
                     candidate = self.model.forward(joints)
-                    if not clear(candidate, step.site, held) or dist(candidate.tcp, target) > 1e-5:
+                    if not clear(candidate, step.site, held):
+                        constraints.add("collisione nella posa")
+                        continue
+                    if dist(candidate.tcp, target) > 1e-5:
+                        constraints.add("residuo cartesiano")
                         continue
                     if not self._clear_between(profile, previous, candidate, pitch_window, clear, step.site, held):
+                        constraints.add("vincolo lungo l’interpolazione")
                         continue
                     next_beam[joints] = (cost + score, candidate, (*path, joints))
                     accepted += 1
@@ -324,7 +341,8 @@ class ArticulatedRun:
             if not next_beam:
                 reason = ("Nessun assetto articolare continuo e libero" if candidate_exists
                           else "Utensile fuori dalla portata del modello articolato")
-                raise TrajectoryError(f"{reason} per {target}.", target)
+                raise TrajectoryError(f"{reason} per {target}.", target,
+                                      constraints=tuple(sorted(constraints)) or ("cinematica inversa",))
             beam = sorted(next_beam.values(), key=lambda entry: entry[0])[:4]
         return beam[0][2]
 
@@ -364,6 +382,16 @@ class ArticulatedRun:
                     or middle.tilt > pitch_window(expected[2]) + 1e-8 or not clear(middle, site, held)):
                 return False
         return True
+
+    def minimum_joint_clearance(self) -> tuple[str, float, str]:
+        """Margine in gradi ai limiti dei cinque assi sul piano accettato."""
+        limits = self.model.geometry.limits[:5]
+        margin, index, phase = min(
+            (min(angle - lo, hi - angle), index, step.label)
+            for step in self.plan.steps for pose in self.samples[id(step)]
+            for index, (angle, (lo, hi)) in enumerate(zip(pose, limits))
+        )
+        return JOINT_LABELS[index], degrees(margin), phase
 
     def at(self, step: Step, position: Point, grip_progress: float = 1.) -> ArmPose:
         samples = self.samples[id(step)]
@@ -411,13 +439,17 @@ def _travel_variants(profile: MotionProfile, start: Point, end: Point) -> Iterat
 
 
 def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
-                    retained: Mapping[int, float | None]) -> Iterator[tuple[MotionPlan, dict[int, float | None], int]]:
+                    retained: Mapping[int, float | None], initial_roll: float) -> Iterator[tuple[MotionPlan, dict[int, float | None], int]]:
     steps = plan.steps
     startpoints = (plan.start_xyz,) + tuple(step.target for step in steps)
     travels = [i for i in range(index, -1, -1) if steps[i].kind == "move" and not steps[i].site
                and dist(startpoints[i][:2], steps[i].target[:2]) > 1e-8]
     previous = travels[0] if travels else 0
-    for angle in (None, 45., -45.):
+    angles = (None, 45., -45.)
+    if abs(initial_roll) > 1e-8 or any(retained.values()):
+        # Test the neutral tool orientation before widening the Cartesian path.
+        angles = (None, 0., 45., -45.)
+    for angle in angles:
         hint = None if angle is None else radians(angle)
         yield plan, {**retained, **dict.fromkeys(range(previous, index + 1), hint)}, index
     if travels:
@@ -445,7 +477,7 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
 
     visited = 0
     last_failure = first_failure
-    frames = [_route_variants(profile, plan, first_failure.step_index, {})]
+    frames = [_route_variants(profile, plan, first_failure.step_index, {}, initial.joints[4])]
     tried = set()
     while frames and visited < max_alternatives:
         _check_cancelled(cancelled)
@@ -464,14 +496,16 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
         except TrajectoryError as exc:
             last_failure = exc
             if exc.step_index is not None and exc.step_index > solved_index:
-                frames.append(_route_variants(profile, candidate, exc.step_index, branch_steps))
+                frames.append(_route_variants(profile, candidate, exc.step_index, branch_steps, initial.joints[4]))
         else:
             run.used_alternative = True
             run.alternatives_tested = visited
+            run.original_waypoints = plan.waypoints
             return run
     raise TrajectoryError(f"{first_failure} Ricerca terminata dopo {visited} alternative. "
                           f"Ultimo impedimento: {last_failure}", first_failure.target,
-                          step_index=first_failure.step_index) from first_failure
+                          step_index=first_failure.step_index, step=first_failure.step, piece=first_failure.piece,
+                          constraints=first_failure.constraints) from first_failure
 
 
 class JointRun:

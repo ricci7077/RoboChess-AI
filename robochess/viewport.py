@@ -505,6 +505,9 @@ class BenchViewport(QWidget):
         self._labels(painter, projection, labels)
         if self.options["planned"]:
             points = self.session.planned if self.planned is None else self.planned
+            original = self.session.original_waypoints if self.planned is None else ()
+            if original and original != points:
+                self._path(painter, projection, original, "#a796a2", 1.1, Qt.PenStyle.DotLine)
             self._path(painter, projection, points, "#8ea8f7", 1.4, Qt.PenStyle.DashLine)
         if self.options["trail"]:
             self._path(painter, projection, sim.trajectory, "#6ce4d7", 1.8)

@@ -1,5 +1,11 @@
 # Cronologia
 
+## 0.4.3.dev0 · Anteprima robotica
+
+- Corretto il caso simulato e8c8 ricostruito dalla partita segnalata. La ricerca tenta l'orientamento neutro quando il roll precedente può ostacolare una discesa.
+- Preflight dei due ordini di trasferimento negli arrocchi standard. Diagnostica per fase e pezzo, comparazione della rotta originale nel viewport e archivi delle interruzioni.
+- Candidati di montaggio sui quattro lati con verifica delle impronte. Campagna riproducibile di partite, controlli di presa e rilascio e misure di raggiungibilità.
+
 ## 0.4.2.dev3 · Anteprima 3
 
 - Selezione della webcam e ricerca dei dispositivi ripristinate nella schermata Visione AI. La ricerca conserva l’indice selezionato.

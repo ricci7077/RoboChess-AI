@@ -57,7 +57,7 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
         if request.move.promotion:
             choices = alternatives(request.board,request.move,request.stock)
             note = " Promozioni con pezzo presente: " + (", ".join(m.uci() for m in choices) or "nessuna") + "."
-        raise MotionError(f"Sequenza non eseguibile per {request.move.uci()}. {cause}{note}",target=cause.target)
+        raise MotionError(f"Sequenza non eseguibile per {request.move.uci()}. {cause}{note}",target=cause.target) from cause
     raise MotionError("Nessuna sequenza fisica candidata.")
 
 
@@ -90,6 +90,10 @@ class Session:
         self.human_color = human_color
         self.paused = False
         self.planned: tuple[Point, ...] = ()
+        self.original_waypoints: tuple[Point, ...] = ()
+        self.robot_preflight_state: dict | None = None
+        self.robot_path_margin: tuple[str, float, str] | None = None
+        self.robot_path_failure: dict | None = None
         self.collision_point: Point | None = None
         self.camera = SyntheticCamera(lambda: self.sim.scene)
         self.read_frame: Callable[[], np.ndarray] = self.camera.read
@@ -186,8 +190,7 @@ class Session:
             request = self.prepare_robot(move)
             self.accept_robot(move,request,resolve_move(request,self.arm_pose))
         except Exception as exc:
-            if isinstance(exc, MotionError):
-                self.collision_point = exc.target
+            self.record_robot_error(exc)
             self.stop(str(exc),robot_move=move)
             raise
 
@@ -199,6 +202,8 @@ class Session:
 
     def prepare_robot(self, move: chess.Move) -> MoveRequest:
         self._robot_ready(move)
+        self.robot_preflight_state = self.robot_state()
+        self.robot_path_margin = self.robot_path_failure = None
         board = self.game.board
         self.verify(board.piece_map())
         if self.arm_pose.joints[5] != self.sim.profile.arm.limits[5][0]:
@@ -217,6 +222,8 @@ class Session:
             self.verify(self.game.board.piece_map(),inventory=dict(plan.start_inventory))
         self.sim.start_verified(request,plan)
         self.planned = plan.waypoints
+        self.original_waypoints = articulated.original_waypoints
+        self.robot_path_margin = articulated.minimum_joint_clearance()
         self.collision_point = None
         self.articulated = articulated
         self.pending = move
@@ -361,11 +368,54 @@ class Session:
         self.fault = ""
         self.collision_point = None
         self.planned = ()
+        self.original_waypoints = ()
+        self.robot_preflight_state = None
+        self.robot_path_margin = self.robot_path_failure = None
         self.paused = False
+
+    def record_robot_error(self, error: BaseException) -> None:
+        self.collision_point = getattr(error, "target", None)
+        source = error
+        while source is not None:
+            if isinstance(source, TrajectoryError) and source.step is not None:
+                self.robot_path_failure = {
+                    "fase": source.step.label, "sito": source.step.site,
+                    "pezzo": source.piece.symbol() if source.piece else None,
+                    "vincoli": source.constraints,
+                }
+                break
+            source = source.__cause__
+
+    def robot_state(self) -> dict:
+        return {"fen": self.game.board.fen(), "inventory": self.sim.stock.dump(),
+                "joints": self.arm_pose.joints, "tcp": self.sim.position}
+
+    def robot_interruption(self) -> dict | None:
+        if not self.fault or self.digital:
+            return None
+        move = self.failed_robot_move
+        return {"profile": asdict(self.sim.profile), "failures": [{
+            "message": self.fault, "target": self.collision_point, "move": move.uci() if move else None,
+            "before": self.robot_preflight_state if move else None, "partial": self.robot_state(),
+            "trajectory": self.robot_path_failure,
+        }]}
 
     def save(self, path: Path) -> None:
         self.idle()
+        self._write_archive(path, self.sim.stock)
+
+    def save_interrupted(self, path: Path) -> None:
+        interruption = self.robot_interruption()
+        if interruption is None or self.active:
+            raise SessionError("Arresta la simulazione prima di salvare lo stato parziale.")
+        self._write_archive(path, self.confirmed, interruption)
+
+    def _write_archive(self, path: Path, stock: PhysicalInventory, interruption: dict | None = None) -> None:
         self.game.settings["digital"] = self.digital
-        self.game.physical = None if self.digital else self.sim.stock.dump()
+        if interruption:
+            self.game.settings["robotics_interruption"] = interruption
+        else:
+            self.game.settings.pop("robotics_interruption", None)
+        self.game.physical = None if self.digital else stock.dump()
         self.game.physical_profile = None if self.digital else asdict(self.sim.profile)
         self.game.save(path)

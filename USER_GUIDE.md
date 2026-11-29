@@ -1,5 +1,9 @@
 # Guida utente · RoboChess AI 0.4.1
 
+## Anteprima robotica 0.4.3
+
+Nel Simulatore 3D una linea puntinata indica la rotta originale quando la variante cambia i waypoint. La rotta scelta conserva il tratto tratteggiato. Dopo un arresto, **Riprova la mossa interrotta…** richiede conferma, ricostruisce la scena simulata confermata e ripete il preflight. **Salva** conserva la partita confermata e registra separatamente lo stato parziale. Da **Diagnostica** si può esportare lo stesso rilievo per il replay offline.
+
 1. Disponi i 32 pezzi nella posizione iniziale e apri **Visione AI**.
 2. Premi **Attiva webcam** dopo aver scelto il dispositivo dal menu **Webcam**. Lascia visibili i quattro angoli. Le nuove installazioni partono con **ChessQ Lite V6 · Default**.
 3. Attendi **Scacchiera riconosciuta · Pronto per giocare**. Premi **Gioca**, scegli colore, difficoltà di Stockfish, tempo e conferma delle mosse.

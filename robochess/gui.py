@@ -131,7 +131,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.2 · Anteprima 3")
+        brand = QLabel("RoboChess AI 0.4.3 · Anteprima robotica")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -370,6 +370,10 @@ class MainWindow(QMainWindow):
         stack.addLayout(xyz)
         stack.addWidget(button("Sposta utensile XYZ",lambda:self.action(self.jog)))
         stack.addWidget(button("Ripristina scena confermata",lambda:self.action(self.recover)))
+        stack.addWidget(button("Riprova la mossa interrotta…", lambda: self.action(self.retry_robot_move)))
+        self.robot_plan_detail = QLabel()
+        self.robot_plan_detail.setWordWrap(True)
+        stack.addWidget(self.robot_plan_detail)
         stack.addStretch()
         control_scroll = QScrollArea()
         control_scroll.setWidgetResizable(True)
@@ -1129,7 +1133,7 @@ class MainWindow(QMainWindow):
                 try:
                     request = self.autonomy.prepare(move) if self.autonomy else self.session.prepare_robot(move)
                 except ValueError as exc:
-                    self.session.collision_point = getattr(exc,"target",None)
+                    self.session.record_robot_error(exc)
                     self.session.stop(str(exc),robot_move=move)
                     raise
                 cancelled = Event()
@@ -1145,7 +1149,7 @@ class MainWindow(QMainWindow):
                     else:
                         self.session.accept_robot(move,request,run)
                 except (ValueError,RuntimeError) as exc:
-                    self.session.collision_point = getattr(exc,"target",None)
+                    self.session.record_robot_error(exc)
                     if self.autonomy:
                         self.autonomy.fail(str(exc),move)
                     else:
@@ -1234,6 +1238,22 @@ class MainWindow(QMainWindow):
         else:
             self.session.recover()
         self.notify("Scena simulata ripristinata dall’ultima mossa confermata.")
+
+    def retry_robot_move(self) -> None:
+        move = self.session.failed_robot_move
+        if self.autonomy or self.physical or self.session.digital or not self.session.fault or move is None:
+            raise ValueError("La ripetizione è disponibile dopo l’arresto di una mossa nel simulatore.")
+        if self.future or self.preflight or self.visual_batch:
+            raise ValueError("Attendi il termine del calcolo in corso.")
+        if QMessageBox.question(self, "Ripeti preflight",
+                                f"Ripristinare la scena simulata confermata e riprovare {move.uci()}?") != QMessageBox.StandardButton.Yes:
+            return
+        self.session.recover()
+        request = self.session.prepare_robot(move)
+        cancelled = Event()
+        job = self.executor.submit(resolve_move, request, self.session.arm_pose, cancelled)
+        self.preflight = (move, request, job, cancelled)
+        self.notify(f"Nuova verifica della traiettoria · {move.uci()}.")
 
     def claim(self):
         self.unlocked()
@@ -1454,7 +1474,9 @@ class MainWindow(QMainWindow):
         self.notify(f"Partita digitale · Stockfish ha giocato {move.uci()}." if move else "Partita digitale.")
 
     def save_game(self):
-        self.unlocked()
+        interrupted = self.session.robot_interruption() is not None
+        if not interrupted or self.future or self.preflight or self.visual_batch or self.visual_frames:
+            self.unlocked()
         path, _ = QFileDialog.getSaveFileName(self, "Salva partita", self.output_path("partita.json"), "Partita (*.json)")
         if path:
             self.session.game.settings.update(human=self.session.human_color, clock=self.clock.initial,
@@ -1467,9 +1489,12 @@ class MainWindow(QMainWindow):
                 game.physical = self.physical.stock.dump()
                 game.physical_profile = asdict(self.physical.profile)
                 game.save(Path(path))
+            elif interrupted:
+                self.session.save_interrupted(Path(path))
             else:
                 self.session.save(Path(path))
-            self.notify("Partita salvata.")
+            self.notify("Posizione confermata e stato dell’interruzione salvati." if interrupted
+                        else "Partita salvata.")
 
     def export_profile(self):
         path, _ = QFileDialog.getSaveFileName(self, "Esporta profilo", "banco.json", "Profilo (*.json)")
@@ -1538,6 +1563,18 @@ class MainWindow(QMainWindow):
         else:
             message = "Stockfish è pronto per l’analisi."
         self.prompt.setText(message)
+        failure = self.session.robot_path_failure
+        margin = self.session.robot_path_margin
+        if failure and self.session.fault:
+            constraints = ", ".join(failure["vincoli"])
+            detail = " · ".join(filter(None, (failure["fase"], constraints)))
+        elif margin:
+            joint, angle, phase = margin
+            detail = f"Margine minimo {angle:.1f}° · {joint} · {phase}"
+        else:
+            detail = ""
+        self.robot_plan_detail.setText(detail)
+        self.robot_plan_detail.setVisible(bool(detail))
         self.reply_button.setEnabled(not (self.session.fault or self.session.active or self.future or
                                          self.preflight or game.finished or game.board.turn == self.session.human_color
                                          or self.physical and (self.physical.paused or
@@ -1637,7 +1674,7 @@ class MainWindow(QMainWindow):
                 "Simulatore":self.prompt.text(), "Telecamera":"Webcam autorizzata" if self.optics.live else
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.2.dev3",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.3.dev0",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
@@ -1691,6 +1728,8 @@ class MainWindow(QMainWindow):
         if path:
             write_json(Path(path),{"componenti":self.component_states(),"eventi":list(self.events),
                                    "collisione":self.session.collision_point,
+                                   "margine_articolare":self.session.robot_path_margin,
+                                   "interruzione_robotica":self.session.robot_interruption(),
                                    "ciclo_ottico":[{"ordine":e.number,"fase":e.phase.value,"dettaglio":e.detail}
                                                    for e in self.autonomy.events] if self.autonomy else [],
                                    "inventario":None if self.session.digital else self.session.sim.stock.dump()})

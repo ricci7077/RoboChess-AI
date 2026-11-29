@@ -1,5 +1,16 @@
 # Registro attività
 
+## 0.4.3 · Stabilità robotica
+
+| Attività | Accettazione |
+|---|---|
+| Baseline | Tag Anteprima 3 e regressione Windows separata |
+| V42-01 | Identica discesa rifiutata prima della correzione. Sequenza verificata con il nuovo preflight nella scena ricostruita |
+| Arrocchi | Quattro casi, due ordini di trasferimento e inventario finale identico |
+| Banco | Stesso protocollo per le misure confrontate. Valori simulati separati dalle quote misurate |
+| Campagna | 20 scenari con Stockfish, esiti e interruzioni riproducibili |
+| Fase fisica | M11–M13 aperte fino a banco misurato e collaudo supervisionato |
+
 **Visione semplificata** — Baseline `baseline-vision-default`, flusso webcam/gioco, preferenze, calibrazione e diagnostica. Profilo Default conservato. Collaudo con una nuova sessione della webcam dell’utilizzatore e provider GPU alternativi da verificare separatamente. V42-01 conserva il caso e8c8.
 
 ## Visione neurale 0.4.2

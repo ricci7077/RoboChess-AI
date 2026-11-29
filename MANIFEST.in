@@ -8,3 +8,6 @@ recursive-include tests *.py
 include reports/robochess-030.json.gz
 include reports/robochess-040.json.gz
 include reports/robochess-041.json
+include reports/v42-01-reconstructed.json
+include reports/robotics-043-campaign.json.gz
+include reports/robotics-043-layout-probes.json.gz

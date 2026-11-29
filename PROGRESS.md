@@ -1,5 +1,9 @@
 # Stato del progetto
 
+## 0.4.3 · Stabilità robotica
+
+Il branch locale `codex/robotics-0.4.3` parte da `baseline-0.4.2-anteprima-3` sul commit `e2acddf`. Il tree coincide con quello pubblicato su main in `e28d6e1`. Baseline rieseguita con 245 test Windows, Stockfish e sorgenti controllate. V42-01 riprodotta e corretta nella scena simulata. Rapporti e comandi nei documenti [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) e [Pianificazione](MOTION_PLANNING_REPORT.md).
+
 Anteprima Visione semplificata su branch `codex/vision-semplificata`. La baseline locale conserva i sorgenti esaminati prima dell’aggiornamento; i pesi sono identificati dal manifesto verificato. [Guida](USER_GUIDE.md) · [Test](TEST_REPORT.md)
 
 ## 0.4.2 in sviluppo
