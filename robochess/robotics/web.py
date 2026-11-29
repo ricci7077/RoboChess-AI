@@ -3,6 +3,10 @@ from __future__ import annotations
 
 from concurrent.futures import Future, TimeoutError
 from html import escape
+from dataclasses import asdict
+import json
+
+from .printed_controls import OPERATIONS, control, current_frame, decode_frame
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from secrets import compare_digest, token_urlsafe
 from threading import Thread
@@ -18,6 +22,7 @@ class RobotWebView(QObject):
         super().__init__(window)
         self.window = window
         self.switch = switch
+        self.printed_job = None
         self.dispatch.connect(self.process, Qt.ConnectionType.QueuedConnection)
         token = token_urlsafe(32)
         bridge = self
@@ -44,7 +49,7 @@ class RobotWebView(QObject):
                 result = Future()
                 bridge.dispatch.emit(selection, result)
                 try:
-                    active, message = result.result(timeout=12)
+                    active, message, config = result.result(timeout=12)
                 except TimeoutError:
                     result.cancel()
                     self.respond(503, "RoboChess occupato.")
@@ -53,17 +58,26 @@ class RobotWebView(QObject):
                     f'<option value="{k}" {"selected" if k == active else ""}>{label}</option>'
                     for k, label in (("DESKTOP", "RoArm-M3-S — Appoggiato"),
                                      ("OVERHEAD", "RoArm-M3-S — Sospeso")))
-                self.respond(409 if message else 200, f"""<!doctype html><html lang="it">
+                frame_form = ""
+                if active == "OVERHEAD":
+                    actions = "".join(f'<option value="{action}">{escape(label)}</option>'
+                                      for action,label in OPERATIONS.items())
+                    frame_form = f'''<h2>Overhead — Struttura 100% stampata in 3D</h2>
+<form method="post"><label for="frame">Parametri in mm</label>
+<textarea name="frame" id="frame" rows="16">{escape(config)}</textarea>
+<label for="operation">Operazione</label><select id="operation" name="operation">{actions}</select>
+<input type="hidden" name="token" value="{token}"><button>Esegui</button></form>'''
+                self.respond(409 if message and isinstance(message,tuple) else 200, f"""<!doctype html><html lang="it">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RoboChess AI · Configurazione robotica</title>
 <style>body{{font:1rem system-ui;color:#e5ebf6;background:#141a24;margin:0}}
 main{{max-width:35rem;margin:12vh auto;padding:1.5rem}}form{{display:grid;gap:1rem}}
 select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}button{{background:#2461d8;color:white;border:0}}</style>
 <main><h1>Configurazione robotica</h1><p>Attiva: {escape(active)} · Simulazione</p>
-<p role="status">{escape(message)}</p><form method="post">
+<p role="status">{escape(message[0] if isinstance(message,tuple) else message)}</p><form method="post">
 <label for="mode">RoArm-M3-S</label><select id="mode" name="mode">{options}</select>
 <input type="hidden" name="token" value="{token}"><button>Applica configurazione</button></form>
-<p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
+{frame_form}<p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
 
             def do_GET(self):
                 self.route()
@@ -71,7 +85,7 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}button{{backgrou
             def do_POST(self):
                 try:
                     size = int(self.headers.get("Content-Length", "0"))
-                    if not 1 <= size <= 512:
+                    if not 1 <= size <= 4096:
                         raise ValueError
                     self.connection.settimeout(2)
                     raw = self.rfile.read(size)
@@ -80,10 +94,19 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}button{{backgrou
                         return
                     body = parse_qs(raw.decode("ascii"), strict_parsing=True)
                     sent, = body.get("token", ())
-                    mode, = body.get("mode", ())
-                    if not compare_digest(sent, token) or mode not in ("DESKTOP", "OVERHEAD"):
+                    if not compare_digest(sent,token):
                         raise ValueError
-                except (ValueError, UnicodeError, OSError):
+                    if "operation" in body:
+                        action, = body["operation"]
+                        params, = body["frame"]
+                        if action not in OPERATIONS:
+                            raise ValueError
+                        mode = (action,params)
+                    else:
+                        mode, = body.get("mode", ())
+                        if mode not in ("DESKTOP","OVERHEAD"):
+                            raise ValueError
+                except (ValueError, KeyError, UnicodeError, OSError):
                     self.respond(400, "Richiesta non valida.")
                     return
                 self.route(mode)
@@ -100,12 +123,31 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}button{{backgrou
         message = ""
         if mode is not None:
             try:
-                if self.window.session.game.board.move_stack:
-                    raise ValueError("Termina la partita aperta nella finestra desktop prima del cambio.")
-                self.switch(mode)
+                if isinstance(mode,tuple):
+                    operation, parameters = mode
+                    frame = decode_frame(parameters)
+                    if operation in ("genera","stl","step","3mf","distinta"):
+                        if self.window.session.sim.profile.configuration != "OVERHEAD":
+                            raise ValueError("Seleziona Overhead prima di esportare.")
+                        if self.printed_job is not None and not self.printed_job.done():
+                            raise ValueError("Un'esportazione è già in corso.")
+                        self.printed_job = self.window.executor.submit(control,self.window,operation,frame)
+                        message = "Esportazione avviata. Aggiorna lo stato a operazione completata."
+                    else:
+                        message = control(self.window,operation,frame)
+                else:
+                    if self.window.session.game.board.move_stack:
+                        raise ValueError("Termina la partita aperta nella finestra desktop prima del cambio.")
+                    self.switch(mode)
             except (ValueError, OSError, RuntimeError) as error:
-                message = str(error)
-        result.set_result((self.window.session.sim.profile.configuration, message))
+                message = (str(error),)
+        elif self.printed_job is not None and self.printed_job.done():
+            try:
+                message = self.printed_job.result()
+            except (ValueError,OSError,RuntimeError) as error:
+                message = (str(error),)
+        config = json.dumps(asdict(current_frame(self.window)),ensure_ascii=False,indent=2)
+        result.set_result((self.window.session.sim.profile.configuration, message,config))
 
     def close(self):
         self.server.shutdown()

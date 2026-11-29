@@ -1,0 +1,5 @@
+# Distinta sperimentale Overhead
+
+Il caso 575 mm comprende 29 moduli strutturali, 18 manicotti, 6 nodi, 54 chiavette, 4 piedi e accessori. In totale sono 132 componenti CAD della configurazione e nove provini o dime. Le chiavette sono in un file separato. Il telaio e gli accessori calcolati pesano 16,92 kg in scenario ASA. L'ipotesi di 12% di materiale aggiuntivo porta il consumo a 18,95 kg. Il costo di scenario a 25 €/kg è circa 474 € a solo materiale. A 8 mm³/s nominali con correzione di tempo e preparazione, la stima è circa 679 ore macchina e 95 kWh a potenza media ipotetica di 140 W. La disposizione rettangolare geometrica indica 14 piatti complessivi, otto su Voron, tre su K2, due su AD5X e uno su A1 Mini. Queste stime non includono prove, sostituzioni, staffa portante e ritenuta da progettare.
+
+[CSV dei componenti e delle macchine](../../hardware/overhead/full_3d_printed/bill_of_materials/parts.csv) · [Rapporto calcolato](../../hardware/overhead/full_3d_printed/reports/production.json)

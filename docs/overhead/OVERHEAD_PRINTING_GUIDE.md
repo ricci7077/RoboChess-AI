@@ -1,0 +1,5 @@
+# Preparazione dei provini e verifica di stampa
+
+STL in millimetri e 3MF con unità esplicita. Aprire i moduli su un progetto sperimentale nello slicer previsto per ciascuna macchina. Il CSV riporta quotatura, compatibilità geometrica, orientamento iniziale, ugello e stime. Verificare orientamento del foro e degli strati, pareti, linee su incastri, necessità di brim e supporti, collisioni con le zone proibite e ritiro effettivo. Per i provini dimensionali il punto di partenza è ugello 0,4 mm, strato 0,2 mm, quattro pareti e 25% di riempimento. Queste impostazioni riguardano i campioni dimensionali.
+
+Le tolleranze di prova sono 0,20, 0,35 e 0,50 mm per lato. Registrare filamento, lotto, condizioni, gioco inserito, forza di sfilamento e cambiamento del gioco dopo ripetizioni. Le impostazioni di sezioni portanti e carichi richiedono prove dedicate. Il progetto include 3MF geometrici con parti singole. La disposizione, i supporti e i tempi finali richiedono lo slicer della macchina. [Distinta](OVERHEAD_BILL_OF_MATERIALS.md)

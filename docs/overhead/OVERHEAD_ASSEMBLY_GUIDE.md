@@ -1,0 +1,5 @@
+# Montaggio digitale e campioni Overhead
+
+Aprire lo STEP dell'assieme e la vista esplosa. Il telaio include quattro gambe, traversa centrale, traverse perimetrali e laterali, manicotti e sei nodi. Verificare che le facce delle travi arrivino a battuta e che i fori dei provini si sovrappongano. L'assieme STEP mostra corpi portanti e manicotti nella loro posizione. Chiavette e accessori sono file separati. I piani e le giunzioni reali devono essere collaudati su un banco con campioni a basso rischio; la regolazione della quota è una rigenerazione senza carico.
+
+I provini di accoppiamento servono a identificare gioco, sbavature, usura e sfilamento. Le due dime permettono di verificare contorno e geometria dei fori contro il dispositivo appoggiato. La mensola webcam è un provino e attende le quote del corpo e il disegno del vincolo di orientamento. [Vista esplosa](../../hardware/overhead/full_3d_printed/assembly/vista_esplosa.svg) · [Disegno quotato](../../hardware/overhead/full_3d_printed/drawings/schema_quotato.svg)

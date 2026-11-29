@@ -1,0 +1,378 @@
+"""CAD sperimentale e rapporti di produzione. CadQuery è una dipendenza opzionale."""
+from __future__ import annotations
+
+from collections import Counter
+import csv
+from dataclasses import asdict, dataclass
+import json
+from math import ceil
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from .printed_beam import beam_screen
+from .printed_frame import MATERIAL_DENSITY, PRINTERS, PRINTED_PRESET, Frame, architecture_screen, axes, modules, nodes, runs
+
+
+WARNING = "SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI"
+CAD_DIR = Path("hardware/overhead/full_3d_printed")
+CORE_NS = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+
+
+def cad_backend():
+    try:
+        import cadquery as cq
+    except ImportError as error:
+        raise RuntimeError("Esportazione CAD disponibile con CadQuery 2.8 nell'ambiente di RoboChess.") from error
+    return cq
+
+
+def box(cq, x, y, z, xyz=(0,0,0)):
+    return cq.Workplane("XY").box(x,y,z).translate(xyz)
+
+
+def tube(cq, length, frame):
+    section, wall = frame.section, frame.wall
+    bore = section - 2*wall
+    shape = box(cq,length,section,section).cut(box(cq,length+2,bore,bore))
+    for x in (18-length/2,length/2-18):
+        shape = shape.cut(box(cq,10,10,section+2,(x,0,0)))
+    return shape
+
+
+def sleeve(cq, frame, fit=None, one_side=False):
+    fit = frame.fit if fit is None else fit
+    bore = frame.section - 2*frame.wall - 2*fit
+    length = 36. if one_side else 72.
+    shape = box(cq,length,bore,bore).cut(box(cq,length+2,bore-10,bore-10))
+    for x in ((0.,) if one_side else (-18.,18.)):
+        shape = shape.cut(box(cq,10,10,bore+2,(x,0,0)))
+    return shape
+
+
+def orient(shape, axis, negative=False):
+    if axis == 1:
+        shape = shape.rotate((0,0,0),(0,0,1),90)
+    if axis == 2:
+        shape = shape.rotate((0,0,0),(0,1,0),-90)
+    if negative:
+        rotation_axis = (0,1,0) if axis == 2 else (0,0,1)
+        shape = shape.rotate((0,0,0),rotation_axis,180)
+    return shape
+
+
+@dataclass
+class Part:
+    name: str
+    shape: object
+    quantity: int
+    placement: tuple = ()
+    axis: int = 0
+    sample: bool = False
+
+
+def frame_parts(cq, frame):
+    if frame.architecture != PRINTED_PRESET:
+        raise ValueError("Il CAD assemblato è disponibile per il candidato a quattro montanti.")
+    counts = {}
+    s = frame.section
+    x,y,z = axes(frame)
+    for run in runs(frame):
+        for center,length in modules(frame,run):
+            key = (run.label,round(length,5))
+            counts.setdefault(key,[]).append((center,run.axis))
+    parts = [Part(f"{label.replace(' ','_')}-{index}",tube(cq,length,frame),len(poses),tuple(poses))
+             for index,((label,length),poses) in enumerate(counts.items(),1)]
+    splice_centers = []
+    for run in runs(frame):
+        n = ceil(run.length/frame.segment)
+        for index in range(1,n):
+            center = list(run.start)
+            center[run.axis] += index*run.length/n
+            splice_centers.append((tuple(center),run.axis))
+    parts.append(Part("manicotto_stampa",sleeve(cq,frame),len(splice_centers),tuple(splice_centers)))
+    for index, center in enumerate(nodes(frame),1):
+        # A T along the side rail; three tongues enter the adjoining tube ends.
+        a,b,_ = center
+        directions = ((0,1 if a==x[0] else -1),(1,1),(1,-1)) if b==250 else (
+            (0,1 if a==x[0] else -1),(1,1 if b==y[0] else -1),(2,-1))
+        shape = box(cq,s,s,s)
+        for axis, sign in directions:
+            position = [0.,0.,0.]
+            position[axis] = sign*(s/2+17.98)
+            shape = shape.union(orient(sleeve(cq,frame,one_side=True),axis,sign<0).translate(position))
+        parts.append(Part(f"nodo-{index}",shape,1,((center,0),)))
+    key_length = s + 10
+    key = box(cq,key_length,9.4,9.4).union(box(cq,6,16,16,(-key_length/2+3,0,0)))
+    parts.append(Part("chiavetta_prototipo",key,len(splice_centers)*2 + 18))
+    foot = box(cq,s+8,s+8,5).union(orient(sleeve(cq,frame,one_side=True),2).translate((0,0,20.5)))
+    parts.append(Part("piedino",foot,4,tuple(((a,b,-frame.board_thickness-2.5),0) for a in x for b in y)))
+    return parts
+
+
+def accessory_parts(cq, frame):
+    # Separate tray plates allow 15 locations per side, 3 plates of five.
+    tray = box(cq,195,39,7)
+    for i in range(5):
+        tray = tray.cut(cq.Workplane("XY").center((i-2)*39,0).circle(16).extrude(2).translate((0,0,1.5)))
+    cradle = box(cq,72,44,4).union(box(cq,72,4,14,(0,20,8)))
+    cable_clip = box(cq,24,20,4).union(box(cq,24,4,12,(0,8,7))).union(box(cq,24,10,4,(0,5,13)))
+    locator = box(cq,40,40,4).union(box(cq,40,5,10,(0,-17.5,5))).union(box(cq,5,36,10,(-17.5,2,5)))
+    marker = box(cq,35,35,2).cut(box(cq,20,2,3)).cut(box(cq,2,20,3))
+    # A bench gauge built from the verified ROS projection. It does not carry the arm.
+    gauge = box(cq,118,102,3).cut(box(cq,98.522+2*frame.fit,81.6+2*frame.fit,4,(0,0,0)))
+    gauge = gauge.union(box(cq,5,20,3,(-51,0,0)))
+    # Reference holes read off the official 92 x 81.6 x 3 STEP solid.
+    pattern = box(cq,92,81.6,2)
+    for x,y,diameter in [(x,y,3.2) for x in (-17.,17.) for y in (-17.,17.)] + [
+                         (-3.01,-12.99,5.),(-3.01,12.99,5.),(-8.5,-7.5,3.),(-8.5,7.5,3.)]:
+        hole = cq.Workplane("XY").center(x,y).circle(diameter/2).extrude(4).translate((0,0,-2))
+        pattern = pattern.cut(hole)
+    items = [Part("vassoio_5_posizioni",tray,6),
+             Part("mensola_webcam_provino",cradle,1,sample=True),
+             Part("guida_cavo",cable_clip,8),Part("centratore",locator,4),
+             Part("riferimento_calibrazione",marker,3),Part("dima_ingombro_base",gauge,1,sample=True),
+             Part("dima_fori_STEP_solo_banco",pattern,1,sample=True)]
+    for gap in (.2,.35,.5):
+        label = str(round(100*gap))
+        items += [Part(f"femmina_tolleranza_{label}",tube(cq,55.,frame),1,sample=True),
+                  Part(f"maschio_tolleranza_{label}",sleeve(cq,frame,fit=gap,one_side=True),1,sample=True)]
+    return items
+
+
+def mesh(shape):
+    vertices, faces = shape.val().tessellate(.08,.12)
+    lookup, points, remap = {}, [], []
+    for v in vertices:
+        xyz = tuple(round(coordinate,6) for coordinate in v.toTuple())
+        if xyz not in lookup:
+            lookup[xyz] = len(points)
+            points.append(xyz)
+        remap.append(lookup[xyz])
+    triangles = [tuple(remap[index] for index in face) for face in faces]
+    edges = Counter(tuple(sorted((a,b))) for a,b,c in triangles for a,b in ((a,b),(b,c),(c,a)))
+    oriented = Counter((a,b) for a,b,c in triangles for a,b in ((a,b),(b,c),(c,a)))
+    if (not triangles or any(len(set(face))!=3 for face in triangles)
+            or any(n!=2 for n in edges.values()) or any(n!=oriented[b,a] for (a,b),n in oriented.items())):
+        raise ValueError("Mesh non chiusa, degenerata o non orientata.")
+    return points,triangles
+
+
+def write_3mf(path, name, vertices, triangles):
+    model = ET.Element("model", {"unit":"millimeter","xmlns":CORE_NS})
+    meta = ET.SubElement(model,"metadata",name="Title")
+    meta.text = f"{WARNING} - {name}"
+    obj = ET.SubElement(ET.SubElement(model,"resources"),"object",id="1",type="model")
+    shape = ET.SubElement(obj,"mesh")
+    points = ET.SubElement(shape,"vertices")
+    for x,y,z in vertices:
+        ET.SubElement(points,"vertex",x=str(x),y=str(y),z=str(z))
+    cells = ET.SubElement(shape,"triangles")
+    for a,b,c in triangles:
+        ET.SubElement(cells,"triangle",v1=str(a),v2=str(b),v3=str(c))
+    ET.SubElement(ET.SubElement(model,"build"),"item",objectid="1")
+    with ZipFile(path,"w",ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml",'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+        archive.writestr("_rels/.rels",'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" Target="/3D/3dmodel.model"/></Relationships>')
+        archive.writestr("3D/3dmodel.model",ET.tostring(model,encoding="utf-8",xml_declaration=True))
+
+
+def layout_summary(frame):
+    line = frame.width-2*frame.section
+    inner = frame.section-2*frame.wall
+    inertia = (frame.section**4-inner**4)/12.
+    # Simply supported single tube under static robot self-weight only.
+    load = .9735*9.80665
+    estimates = [{"hypothetical_e_mpa":e, "deflection_mm":load*line**3/(48*e*inertia)}
+                 for e in (500,1000,2000)]
+    return {"status":WARNING, "architecture":architecture_screen(frame),
+            "dimensions_mm":[frame.width+8,frame.depth+8,frame.height+frame.section+frame.board_thickness+5],
+            "section_i_mm4":inertia,"static_force_n":load,
+            "ideal_solid_span_mm":line,"ideal_beam_sensitivity":estimates,
+            "beam_fem":beam_screen(line,inertia,load),
+            "mount_adapter":"geometry and inverted rating unverified"}
+
+
+def diagram(frame, path):
+    def rect(x,y,w,h,fill):
+        return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="#374758"/>'
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520">',
+           '<rect width="980" height="520" fill="#f0f3f8"/>',
+           f'<text x="26" y="34" font-size="18" font-family="sans-serif">{WARNING}</text>']
+    svg += [rect(28,68,frame.width/2,frame.depth/2,"#cad6e5"),
+            rect(28+(frame.width-500)/4,68+(frame.depth-500)/4,250,250,"#d6b395"),
+            rect(530,70,frame.width/2,frame.section/2,"#8398b2"),
+            rect(530,70+frame.section/2,frame.section/2,(frame.height+frame.board_thickness)/2,"#8398b2"),
+            rect(530+(frame.width-frame.section)/2,70+frame.section/2,frame.section/2,(frame.height+frame.board_thickness)/2,"#8398b2"),
+            f'<text x="28" y="468" font-family="sans-serif">Pianta · {frame.width:g} × {frame.depth:g} mm</text>',
+            f'<text x="530" y="468" font-family="sans-serif">Prospetto · H {frame.height:g} mm dalla superficie di gioco</text>',
+            '</svg>']
+    path.write_text("".join(svg),encoding="utf-8")
+
+
+def exploded_diagram(frame, path):
+    x, y, top = axes(frame)
+    elements = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720">',
+                '<rect width="960" height="720" fill="#edf1f5"/>',
+                f'<text x="20" y="30" font-size="17" font-family="sans-serif">{WARNING}</text>']
+
+    def project(p):
+        a,b,c = p
+        return (480+.61*(a-b),610+.23*(a+b-500)-.74*c)
+
+    paths = []
+    for run in runs(frame):
+        points=[]
+        for center,length in modules(frame,run):
+            half=[0,0,0]
+            half[run.axis]=length*.43
+            shift=[(v-250)*.08 for v in center[:2]]+[center[2]*.04]
+            a=tuple(v-h+d for v,h,d in zip(center,half,shift))
+            b=tuple(v+h+d for v,h,d in zip(center,half,shift))
+            points.append((*project(a),*project(b)))
+        color = "#477294" if run.axis == 2 else "#6885a4"
+        for a,b,c,d in points:
+            paths.append(f'<line x1="{a:.1f}" y1="{b:.1f}" x2="{c:.1f}" y2="{d:.1f}" stroke="{color}" stroke-width="21"/>')
+    elements.extend(paths)
+    for n in nodes(frame):
+        a,b=project((n[0],n[1],n[2]+37))
+        elements.append(f'<rect x="{a-10:.1f}" y="{b-10:.1f}" width="20" height="20" fill="#cc914c"/>')
+    elements.append('<text x="20" y="691" font-family="sans-serif">Blu: moduli · Ocra: nodi · Manicotti e chiavette nella distinta</text></svg>')
+    path.write_text("".join(elements),encoding="utf-8")
+
+
+def assembly_interference(stages):
+    """Intersezioni di volume positivo, escludendo raccordi di faccia."""
+    check = []
+    bboxes = [(part,part.BoundingBox()) for part in stages]
+    for i,(first,a) in enumerate(bboxes):
+        for j,(second,b) in enumerate(bboxes[:i]):
+            if any(min(getattr(a,k+"max"),getattr(b,k+"max")) -
+                   max(getattr(a,k+"min"),getattr(b,k+"min")) <= 1e-4 for k in ("x","y","z")):
+                continue
+            common = first.intersect(second)
+            volume = sum(s.Volume() for s in common.Solids())
+            if volume > .01:
+                check.append({"components":[j,i], "mm3":round(volume,3)})
+    return check
+
+
+def plate_bound(rows,frame):
+    # Rectangular shelf packing, one orientation per component, with a 4 mm gap.
+    counts={}
+    for name,nominal in PRINTERS.items():
+        p = frame.printer_settings if name==frame.printer else nominal
+        boxes=sorted([(row["x_mm"]+4,row["y_mm"]+4) for row in rows
+                      if row["printer_geometric"]==name and not row["sample"]
+                      for _ in range(row["quantity"])],key=lambda pair:-pair[1])
+        x_capacity,y_capacity=(n-2*p.margin for n in p.volume[:2])
+        plates=[]
+        for x,y in boxes:
+            if x>x_capacity or y>y_capacity:
+                x,y=y,x
+            if x>x_capacity or y>y_capacity:
+                continue
+            for shelves in plates:
+                shelf=next((i for i,(height,used) in enumerate(shelves) if y<=height and used+x<=x_capacity),None)
+                if shelf is not None:
+                    height,used=shelves[shelf]
+                    shelves[shelf]=(height,used+x)
+                    break
+                if sum(height for height,_ in shelves)+y<=y_capacity:
+                    shelves.append((y,x))
+                    break
+            else:
+                plates.append([(y,x)])
+        if plates:
+            counts[name]=len(plates)
+    return counts
+
+
+def export_project(frame, folder: Path, formats=("stl","step","3mf")):
+    cq = cad_backend()
+    folder = Path(folder)
+    output = ("cad/source","cad/stl","cad/step","cad/3mf","assembly","drawings","slicer_profiles",
+              "structural_analysis","test_samples","reports","bill_of_materials")
+    for relative in output:
+        (folder/relative).mkdir(parents=True,exist_ok=True)
+    parts = frame_parts(cq,frame)+accessory_parts(cq,frame)
+    rows, stages = [], []
+    for part in parts:
+        shape = part.shape
+        volumes = shape.solids().vals()
+        if len(volumes)!=1 or not all(body.isValid() for body in volumes):
+            raise ValueError(f"Solido CAD non valido: {part.name}.")
+        bb = shape.val().BoundingBox()
+        shape = shape.translate((0,0,-bb.zmin))
+        sizes = (bb.xlen, bb.ylen, bb.zlen)
+        suitable = [name for name,printer in PRINTERS.items() if printer.fits_flat(sizes)]
+        small = part.sample or part.name in ("guida_cavo","centratore","riferimento_calibrazione")
+        if part.name.startswith("traversa_laterale") and "Creality K2" in suitable:
+            printer = "Creality K2"
+        elif small or part.name == "vassoio_5_posizioni":
+            printer = suitable[-1] if suitable else ""
+        else:
+            printer = frame.printer if frame.printer_settings.fits_flat(sizes) else (
+                "Creality K2" if "Creality K2" in suitable else (suitable[0] if suitable else ""))
+        if printer == frame.printer and not frame.printer_settings.fits_flat(sizes):
+            printer = next((name for name in reversed(suitable) if name != frame.printer),"")
+        volume = shape.val().Volume()
+        grams = volume*MATERIAL_DENSITY[frame.material]/1000.
+        points, faces = mesh(shape)
+        name = f"SPERIMENTALE_{part.name}"
+        if "stl" in formats:
+            stl_path = folder/("test_samples" if part.sample else "cad/stl")/(name+".stl")
+            cq.exporters.export(shape,str(stl_path),tolerance=.08,angularTolerance=.12)
+        if "step" in formats:
+            cq.exporters.export(shape,str(folder/"cad/step"/(name+".step")))
+        if "3mf" in formats:
+            write_3mf(folder/"cad/3mf"/(name+".3mf"),name,points,faces)
+        for at, axis in part.placement:
+            stages.append(orient(part.shape,axis).translate(at).val())
+        rows.append({"component":part.name,"quantity":part.quantity,
+                     "x_mm":round(sizes[0],2),"y_mm":round(sizes[1],2),"z_mm":round(sizes[2],2),
+                     "mass_each_g":round(grams,2),"quantity_grams":round(grams*part.quantity,2),
+                     "printer_geometric":printer,"fit_nominal":suitable,
+                     "material_candidate":("PETG per provino o accessorio" if small else f"{frame.material} per prove"),
+                     "orientation":"XY sul piatto, asse lungo in X",
+                     "nozzle_mm":frame.nozzle if printer==frame.printer else (PRINTERS[printer].nozzle if printer else ""),
+                     "layer_coupon_mm":.2 if part.sample else "",
+                     "walls_coupon":4 if part.sample else "",
+                     "infill_coupon_percent":25 if part.sample else "",
+                     "supports":"da verificare nello slicer",
+                     "joint_fit_mm_side":frame.fit,
+                     "sample":part.sample,"triangles":len(faces),
+                     "estimated_hours":round((volume/8/3600*1.2+.15)*part.quantity,2)})
+    conflicts = assembly_interference(stages)
+    assembly = cq.Compound.makeCompound(stages)
+    if "step" in formats:
+        cq.exporters.export(assembly,str(folder/"assembly"/"SPERIMENTALE_telaio_virtuale.step"))
+    diagram(frame,folder/"drawings"/"schema_quotato.svg")
+    exploded_diagram(frame,folder/"assembly"/"vista_esplosa.svg")
+    summary = layout_summary(frame)
+    totals = sum(row["quantity_grams"] for row in rows if not row["sample"])
+    hours = sum(row["estimated_hours"] for row in rows if not row["sample"])
+    boundary = assembly.BoundingBox()
+    summary.update({"assembly_bbox_mm":[round(boundary.xlen,3),round(boundary.ylen,3),round(boundary.zlen,3)],
+                    "plates_shelf_scenario":plate_bound(rows,frame),
+                    "solid_interference_mm3":conflicts,
+                    "parts":sum(row["quantity"] for row in rows if not row["sample"]),
+                    "samples":sum(row["quantity"] for row in rows if row["sample"]),
+                    "grams_parts":round(totals,1),"hours_at_8_mm3_s_scenario":round(hours,1),
+                    "material_eur_at_25_per_kg_scenario":round(1.12*totals/1000*25,2),
+                    "energy_kwh_at_140_w_scenario":round(hours*.14,2),
+                    "unassigned_sizes":[row["component"] for row in rows if not row["printer_geometric"]]})
+    for file, data in (("cad/source/parameters.json",asdict(frame)),("reports/production.json",summary),
+                       ("bill_of_materials/parts.json",rows),("structural_analysis/beam_screen.json",layout_summary(frame))):
+        (folder/file).write_text(json.dumps(data,ensure_ascii=False,indent=2)+chr(10),encoding="utf-8")
+    (folder/"slicer_profiles"/"geometric_only.json").write_text(json.dumps({
+        "warning":WARNING,"review":["nozzle","enclosure","effective build volume","filament datasheet","layer orientation"],
+        "printer":asdict(frame.printer_settings),"candidate_material":frame.material,
+        "coupon_layer_mm":.2,"coupon_walls":4,"coupon_infill_percent":25,
+    },ensure_ascii=False,indent=2),encoding="utf-8")
+    cols=[col for col in rows[0] if col!="fit_nominal"]
+    with (folder/"bill_of_materials"/"parts.csv").open("w",encoding="utf-8-sig",newline="") as stream:
+        csv_writer = csv.DictWriter(stream,fieldnames=cols,extrasaction="ignore")
+        csv_writer.writeheader()
+        csv_writer.writerows(rows)
+    return summary

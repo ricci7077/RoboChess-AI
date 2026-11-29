@@ -9,6 +9,8 @@ from tempfile import NamedTemporaryFile
 
 import chess
 
+from .robotics.printed_frame import Frame
+
 Point = tuple[float, float, float]
 
 
@@ -118,8 +120,14 @@ class MotionProfile:
     parking_xy: tuple[float, float] | None = None
     support_width_mm: float = 40.
     piece_masses_g: tuple[float, ...] | None = None
+    printed_frame: Frame | None = None
 
     def __post_init__(self) -> None:
+        if isinstance(self.printed_frame, dict):
+            object.__setattr__(self, "printed_frame", Frame(**self.printed_frame))
+        if self.printed_frame is not None and (not isinstance(self.printed_frame,Frame)
+                                              or self.configuration != "OVERHEAD"):
+            raise MotionError("La struttura stampata richiede un profilo Overhead.")
         if self.configuration not in ("DESKTOP", "OVERHEAD"):
             raise MotionError("Configurazione robotica sconosciuta.")
         if self.configuration == "OVERHEAD" and self.parking_xy is None:
@@ -141,6 +149,10 @@ class MotionProfile:
             raise MotionError("Profilo del braccio non valido.")
         for name in ("a1", "low", "high", "capture_origin", "second_tray_origin", "arm_origin"):
             object.__setattr__(self, name, point(getattr(self, name)))
+        if self.printed_frame is not None:
+            f = self.printed_frame
+            if self.arm_origin != (250.+f.offset_x,250.+f.offset_y,f.height-1.) or self.board_thickness_mm != f.board_thickness:
+                raise MotionError("Correggi altezza, base o spessore dal configuratore della struttura stampata.")
         for name in ("heights", "radii", "grip_heights"):
             values = getattr(self, name)
             if not isinstance(values, (list, tuple)) or len(values) != 6 or not all(

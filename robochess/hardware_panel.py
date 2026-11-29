@@ -288,7 +288,8 @@ class HardwarePanel(QWidget):
         data = {"arm":arm, "configuration":self.editor_profile.configuration,
                 "parking_xy":self.editor_profile.parking_xy,
                 "support_width_mm":self.editor_profile.support_width_mm,
-                "piece_masses_g":self.editor_profile.piece_masses_g}
+                "piece_masses_g":self.editor_profile.piece_masses_g,
+                "printed_frame":self.editor_profile.printed_frame}
         for key, field in self.fields.items():
             value = field.read()
             if key.startswith("arm."):

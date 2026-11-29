@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import os
+import json
 import re
 from time import monotonic, sleep
 from urllib.error import HTTPError
@@ -81,6 +82,11 @@ def test_loopback_web_and_qt_share_configuration(tmp_path):
             code, page = fetch(Request(web.url, body, headers={"Origin":web.url.rstrip("/")}))
             assert code == 200 and "Attiva: OVERHEAD" in page
             assert window.robot_configuration.currentData() == "OVERHEAD"
+            assert "Struttura 100% stampata" in page
+            form = urlencode({"operation":"applica", "frame":json.dumps({"height":562.5}), "token":token}).encode()
+            code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
+            assert code == 200 and "Profilo del telaio stampato applicato" in page
+            assert window.session.sim.profile.printed_frame.height == 562.5
             window.switch_robot_configuration("DESKTOP")
             assert "Attiva: DESKTOP" in fetch(web.url)[1]
         finally:

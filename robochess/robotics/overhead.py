@@ -5,6 +5,7 @@ from math import atan2, ceil, cos, hypot, pi, radians, sin
 
 from ..geometry import MotionProfile, Point
 from ..kinematics import ArmModel, ArmPose, JointPose, rotate
+from .printed_frame import Frame, bounds
 
 
 HEIGHTS = (250, 300, 350, 400, 450, 500, 550, 600)
@@ -57,6 +58,8 @@ def profile(height: float = 575., *, board_offset: float = 0., tray_z: float = 0
 
 def support_boxes(profile: MotionProfile) -> tuple[tuple[Point, Point], ...]:
     """Ingombri virtuali nel riferimento della tavola, in millimetri."""
+    if profile.printed_frame is not None:
+        return bounds(profile.printed_frame)
     z = profile.arm_origin[2] + 3.
     base_z = -profile.board_thickness_mm
     width = profile.support_width_mm
@@ -71,6 +74,8 @@ def support_boxes(profile: MotionProfile) -> tuple[tuple[Point, Point], ...]:
 def camera_candidates(profile: MotionProfile) -> tuple[Point, ...]:
     """Posizioni ipotetiche della camera, orientata verso il centro di gioco."""
     height = profile.arm_origin[2] + 100.
+    if profile.printed_frame is not None:
+        return (profile.printed_frame.camera, (500., -160., height), (-140., 250., height))
     return ((250., -300., height), (500., -160., height), (-140., 250., height))
 
 
@@ -110,3 +115,13 @@ def center_detours(profile: MotionProfile, start: Point, end: Point):
                        for i in range(pieces+1))
         if all(all(lo <= v <= hi for lo,v,hi in zip(profile.low,p,profile.high)) for p in points):
             yield tuple(p for p in points if p not in (start,end))
+
+
+def printed_profile(frame: Frame) -> MotionProfile:
+    """L'altezza H è riferita al piano di gioco e alla faccia di appoggio virtuale."""
+    from dataclasses import replace
+
+    p = profile(frame.height, board_offset=frame.offset_x, tray_z=frame.tray_z,
+                tray_distance=frame.tray_distance)
+    return replace(p, board_thickness_mm=frame.board_thickness, printed_frame=frame,
+                   arm_origin=(250.+frame.offset_x,250.+frame.offset_y,frame.height-1.))

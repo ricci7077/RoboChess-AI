@@ -1,0 +1,3 @@
+*.step -text -diff
+*.stl -text -diff
+*.3mf -text -diff

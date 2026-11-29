@@ -273,6 +273,10 @@ class MainWindow(QMainWindow):
         configuration_row.addWidget(button("Confronto configurazioni robotiche",
                                            lambda: self.action(self.show_robot_comparison)))
         self.hardware.layout().insertLayout(0, configuration_row)
+        self.printed_button = button("Overhead — Struttura 100% stampata in 3D",
+                                     lambda: self.action(self.show_printed_frame))
+        self.hardware.layout().insertWidget(1,self.printed_button)
+        self.printed_button.setVisible(self.session.sim.profile.configuration=="OVERHEAD")
         self.hardware.preset.setEnabled(self.session.sim.profile.configuration == "DESKTOP")
         self.inventory_page = self.make_inventory()
         self.tabs.addTab(self.inventory_page,"Inventario")
@@ -1374,6 +1378,8 @@ class MainWindow(QMainWindow):
         self.robot_configuration.setCurrentIndex(self.robot_configuration.findData(profile.configuration))
         self.robot_configuration.blockSignals(previous)
         self.hardware.preset.setEnabled(profile.configuration == "DESKTOP")
+        if hasattr(self,"printed_button"):
+            self.printed_button.setVisible(profile.configuration=="OVERHEAD")
 
     def switch_robot_configuration(self, configuration: str, *, persist: bool = True) -> None:
         active = self.session.sim.profile
@@ -1406,6 +1412,11 @@ class MainWindow(QMainWindow):
         if self.robot_web is None:
             self.robot_web = RobotWebView(self, self.switch_robot_configuration)
         QDesktopServices.openUrl(QUrl(self.robot_web.url))
+
+    def show_printed_frame(self) -> None:
+        from .robotics.printed_controls import show_panel
+
+        show_panel(self)
 
     def show_robot_comparison(self) -> None:
         show_report(self, "docs/common/ROBOT_CONFIGURATION_COMPARISON.md", "Confronto configurazioni robotiche")

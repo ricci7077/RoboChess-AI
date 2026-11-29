@@ -1,0 +1,174 @@
+"""Parametri e ingombri della struttura sperimentale, in millimetri."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from math import ceil, isfinite
+
+
+@dataclass(frozen=True)
+class Printer:
+    volume: tuple[int, int, int]
+    margin: float = 6.
+    nozzle: float = .4
+    temperature_limit: int | None = None
+    enclosure: str = "da verificare"
+    materials: tuple[str, ...] = ()
+
+    def fits_flat(self, sizes):
+        x, y, z = sizes
+        a, b, c = (n - 2*self.margin for n in self.volume)
+        return z <= c and ((x <= a and y <= b) or (x <= b and y <= a))
+
+
+PRINTERS = {
+    "Voron 350": Printer((350, 350, 250), enclosure="configurazione effettiva da verificare"),
+    "Creality K2": Printer((260, 260, 260), temperature_limit=300, enclosure="chiusa",
+                           materials=("PLA", "PETG", "ABS", "ASA")),
+    "Flashforge AD5X": Printer((220, 220, 220), temperature_limit=300, enclosure="aperta di serie",
+                              materials=("PLA", "PETG")),
+    "Bambu Lab A1 Mini": Printer((180, 180, 180), temperature_limit=300, enclosure="aperta",
+                                 materials=("PLA", "PETG")),
+}
+
+MATERIAL_DENSITY = {"PLA": 1.24, "PLA+": 1.24, "PETG": 1.27, "ABS": 1.04, "ASA": 1.07,
+                    "PA": 1.14, "PA-CF": 1.22, "PC": 1.20}
+PRINTED_PRESET = "Quattro montanti"
+
+
+@dataclass(frozen=True)
+class Frame:
+    height: float = 575.
+    width: float = 760.
+    depth: float = 720.
+    segment: float = 235.
+    section: float = 76.
+    wall: float = 7.
+    board_thickness: float = 18.
+    architecture: str = PRINTED_PRESET
+    fit: float = .25
+    offset_x: float = 0.
+    offset_y: float = 0.
+    camera_x: float = 250.
+    camera_y: float = -300.
+    camera_z: float = 675.
+    tray_distance: float = 40.
+    tray_z: float = 0.
+    printer: str = "Voron 350"
+    material: str = "ASA"
+    nozzle: float = .4
+    printer_x: float | None = None
+    printer_y: float | None = None
+    printer_z: float | None = None
+    bed_margin: float = 6.
+
+    def __post_init__(self):
+        limits = {"height":(250,650), "width":(650,800), "depth":(650,800),
+                  "segment":(160,300), "section":(64,95), "wall":(5,12),
+                  "board_thickness":(5,50), "fit":(.1,.65), "offset_x":(-30,30),
+                  "offset_y":(-30,30), "camera_x":(-600,1100), "camera_y":(-800,1100),
+                  "camera_z":(250,1200), "tray_distance":(20,60), "tray_z":(0,35),
+                  "nozzle":(.25,1.2), "printer_x":(155,500), "printer_y":(155,500),
+                  "printer_z":(100,500), "bed_margin":(0,20)}
+        for key, (lo, hi) in limits.items():
+            value = getattr(self,key)
+            if key in ("printer_x","printer_y","printer_z") and value is None:
+                continue
+            if type(value) not in (int,float) or not isfinite(value) or not lo <= value <= hi:
+                raise ValueError(f"Parametro della struttura fuori intervallo: {key}.")
+        if self.architecture not in (PRINTED_PRESET, "Portale", "Reticolare"):
+            raise ValueError("Architettura della struttura sconosciuta.")
+        if self.printer not in PRINTERS or self.material not in MATERIAL_DENSITY:
+            raise ValueError("Stampante o materiale sconosciuto.")
+
+    @property
+    def camera(self):
+        return self.camera_x, self.camera_y, self.camera_z
+
+    @property
+    def printer_settings(self):
+        nominal = PRINTERS[self.printer]
+        xyz=tuple(n if v is None else v for v,n in zip((self.printer_x,self.printer_y,self.printer_z),nominal.volume))
+        return Printer(xyz,self.bed_margin,self.nozzle,nominal.temperature_limit,nominal.enclosure,nominal.materials)
+
+
+@dataclass(frozen=True)
+class Run:
+    label: str
+    axis: int
+    start: tuple[float, float, float]
+    end: tuple[float, float, float]
+
+    @property
+    def length(self):
+        return self.end[self.axis]-self.start[self.axis]
+
+
+def axes(frame):
+    section = frame.section
+    x = (250-(frame.width-section)/2, 250+(frame.width-section)/2)
+    y = (250-(frame.depth-section)/2, 250+(frame.depth-section)/2)
+    top = frame.height+section/2
+    return x, y, top
+
+
+def runs(frame):
+    x, y, top = axes(frame)
+    s = frame.section/2
+    bottom = -frame.board_thickness
+    locations = (250.,) if frame.architecture == "Portale" else y
+    members = [Run("montante",2,(a,b,bottom),(a,b,top-s)) for a in x for b in locations]
+    if frame.architecture != "Portale":
+        members += [Run("traversa laterale",1,(a,low,top),(a,high,top)) for a in x
+                    for low,high in ((y[0]+s,250.-s),(250.+s,y[1]-s))]
+        for b in y:
+            members.append(Run("traversa periferica",0,(x[0]+s,b,top),(x[1]-s,b,top)))
+    members.append(Run("traversa centrale",0,(x[0]+s,250.,top),(x[1]-s,250.,top)))
+    return tuple(members)
+
+
+def modules(frame, run):
+    count = ceil(run.length/frame.segment)
+    length = run.length/count
+    for index in range(count):
+        center = list(run.start)
+        center[run.axis] += (index+.5)*length
+        yield tuple(center), length
+
+
+def nodes(frame):
+    x, y, top = axes(frame)
+    if frame.architecture == "Portale":
+        return ((x[0],250.,top),(x[1],250.,top))
+    return tuple((a,b,top) for a in x for b in (*y,250.))
+
+
+def bounds(frame):
+    """Volumi conservativi, condivisi da CAD, vista e preflight."""
+    s = frame.section/2
+    boxes = []
+    for run in runs(frame):
+        for center,length in modules(frame,run):
+            half = [s,s,s]
+            half[run.axis] = length/2
+            boxes.append((tuple(a-b for a,b in zip(center,half)),tuple(a+b for a,b in zip(center,half))))
+    boxes.extend((tuple(v-s for v in center),tuple(v+s for v in center)) for center in nodes(frame))
+    if frame.architecture != "Portale":
+        x,y,_ = axes(frame)
+        a = s+4
+        z = -frame.board_thickness
+        boxes.extend(((u-a,v-a,z-5),(u+a,v+a,z)) for u in x for v in y)
+    return tuple(boxes)
+
+
+def architecture_screen(frame):
+    """Confronto di topologia e conteggi modulari, senza classifiche di resistenza."""
+    from dataclasses import replace
+    result = []
+    for kind in ("Portale", PRINTED_PRESET, "Reticolare"):
+        candidate = replace(frame, architecture=kind)
+        segments = [ceil(run.length/frame.segment) for run in runs(candidate)]
+        result.append({"architecture":kind,"posts":2 if kind=="Portale" else 4,
+                       "modules":sum(segments),"splices":sum(n-1 for n in segments),
+                       "nodes":len(nodes(candidate)),
+                       "diagonals_pending":kind=="Reticolare"})
+    return result

@@ -1,0 +1,113 @@
+"""Operazioni condivise dal pannello Qt e dalla vista locale."""
+from __future__ import annotations
+
+from dataclasses import asdict
+import json
+from pathlib import Path
+
+from .overhead import camera_visibility, printed_profile
+from .printed_cad import CAD_DIR, export_project, layout_summary
+from .printed_frame import Frame
+
+
+def current_frame(window):
+    return window.session.sim.profile.printed_frame or Frame()
+
+
+def decode_frame(value):
+    data = json.loads(value)
+    if not isinstance(data,dict):
+        raise ValueError("Il profilo stampato deve essere un oggetto JSON.")
+    try:
+        return Frame(**data)
+    except TypeError as error:
+        raise ValueError(f"Parametri della struttura non validi: {error}") from error
+
+
+def control(window, operation, frame, output=None):
+    if window.session.sim.profile.configuration != "OVERHEAD":
+        raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
+    if operation == "analizza":
+        from ..session import Session
+
+        virtual = Session(profile=printed_profile(frame))
+        visibility = camera_visibility(virtual.sim.profile,virtual.arm_pose,frame.camera)
+        summary = layout_summary(frame)
+        return (f"Ingombro {summary['dimensions_mm']} mm. Parcheggio libero. "
+                f"Centri agli angoli visibili {sum(visibility.values())}/4. {summary['status']}.")
+    if operation == "struttura":
+        return json.dumps(layout_summary(frame),ensure_ascii=False,indent=2)
+    if operation in ("applica","altezza","raggiungibilita","collisioni"):
+        if window.hardware.future is not None or window.calibrating_robot or window.physical or window.autonomy:
+            raise ValueError("Termina l'analisi, la calibrazione o la partita assistita prima di applicare.")
+        window.apply_profile(printed_profile(frame))
+        if operation != "applica":
+            window.hardware.analyse(mounts=operation=="altezza")
+            return "Analisi in corso. Lo stato è visibile nella sezione Hardware."
+        return "Profilo del telaio stampato applicato al simulatore."
+    if operation in ("genera","stl","step","3mf","distinta"):
+        if output is None:
+            from datetime import datetime
+
+            output = Path(".local")/"printed-overhead"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        formats = ("stl","step","3mf") if operation=="genera" else (() if operation=="distinta" else (operation,))
+        result = export_project(frame,output,formats)
+        return f"Esportati in {output.resolve()}. Componenti stimati {result['parts']}."
+    if operation == "apri":
+        return str(CAD_DIR.resolve())
+    raise ValueError("Operazione non riconosciuta.")
+
+
+OPERATIONS = {
+    "analizza":"Analizza configurazione", "applica":"Applica al simulatore",
+    "altezza":"Ottimizza altezza", "raggiungibilita":"Verifica raggiungibilità",
+    "collisioni":"Verifica collisioni", "struttura":"Analizza struttura",
+    "genera":"Genera CAD", "stl":"Esporta STL","step":"Esporta STEP",
+    "3mf":"Esporta 3MF","distinta":"Genera distinta dei componenti","apri":"Apri cartella del progetto",
+}
+
+
+def show_panel(window):
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QDesktopServices
+    from PySide6.QtWidgets import (QDialog,QFileDialog,QGridLayout,QLabel,QPlainTextEdit,
+                                   QPushButton,QVBoxLayout)
+    from pathlib import Path
+
+    dialog = QDialog(window)
+    dialog.setWindowTitle("Overhead — Struttura 100% stampata in 3D")
+    dialog.resize(850,660)
+    layout = QVBoxLayout(dialog)
+    layout.addWidget(QLabel("Parametri in millimetri · Modello sperimentale"))
+    params = QPlainTextEdit(json.dumps(asdict(current_frame(window)),ensure_ascii=False,indent=2))
+    layout.addWidget(params,1)
+    buttons = QGridLayout()
+    layout.addLayout(buttons)
+    result = QPlainTextEdit()
+    result.setReadOnly(True)
+    result.setMaximumHeight(140)
+    layout.addWidget(result)
+
+    def invoke(name):
+        try:
+            if name=="apri":
+                destination = CAD_DIR if CAD_DIR.exists() else Path(".local")/"printed-overhead"
+                destination.mkdir(parents=True,exist_ok=True)
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(destination.resolve())))
+                return
+            output = None
+            if name in ("genera","stl","step","3mf","distinta"):
+                target = QFileDialog.getExistingDirectory(dialog,"Cartella per il progetto stampato")
+                if not target:
+                    return
+                output = Path(target)
+            msg = control(window,name,decode_frame(params.toPlainText()),output)
+        except (ValueError,OSError,RuntimeError) as error:
+            msg = str(error)
+        result.setPlainText(msg)
+
+    for i,(action,label) in enumerate(OPERATIONS.items()):
+        button = QPushButton(label)
+        button.clicked.connect(lambda _,name=action:invoke(name))
+        buttons.addWidget(button,i//3,i%3)
+    dialog.exec()
