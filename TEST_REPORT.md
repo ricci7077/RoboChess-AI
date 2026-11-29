@@ -2,7 +2,7 @@
 
 ## Affidabilità robotica · 0.4.3.dev0
 
-Windows x64, Python 3.13.18, Qt offscreen e Stockfish locale. L'Anteprima 3 ha superato **245 test**. La 0.4.3.dev0 ha superato **252 test, zero falliti e zero saltati**. È rimasta presente l'intera suite precedente. Le sette nuove prove coprono i quattro arrocchi parametrizzati, il caso ricostruito V42-01, il salvataggio diagnostico di una presa interrotta con 32 originali e i montaggi su quattro lati.
+Windows x64, Python 3.13.18, Qt offscreen e Stockfish locale. L'Anteprima 3 ha superato **245 test**. La 0.4.3.dev0 ha superato **253 test, zero falliti e zero saltati**. È rimasta presente l'intera suite precedente. Le otto nuove prove coprono i quattro arrocchi parametrizzati, il caso ricostruito V42-01, il salvataggio diagnostico di una presa interrotta con 32 originali, i montaggi su quattro lati e il recupero dalla GUI con rifiuto e accettazione espliciti.
 
 Una precedente esecuzione durante lo sviluppo aveva rilevato tre problemi, relativi al contratto di salvataggio dell'interfaccia di Session, all'ingombro di un montaggio e al timeout di un test Qt durante il carico concorrente. Dopo il ripristino del contratto e l'aggiornamento del montaggio, la regressione completa è passata con le soglie originali dei test.
 

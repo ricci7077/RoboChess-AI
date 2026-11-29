@@ -26,4 +26,6 @@ Il solutore ora prova 0° quando eredita un roll non neutro, prima dei detour so
 | Stimato dal profilo | Capsule dei link, larghezza della pinza, spessori, geometria dei pezzi, quote di presa, rigidezza del montaggio e volumi dei vassoi. |
 | Da misurare | TCP effettivo, zeri firmware, apertura utile e profilo delle dita sotto carico, forza di presa, ripetibilità, serraggio, ingombri di cavi e servo, arresto fisico. |
 
+Nel modello i limiti dei cinque assi sono ±180° alla base, ±90° alla spalla, circa −57,3°/+169,0° al gomito, ±90° al polso e ±180° in rotazione pinza. L'apertura usa una sesta coordinata virtuale. Prima del collaudo vanno confrontati segni, zeri e corsa effettiva con firmware e montaggio. Il codice usa radianti e millimetri. I valori ROS e quelli di interfaccia vanno convertiti dal rispettivo riferimento.
+
 Fonti primarie consultate: [Specifica Waveshare](https://docs.waveshare.net/RoArm-M3/), [confronto S e Pro](https://docs.waveshare.net/RoArm-M3/FAQ/), [xacro alla revisione del modello](https://github.com/waveshareteam/roarm_ws/blob/40dbd84b553695212fab713e8465f817ba95454d/src/roarm_main/roarm_description/urdf/roarm_m3/roarm_m3.xacro), [SDK ufficiale](https://github.com/waveshareteam/waveshare_roarm_sdk).

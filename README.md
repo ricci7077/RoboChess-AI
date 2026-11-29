@@ -8,6 +8,8 @@ In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. 
 
 Estrai tutto lo ZIP Windows in una cartella scrivibile e apri **Avvia RoboChess.cmd**. Al primo avvio servono Internet e circa 475 MiB di download. La preparazione installa Python, Stockfish e i modelli verificati nella sottocartella `.local`. I file e le licenze dei modelli provengono dai rispettivi autori. L'anteprima con questi modelli è destinata all'uso personale e non commerciale. [Pesi e licenze](MODEL_SOURCES.md)
 
+Per un’installazione senza rete con la cache verificata di una precedente installazione, usa `scripts/portable_windows.ps1 -AssetCache "percorso-cache" -Offline` nella cartella estratta. Il manifesto `scripts/portable_windows.lock.json` specifica versioni e hash dei componenti.
+
 Agli avvii successivi, apri lo stesso file. Gioco e visione funzionano offline. In una nuova installazione, **Visione AI** parte con ChessQ Lite V6 e il profilo Default. Scegli la webcam dal menu e premi **Attiva webcam**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
 
 ## Avvio da una copia del codice
@@ -32,7 +34,8 @@ Python 3.13 è supportato. Lo script scarica Stockfish ufficiale e convalida SHA
 | Attività | Dove |
 |---|---|
 | Avvio, PGN, orologio, modalità, controllo 3D e visione | [Guida utente](USER_GUIDE.md) |
-| Mappa di raggiungibilità e acquisto | [Rapporto di compatibilità](HARDWARE_COMPATIBILITY.md) |
+| Mappa di raggiungibilità e acquisto | [Compatibilità](HARDWARE_COMPATIBILITY.md) · [Raccomandazione](PURCHASE_RECOMMENDATION.md) |
+| Arresti, alternative e replay dei movimenti | [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) · [Pianificazione](MOTION_PLANNING_REPORT.md) |
 | Calibrazione futura e sicurezza | [Procedura del banco fisico](HARDWARE_SETUP.md) |
 | Criteri, risultati e ripresa | [Rapporto prove](TEST_REPORT.md) · [Limitazioni](KNOWN_LIMITATIONS.md) · [Progresso](PROGRESS.md) |
 

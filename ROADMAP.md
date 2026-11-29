@@ -13,9 +13,9 @@
 | 0.9.0 | Reliability & Final Testing |
 | 1.0.0 | Stable Release |
 
-Le attività da 0.4.4 in poi sono in roadmap.
+Le attività da 0.4.4 in poi sono in roadmap. Per Smart Chess Assistant si propone un assistente locale sulle mosse confermate, con spiegazioni e varianti Stockfish consultabili su richiesta. La prima milestone dovrebbe verificare integrità della partita e latenza di analisi.
 
-Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La pianificazione robotica per e8c8 rimane in V42-01.
+Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La prova V42-01 dell’arrocco lungo nero è riproducibile nel simulatore.
 
 Le righe M0–M14 in TASKS.md associano a ciascuna milestone dipendenze e prova di accettazione. M0 apre lo sviluppo. M1–M10 convergono sulla partita simulata. M11, M12 e M13 richiedono nell'ordine calibrazione, prove di precisione e partita fisica. M14 prepara il pacchetto locale e i documenti anche in assenza dell'hardware.
 

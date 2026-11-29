@@ -1,4 +1,4 @@
-# Guida utente · RoboChess AI 0.4.1
+# Guida utente · RoboChess AI
 
 ## Anteprima robotica 0.4.3
 
@@ -25,7 +25,7 @@ Nel Simulatore 3D una linea puntinata indica la rotta originale quando la varian
 
 **Inventario.** I due vassoi partono vuoti e ricevono le catture e i pedoni ritirati. L'elenco mostra identità, colore, tipo, stato, posizione e dimensioni di tutti i 32 pezzi. La scheda Partita elenca i pezzi recuperabili per promozione. Una promozione fisica richiede un originale catturato dello stesso colore e tipo e un percorso valido. La finestra di scelta indica eventuali tipi assenti. Se un'operazione si blocca, **Continua solo in digitale** conserva le mosse confermate. Durante il gioco digitale la scacchiera segue le regole ordinarie, anche quando servono più pezzi dello stesso tipo. Il salvataggio conserva la modalità e, per la simulazione fisica confermata, la posizione di ogni originale.
 
-**Analisi dei depositi.** I posti C0–C29 sono condivisi tra i colori. Cliccare sui posti dopo l'analisi per leggere esito di rilascio e recupero per ciascun livello di occupazione. Il confronto grafico riassume le prove sentinella del montaggio iniziale e di quello proposto. Avviare l'analisi integrale sul profilo selezionato per ottenere le mappe definitive del modello.
+**Analisi dei depositi.** I posti C0–C29 sono condivisi tra i colori. Cliccare sui posti dopo l'analisi per leggere esito di rilascio e recupero per ciascun livello di occupazione. L’ottimizzazione usa le sentinelle per scegliere il candidato. Il confronto grafico riassume poi le prove integrali del montaggio iniziale e della variante.
 
 ## Visione AI, calibrazione e diagnostica
 
