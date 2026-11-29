@@ -6,6 +6,8 @@ Il modello nervato a quattro montanti è il candidato sperimentale distribuito. 
 
 È disponibile anche il nervato con fermi trasversali su tutte le 50 sedi. Pesa 15,11 kg nella stima CAD e occupa 778 × 728 × 693,5 mm. La variante rimane selezionabile separatamente nel configuratore, in attesa delle prove fisiche di sfilamento e durata. [Dettagli delle giunzioni](OVERHEAD_ASSEMBLY_GUIDE.md)
 
+Il reticolare è esportato e selezionabile come terza architettura. A H 567,5 mm usa 16 segmenti e 20 perni oltre al telaio nervato, per 16,52 kg totali. La minore cedevolezza nel FEM ideale viene valutata insieme a massa, inviluppo delle diagonali e prove cinematiche. [Dettagli del reticolare](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
+
 | Parametro | Candidato nervato |
 |---|---:|
 | Altezza del piano di montaggio dalla superficie di gioco | 567,5 mm |

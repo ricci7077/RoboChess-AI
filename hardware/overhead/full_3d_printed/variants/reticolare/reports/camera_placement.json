@@ -1,0 +1,1454 @@
+{
+  "chosen_position_mm": [
+    250.0,
+    -250.0,
+    667.5
+  ],
+  "metric": "Line of sight to four corner square centers with the virtual arm parked",
+  "candidates": [
+    {
+      "position_mm": [
+        250.0,
+        -300.0,
+        667.5
+      ],
+      "all_corners_samples": 0,
+      "samples": [
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        }
+      ]
+    },
+    {
+      "position_mm": [
+        275.0,
+        -325.0,
+        642.5
+      ],
+      "all_corners_samples": 19,
+      "samples": [
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": false,
+            "a8": true,
+            "h8": true
+          }
+        }
+      ]
+    },
+    {
+      "position_mm": [
+        250.0,
+        -250.0,
+        667.5
+      ],
+      "all_corners_samples": 27,
+      "samples": [
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        }
+      ]
+    },
+    {
+      "position_mm": [
+        225.0,
+        -250.0,
+        667.5
+      ],
+      "all_corners_samples": 27,
+      "samples": [
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            -5.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            0.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            -5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            0.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            -5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            0.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        },
+        {
+          "offset_mm": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "corners": {
+            "a1": true,
+            "h1": true,
+            "a8": true,
+            "h8": true
+          }
+        }
+      ]
+    }
+  ]
+}

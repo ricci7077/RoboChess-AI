@@ -8,4 +8,5 @@ Baseline `baseline-overhead-0.4.3.dev1` al commit `e5428a0`. Le modifiche introd
 - `2e18deb` conserva il telaio da 15,02 kg, l'analisi strutturale comparativa e il provino per giunzione stampata.
 - `77d0542` conserva le prove integrali a tre quote nervate, nove disposizioni dei vassoi e il provino webcam indicizzato a tre posizioni.
 - `1f5bab9` conserva la variante a 50 coppie chiavetta e fermo, i controlli di assemblaggio e il selettore del tipo di giunzione in Qt e web.
+- `71f8460` integra il telaio reticolare parametrico, i controventi stampabili, gli inviluppi per il preflight e il confronto FEM aggiornato.
 - [Verifica dei 28 punti](OVERHEAD_COMPLETION_AUDIT.md), [campagna sulle altezze](OVERHEAD_HEIGHT_OPTIMIZATION.md) e [stato del candidato](OVERHEAD_RELEASE_REPORT.md) documentano i risultati. Entrambe le generazioni e il portale a due montanti sono inclusi nella distribuzione CAD verificata. Il portale e la verifica degli appoggi sono conservati in `892faaa`.

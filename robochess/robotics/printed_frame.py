@@ -1,7 +1,7 @@
 """Parametri e ingombri della struttura sperimentale, in millimetri."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import ceil, isfinite
 
 
@@ -104,6 +104,10 @@ class Frame:
     def ribbed_candidate(cls):
         return cls(height=567.5,camera_z=667.5,section=94.,wall=3.5,
                    ribbed=True,pocketed_nodes=True)
+
+    @classmethod
+    def lattice_candidate(cls):
+        return replace(cls.ribbed_candidate(), architecture="Reticolare", camera_y=-250.)
 
     @property
     def sleeve_bore(self):
@@ -240,7 +244,6 @@ def bounds(frame):
 
 def architecture_screen(frame):
     """Confronto di topologia e conteggi modulari, senza classifiche di resistenza."""
-    from dataclasses import replace
     from .printed_braces import brace_layout
     result = []
     for kind in ("Portale", PRINTED_PRESET, "Reticolare"):

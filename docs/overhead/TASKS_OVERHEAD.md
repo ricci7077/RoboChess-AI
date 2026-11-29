@@ -12,3 +12,5 @@
 - Confrontare portale e quattro montanti con i vassoi fisicamente separati dai supporti. Due campagne completate. Accesso bidirezionale complessivo ancora aperto.
 - Identificare corpo webcam, interfaccia di fissaggio, orientamento e collegamenti. La dima è disponibile per il controllo geometrico.
 - Integrare la chiavetta con fermo nell'assieme. Disponibile nel modello parametrico e verificata geometricamente. Restano da misurare estrazione del fermo, carichi, usura e tolleranze fisiche.
+- Portare il reticolare dal confronto FEM agli esportati CAD e al simulatore. Completato in digitale. Restano le prove meccaniche dei giunti di sovrapposizione e dei perni.
+- Estendere la copertura dei depositi a partire dai tratti verticali. Nel caso nervato a 567,5 mm con collegamento d4, 153 dei 180 arresti sono registrati durante una discesa, di cui 138 in corrispondenza dei depositi. Gli altri 27 sono registrati durante il trasferimento sopra il sito. Il conteggio descrive la fase di arresto. [Dati cinematici](OVERHEAD_HEIGHT_OPTIMIZATION.md)

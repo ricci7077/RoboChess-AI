@@ -153,7 +153,7 @@ def test_lattice_braces_are_shared_by_cad_and_collision_bounds(tmp_path):
     cq = pytest.importorskip("cadquery")
     from robochess.robotics.printed_braces import LAP_HALF, brace_layout
 
-    frame = replace(Frame.ribbed_candidate(), architecture="Reticolare")
+    frame = Frame.lattice_candidate()
     braces = brace_layout(frame)
     assert len(braces) == 4 and sum(b.count for b in braces) == 16
     assert all(b.stride+2*LAP_HALF <= frame.segment for b in braces)
@@ -166,3 +166,13 @@ def test_lattice_braces_are_shared_by_cad_and_collision_bounds(tmp_path):
     assert not report["tray_frame_envelope_conflicts"] and not report["unassigned_sizes"]
     assembly = cq.importers.importStep(str(tmp_path/"assembly/SPERIMENTALE_telaio_virtuale.step"))
     assert len(assembly.solids().vals()) == 85
+
+
+def test_lattice_camera_position_clears_the_front_brace():
+    from robochess.robotics.overhead import camera_visibility
+
+    frame = Frame.lattice_candidate()
+    profile = printed_profile(frame)
+    parked = Session(profile=profile).arm_pose
+    assert not camera_visibility(profile,parked,Frame.ribbed_candidate().camera)["h1"]
+    assert all(camera_visibility(profile,parked,frame.camera).values())
