@@ -236,3 +236,24 @@ def test_raised_recovery_reuses_checked_samples_and_original_identity(from_parki
     wrong = (*last[:5],last[5]+.1)
     with pytest.raises(TrajectoryError,match="Campione del rigioco"):
         ArticulatedRun(profile,run.plan,initial,_guided_moves={id(moving):(first,wrong)})
+
+
+def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
+    from robochess.motion import Step, _clear_segment, _inventory_cruise_floor, inventory_cruise_plans, transfer_plan
+
+    raised = printed_profile(Frame.raised_tray_candidate())
+    world = {"C12":chess.Piece(chess.QUEEN,chess.WHITE)}
+    pawn = chess.Piece(chess.PAWN,chess.WHITE)
+    floor = _inventory_cruise_floor(raised,world,pawn)
+    x,y,_ = raised.site_xyz("d4")
+    step = Step("move",(x+55,y,floor-1),"Test",inventory_clearance=True)
+    with pytest.raises(MotionError,match="quota di sicurezza"):
+        _clear_segment(raised,(x,y,floor-1),step,world,pawn)
+    _clear_segment(raised,(x,y,floor+1),replace(step,target=(x+55,y,floor+1)),world,pawn)
+    with pytest.raises(MotionError,match="quota di sicurezza"):
+        _clear_segment(raised,(x,y,floor+1),replace(step,target=(x+55,y,floor+1),inventory_clearance=False),world,pawn)
+    plan = transfer_plan(raised,raised.home_xyz,{"d4":pawn,**world},[("d4","C0")])
+    lowered = next(inventory_cruise_plans(raised,plan))
+    assert lowered.start_inventory==plan.start_inventory and lowered.final_inventory==plan.final_inventory
+    assert [s for s in lowered.steps if s.kind!="move"] == [s for s in plan.steps if s.kind!="move"]
+    assert any(s.inventory_clearance and s.target[2]<raised.safe_z for s in lowered.steps)

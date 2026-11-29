@@ -33,10 +33,11 @@ def full_site(task):
 
 
 def deposit_from(task):
-    frame, slot, anchor, alternatives, from_parking = task
+    frame, slot, anchor, alternatives, from_parking, piece_type = task
     profile = printed_profile(frame)
     return check_deposit(profile, ArmModel.from_profile(profile), slot,
-                         max_alternatives=alternatives, board_site=anchor, from_parking=from_parking)
+                         max_alternatives=alternatives, board_site=anchor, from_parking=from_parking,
+                         piece_type=piece_type)
 
 
 def empty_deposit_contacts(frame, kind=chess.QUEEN):
@@ -154,7 +155,7 @@ def deposit_anchors(frame, pool, alternatives):
     slots = ("C0", "C7", "C21", "C29")
     anchors = ("a1", "a8", "h1", "h8", "e4", "d4")
     pairs = [(anchor, slot) for anchor in anchors for slot in slots]
-    checks = pool.map(deposit_from, ((frame, slot, anchor, alternatives, False) for anchor, slot in pairs))
+    checks = pool.map(deposit_from, ((frame,slot,anchor,alternatives,False,chess.QUEEN) for anchor,slot in pairs))
     return {"geometry": asdict(frame), "alternatives": alternatives,
             "results": [{"anchor": anchor, "slot": slot, "result": asdict(result)}
                         for (anchor, slot), result in zip(pairs, checks, strict=True)]}
@@ -245,10 +246,12 @@ def main():
         write_json(args.out,elevated_deposit_screen(frame))
     elif args.operation=="deposits":
         sites = args.slot or printed_profile(frame).deposit_sites
+        kind = chess.PIECE_NAMES.index(args.piece)
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            results = pool.map(deposit_from,((frame,site,args.anchor,args.alternatives,args.from_parking) for site in sites))
+            results = pool.map(deposit_from,((frame,site,args.anchor,args.alternatives,args.from_parking,kind) for site in sites))
             write_json(args.out,{"geometry":asdict(frame),"anchor":args.anchor,"alternatives":args.alternatives,
-                                 "from_parking":args.from_parking,"slots":[asdict(result) for result in results]})
+                                 "from_parking":args.from_parking,"piece":args.piece,
+                                 "slots":[asdict(result) for result in results]})
     elif args.operation=="deposit-retrace":
         profile = printed_profile(frame)
         results = []

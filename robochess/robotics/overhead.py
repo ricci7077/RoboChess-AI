@@ -139,13 +139,13 @@ def camera_visibility(profile: MotionProfile, pose: ArmPose, camera: Point) -> d
     }
 
 
-def center_detours(profile: MotionProfile, start: Point, end: Point):
+def center_detours(profile: MotionProfile, start: Point, end: Point, *, inventory_clearance: bool = False):
     """Archi alla quota di trasporto per attraversare la zona vicina all'asse."""
     x, y, _ = profile.arm_origin
     a = atan2(start[1]-y, start[0]-x)
     b = atan2(end[1]-y, end[0]-x)
     short = (b-a+pi) % (2*pi) - pi
-    if abs(short) < radians(20.) or min(start[2], end[2]) < profile.safe_z:
+    if abs(short)<radians(20.) or (not inventory_clearance and min(start[2],end[2])<profile.safe_z):
         return
     sweep = (short, short-2*pi if short > 0 else short+2*pi)
     radius = max(85., min(hypot(start[0]-x, start[1]-y), hypot(end[0]-x, end[1]-y)))

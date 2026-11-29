@@ -194,9 +194,12 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
 
 def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
                   cancelled: Event | None = None, max_alternatives: int = 4,
-                  board_site: str = "d4", from_parking: bool = False) -> CellResult:
-    """Prova bidirezionale tra una casella e un deposito con una donna originale."""
-    piece = chess.Piece(chess.QUEEN,chess.WHITE)
+                  board_site: str = "d4", from_parking: bool = False,
+                  piece_type: int = chess.QUEEN) -> CellResult:
+    """Prova bidirezionale tra una casella e un deposito con un pezzo originale."""
+    if piece_type not in chess.PIECE_TYPES[:-1]:
+        raise MotionError("Tipo di pezzo non valido per un deposito.")
+    piece = chess.Piece(piece_type,chess.WHITE)
     others = [chess.Piece(kind,color) for color in chess.COLORS
               for kind,count in ((chess.PAWN,8),(chess.KNIGHT,2),(chess.BISHOP,2),(chess.ROOK,2),(chess.QUEEN,1))
               for _ in range(count)]
@@ -234,7 +237,7 @@ def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
     if stored and retrieved:
         flag = "green" if static.robust and (static.margin_deg or 0.) >= 8. else "yellow"
     return replace(static,status=flag,transfer=stored,recoverable=retrieved,path=path,
-                   notes=(*notes,"Ogni prova usa una donna originale come carico rappresentativo."),
+                   notes=(*notes,f"Pezzo originale movimentato · {PIECES[piece_type-1]}"),
                    deposit_checks=tuple(results),rerouted=rerouted)
 
 

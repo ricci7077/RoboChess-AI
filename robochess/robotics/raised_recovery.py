@@ -20,7 +20,7 @@ def _nearest_clear(model, target, previous, pitch, roll, clear):
     return pose
 
 
-def _bridge_steps(model, profile, stages, cancelled):
+def _bridge_steps(model, stages, altitude, local, cancelled):
     steps, guides = [],{}
     position = stages[0].tcp
     for a,b in zip(stages,stages[1:]):
@@ -30,12 +30,12 @@ def _bridge_steps(model, profile, stages, cancelled):
             _check_cancelled(cancelled)
             joints = b.joints if index==count else tuple(x+(y-x)*index/count for x,y in zip(a.joints,b.joints))
             x,y,z = model.forward(joints).tcp
-            if z < profile.safe_z-1e-8:
+            if z < altitude-1e-8:
                 raise MotionError("Il raccordo scende sotto la quota di sicurezza.")
-            target = (x,y,max(z,profile.safe_z))
+            target = (x,y,max(z,altitude))
             if dist(target,position)<1e-8:
                 raise MotionError("Il raccordo richiede una rotazione senza traslazione.")
-            step = Step("move",target,"Raccordo articolare del recupero")
+            step = Step("move",target,"Raccordo articolare del recupero",inventory_clearance=local)
             steps.append(step)
             guides[id(step)] = (previous,joints)
             position,previous = target,joints
@@ -48,12 +48,13 @@ def _bridge(model, profile, start, end, world, cancelled):
     if dist(start.tcp,end.tcp)>1e-5:
         raise MotionError("La posa di raccordo è fuori dalla colonna del deposito.")
     clear = obstacle_check(profile,world)
-    raised = (*end.tcp[:2],profile.safe_z+1.)
+    altitude = round(end.tcp[2],8)
+    raised = (*end.tcp[:2],altitude+1.)
     first_pitch,last_pitch = (sum(pose.joints[1:4]) for pose in (start,end))
     first_roll,last_roll = start.joints[4],end.joints[4]
     above_start = _nearest_clear(model,raised,start,first_pitch,first_roll,clear)
     above_end = _nearest_clear(model,raised,end,last_pitch,last_roll,clear)
-    return _bridge_steps(model,profile,(start,above_start,above_end,end),cancelled)
+    return _bridge_steps(model,(start,above_start,above_end,end),altitude,altitude<profile.safe_z,cancelled)
 
 
 def _prefix(profile, plan, steps, world, initial, cancelled, alternatives):
@@ -76,7 +77,7 @@ def _via_witness(profile, plan, before_hover, world, initial, witness, pick, can
     model = witness.model
     guide = lambda step: tuple((*pose[:5],open_grip) for pose in witness.samples[id(step)])
     target = witness.origins[id(flight[0])]
-    entrance = Step("move",target,"Avvicinamento al transito del recupero")
+    entrance = Step("move",target,"Avvicinamento al transito del recupero",inventory_clearance=flight[0].inventory_clearance)
     steps,guides,current = _prefix(profile,plan,(*before_hover,entrance),world,initial,cancelled,alternatives)
     before_flight = model.forward(guide(flight[0])[0])
     start_bridge,start_guides = _bridge(model,profile,current,before_flight,world,cancelled)
@@ -131,10 +132,11 @@ def recovery_route(profile, plan, initial, cancelled, alternatives):
     deposited = dict(world)
     del deposited[pick.site]
     deposited[place.site] = pick.piece
-    start = (*profile.site_xyz(place.site)[:2],profile.safe_z)
+    altitude = hover.target[2]
+    start = (*profile.site_xyz(place.site)[:2],altitude)
     model = ArmModel.from_profile(profile)
     start_pose = model.inverse(start,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,deposited))
-    witness_plan = transfer_plan(profile,start,deposited,[(place.site,pick.site)])
+    witness_plan = transfer_plan(profile,start,deposited,[(place.site,pick.site)],cruise_z=altitude)
     witness = plan_route(profile,witness_plan,start_pose,cancelled,
                          max_alternatives=min(3,alternatives),_retrace=False)
     ending = witness.model.forward(witness.samples[id(witness.plan.steps[-1])][-1])

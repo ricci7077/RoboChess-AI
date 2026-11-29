@@ -12,7 +12,7 @@ import numpy as np
 
 from .geometry import MotionError, MotionProfile, Point
 from .kinematics import ArmModel, ArmPose, JointPose
-from .motion import MotionPlan, Step, _clear_segment, _grip
+from .motion import MotionPlan, Step, _clear_segment, _grip, inventory_cruise_plans
 
 SAMPLE_MM = 12.
 MAX_INCREMENT = .55
@@ -470,11 +470,11 @@ class ArticulatedRun:
         return self.model.forward(tuple(a+(b-a)*weight for a,b in zip(samples[index], samples[index+1])))
 
 
-def _travel_variants(profile: MotionProfile, start: Point, end: Point) -> Iterator[tuple[Point, ...]]:
+def _travel_variants(profile: MotionProfile, start: Point, end: Point, *, inventory_clearance: bool = False) -> Iterator[tuple[Point, ...]]:
     """Grafo locale di voli sopra la quota sicura, ordinato per estensione."""
     dx, dy = end[0] - start[0], end[1] - start[1]
     width = hypot(dx, dy)
-    if width < 1e-6 or min(start[2], end[2]) < profile.safe_z:
+    if width < 1e-6 or (not inventory_clearance and min(start[2], end[2]) < profile.safe_z):
         return
     middle = ((start[0] + end[0])/2, (start[1] + end[1])/2)
     normal = (-dy/width, dx/width)
@@ -508,8 +508,9 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
         from .robotics.overhead import center_detours
 
         travel = travels[0]
-        for points in center_detours(profile, startpoints[travel], steps[travel].target):
-            insert = tuple(Step("move", point, "Aggiramento asse sospeso") for point in points)
+        local = steps[travel].inventory_clearance
+        for points in center_detours(profile, startpoints[travel], steps[travel].target,inventory_clearance=local):
+            insert = tuple(Step("move", point, "Aggiramento asse sospeso",inventory_clearance=local) for point in points)
             alternate = replace(plan, steps=(*steps[:travel], *insert, *steps[travel:]))
             yield alternate, dict.fromkeys(range(travel, index + len(insert)+1)), index + len(insert)
     angles = (None, 45., -45.)
@@ -521,8 +522,9 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
         yield plan, {**retained, **dict.fromkeys(range(previous, index + 1), hint)}, index
     if travels:
         travel = travels[0]
-        for points in _travel_variants(profile, startpoints[travel], steps[travel].target):
-            insert = tuple(Step("move", point, "Passaggio alternativo") for point in points)
+        local = steps[travel].inventory_clearance
+        for points in _travel_variants(profile,startpoints[travel],steps[travel].target,inventory_clearance=local):
+            insert = tuple(Step("move", point, "Passaggio alternativo",inventory_clearance=local) for point in points)
             alternate = replace(plan, steps=(*steps[:travel], *insert, *steps[travel:]))
             shifted = {i if i < travel else i + len(insert): roll for i, roll in retained.items()}
             yield alternate, shifted, index + len(insert)
@@ -532,7 +534,7 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
 
 def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cancelled: Event | None = None,
                *, max_alternatives: int = 24, _retrace: bool = True) -> ArticulatedRun:
-    """Prima la linea diretta, poi ricerca deterministica con limiti espliciti."""
+    """Try the standard budget, then up to three checked scene-dependent heights."""
     if type(max_alternatives) is not int or max_alternatives < 0:
         raise MotionError("Numero di alternative non valido.")
     try:
@@ -544,8 +546,9 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
 
     visited = 0
     last_failure = first_failure
-    if (_retrace and profile.printed_frame is not None and profile.printed_frame.tray_z>0
-            and any(step.kind=="pick" and step.site in profile.deposit_sites for step in plan.steps)):
+    has_recovery = (_retrace and profile.printed_frame is not None and profile.printed_frame.tray_z>0
+                    and any(step.kind=="pick" and step.site in profile.deposit_sites for step in plan.steps))
+    if has_recovery:
         from .robotics.raised_recovery import recovery_route
 
         visited += 1
@@ -585,7 +588,32 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
             run.alternatives_tested = visited
             run.original_waypoints = plan.waypoints
             return run
-    raise TrajectoryError(f"{first_failure} Ricerca terminata dopo {visited} alternative. "
+    cruise_attempts = 0
+    if _retrace:
+        for candidate in inventory_cruise_plans(profile,plan):
+            if cruise_attempts>=max_alternatives:
+                break
+            _check_cancelled(cancelled)
+            cruise_attempts += 1
+            try:
+                try:
+                    run = plan_route(profile,candidate,initial,cancelled,max_alternatives=3,_retrace=False)
+                except _PlanningCancelled:
+                    raise
+                except MotionError:
+                    if not has_recovery:
+                        raise
+                    run = recovery_route(profile,candidate,initial,cancelled,3)
+            except _PlanningCancelled:
+                raise
+            except MotionError as exc:
+                last_failure = exc
+            else:
+                run.used_alternative = True
+                run.alternatives_tested = visited+cruise_attempts
+                run.original_waypoints = plan.waypoints
+                return run
+    raise TrajectoryError(f"{first_failure} Ricerca terminata dopo {visited+cruise_attempts} alternative. "
                           f"Ultimo impedimento: {last_failure}", first_failure.target,
                           step_index=first_failure.step_index, step=first_failure.step, piece=first_failure.piece,
                           constraints=first_failure.constraints) from first_failure

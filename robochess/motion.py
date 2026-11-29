@@ -24,6 +24,7 @@ class Step:
     site: str = ""
     piece: chess.Piece | None = None
     identity: str = ""
+    inventory_clearance: bool = False
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,31 @@ def _snapshot(inventory: Inventory) -> tuple[tuple[str, chess.Piece], ...]:
     return tuple(sorted(inventory.items()))
 
 
+def raised_tray_profile(profile: MotionProfile) -> bool:
+    frame = profile.printed_frame
+    return profile.configuration == "OVERHEAD" and frame is not None and frame.tray_z > 0
+
+
+def _inventory_cruise_floor(profile: MotionProfile, inventory: Inventory, held: chess.Piece | None) -> float:
+    """Conservative height over the full scene, including the tilted carried piece."""
+    tops = [profile.site_xyz(site)[2] + profile.heights[piece.piece_type-1]
+            for site,piece in inventory.items()]
+    # The actual raised layout uses a flat board. Enclose the board edges if
+    # a loaded profile has small slopes, even beyond the centers of the squares.
+    edge = (profile.board_mm/profile.square_mm - 7)/2
+    tops.extend(profile.a1[2]+col*profile.file_rise_mm+row*profile.rank_rise_mm
+                for col in (-edge,7+edge) for row in (-edge,7+edge))
+    tops.extend(origin[2] for origin in profile.deposit_origins)
+    if profile.table_z is not None:
+        tops.append(profile.table_z)
+    extent = profile.tool_radius_mm
+    if held:
+        kind = held.piece_type-1
+        grip = profile.grip_heights[kind]
+        extent = max(extent,hypot(profile.radii[kind],max(grip,profile.heights[kind]-grip)))
+    return max(tops)+extent+profile.clearance_mm
+
+
 def _clear_segment(profile: MotionProfile, start: Point, step: Step, inventory: Inventory,
                    held: chess.Piece | None) -> None:
     """Interseca l'intero segmento con i cilindri verticali dilatati per la pinza."""
@@ -74,7 +100,9 @@ def _clear_segment(profile: MotionProfile, start: Point, step: Step, inventory: 
             raise MotionError("Interferenza con il piano o con i limiti verticali.")
     dx, dy, dz = (b - a for a, b in zip(start, target))
     if abs(dx) + abs(dy) > 1e-8:
-        if min(start[2], target[2]) < profile.safe_z or step.site:
+        local = step.inventory_clearance and raised_tray_profile(profile)
+        floor = _inventory_cruise_floor(profile,inventory,held)-1e-8 if local else profile.safe_z
+        if min(start[2],target[2]) < floor or step.site:
             raise MotionError("Traslazione laterale sotto la quota di sicurezza.")
     if step.site and dist(profile.site_xyz(step.site)[:2], target[:2]) > 1e-8:
         raise MotionError("La colonna di avvicinamento è disallineata.")
@@ -110,14 +138,41 @@ def _grip(inventory: Inventory, held: chess.Piece | None, step: Step) -> chess.P
     return None
 
 
+def inventory_cruise_plans(profile: MotionProfile, plan: MotionPlan):
+    if (not raised_tray_profile(profile) or any(step.inventory_clearance for step in plan.steps)
+            or not any(step.kind=="pick" for step in plan.steps)):
+        return
+    world,held = dict(plan.start_inventory),None
+    floor = _inventory_cruise_floor(profile,world,held)
+    for step in plan.steps:
+        if step.kind!="move":
+            held = _grip(world,held,step)
+            floor = max(floor,_inventory_cruise_floor(profile,world,held))
+    lower = max(floor+1.,profile.a1[2]+158.)
+    candidates = dict.fromkeys(max(lower,profile.safe_z-delta) for delta in (25.,45.,65.))
+    for altitude in candidates:
+        if altitude >= profile.safe_z-1e-8:
+            continue
+        steps = tuple(replace(step,target=(*step.target[:2],altitude),inventory_clearance=not step.site)
+                      if step.kind=="move" and step.target[2]==profile.safe_z else step for step in plan.steps)
+        if steps!=plan.steps:
+            yield replace(plan,steps=steps)
+
+
 def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,
-                  transfers: list[tuple[str, str]]) -> MotionPlan:
+                  transfers: list[tuple[str, str]], *, cruise_z: float | None = None) -> MotionPlan:
     scene = inventory.copy()
     steps: list[Step] = []
-    if start[2] != profile.safe_z:
-        steps.append(Step("move", (*start[:2], profile.safe_z), "Salita in sicurezza"))
-    held = None
+    altitude = profile.safe_z if cruise_z is None else cruise_z
+    local_flight = cruise_z is not None and raised_tray_profile(profile) and altitude < profile.safe_z
     current = start
+    if start[2] != altitude:
+        label = "Salita in sicurezza" if start[2]<altitude else "Quota di transito"
+        approach = Step("move", (*start[:2],altitude), label)
+        _clear_segment(profile,start,approach,scene,None)
+        steps.append(approach)
+        current = approach.target
+    held = None
     for src, dst in transfers:
         if src not in scene or dst in scene or src == dst:
             raise MotionError("Origine o destinazione del trasferimento non valida.")
@@ -138,9 +193,9 @@ def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,
                 ):
                     raise MotionError(f"Spazio per le dita insufficiente fra {site} e {other}.",
                                       target=(x,y,z+grip_z))
-            safe = (x, y, profile.safe_z)
+            safe = (x, y, altitude)
             grip = (x, y, z + grip_z)
-            for step in (Step("move", safe, f"Trasferimento sopra {site}"),
+            for step in (Step("move", safe, f"Trasferimento sopra {site}",inventory_clearance=local_flight),
                          Step("move", grip, f"Discesa su {site}", site),
                          Step(action, grip, f"{'Presa' if action == 'pick' else 'Deposito'} in {site}", site, piece),
                          Step("move", safe, f"Risalita da {site}", site)):
