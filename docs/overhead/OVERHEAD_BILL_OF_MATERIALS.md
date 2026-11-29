@@ -21,3 +21,7 @@ La distinta comprende 170 componenti contro i 116 del telaio nervato originale. 
 ## Reticolare nervato a quattro controventi
 
 Il reticolare usa la base nervata da 15,02 kg e aggiunge 16 segmenti di controvento e 20 perni. I supporti delle diagonali sono incorporati nei moduli dei montanti. La distinta conta 152 parti, per una massa CAD stimata di 16,52 kg e un ingombro di 806 × 766 × 684,5 mm a H 567,5 mm. Con un 12% di materiale aggiuntivo lo scenario porta il filamento a circa 18,51 kg e il costo a 463 € al prezzo ipotetico di 25 €/kg. La stima è 666 ore macchina e 93 kWh. La disposizione geometrica indica 11 piatti Voron, due K2, due AD5X e uno A1 Mini. Gli export riportano le quote di ogni parte e la macchina candidata. [Distinta reticolare](../../hardware/overhead/full_3d_printed/variants/reticolare/bill_of_materials/parts.csv)
+
+## Nervato con vassoi rialzati
+
+L'opzione aggiunge 12 piedistalli e modifica le sei piastre per accoglierli. Comprende 128 componenti e pesa 15,40 kg nel modello, circa 379 g in più del nervato originale. L'ingombro del solo telaio resta 768 × 728 × 684,5 mm. I supporti sono accessori della postazione. La distinta geometrica assegna una stampante a ogni tipo. [Distinta con piedistalli](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/bill_of_materials/parts.csv)

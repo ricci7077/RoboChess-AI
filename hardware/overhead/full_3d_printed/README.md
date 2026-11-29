@@ -18,3 +18,5 @@ La variante `variants/portale` comprende il telaio nervato a due montanti, le se
 La variante `variants/nervato_con_fermi` contiene il candidato nervato con 50 chiavette forate e 50 fermi posizionati. La relativa opzione è disponibile nel configuratore Qt e nel web locale. Gli ingombri aggiuntivi dei 100 elementi sono inclusi nella simulazione. I file documentano un assemblaggio sperimentale.
 
 La variante `variants/reticolare` aggiunge quattro controventi esterni modulari. Il preset **Reticolare sperimentale · 567,5 mm** usa i solidi nel simulatore e gli ingombri delle diagonali nel preflight. La geometria, il FEM e i rapporti sulle giunzioni sono sperimentali.
+
+La variante `variants/vassoi_rialzati` aggiunge appoggi sotto le sei piastre a quota 75 mm rispetto al piano di gioco. È selezionabile con il preset Qt **Nervato con vassoi rialzati · 75 mm**, oppure tramite i parametri del configuratore web. L'assieme dei vassoi e la verifica dei contatti verticali hanno rapporti dedicati.

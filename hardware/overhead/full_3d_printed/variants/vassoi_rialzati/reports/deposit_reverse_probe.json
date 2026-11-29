@@ -1,0 +1,46 @@
+[
+  {
+    "slot": "C12",
+    "at_same_xyz_joint_distance_deg": 16.76501960201019,
+    "stored_joint_pose_deg": [
+      180.0,
+      84.86109476422618,
+      -17.258195619657343,
+      -80.92789914456885,
+      0.0
+    ],
+    "nominal_joint_pose_deg": [
+      180.0,
+      89.25476174309881,
+      -29.220358040668625,
+      -70.03440370243018,
+      0.0
+    ],
+    "reverse_from_stored_pose": {
+      "completed": false,
+      "error": "Trasferimento sopra d4: Nessun assetto articolare continuo e libero per (-62.388888888888886, 246.94444444444446, 230.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Trasferimento sopra d4: Nessun assetto articolare continuo e libero per (-62.388888888888886, 246.94444444444446, 230.0)."
+    }
+  },
+  {
+    "slot": "C27",
+    "at_same_xyz_joint_distance_deg": 16.76501960201019,
+    "stored_joint_pose_deg": [
+      -0.0,
+      84.86109476422618,
+      -17.258195619657343,
+      -80.92789914456885,
+      0.0
+    ],
+    "nominal_joint_pose_deg": [
+      -0.0,
+      89.25476174309881,
+      -29.220358040668625,
+      -70.03440370243018,
+      0.0
+    ],
+    "reverse_from_stored_pose": {
+      "completed": false,
+      "error": "Trasferimento sopra d4: Nessun assetto articolare continuo e libero per (562.796875, 247.421875, 230.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Trasferimento sopra d4: Nessun assetto articolare continuo e libero per (562.796875, 247.421875, 230.0)."
+    }
+  }
+]

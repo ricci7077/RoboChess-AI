@@ -5,7 +5,9 @@ from math import atan2, ceil, cos, hypot, pi, radians, sin
 
 from ..geometry import MotionProfile, Point
 from ..kinematics import ArmModel, ArmPose, JointPose, rotate
-from .printed_frame import Frame, bounds
+from .printed_frame import (
+    TRAY_BASE_BELOW_SEAT, TRAY_STAND_LENGTH, TRAY_STAND_SPACING, TRAY_STAND_WIDTH, Frame, bounds,
+)
 
 
 HEIGHTS = (250, 300, 350, 400, 450, 500, 550, 600)
@@ -56,10 +58,11 @@ def profile(height: float = 575., *, board_offset: float = 0., tray_z: float = 0
                          arm_origin=(250.+board_offset, 250., height), parking_xy=(250., 100.))
 
 
-def support_boxes(profile: MotionProfile) -> tuple[tuple[Point, Point], ...]:
+def support_boxes(profile: MotionProfile, *, include_raised_trays: bool = True) -> tuple[tuple[Point, Point], ...]:
     """Ingombri virtuali nel riferimento della tavola, in millimetri."""
     if profile.printed_frame is not None:
-        return bounds(profile.printed_frame)
+        boxes = bounds(profile.printed_frame)
+        return boxes + raised_tray_support_boxes(profile) if include_raised_trays else boxes
     z = profile.arm_origin[2] + 3.
     base_z = -profile.board_thickness_mm
     width = profile.support_width_mm
@@ -80,6 +83,25 @@ def tray_plate_centers(profile: MotionProfile):
         x, y, z = profile.site_xyz(sites[start + 2])
         plates.append(((x, y, z - 1.5), sites[start:start + 5]))
     return plates
+
+
+def tray_stands(profile: MotionProfile):
+    floor = -profile.printed_frame.board_thickness
+    stands = []
+    for (x,y,mid),_ in tray_plate_centers(profile):
+        underside = mid+1.5-TRAY_BASE_BELOW_SEAT
+        height = underside-floor
+        for offset in (-TRAY_STAND_SPACING,TRAY_STAND_SPACING):
+            stands.append(((x,y+offset,floor+height/2),height))
+    return stands
+
+
+def raised_tray_support_boxes(profile: MotionProfile) -> tuple[tuple[Point, Point], ...]:
+    if profile.printed_frame is None or profile.printed_frame.tray_z == 0:
+        return ()
+    return tuple(((x-TRAY_STAND_WIDTH/2,y-TRAY_STAND_LENGTH/2,z-height/2),
+                  (x+TRAY_STAND_WIDTH/2,y+TRAY_STAND_LENGTH/2,z+height/2))
+                 for (x,y,z),height in tray_stands(profile))
 
 
 def tray_support_conflicts(profile: MotionProfile):

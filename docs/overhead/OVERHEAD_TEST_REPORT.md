@@ -20,6 +20,10 @@ La regressione finale Windows ha superato 271 test. Il controllo CAD ha riletto 
 
 La suite finale Windows ha superato 273 test. Il controllo CAD ha reimportato 85 solidi STEP e verificato 50 tipi di parte. Nessun solido ha un'intersezione di volume positivo con gli altri. I 33.504 vertici campionati risultano tutti coperti dagli inviluppi del simulatore. Il controllo ha compreso la variante con le giunzioni principali a fermo e un caso a montanti monopezzo. Una prova separata ha completato e2e4 nella sessione di simulazione con 32 identità originali. [Controlli CAD](../../hardware/overhead/full_3d_printed/variants/reticolare/reports/lattice_assembly_verification.json)
 
+## Vassoi rialzati
+
+La regressione con geometria dei piedistalli e controllo direzionale della donna ha superato 274 test. Sono verificati il passaggio sopra il piedistallo, l'intersezione quando il pezzo scende sotto il piano previsto, le 30 prese statiche a vassoio vuoto e l'assieme di sei piastre e 12 piedistalli. Il CAD ha verificato 28 tipi di parte nei tre formati. La vista 3D carica i solidi per tutte le architetture stampate quando CadQuery è disponibile. [Verifica delle parti](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/cad_verification.json)
+
 ## Campagna di partita a 575 mm
 
 Stockfish livello 5 o 20, 500 nodi, fino a 12 semimosse per caso, 20 scenari. Il setup usa aperture, finali, arrocchi, en passant e promozioni con cattura. Sono riuscite 47 semimosse robotiche e 47 trasferimenti su 84 richiesti (**55,95%**). Tutti i casi si sono fermati prima della movimentazione di una mossa ulteriore. Il denominatore include i trasferimenti delle mosse multioperazione rifiutate dal preflight. Il tempo medio di pianificazione delle mosse riuscite è 1,54 s e la mediana 1,48 s sul PC di prova. I tempi variano con il carico. Il replay degli arresti in questa esecuzione ha riportato continuità articolare in 19 casi e assenza di una soluzione cinematica in uno. Gli arrocchi mirati, l'en passant e le promozioni con cattura sono stati tentati e fermati nel preflight. Le prove archiviano PGN, FEN, posa, inventario e motivo.

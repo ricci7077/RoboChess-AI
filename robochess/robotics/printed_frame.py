@@ -35,6 +35,10 @@ MATERIAL_DENSITY = {"PLA": 1.24, "PLA+": 1.24, "PETG": 1.27, "ABS": 1.04, "ASA":
 PRINTED_PRESET = "Quattro montanti"
 KEY_STANDARD = "Chiavetta"
 KEY_RETAINED = "Chiavetta con fermo"
+TRAY_BASE_BELOW_SEAT = 5.
+TRAY_STAND_WIDTH = 32.
+TRAY_STAND_LENGTH = 26.
+TRAY_STAND_SPACING = 58.5
 
 
 @dataclass(frozen=True)
@@ -75,7 +79,7 @@ class Frame:
                   "segment":(160,300), "section":(64,95), "wall":(3.5,12),
                   "board_thickness":(5,50), "fit":(.1,.65), "offset_x":(-30,30),
                   "offset_y":(-30,30), "camera_x":(-600,1100), "camera_y":(-800,1100),
-                  "camera_z":(250,1200), "tray_distance":(20,60), "tray_z":(0,35), "tray_y":(0,385),
+                  "camera_z":(250,1200), "tray_distance":(20,60), "tray_z":(0,125), "tray_y":(0,385),
                   "nozzle":(.25,1.2), "printer_x":(155,500), "printer_y":(155,500),
                   "printer_z":(100,500), "bed_margin":(0,20), "max_nozzle_c":(180,450)}
         for key, (lo, hi) in limits.items():
@@ -108,6 +112,10 @@ class Frame:
     @classmethod
     def lattice_candidate(cls):
         return replace(cls.ribbed_candidate(), architecture="Reticolare", camera_y=-250.)
+
+    @classmethod
+    def raised_tray_candidate(cls):
+        return replace(cls.ribbed_candidate(), tray_distance=20., tray_z=75., tray_y=172.)
 
     @property
     def sleeve_bore(self):

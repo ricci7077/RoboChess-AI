@@ -267,7 +267,7 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
 
         printed = profile.printed_frame
         triangles = ()
-        if printed is not None and printed.architecture == "Quattro montanti":
+        if printed is not None:
             from .robotics.printed_cad import assembly_triangles
 
             try:

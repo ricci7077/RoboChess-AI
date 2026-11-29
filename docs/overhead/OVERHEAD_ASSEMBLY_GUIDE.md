@@ -30,3 +30,9 @@ I controventi corrono all'esterno delle quattro facce e partono dai moduli bassi
 Le facce 1 e 2 sono rispettivamente a Y minore e maggiore. Le facce 3 e 4 sono a X minore e maggiore. Su ogni faccia il segmento 1 comincia all'attacco basso e i numeri aumentano verso il montante opposto.
 
 Il controllo CAD verifica allineamento, accoppiamento e ingombri. Il perno sperimentale ha una testa e il suo lato di estrazione rimane libero. Tenuta della sede, estrazione, gioco sotto cicli e resistenza della sezione dimezzata richiedono prove al banco prima di considerare un montaggio. [Vista esplosa](../../hardware/overhead/full_3d_printed/variants/reticolare/assembly/vista_esplosa.svg) · [Controllo dell'assieme](../../hardware/overhead/full_3d_printed/variants/reticolare/reports/lattice_assembly_verification.json)
+
+## Vassoi rialzati
+
+Il profilo con vassoi rialzati aggiunge due piedistalli cavi a ogni piastra da cinque sedi. Lo STEP dei vassoi include sei piastre e dodici piedistalli. Ogni piedistallo appoggia sotto il vassoio, con un perno in una sede cieca. Il perno da 5 mm e la sede da 5,5 mm danno 0,25 mm di gioco nominale per lato. Verificare accoppiamento, stabilità e planarità in una prova da banco del solo vassoio prima di usare l'accessorio.
+
+Nel candidato la seduta è a 75 mm sopra il piano di gioco. La prima fila è a 20 mm dal bordo laterale e comincia a Y 172 mm. Gli ingombri dei piedistalli fanno parte del preflight. Il CAD ha verificato gli accoppiamenti alla quota scelta. [STEP dell'assieme dei vassoi](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/assembly/SPERIMENTALE_vassoi_posizionati.step)

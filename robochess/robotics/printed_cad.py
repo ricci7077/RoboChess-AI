@@ -13,7 +13,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from .printed_beam import beam_screen
 from .printed_braces import BRACE_OFFSET, BRACE_THICKNESS, BRACE_WIDTH, LAP_HALF, PIN_DIAMETER, PIN_HOLE, brace_layout
 from .printed_frame import (
-    KEY_RETAINED, MATERIAL_DENSITY, PRINTERS, Frame, architecture_screen, bounds, foot_centers,
+    KEY_RETAINED, MATERIAL_DENSITY, PRINTERS, TRAY_BASE_BELOW_SEAT, TRAY_STAND_LENGTH,
+    TRAY_STAND_SPACING, TRAY_STAND_WIDTH, Frame, architecture_screen, bounds, foot_centers,
     locking_sites, modules, node_directions, nodes, runs, splice_centers,
 )
 
@@ -204,13 +205,27 @@ def placed_solids(part):
 def assembly_triangles(frame):
     """Same articulated-free solids used in the STEP assembly, in board coordinates."""
     cq = cad_backend()
+    solids = [solid for part in frame_parts(cq,frame) for solid in placed_solids(part)]
+    if frame.tray_z > 0:
+        from .overhead import printed_profile, tray_stands
+
+        stand = raised_tray_stand(cq,frame)
+        solids.extend(stand.translate(center).val() for center,_ in tray_stands(printed_profile(frame)))
     triangles = []
-    for part in frame_parts(cq,frame):
-        for solid in placed_solids(part):
-            vertices, faces = solid.tessellate(.3,.25)
-            points = [v.toTuple() for v in vertices]
-            triangles.extend(tuple(points[i] for i in face) for face in faces)
+    for solid in solids:
+        vertices, faces = solid.tessellate(.3,.25)
+        points = [v.toTuple() for v in vertices]
+        triangles.extend(tuple(points[i] for i in face) for face in faces)
     return tuple(triangles)
+
+
+def raised_tray_stand(cq, frame):
+    height = frame.tray_z + frame.board_thickness - TRAY_BASE_BELOW_SEAT
+    w,l = TRAY_STAND_WIDTH,TRAY_STAND_LENGTH
+    cap = min(4.,height/2)
+    stand = box(cq,w,l,height).cut(box(cq,w-6,l-6,height-cap+.1,(0,0,-cap/2-.05)))
+    peg = cq.Workplane("XY",origin=(0,0,height/2-.02)).circle(2.5).extrude(3.02)
+    return stand.union(peg)
 
 
 def accessory_parts(cq, frame):
@@ -218,6 +233,10 @@ def accessory_parts(cq, frame):
     tray = box(cq,195,39,7)
     for i in range(5):
         tray = tray.cut(cq.Workplane("XY").center((i-2)*39,0).circle(16).extrude(2).translate((0,0,1.5)))
+    if frame.tray_z > 0:
+        for x in (-TRAY_STAND_SPACING,TRAY_STAND_SPACING):
+            socket = cq.Workplane("XY",origin=(x,0,-3.6)).circle(2.75).extrude(3.4)
+            tray = tray.cut(socket)
     cradle = box(cq,72,44,4).union(box(cq,72,4,14,(0,20,8)))
     cable_clip = box(cq,24,20,4).union(box(cq,24,4,12,(0,8,7))).union(box(cq,24,10,4,(0,5,13)))
     locator = box(cq,40,40,4).union(box(cq,40,5,10,(0,-17.5,5))).union(box(cq,5,36,10,(-17.5,2,5)))
@@ -240,6 +259,8 @@ def accessory_parts(cq, frame):
         label = str(round(100*gap))
         items += [Part(f"femmina_tolleranza_{label}",tube(cq,55.,frame),1,sample=True),
                   Part(f"maschio_tolleranza_{label}",sleeve(cq,frame,fit=gap,one_side=True),1,sample=True)]
+    if frame.tray_z > 0:
+        items.append(Part("supporto_vassoio_rialzato",raised_tray_stand(cq,frame),12))
     return items
 
 
@@ -435,7 +456,7 @@ def plate_bound(rows,frame):
 
 
 def export_project(frame, folder: Path, formats=("stl","step","3mf")):
-    from .overhead import printed_profile, tray_plate_centers, tray_support_conflicts
+    from .overhead import printed_profile, tray_plate_centers, tray_stands, tray_support_conflicts
 
     cq = cad_backend()
     folder = Path(folder)
@@ -451,7 +472,9 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
         shape = orient(part.shape,part.flat_axis)
         if part.name == "vassoio_5_posizioni":
             aligned = orient(shape, 1)
-            trays = [aligned.translate(center).val() for center,_ in tray_plate_centers(profile)]
+            trays.extend(aligned.translate(center).val() for center,_ in tray_plate_centers(profile))
+        if part.name == "supporto_vassoio_rialzato":
+            trays.extend(shape.translate(center).val() for center,_ in tray_stands(profile))
         volumes = shape.solids().vals()
         if len(volumes)!=1 or not all(body.isValid() for body in volumes):
             raise ValueError(f"Solido CAD non valido: {part.name}.")
@@ -496,6 +519,7 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
                      "sample":part.sample,"triangles":len(faces),
                      "estimated_hours":round((volume/8/3600*1.2+.15)*part.quantity,2)})
     conflicts = assembly_interference(stages)
+    tray_conflicts = assembly_interference([*stages,*trays]) if frame.tray_z > 0 else []
     assembly = cq.Compound.makeCompound(stages)
     if "step" in formats:
         cq.exporters.export(assembly,str(folder/"assembly"/"SPERIMENTALE_telaio_virtuale.step"))
@@ -511,6 +535,7 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
                     "plates_shelf_scenario":plate_bound(rows,frame),
                     "solid_interference_mm3":conflicts,
                     "tray_frame_envelope_conflicts":tray_support_conflicts(profile),
+                    "raised_tray_assembly_interference_mm3":tray_conflicts,
                     "tipping_screen":tipping_screen(frame, stages),
                     "parts":sum(row["quantity"] for row in rows if not row["sample"]),
                     "samples":sum(row["quantity"] for row in rows if row["sample"]),

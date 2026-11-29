@@ -1,0 +1,336 @@
+{
+  "geometry": {
+    "height": 567.5,
+    "width": 760.0,
+    "depth": 720.0,
+    "segment": 235.0,
+    "section": 94.0,
+    "wall": 3.5,
+    "ribbed": true,
+    "pocketed_nodes": true,
+    "board_thickness": 18.0,
+    "architecture": "Quattro montanti",
+    "fit": 0.25,
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "camera_x": 250.0,
+    "camera_y": -300.0,
+    "camera_z": 667.5,
+    "tray_distance": 20.0,
+    "tray_z": 75.0,
+    "tray_y": 172.0,
+    "printer": "Voron 350",
+    "material": "ASA",
+    "nozzle": 0.4,
+    "printer_x": null,
+    "printer_y": null,
+    "printer_z": null,
+    "bed_margin": 6.0,
+    "max_nozzle_c": null,
+    "actual_enclosure": null,
+    "supported_materials": null,
+    "joint": "Chiavetta"
+  },
+  "slots": [
+    {
+      "site": "C0",
+      "plane_mm": [
+        -20.0,
+        172.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C1",
+      "plane_mm": [
+        -19.999999999999996,
+        211.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C2",
+      "plane_mm": [
+        -19.999999999999996,
+        250.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C3",
+      "plane_mm": [
+        -19.999999999999993,
+        289.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C4",
+      "plane_mm": [
+        -19.99999999999999,
+        328.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C5",
+      "plane_mm": [
+        -59.0,
+        172.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C6",
+      "plane_mm": [
+        -59.0,
+        211.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C7",
+      "plane_mm": [
+        -59.0,
+        250.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C8",
+      "plane_mm": [
+        -58.99999999999999,
+        289.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C9",
+      "plane_mm": [
+        -58.999999999999986,
+        328.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C10",
+      "plane_mm": [
+        -98.0,
+        172.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C11",
+      "plane_mm": [
+        -98.0,
+        211.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C12",
+      "plane_mm": [
+        -98.0,
+        250.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C13",
+      "plane_mm": [
+        -98.0,
+        289.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C14",
+      "plane_mm": [
+        -97.99999999999999,
+        328.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C15",
+      "plane_mm": [
+        520.0,
+        172.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C16",
+      "plane_mm": [
+        520.0,
+        211.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C17",
+      "plane_mm": [
+        520.0,
+        250.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C18",
+      "plane_mm": [
+        520.0,
+        289.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C19",
+      "plane_mm": [
+        520.0,
+        328.0,
+        75.0
+      ],
+      "pick_solutions": 1,
+      "place_solutions": 1
+    },
+    {
+      "site": "C20",
+      "plane_mm": [
+        559.0,
+        172.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C21",
+      "plane_mm": [
+        559.0,
+        211.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C22",
+      "plane_mm": [
+        559.0,
+        250.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C23",
+      "plane_mm": [
+        559.0,
+        289.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C24",
+      "plane_mm": [
+        559.0,
+        328.0,
+        75.0
+      ],
+      "pick_solutions": 3,
+      "place_solutions": 3
+    },
+    {
+      "site": "C25",
+      "plane_mm": [
+        598.0,
+        172.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C26",
+      "plane_mm": [
+        598.0,
+        211.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C27",
+      "plane_mm": [
+        598.0,
+        250.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C28",
+      "plane_mm": [
+        598.0,
+        289.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    },
+    {
+      "site": "C29",
+      "plane_mm": [
+        598.0,
+        328.0,
+        75.0
+      ],
+      "pick_solutions": 2,
+      "place_solutions": 2
+    }
+  ]
+}

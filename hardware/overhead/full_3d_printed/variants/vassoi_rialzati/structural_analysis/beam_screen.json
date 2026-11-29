@@ -1,0 +1,116 @@
+{
+  "status": "SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI",
+  "architecture": [
+    {
+      "architecture": "Portale",
+      "posts": 2,
+      "modules": 9,
+      "splices": 6,
+      "nodes": 2,
+      "diagonal_modules": 0
+    },
+    {
+      "architecture": "Quattro montanti",
+      "posts": 4,
+      "modules": 25,
+      "splices": 14,
+      "nodes": 6,
+      "diagonal_modules": 0
+    },
+    {
+      "architecture": "Reticolare",
+      "posts": 4,
+      "modules": 25,
+      "splices": 14,
+      "nodes": 6,
+      "diagonal_modules": 16
+    }
+  ],
+  "dimensions_mm": [
+    768.0,
+    728.0,
+    684.5
+  ],
+  "section_i_mm4": 1732094.5833333333,
+  "thin_shell_j_mm4": 2594261.6875,
+  "assumed_flat_panel_mm": 29.0,
+  "panel_slenderness": 8.285714285714286,
+  "locking_hole_wall_mm": 7.0,
+  "static_force_n": 9.546773775,
+  "ideal_solid_span_mm": 572.0,
+  "ideal_beam_sensitivity": [
+    {
+      "hypothetical_e_mpa": 500,
+      "deflection_mm": 0.042979550838071805
+    },
+    {
+      "hypothetical_e_mpa": 1000,
+      "deflection_mm": 0.021489775419035902
+    },
+    {
+      "hypothetical_e_mpa": 2000,
+      "deflection_mm": 0.010744887709517951
+    }
+  ],
+  "beam_fem": {
+    "modulus_mpa_assumed": 1000.0,
+    "supports": "simple",
+    "only_load": "static arm mass, midpoint",
+    "ideal_analytic_mm": 0.021489775419035902,
+    "cases": [
+      {
+        "spring_relative_to_ei_over_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.021489775419036496,
+          0.02148977541903858,
+          0.021489775419028013
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 10.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.027220382197445537,
+          0.02722038219744829,
+          0.027220382197425244
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.078795843203115,
+          0.078795843203089,
+          0.07879584320296738
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.5945504532602582,
+          0.5945504532605367,
+          0.5945504532475991
+        ]
+      }
+    ]
+  },
+  "mount_adapter": "geometry and inverted rating unverified"
+}

@@ -72,3 +72,18 @@ A H 567,5 mm, la campagna completa con gli ingombri dei fermi rileva 64 pose sta
 ## Reticolare con controventi
 
 Il reticolare a H 567,5 mm ha verificato 64 pose statiche e 280 trasferimenti su 384. Le sequenze riuscite per casella e gli esiti dei controlli direzionali dei 30 slot coincidono con il nervato originale alla stessa quota. La copertura dei depositi da d4 resta 0/30. La campagna integrale usava ancora la camera virtuale a Y −300 mm e rileva tre riferimenti visibili a braccio parcheggiato. La prova ottica separata a Y −250 mm verifica quattro riferimenti visibili. La camera virtuale interviene nel controllo di visibilità e le coordinate dei controventi restano le stesse. [Campagna reticolare](../../hardware/overhead/full_3d_printed/reports/kinematics_lattice.json.gz) · [Verifica virtuale camera](../../hardware/overhead/full_3d_printed/variants/reticolare/reports/camera_placement.json)
+
+## Vassoi rialzati e collisioni con i piedistalli
+
+La scansione statica ha incrociato quattro quote del telaio, sei quote dei vassoi, tre distanze laterali e tre posizioni della prima fila. Ogni caso verifica una donna verticale a contatto di ogni sede, sia con pinza aperta e pezzo appoggiato, sia con pinza chiusa e pezzo portato. È una prova a vassoi altrimenti vuoti. Dei 216 profili laterali provati, uno raggiunge tutti i 30 slot in entrambi i controlli. È il nervato a H 567,5 mm con vassoi a 75 mm, distanza laterale 20 mm e prima fila a Y 172 mm. Il nervato originale raggiunge 10 slot con lo stesso criterio.
+
+Il modello dei piedistalli inizialmente dilatava i loro ingombri di tutto il raggio della donna anche in verticale. Il controllo usa ora, verso ogni asse, la proiezione del raggio del cilindro del pezzo. Una regressione verifica che un pezzo verticale sopra la sede C14 rimanga distinto dal piedistallo sottostante e che una discesa più profonda di 10 mm venga rilevata come intersezione. Le prove articolari applicano comunque i controlli di posizione, continuità e collisione.
+
+Nella campagna sui 30 slot da d4 con tre alternative, **18 delle 180 direzioni** hanno avuto successo. Gli slot C10, C12, C14, C25, C27 e C29 hanno ricevuto il pezzo con vassoio vuoto, parziale e pieno. Nessuno ha superato il recupero verso d4. Con il vecchio margine isotropo riuscivano solo C12 e C27 in deposito, pari a sei direzioni. Un controllo separato, a vassoio vuoto, ha provato il ritorno a d4 partendo dall'esatta posa articolare finale del deposito in C12 e C27. Entrambi i tentativi si fermano ancora durante il trasferimento sopra d4. Le pose finali del deposito differiscono di 16,8° in norma articolare da quelle selezionate partendo dallo stesso punto cartesiano.
+
+```powershell
+.\.venv\Scripts\python -m scripts.printed_overhead deposit-elevations --config hardware/overhead/full_3d_printed/variants/nervato/cad/source/parameters.json --out .local/printed-raised-screen.json
+.\.venv\Scripts\python -m scripts.printed_overhead deposits --config hardware/overhead/full_3d_printed/variants/vassoi_rialzati/cad/source/parameters.json --anchor d4 --alternatives 3 --workers 4 --out .local/printed-raised-directional.json
+```
+
+[Scansione delle 216 quote e posizioni](../../hardware/overhead/full_3d_printed/reports/deposit_elevation_screen.json.gz) · [Contatti del candidato](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_contacts.json) · [Campagna dei 30 slot](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_routes.json.gz)

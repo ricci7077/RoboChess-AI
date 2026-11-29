@@ -48,10 +48,11 @@ def _check_cancelled(cancelled: Event | None) -> None:
         raise _PlanningCancelled("Pianificazione annullata.")
 
 
-def _touches_box(start: Point, end: Point, low: Point, high: Point, padding: float) -> bool:
+def _touches_box(start: Point, end: Point, low: Point, high: Point, padding: float | Point) -> bool:
     first, last = 0., 1.
-    for a, b, lo, hi in zip(start, end, low, high):
-        lo, hi = lo - padding, hi + padding
+    paddings = padding if isinstance(padding,tuple) else (padding,)*3
+    for a, b, lo, hi, pad in zip(start, end, low, high, paddings):
+        lo, hi = lo - pad, hi + pad
         if abs(b - a) < 1e-9:
             if not lo <= a <= hi:
                 return False
@@ -114,10 +115,13 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
     base_origin = (*profile.arm_origin[:2], profile.arm_origin[2] + (-1 if profile.configuration == "OVERHEAD" else 1)*profile.arm.base_height)
     overhead = profile.configuration == "OVERHEAD"
     support = ()
+    stands = ()
     if overhead:
-        from .robotics.overhead import support_boxes
+        from .robotics.overhead import raised_tray_support_boxes, support_boxes
 
-        support = support_boxes(profile)
+        support = support_boxes(profile,include_raised_trays=False)
+        stands = raised_tray_support_boxes(profile)
+    fixed_boxes = support + stands
     occupied_top = float(np.max(centers[:, 2] + heights)) if len(sites) else -float("inf")
 
     def in_base_frame(xyz: Point) -> Point:
@@ -166,7 +170,7 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
         return bool((np.square(center-closest).sum(axis=1) < squared_radii).any())
 
     def touches_support(start: Point, end: Point, radius: float) -> bool:
-        return any(_touches_box(start, end, lo, hi, radius) for lo, hi in support)
+        return any(_touches_box(start, end, lo, hi, radius) for lo, hi in fixed_boxes)
 
     def clear(pose: ArmPose, contact: str = "", held: chess.Piece | None = None) -> bool:
         tool = profile.tool_radius_mm
@@ -209,9 +213,15 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
             bottom = tuple(a + x*beneath for a, x in zip(pose.tcp, axis))
             crown = tuple(a - x*above for a, x in zip(pose.tcp, axis))
             vertical_radius = radius * min(1., hypot(*axis[:2]))
-            if near_surface(bottom, crown, radius, under=vertical_radius) \
-                    or touches_base(bottom, crown, radius) or overhead and touches_support(bottom, crown, radius):
+            if near_surface(bottom, crown, radius, under=vertical_radius) or touches_base(bottom, crown, radius):
                 return False
+            if overhead and any(_touches_box(bottom,crown,lo,hi,radius) for lo,hi in support):
+                return False
+            if stands:
+                # A finite cylinder has no radial thickness along its own axis.
+                pad = tuple(radius * sqrt(max(0.,1.-value*value)) for value in axis)
+                if any(_touches_box(bottom,crown,lo,hi,pad) for lo,hi in stands):
+                    return False
             if any(min(a, b) - radius < lo or max(a, b) + radius > hi
                    for a, b, lo, hi in zip(bottom[:2], crown[:2], profile.low[:2], profile.high[:2])):
                 return False

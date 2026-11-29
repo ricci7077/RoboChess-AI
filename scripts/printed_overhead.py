@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
 import json
+from itertools import product
 from pathlib import Path
 
 import chess
@@ -34,6 +35,40 @@ def deposit_from(task):
     profile = printed_profile(frame)
     return check_deposit(profile, ArmModel.from_profile(profile), slot,
                          max_alternatives=alternatives, board_site=anchor)
+
+
+def empty_deposit_contacts(frame):
+    """Verify vertical contact with a queen at rest and in the closed gripper."""
+    profile = printed_profile(frame)
+    model = ArmModel.from_profile(profile)
+    queen = chess.Piece(chess.QUEEN,chess.WHITE)
+    kind = queen.piece_type-1
+    opened = profile.arm.limits[5][0]
+    closed = model.grip_angle(2*profile.radii[kind])
+    carry_clear = obstacle_check(profile,{})
+    slots = []
+    for site in profile.deposit_sites:
+        x,y,z = profile.site_xyz(site)
+        target = (x,y,z+profile.grip_heights[kind])
+        pick_clear = obstacle_check(profile,{site:queen})
+        pick = sum(pick_clear(model.forward(joints),site) for joints in
+                   model.solutions(target,grip=opened,pitch_window=0.))
+        place = sum(carry_clear(model.forward(joints),site,queen) for joints in
+                    model.solutions(target,grip=closed,pitch_window=0.))
+        slots.append({"site":site,"plane_mm":(x,y,z),"pick_solutions":pick,"place_solutions":place})
+    return {"geometry":asdict(frame),"slots":slots}
+
+
+def elevated_deposit_screen(frame):
+    rows = []
+    for height,deck,distance,y in product((550.,562.5,567.5,575.),(0.,25.,50.,75.,100.,125.),
+                                          (20.,27.,40.),(150.,172.,190.)):
+        candidate = replace(frame,height=height,tray_z=deck,tray_distance=distance,tray_y=y)
+        result = empty_deposit_contacts(candidate)
+        sites = [slot["site"] for slot in result["slots"] if slot["pick_solutions"] and slot["place_solutions"]]
+        rows.append({"height_mm":height,"deck_mm":deck,"distance_mm":distance,"first_y_mm":y,
+                     "contact_sites":sites})
+    return {"reference":asdict(frame),"cases":rows}
 
 
 def deposit_anchors(frame, pool, alternatives):
@@ -102,12 +137,14 @@ def measure(task, full_results=None):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays","anchors"))
+    cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays","anchors",
+                                         "deposit-contacts","deposit-elevations","deposits"))
     cli.add_argument("--config",type=Path)
     cli.add_argument("--out",type=Path,required=True)
     cli.add_argument("--height",type=float,action="append")
     cli.add_argument("--alternatives",type=int,default=0)
     cli.add_argument("--workers",type=int,default=4)
+    cli.add_argument("--anchor",choices=chess.SQUARE_NAMES,default="d4")
     args=cli.parse_args()
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
     if args.operation=="export":
@@ -120,6 +157,16 @@ def main():
     elif args.operation=="anchors":
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             write_json(args.out, deposit_anchors(frame, pool, args.alternatives))
+    elif args.operation=="deposit-contacts":
+        write_json(args.out,empty_deposit_contacts(frame))
+    elif args.operation=="deposit-elevations":
+        write_json(args.out,elevated_deposit_screen(frame))
+    elif args.operation=="deposits":
+        sites = printed_profile(frame).deposit_sites
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            results = pool.map(deposit_from,((frame,site,args.anchor,args.alternatives) for site in sites))
+            write_json(args.out,{"geometry":asdict(frame),"anchor":args.anchor,"alternatives":args.alternatives,
+                                 "slots":[asdict(result) for result in results]})
     else:
         heights=args.height or ([frame.height] if args.operation=="full" else list(range(250,601,25)))
         tasks=[(replace(frame,height=h,camera_z=h+100.),args.operation=="full",args.alternatives) for h in heights]

@@ -176,3 +176,29 @@ def test_lattice_camera_position_clears_the_front_brace():
     parked = Session(profile=profile).arm_pose
     assert not camera_visibility(profile,parked,Frame.ribbed_candidate().camera)["h1"]
     assert all(camera_visibility(profile,parked,frame.camera).values())
+
+
+def test_raised_trays_add_clearance_without_overlapping_the_frame(tmp_path):
+    from scripts.printed_overhead import empty_deposit_contacts
+    from robochess.articulated import _touches_box
+    from robochess.robotics.overhead import raised_tray_support_boxes
+
+    original = Frame.ribbed_candidate()
+    raised = Frame.raised_tray_candidate()
+    for frame, reachable in ((original,10),(raised,30)):
+        contacts = empty_deposit_contacts(frame)["slots"]
+        assert sum(slot["pick_solutions"] > 0 and slot["place_solutions"] > 0 for slot in contacts) == reachable
+    profile = printed_profile(raised)
+    assert len(support_boxes(profile)) == len(bounds(raised)) + 12
+    assert not tray_support_conflicts(profile)
+    x,y,z = profile.site_xyz("C14")
+    stands = raised_tray_support_boxes(profile)
+    bottom,top = (x,y,z),(x,y,z+64.)
+    assert any(_touches_box(bottom,top,lo,hi,14.) for lo,hi in stands)
+    assert not any(_touches_box(bottom,top,lo,hi,(14.,14.,0.)) for lo,hi in stands)
+    assert any(_touches_box((x,y,z-10),top,lo,hi,(14.,14.,0.)) for lo,hi in stands)
+    cq = pytest.importorskip("cadquery")
+    report = export_project(raised,tmp_path)
+    assert report["parts"] == 128 and not report["raised_tray_assembly_interference_mm3"]
+    trays = cq.importers.importStep(str(tmp_path/"assembly/SPERIMENTALE_vassoi_posizionati.step")).solids().vals()
+    assert len(trays) == 18
