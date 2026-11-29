@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 import json
 from math import ceil, degrees, radians
@@ -14,8 +14,8 @@ from threading import Event
 from time import monotonic
 
 import chess
-from PySide6.QtCore import QLibraryInfo, Qt, QTimer, QTranslator
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtCore import QLibraryInfo, Qt, QTimer, QTranslator, QUrl
+from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
     QFileDialog, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView,
@@ -35,6 +35,8 @@ from .optics import OpticalReading, OpticalStability, StabilitySettings, guard_n
 from .inventory import InventoryError, PhysicalInventory, PieceState, PromotionUnavailable, alternatives
 from .physical_game import PIECE_NAMES, PhysicalGame, PhysicalPhase
 from .session import Session, resolve_move
+from .robotics.overhead import camera_candidates, profile as overhead_profile
+from .robotics.web import RobotWebView
 from .views import BoardView
 from .viewport import BenchViewport
 from .vision import AmbiguousMove, CameraOptions
@@ -103,6 +105,10 @@ class MainWindow(QMainWindow):
                  verify_engine: bool = True) -> None:
         super().__init__()
         self.session = session or Session()
+        self.robot_profiles = {"DESKTOP": MotionProfile(), "OVERHEAD": overhead_profile()}
+        self.robot_profiles[self.session.sim.profile.configuration] = self.session.sim.profile
+        self.robot_web = None
+        self.calibrating_robot = False
         self.autonomy: AutonomousGame | None = None
         self.physical: PhysicalGame | None = None
         self.physical_message = ""
@@ -131,7 +137,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.3 · Anteprima robotica")
+        brand = QLabel("RoboChess AI 0.4.3 · Anteprima Desktop e Overhead")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -255,6 +261,19 @@ class MainWindow(QMainWindow):
         self.hardware = HardwarePanel(self.session.sim.profile,self.apply_profile,self.preview_path,
                                       lambda:self.session.sim.inventory)
         self.tabs.addTab(self.hardware, "Hardware")
+        configuration_row = QHBoxLayout()
+        configuration_row.addWidget(QLabel("Configurazione robotica"))
+        self.robot_configuration = QComboBox()
+        self.robot_configuration.addItem("RoArm-M3-S — Appoggiato (Desktop)", "DESKTOP")
+        self.robot_configuration.addItem("RoArm-M3-S — Sospeso (Overhead)", "OVERHEAD")
+        self.robot_configuration.setCurrentIndex(self.robot_configuration.findData(self.session.sim.profile.configuration))
+        self.robot_configuration.currentIndexChanged.connect(self.choose_robot_configuration)
+        configuration_row.addWidget(self.robot_configuration, 1)
+        configuration_row.addWidget(button("Vista web locale", lambda: self.action(self.open_robot_web)))
+        configuration_row.addWidget(button("Confronto configurazioni robotiche",
+                                           lambda: self.action(self.show_robot_comparison)))
+        self.hardware.layout().insertLayout(0, configuration_row)
+        self.hardware.preset.setEnabled(self.session.sim.profile.configuration == "DESKTOP")
         self.inventory_page = self.make_inventory()
         self.tabs.addTab(self.inventory_page,"Inventario")
         self.diagnostics = self.make_diagnostics()
@@ -290,7 +309,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(heading)
         grid = QGridLayout()
         self.system_metrics = {}
-        for i, name in enumerate(("Sistema","Stockfish","Simulatore","Telecamera","Robot reale","Versione",
+        for i, name in enumerate(("Sistema","Stockfish","Simulatore","Telecamera","Robot reale","Versione","Configurazione robotica",
                                  "Profilo","Raggiungibilità","Inventario","Depositi","Ultima collisione",
                                  "Prove e limiti","Ciclo ottico")):
             label = QLabel()
@@ -641,7 +660,14 @@ class MainWindow(QMainWindow):
         mode = tuple(RecognitionMode)[self.optics.recognition.currentIndex()]
         if not self.engine_field.text().strip():
             raise EngineError("Seleziona Stockfish prima di avviare il ciclo virtuale.")
-        self.autonomy = AutonomousGame(self.session,self.optics.virtual_settings,mode=mode,
+        settings = self.optics.virtual_settings
+        profile = self.session.sim.profile
+        if profile.configuration == "OVERHEAD":
+            camera = camera_candidates(profile)[0]
+            center = tuple((a+b)/2 for a,b in zip(profile.square_xyz(chess.A1), profile.square_xyz(chess.H8)))
+            settings = replace(settings, x_offset=camera[0]-center[0], y_offset=camera[1]-center[1],
+                               altitude=camera[2]-center[2])
+        self.autonomy = AutonomousGame(self.session,settings,mode=mode,
                                        stability=self.optics.virtual_stability)
         self.play_camera.show()
         self.queue_virtual(self.session.sim.inventory)
@@ -1338,10 +1364,60 @@ class MainWindow(QMainWindow):
         (self.autonomy or self.session).step()
         self.notify("Fase simulata completata.")
 
+    def choose_robot_configuration(self, index: int) -> None:
+        self.action(lambda: self.switch_robot_configuration(self.robot_configuration.itemData(index)))
+        self.sync_robot_selector()
+
+    def sync_robot_selector(self) -> None:
+        profile = self.session.sim.profile
+        previous = self.robot_configuration.blockSignals(True)
+        self.robot_configuration.setCurrentIndex(self.robot_configuration.findData(profile.configuration))
+        self.robot_configuration.blockSignals(previous)
+        self.hardware.preset.setEnabled(profile.configuration == "DESKTOP")
+
+    def switch_robot_configuration(self, configuration: str, *, persist: bool = True) -> None:
+        active = self.session.sim.profile
+        if configuration not in self.robot_profiles:
+            raise ValueError("Configurazione robotica sconosciuta o mancante.")
+        if active.configuration == configuration:
+            return
+        if (self.future or self.preflight or self.visual_batch or self.visual_frames
+                or self.session.active or self.session.pending is not None):
+            raise ValueError("Attendi il calcolo o il movimento prima di cambiare configurazione.")
+        if (self.calibrating_robot or self.hardware.future is not None or self.autonomy or self.physical
+                or self.session.sim.held is not None
+                or (self.session.game.board.move_stack and not self.session.digital
+                    and not self.session.game.finished and not self.session.fault)):
+            raise ValueError("Arresta la sessione robotica e termina la calibrazione prima del cambio.")
+        if self.session.game.board.move_stack:
+            if QMessageBox.question(self, "Cambia configurazione", "Aprire una nuova scena robotica? "
+                                    "Salva prima la partita confermata se vuoi riaprirla.") != QMessageBox.StandardButton.Yes:
+                raise ValueError("Cambio di configurazione annullato.")
+        profile = self.robot_profiles[configuration]
+        session = Session(profile=profile, human_color=self.session.human_color, digital=self.session.digital)
+        self.robot_profiles[active.configuration] = active
+        self.replace(session, keep_source=True)
+        if persist:
+            self.save_preferences(quiet=True)
+        self.notify(f"Configurazione attiva · {configuration}.")
+        self.refresh()
+
+    def open_robot_web(self) -> None:
+        if self.robot_web is None:
+            self.robot_web = RobotWebView(self, self.switch_robot_configuration)
+        QDesktopServices.openUrl(QUrl(self.robot_web.url))
+
+    def show_robot_comparison(self) -> None:
+        show_report(self, "docs/common/ROBOT_CONFIGURATION_COMPARISON.md", "Confronto configurazioni robotiche")
+
     def apply_profile(self, profile: MotionProfile):
         self.unlocked()
+        if profile.configuration != self.session.sim.profile.configuration:
+            raise ValueError("Usa il selettore prima di applicare un profilo di un’altra configurazione.")
         self.replace(Session(self.session.game,profile,self.session.human_color,digital=self.session.digital,
                              stock=None if self.session.digital else self.session.confirmed),keep_clock=True)
+        if self.preferences is not None:
+            self.save_preferences(quiet=True)
         self.notify("Profilo virtuale applicato.")
         self.refresh()
 
@@ -1387,6 +1463,10 @@ class MainWindow(QMainWindow):
         self.large_bench.set_collision()
         self.copy_joints()
         self.hardware.active = new_session.sim.profile
+        self.robot_profiles[new_session.sim.profile.configuration] = new_session.sim.profile
+        self.sync_robot_selector()
+        if new_session.sim.profile.configuration == "OVERHEAD":
+            self.hardware.preset.setCurrentIndex(0)
         if self.hardware.preset.currentIndex() == 0:
             self.hardware.set_profile(new_session.sim.profile)
         self.history_key = None
@@ -1413,6 +1493,9 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Apri partita", self.files_folder.text(), "Partita (*.json)")
         if path:
             game = Game.load(Path(path))
+            archived_configuration = (game.physical_profile or {}).get("configuration", "DESKTOP")
+            if archived_configuration != self.session.sim.profile.configuration and (game.physical_profile is not None or not game.settings.get("digital")):
+                raise ValueError(f"L’archivio appartiene a {archived_configuration}. Seleziona tale configurazione prima di aprirlo.")
             if game.settings.get("physical_assisted") is True:
                 human = archived_color(game.settings)
                 if human is None:
@@ -1531,7 +1614,12 @@ class MainWindow(QMainWindow):
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Annulla")
         buttons.rejected.connect(dialog.reject)
         grid.addWidget(buttons, 4, 0, 1, 4)
-        if dialog.exec():
+        self.calibrating_robot = True
+        try:
+            accepted = dialog.exec()
+        finally:
+            self.calibrating_robot = False
+        if accepted:
             points = [tuple(field.value() for field in row) for row in fields]
             calibrated = profile.calibrated(*points)
             self.apply_profile(calibrated)
@@ -1674,7 +1762,8 @@ class MainWindow(QMainWindow):
                 "Simulatore":self.prompt.text(), "Telecamera":"Webcam autorizzata" if self.optics.live else
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.3.dev0",
+                "Configurazione robotica":sim.profile.configuration,
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.3.dev1",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
@@ -1767,7 +1856,9 @@ class MainWindow(QMainWindow):
         engine = self.engine_field.text()
         if engine and Path(engine).absolute() == BUNDLED_STOCKFISH.absolute():
             engine = BUNDLED_STOCKFISH.as_posix()
-        write_json(self.preferences,{"engine":engine,"seconds":self.search_time.value(),
+        write_json(self.preferences,{"robot_configuration":self.session.sim.profile.configuration,
+                   "robot_profiles":{key:asdict(profile) for key,profile in self.robot_profiles.items()},
+                   "engine":engine,"seconds":self.search_time.value(),
                    "skill":self.skill.value(),"automatic":self.automatic.isChecked(),
                    "speed":self.speed.currentIndex(),"mode":self.game_mode.currentIndex(),
                    "minutes":self.clock_minutes.value(),"theme":self.appearance.currentIndex(),
@@ -1824,6 +1915,20 @@ class MainWindow(QMainWindow):
             self.optics.physical_stability = StabilitySettings(**value.get("physical_stability",{"seconds":settle}))
             self.optics.physical_gate = OpticalStability(self.optics.physical_stability)
             self.tabs.setCurrentWidget((self.play_page,self.dashboard,self.robot_page,self.optics)[value["launch"]])
+            profiles = value.get("robot_profiles", {})
+            if not isinstance(profiles, dict) or any(key not in self.robot_profiles for key in profiles):
+                raise ValueError("Profili robotici non validi.")
+            loaded = {key:MotionProfile.from_mapping(data) for key,data in profiles.items()}
+            if any(profile.configuration != key for key,profile in loaded.items()):
+                raise ValueError("Identificatore del profilo robotico incoerente.")
+            self.robot_profiles.update(loaded)
+            selected = value.get("robot_configuration", self.session.sim.profile.configuration)
+            if selected not in self.robot_profiles or "robot_configuration" in value and selected not in loaded:
+                raise ValueError("Profilo robotico selezionato mancante.")
+            if selected != self.session.sim.profile.configuration:
+                self.switch_robot_configuration(selected,persist=False)
+            elif selected in loaded and loaded[selected] != self.session.sim.profile:
+                self.apply_profile(loaded[selected])
         except (TypeError,ValueError,KeyError,IndexError,OSError) as exc:
             self.notify(f"Preferenze locali illeggibili · {exc}","Errore")
 
@@ -1855,6 +1960,8 @@ class MainWindow(QMainWindow):
         self.optics.shutdown()
         if self.autonomy:
             self.autonomy.close()
+        if self.robot_web is not None:
+            self.robot_web.close()
         self.hardware.shutdown()
         self.session.stop()
         self.executor.shutdown(wait=False, cancel_futures=True)

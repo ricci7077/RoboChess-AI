@@ -166,6 +166,7 @@ class HardwarePanel(QWidget):
                              [f"Riferimento · {size:g} mm" for size in SQUARE_SIZES])
         left.addWidget(self.preset)
         self.active = profile
+        self.editor_profile = profile
         self.preset.currentIndexChanged.connect(self.select_profile)
         form_widget = QWidget()
         form_widget.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
@@ -270,6 +271,7 @@ class HardwarePanel(QWidget):
         self.set_profile(profile)
 
     def set_profile(self, profile: MotionProfile) -> None:
+        self.editor_profile = profile
         values = asdict(profile)
         for key, field in self.fields.items():
             value = values["arm"][key[4:]] if key.startswith("arm.") else values[key]
@@ -283,7 +285,10 @@ class HardwarePanel(QWidget):
 
     def read(self) -> MotionProfile:
         arm = {}
-        data = {"arm":arm}
+        data = {"arm":arm, "configuration":self.editor_profile.configuration,
+                "parking_xy":self.editor_profile.parking_xy,
+                "support_width_mm":self.editor_profile.support_width_mm,
+                "piece_masses_g":self.editor_profile.piece_masses_g}
         for key, field in self.fields.items():
             value = field.read()
             if key.startswith("arm."):
@@ -310,6 +315,10 @@ class HardwarePanel(QWidget):
         self.refresh_deposits()
 
     def select_profile(self, index: int):
+        if self.active.configuration == "OVERHEAD":
+            if index == 0:
+                self.set_profile(self.active)
+            return
         if index < 3:
             chosen = (self.active, reference_profile(31.25,"A"), reference_profile(36.,"B"))[index]
         else:
@@ -331,7 +340,10 @@ class HardwarePanel(QWidget):
     def load(self):
         path,_ = QFileDialog.getOpenFileName(self, "Apri profilo hardware", "", "JSON (*.json)")
         if path:
-            self.set_profile(MotionProfile.load(path))
+            profile = MotionProfile.load(path)
+            if profile.configuration != self.active.configuration:
+                raise ValueError("Il file appartiene a una diversa configurazione robotica.")
+            self.set_profile(profile)
 
     def save(self):
         profile = self.read()
@@ -473,7 +485,9 @@ class HardwarePanel(QWidget):
             write_json(Path(path),asdict(self.result))
 
     def report(self):
-        show_report(self,"HARDWARE_COMPATIBILITY.md","Rapporto di compatibilità hardware")
+        filename = ("docs/overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md" if self.active.configuration == "OVERHEAD"
+                    else "HARDWARE_COMPATIBILITY.md")
+        show_report(self,filename,"Rapporto di compatibilità hardware")
 
     def shutdown(self):
         self.cancel.set()

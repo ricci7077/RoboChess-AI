@@ -262,6 +262,17 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
                 offsets.reverse()
             tile = [np.asarray(profile.tray_xyz(origin,col+x,row+y,direction)) + .1*UP for x,y in offsets]
             markings.faces([tile],(42,55,73) if (start+i)%2 else (45,59,78))
+    if profile.configuration == "OVERHEAD":
+        from .robotics.overhead import camera_candidates, support_boxes
+
+        for low, high in support_boxes(profile):
+            bases.box(low, high, (99, 123, 150))
+            frame.append(np.array((low, high)))
+        camera = np.array(camera_candidates(profile)[0])
+        bases.box(camera - (22., 9., 10.), camera + (22., 9., 10.), (66, 87, 120))
+        frame.append(np.array((camera,)))
+        labels.append(("Webcam virtuale", camera + (0., 0., 15.)))
+        labels.append(("Parcheggio", np.array(profile.home_xyz)))
     return bases.build(), markings.build(), np.concatenate(frame), tuple(labels)
 
 
@@ -270,23 +281,28 @@ def roarm_mesh(pose: ArmPose, profile: MotionProfile) -> Mesh:
     origins = np.asarray(pose.origins)
     radii = profile.arm.link_radii
     yaw = pose.joints[0] + radians(profile.arm_yaw_deg)
+    overhead = profile.configuration == "OVERHEAD"
+    vertical = -UP if overhead else UP
+    if overhead:
+        yaw = -pose.joints[0] + radians(profile.arm_yaw_deg)
     transverse = np.array((-sin(yaw), cos(yaw), 0.))
     base, shoulder_mount = origins[:2]
+    housing = shoulder_mount if overhead else base
     mount_yaw = radians(profile.arm_yaw_deg)
     x_axis = np.array((cos(mount_yaw),sin(mount_yaw),0.))
-    y_axis = np.array((-sin(mount_yaw),cos(mount_yaw),0.))
+    y_axis = np.array((-sin(mount_yaw),cos(mount_yaw),0.)) * (-1. if overhead else 1.)
     xmin,ymin,zmin = BASE_LOW
     xmax,ymax,zmax = BASE_HIGH
     # La sagoma visuale è parametrica e resta entro l'inviluppo del CAD di base.
     chamfer = 8.
     footprint = [
-        base+x*x_axis+y*y_axis+zmax*UP
+        housing+x*x_axis+y*y_axis+zmax*vertical
         for x,y in ((xmin+chamfer,ymin),(xmax-chamfer,ymin),(xmax,ymin+chamfer),
                     (xmax,ymax-chamfer),(xmax-chamfer,ymax),(xmin+chamfer,ymax),
                     (xmin,ymax-chamfer),(xmin,ymin+chamfer))
     ]
     center = np.mean(footprint,axis=0)
-    depth = (zmax-zmin)*UP
+    depth = (zmax-zmin)*vertical
     for start,end in zip(footprint,[*footprint[1:],footprint[0]]):
         mesh.faces([(start,end,center,center)],STEEL)
         mesh.faces([(start-depth,end-depth,end,start)],DARK)
@@ -304,7 +320,7 @@ def roarm_mesh(pose: ArmPose, profile: MotionProfile) -> Mesh:
     for angle in np.linspace(0, 2 * pi, 6, endpoint=False):
         offset = foundation * 1.11 * np.array((cos(angle), sin(angle), 0.))
         mesh.lathe(((0., 3.2), (1., 3.2)), EDGE, 6,
-                   base + offset + 9 * UP, base + offset + 11 * UP)
+                   housing + offset + 9 * vertical, housing + offset + 11 * vertical)
     for i, scale, bands in ((1, 2.10, (.24,)), (2, 1.22, (.19, .75)),
                             (3, 1.35, (.15, .76)), (4, 1.35, (.35,))):
         casing(origins[i], origins[i + 1], radii[i - 1] * scale, bands)
