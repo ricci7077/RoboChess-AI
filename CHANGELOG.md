@@ -1,5 +1,10 @@
 # Cronologia
 
+## 0.4.2.dev2 · Anteprima 2
+
+- Selettore della qualità con i profili Default, Rapida e Prudente.
+- Pulsanti della webcam e della partita con icone, stati distinti e maggiore contrasto.
+
 ## 0.4.2.dev1 · Visione semplificata
 
 - ChessQ Lite V6 con Default per le nuove configurazioni, avvio webcam esplicito e verifica automatica della posizione iniziale.

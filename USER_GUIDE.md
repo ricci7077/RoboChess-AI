@@ -31,4 +31,4 @@
 - **Simulatore 3D** ospita impostazioni della camera virtuale e ciclo ottico. Il simulatore e la partita digitale sono disponibili anche a webcam spenta.
 - Per la distribuzione Windows, estrai lo ZIP e apri **Avvia RoboChess.cmd**. L’installazione iniziale scarica i componenti verificati. La webcam si apre quando premi il relativo pulsante. [Installazione](README.md)
 
-Il profilo **Default** è l’unico disponibile. L’attesa dipende dalla durata dell’inferenza e dalla stabilità dell’inquadratura. [Profili](PERFORMANCE_PROFILES.md) · [Misure](PERFORMANCE_BENCHMARK.md)
+In **Visione AI**, il menu **Qualità di analisi** offre **Default**, **Rapida** e **Prudente**. Rapida riduce l’attesa minima, Prudente richiede più osservazioni stabili. L’attesa effettiva dipende dalla webcam e dalla durata dell’inferenza. [Profili](PERFORMANCE_PROFILES.md) · [Misure](PERFORMANCE_BENCHMARK.md)

@@ -22,6 +22,14 @@ I parametri d’inferenza risiedono in `ChessQLiteClassifier` e `NeuralFreeOptic
 
 ## Compatibilità
 
-Default è disponibile per ChessQ Lite V6, ChessCam MobileNetV4 v2, ChessCam LeYOLO, ChessSight RT-DETR 0.2.0, CrispChess MobileNetV3 e Visione classica. L’ingresso fisso di ChessQ non viene variato. I profili aggiuntivi candidati hanno mostrato un compromesso senza vantaggio verificato e il selettore di qualità resta nascosto. Il profilo corrente è indicato nella schermata.
+I profili si applicano alla webcam avviata da **Attiva webcam**, per tutti i modelli. La risoluzione, il modello e i controlli di nitidezza, movimento, occlusione e legalità sono gli stessi.
+
+| Profilo | Letture stabili | Attesa minima | Quando usarlo |
+|---|---:|---:|---|
+| Default | 3 | 0,75 s | Mantiene la configurazione dell’anteprima precedente |
+| Rapida | 3 | 0,40 s | Riduce l’attesa minima quando la webcam e il modello producono abbastanza letture utili |
+| Prudente | 5 | 1,20 s | Attende un riscontro più lungo prima di confermare |
+
+L’attesa è misurata dalla prima lettura coerente. Il tempo effettivo dipende dalla frequenza d’inferenza. Il selettore salva la scelta e, se la webcam è già attiva, rinnova la verifica con il nuovo profilo.
 
 La selezione **Automatica** usa il backend CPU distribuito. Un computer con una GPU conserva la stessa configurazione Default. L’eventuale supporto a un altro provider richiede misure di equivalenza, prestazioni e uso delle risorse. [Misure](PERFORMANCE_BENCHMARK.md)

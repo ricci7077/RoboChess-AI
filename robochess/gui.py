@@ -39,7 +39,7 @@ from .views import BoardView
 from .viewport import BenchViewport
 from .vision import AmbiguousMove, CameraOptions
 from .virtual_camera import VirtualCameraSettings
-from .vision_panel import CLASSIC_MODEL, DEFAULT_MODEL, Preview, VisionPanel
+from .vision_panel import CLASSIC_MODEL, DEFAULT_MODEL, Preview, VisionPanel, vision_action_icon
 
 
 STYLE = """
@@ -48,7 +48,19 @@ QLabel#brand {font-size:21pt;font-weight:700;}
 QLabel#heading {font-size:16pt;font-weight:650;}
 QLabel#muted {color:#9baabd;}
 QLabel#mode {color:#83e4b1;background:#203a34;padding:5px 12px;border-radius:11px;}
-QWidget#visionSelection {background:#202b3b;border-radius:8px;}
+QWidget#visionSelection {background:#202b3b;border:1px solid #334359;border-radius:10px;}
+QWidget#visionSelection QLabel {background:transparent;color:#e5ebf6;font-weight:600;}
+QWidget#visionSelection QLabel#visionProfileDetail {color:#aabbd0;font-weight:400;}
+QWidget#visionSelection QComboBox {padding:6px 9px;}
+QPushButton#visionCamera,QPushButton#visionPlay {min-height:31px;padding:7px 14px;border-radius:9px;font-weight:700;}
+QPushButton#visionCamera {background:#30415a;border-color:#495e7b;color:#f1f5fc;}
+QPushButton#visionCamera:hover {background:#3d5371;}
+QPushButton#visionCamera:pressed {background:#26374d;}
+QPushButton#visionPlay {background:#2461d8;border-color:#5087ed;color:#fff;}
+QPushButton#visionPlay:hover {background:#2b69e5;}
+QPushButton#visionPlay:pressed {background:#1d51bb;}
+QPushButton#visionPlay:disabled {background:#243650;border-color:#354b69;color:#92a3bb;}
+QPushButton#visionCamera:focus,QPushButton#visionPlay:focus {border:2px solid #9ec6ff;}
 QLabel#metric {background:#202b3b;border-radius:6px;padding:10px;}
 QLabel#metric[ready="true"] {color:#83e4b1;background:#203a34;}
 QPushButton {background:#29374b;border:1px solid #3d4e65;border-radius:6px;padding:7px 10px;}
@@ -119,7 +131,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.2")
+        brand = QLabel("RoboChess AI 0.4.2 · Anteprima 2")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -221,7 +233,8 @@ class MainWindow(QMainWindow):
         self.optics.on_starting_position = self.follow_starting_position
         self.optics.on_assisted_state = self.physical_sync_controls
         self.optics.on_model_changed = self.recheck_optical_model
-        self.physical_start = button("Gioca", lambda: self.action(self.configure_physical_game), "primary")
+        self.physical_start = button("Gioca", lambda: self.action(self.configure_physical_game), "visionPlay")
+        self.physical_start.setIcon(vision_action_icon(camera=False))
         self.optics.live_controls.addWidget(self.physical_start, 0, 2, 1, 2)
         self.physical_confirm = self.optics.live_action("Conferma mossa",lambda:self.action(self.confirm_physical),1,0)
         self.physical_sync = self.optics.live_action("Risincronizza",lambda:self.action(self.resync_physical),2,1)
@@ -1006,7 +1019,10 @@ class MainWindow(QMainWindow):
             confirmed = physical.last.uci() if physical.last else "—"
             detected = ", ".join(move.uci() for move in physical.proposal.moves) if physical.proposal else confirmed
             self.optics.physical_move_status.setText(f"Ultima rilevata · {detected}    Ultima confermata · {confirmed}")
+        self.physical_start.setVisible(physical is None)
         self.physical_start.setEnabled(physical is None and self.optics.ready_at is not None)
+        self.physical_start.setToolTip("Configura la partita fisica assistita." if self.physical_start.isEnabled()
+                                     else "Attiva la webcam e attendi la verifica dei 32 pezzi iniziali.")
         self.physical_confirm.setVisible(bool(playing and (physical.proposal or physical.sync_conflict)))
         self.physical_confirm.setEnabled(bool(playing and (physical.proposal or physical.sync_conflict)
                                               and not physical.paused))
@@ -1621,7 +1637,7 @@ class MainWindow(QMainWindow):
                 "Simulatore":self.prompt.text(), "Telecamera":"Webcam autorizzata" if self.optics.live else
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.2.dev1",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.2.dev2",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
@@ -1721,7 +1737,7 @@ class MainWindow(QMainWindow):
                    "camera_options":asdict(self.optics.options),"camera_index":self.optics.camera_index.value(),
                    "virtual_camera":asdict(self.optics.virtual_settings),
                    "free_vision_model":self.optics.neural_selector.currentText(),
-                   "analysis_profile":"Default","inference_acceleration":"automatic",
+                   "analysis_profile":self.optics.analysis_selector.currentText(),"inference_acceleration":"automatic",
                    "move_confirmation":self.optics.assisted_confirmation.value,
                    "neural_boxes":self.optics.neural_boxes.isChecked(),
                    "hybrid_confirmation":self.optics.hybrid_confirmation.isChecked(),
@@ -1754,6 +1770,8 @@ class MainWindow(QMainWindow):
             self.optics.camera_index.setValue(int(value.get("camera_index",self.optics.camera_index.value())))
             index = self.optics.neural_selector.findText(value.get("free_vision_model",DEFAULT_MODEL))
             self.optics.neural_selector.setCurrentIndex(max(0, index))
+            profile = self.optics.analysis_selector.findText(str(value.get("analysis_profile", "Default")))
+            self.optics.analysis_selector.setCurrentIndex(max(0, profile))
             confirmation = value.get("move_confirmation")
             if confirmation in tuple(RecognitionMode):
                 self.optics.assisted_confirmation = RecognitionMode(confirmation)
@@ -1773,7 +1791,8 @@ class MainWindow(QMainWindow):
     def connect_vision_preferences(self) -> None:
         if self.preferences is None:
             return
-        for signal in (self.optics.neural_selector.currentIndexChanged, self.optics.camera_index.valueChanged,
+        for signal in (self.optics.neural_selector.currentIndexChanged, self.optics.analysis_selector.currentIndexChanged,
+                       self.optics.camera_index.valueChanged,
                        self.optics.neural_boxes.toggled,
                        self.optics.hybrid_confirmation.toggled, self.skill.valueChanged, self.clock_minutes.valueChanged,
                        self.game_mode.currentIndexChanged, self.appearance.currentIndexChanged,
@@ -1782,6 +1801,7 @@ class MainWindow(QMainWindow):
 
     def restore_vision_defaults(self) -> None:
         self.optics.neural_selector.setCurrentText(DEFAULT_MODEL)
+        self.optics.analysis_selector.setCurrentText("Default")
         self.optics.assisted_confirmation = RecognitionMode.AUTO
         if self.preferences is not None:
             self.save_preferences(quiet=True)

@@ -1,4 +1,6 @@
 """Regressioni per la schermata semplificata e la lettura fisica assistita."""
+from dataclasses import replace
+
 import chess
 import cv2
 import numpy as np
@@ -6,8 +8,9 @@ import pytest
 from PySide6.QtWidgets import QApplication, QDialog
 
 from robochess import gui, neural_vision, vision_panel
+from robochess.optics import OpticalReading, OpticalState
 from robochess.physical_game import PhysicalPhase
-from robochess.vision import colors, render_scene
+from robochess.vision import FrameAssessment, colors, render_scene
 
 
 @pytest.fixture
@@ -129,3 +132,41 @@ def test_normal_assisted_flow_requires_optical_evidence_and_replays_stockfish(wi
     panel.camera_button.click()
     assert frames == [2, "closed"]
     assert window.physical.board.fen() == board.fen()
+
+def test_analysis_profiles_measure_stability_and_clear_pending_evidence(window):
+    panel = window.optics
+    selector = panel.analysis_selector
+    assert selector.currentText() == "Default"
+    assert not panel.camera_button.icon().isNull()
+    assert not window.physical_start.icon().isNull()
+    pieces = chess.Board().piece_map()
+    image = render_scene(pieces)
+    clear = OpticalReading(image, FrameAssessment(colors(pieces), (), 0.), {}, 1., 100.)
+    blocked = replace(clear, assessment=replace(clear.assessment, occluded=(chess.E2,)))
+    first_stable = {}
+    panel.assisted_camera = True
+    for profile in ("Default", "Rapida", "Prudente"):
+        panel.set_ready(10.)
+        panel.stable_at = 10.
+        generation = panel.generation
+        selector.setCurrentText(profile)
+        if profile != "Default":
+            assert panel.ready_at is None and panel.stable_at is None
+            assert panel.generation > generation
+        assert panel.ready_gate.settings == panel.assisted_gate.settings
+        gate = panel.assisted_gate
+        for stamp in (10., 10.2, 10.401, 10.6, 10.8, 11., 11.201, 11.4):
+            if gate.update(clear, stamp) is OpticalState.STABLE:
+                first_stable[profile] = stamp
+                break
+        assert gate.update(blocked, 12.) is OpticalState.OCCLUDED
+        assert gate.update(clear, 12.2) is OpticalState.SETTLING
+    assert first_stable == {"Default": 10.8, "Rapida": 10.401, "Prudente": 11.201}
+    restored = gui.MainWindow(preferences=window.preferences, verify_engine=False)
+    try:
+        assert restored.optics.analysis_selector.currentText() == "Prudente"
+        restored.restore_vision_defaults()
+        assert restored.optics.analysis_selector.currentText() == "Default"
+        assert restored.optics.assisted_gate.settings == vision_panel.ASSISTED_STABILITY
+    finally:
+        restored.close()

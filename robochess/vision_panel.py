@@ -16,7 +16,7 @@ import chess
 import cv2
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
                                QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox,
                                QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter,
@@ -39,8 +39,38 @@ from .virtual_camera import VirtualCameraSettings
 
 
 ASSISTED_STABILITY = StabilitySettings(seconds=.75)
+ANALYSIS_PROFILES = {
+    "Default": (ASSISTED_STABILITY, "3 letture concordanti · attesa minima 0,75 s"),
+    "Rapida": (StabilitySettings(seconds=.40), "3 letture concordanti · attesa minima 0,40 s"),
+    "Prudente": (StabilitySettings(frames=5, seconds=1.2), "5 letture concordanti · attesa minima 1,20 s"),
+}
 DEFAULT_MODEL = NEURAL_MODELS[2]
 CLASSIC_MODEL = "Visione classica"
+
+
+def vision_action_icon(camera: bool) -> QIcon:
+    icon = QIcon()
+    for size in (20, 40):
+        pixmap = QPixmap(size, size)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.scale(size / 20, size / 20)
+        color = QColor("#f1f5fc")
+        painter.setPen(QPen(color, 1.55))
+        if camera:
+            painter.drawRoundedRect(QRectF(2, 5.5, 16, 12), 2.4, 2.4)
+            painter.drawEllipse(QPointF(10, 11.5), 3, 3)
+            painter.drawLine(QPointF(7, 3), QPointF(13, 3))
+        else:
+            painter.drawEllipse(QPointF(10, 10), 8, 8)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(color)
+            painter.drawPolygon(QPolygonF([QPointF(8, 6), QPointF(14, 10), QPointF(8, 14)]))
+        painter.end()
+        pixmap.setDevicePixelRatio(size / 20)
+        icon.addPixmap(pixmap)
+    return icon
 
 
 class WebcamStream:
@@ -404,20 +434,54 @@ class VisionPanel(QWidget):
         self.last_detected = QLabel("Ultima mossa · —")
         layout.addWidget(self.last_detected)
 
+        footer = QWidget()
+        footer.setMaximumWidth(1120)
+        footer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        footer_layout = QVBoxLayout(footer)
+        footer_layout.setContentsMargins(0, 0, 0, 0)
+        footer_layout.setSpacing(8)
+        footer_row = QHBoxLayout()
+        footer_row.addStretch(1)
+        footer_row.addWidget(footer, 12)
+        footer_row.addStretch(1)
+        layout.addLayout(footer_row)
         selection = QWidget()
         selection.setObjectName("visionSelection")
-        form = QFormLayout(selection)
+        profiles = QGridLayout(selection)
+        profiles.setContentsMargins(14, 10, 14, 10)
+        profiles.setHorizontalSpacing(16)
+        profiles.setColumnStretch(0, 3)
+        profiles.setColumnStretch(1, 2)
         self.neural_selector = QComboBox()
         self.neural_selector.addItems((DEFAULT_MODEL, *(name for name in NEURAL_MODELS if name != DEFAULT_MODEL),
                                        CLASSIC_MODEL))
         self.neural_selector.setAccessibleName("Modello di intelligenza artificiale")
         self.neural_selector.currentIndexChanged.connect(self.select_neural_model)
-        form.addRow("Modello di intelligenza artificiale", self.neural_selector)
-        form.addRow("Qualità di analisi", QLabel("Default"))
-        layout.addWidget(selection)
+        profiles.addWidget(QLabel("Modello IA"), 0, 0)
+        profiles.addWidget(self.neural_selector, 1, 0)
+
+        self.analysis_selector = QComboBox()
+        self.analysis_selector.addItems(ANALYSIS_PROFILES)
+        self.analysis_selector.setAccessibleName("Qualità di analisi")
+        self.analysis_selector.setToolTip("Default · " + ANALYSIS_PROFILES["Default"][1])
+        for index, (_, detail) in enumerate(ANALYSIS_PROFILES.values()):
+            self.analysis_selector.setItemData(index, detail, Qt.ItemDataRole.ToolTipRole)
+        self.analysis_selector.currentTextChanged.connect(self.select_analysis_profile)
+        profiles.addWidget(QLabel("Qualità di analisi"), 0, 1)
+        profiles.addWidget(self.analysis_selector, 1, 1)
+        self.analysis_detail = QLabel(ANALYSIS_PROFILES["Default"][1])
+        self.analysis_detail.setObjectName("visionProfileDetail")
+        self.analysis_detail.setWordWrap(True)
+        profiles.addWidget(self.analysis_detail, 2, 1)
+        footer_layout.addWidget(selection)
+
         self.live_controls = QGridLayout()
-        layout.addLayout(self.live_controls)
-        self.camera_button = QPushButton("Attiva webcam")
+        self.live_controls.setHorizontalSpacing(10)
+        for column in range(4):
+            self.live_controls.setColumnStretch(column, 1)
+        footer_layout.addLayout(self.live_controls)
+        self.camera_button = QPushButton(vision_action_icon(camera=True), "Attiva webcam")
+        self.camera_button.setObjectName("visionCamera")
         self.camera_button.clicked.connect(lambda: self.run(self.toggle_camera))
         self.live_controls.addWidget(self.camera_button, 0, 0, 1, 2)
 
@@ -605,9 +669,10 @@ class VisionPanel(QWidget):
             runtime = ("LiteRT · CPU" if reading.model_name == NEURAL_MODELS[3] else
                        "ONNX Runtime · CPUExecutionProvider")
             version = " · 644 × 644 · int8 r1" if reading.model_name == DEFAULT_MODEL else ""
-            self.neural_state.setText(f"{reading.model_name}{version} · Profilo Default · {runtime}")
+            profile = self.analysis_selector.currentText() if self.assisted_camera and not self.free else "Default"
+            self.neural_state.setText(f"{reading.model_name}{version} · Profilo {profile} · {runtime}")
         elif self.assisted_camera:
-            self.neural_state.setText("Visione classica · Profilo Default · OpenCV CPU")
+            self.neural_state.setText(f"Visione classica · Profilo {self.analysis_selector.currentText()} · OpenCV CPU")
         elif self.physical_active and self.hybrid_confirmation.isChecked():
             self.neural_state.setText(f"{HYBRID_MODEL} · in attesa di una casella incerta")
         self.preview.show_frame(reading.rectified,rectified=True,assessment=assessment)
@@ -687,6 +752,15 @@ class VisionPanel(QWidget):
         else:
             self.open_camera(assisted=True)
 
+    def select_analysis_profile(self, name: str) -> None:
+        settings, detail = ANALYSIS_PROFILES[name]
+        self.analysis_detail.setText(detail)
+        self.analysis_selector.setToolTip(f"{detail}. Si applica alla webcam nella partita assistita.")
+        self.ready_gate = OpticalStability(settings)
+        self.assisted_gate = OpticalStability(settings)
+        if self.assisted_camera:
+            self.invalidate_live("Qualità aggiornata. Attendi la verifica della posizione.")
+
     def set_ready(self, instant: float | None) -> None:
         changed = (self.ready_at is None) != (instant is None)
         self.ready_at = instant
@@ -698,8 +772,10 @@ class VisionPanel(QWidget):
                 self.on_assisted_state()
 
     def close_source(self) -> None:
+        was_live = self.live
         self.stop()
-        self.status.setText("Sorgente chiusa.")
+        self.status.setText("Webcam disattivata. Attivala per inquadrare la scacchiera." if was_live
+                            else "Sorgente chiusa.")
 
     def reset_turn_capture(self) -> None:
         self.reference_fen = None

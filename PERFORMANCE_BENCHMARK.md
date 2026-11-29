@@ -19,10 +19,14 @@ Le firme di occupazione, tipi, caselle incerte e punteggi arrotondati a sei deci
 | Un fotogramma su due, stesso controllo | 34 | 6 | 0/6 | 0 |
 | Cinque osservazioni | 68 | 11 | 0/6 | 0 |
 
-Nella prova a cadenza originale campionata a 5 Hz, alcuni intervalli tra una posa e il movimento successivo sono più corti dei 0,75 s richiesti. La variante a metà frequenza riduce le inferenze e vede meno occlusioni. Cinque osservazioni non migliorano l’esito. È disponibile il solo profilo Default. Nessun confronto controllato con GPU, VRAM o riflessi reali annotati.
+Nella prova a cadenza originale campionata a 5 Hz, alcuni intervalli tra una posa e il movimento successivo sono più corti dei 0,75 s richiesti. La variante a metà frequenza riduce le inferenze e vede meno occlusioni. Cinque osservazioni non migliorano l’esito. Queste erano strategie di prova della prima anteprima. Nessun confronto controllato con GPU, VRAM o riflessi reali annotati.
 
 Per riprodurre la prova, eseguire `scripts/benchmark_default_profile.py` con i due manifesti locali e `--output`. L’opzione `--paced` ripresenta fotogrammi reali distinti in intervalli più lunghi per verificare la catena di conferma quando il giocatore aspetta. Il rapporto non equipara tale prova alla velocità della partita filmata. [Profili](PERFORMANCE_PROFILES.md) · [Confronto storico dei modelli](AI_MODEL_COMPARISON.md)
 
 ### Fotogrammi reali ripresentati a cadenza ridotta
 
 La riproduzione ha rilevato automaticamente la geometria in entrambi i filmati. Sul filmato Samegardner ha confermato e2e4, e7e5 e d2d4. Sul filmato Morais il controllo delle variazioni sul piano ha segnalato campo coperto dopo f2f4. Le posizioni seguenti contenevano più mosse rispetto a quella confermata e nessuna è stata registrata. In totale 3/6 mosse confermate e zero conferme errate. Il test GUI sintetico separato verifica la replica assistita e l’arresto della conferma durante l’occlusione.
+
+### Temporizzazione dei profili dell’Anteprima 2
+
+Su osservazioni sintetiche separate da circa 0,2 s, la stabilità è stata raggiunta dopo 0,40 s con **Rapida**, 0,80 s con **Default** e 1,20 s con **Prudente**. Una lettura con campo coperto sospende la conferma e azzera la sequenza in tutti i profili. La prova misura i tempi del filtro, non un vantaggio di accuratezza o prestazioni su webcam reale.
