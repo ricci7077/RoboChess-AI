@@ -80,11 +80,19 @@ def test_normal_assisted_flow_requires_optical_evidence_and_replays_stockfish(wi
     assert panel.neural_selector.currentText() == "ChessQ Lite V6"
     assert not window.physical_start.isEnabled()
 
-    panel.camera_index.setValue(2)
+    window.tabs.setCurrentWidget(panel)
+    window.show()
+    assert panel.camera_devices.isVisible() and panel.camera_scan.isVisible()
+    panel.camera_devices.setCurrentIndex(panel.camera_devices.findData(2))
+    panel.show_devices([(0, "DSHOW"), (2, "MSMF")])
+    assert panel.camera_devices.currentData() == 2
+    assert panel.camera_devices.currentText() == "Webcam 2 · MSMF"
+    assert frames == []
     panel.camera_button.click()
     panel.timer.stop()
     assert frames == [2]
     assert panel.camera_button.text() == "Disattiva webcam"
+    assert not panel.camera_devices.isEnabled()
     assert window.physical is None
 
     def supply(count):
@@ -131,6 +139,7 @@ def test_normal_assisted_flow_requires_optical_evidence_and_replays_stockfish(wi
     assert window.physical.phase is PhysicalPhase.SYNC
     panel.camera_button.click()
     assert frames == [2, "closed"]
+    assert panel.camera_devices.isEnabled()
     assert window.physical.board.fen() == board.fen()
 
 def test_analysis_profiles_measure_stability_and_clear_pending_evidence(window):
@@ -168,5 +177,21 @@ def test_analysis_profiles_measure_stability_and_clear_pending_evidence(window):
         restored.restore_vision_defaults()
         assert restored.optics.analysis_selector.currentText() == "Default"
         assert restored.optics.assisted_gate.settings == vision_panel.ASSISTED_STABILITY
+    finally:
+        restored.close()
+
+
+def test_camera_menu_keeps_manual_index_when_a_scan_does_not_find_it(window):
+    panel = window.optics
+    panel.camera_index.setValue(8)
+    panel.show_devices([(0, "DSHOW"), (3, "MSMF")])
+    assert panel.camera_devices.currentData() == 8
+    assert panel.camera_index.value() == 8
+    panel.camera_devices.setCurrentIndex(panel.camera_devices.findData(3))
+    assert panel.camera_index.value() == 3
+    assert panel.video is None
+    restored = gui.MainWindow(preferences=window.preferences, verify_engine=False)
+    try:
+        assert restored.optics.camera_devices.currentData() == 3
     finally:
         restored.close()

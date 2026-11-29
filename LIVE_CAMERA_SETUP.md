@@ -1,6 +1,6 @@
 # Webcam e calibrazione di Visione AI
 
-1. In **Visione AI** premi **Attiva webcam**. Inquadra tutta l’area di gioco con i 32 pezzi schierati e lascia visibile un margine intorno ai quattro angoli.
+1. In **Visione AI** scegli il dispositivo dal menu **Webcam** e premi **Attiva webcam**. Usa **Cerca videocamere…** per aggiornare l’elenco. Inquadra tutta l’area di gioco con i 32 pezzi schierati e lascia visibile un margine intorno ai quattro angoli.
 2. Attendi **Scacchiera riconosciuta · Pronto per giocare**. Premi **Gioca** per avviare la partita assistita.
 3. Per cambiare webcam o regolare risoluzione, frequenza, esposizione, luminosità o fuoco, apri **Impostazioni**. Dopo il cambio riattiva la webcam. La ricerca dispositivi richiede conferma e prova gli indici 0–5. In Windows sono disponibili DirectShow e Media Foundation.
 

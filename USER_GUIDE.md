@@ -1,7 +1,7 @@
 # Guida utente · RoboChess AI 0.4.1
 
 1. Disponi i 32 pezzi nella posizione iniziale e apri **Visione AI**.
-2. Premi **Attiva webcam** e lascia visibili i quattro angoli. Le nuove installazioni partono con **ChessQ Lite V6 · Default**.
+2. Premi **Attiva webcam** dopo aver scelto il dispositivo dal menu **Webcam**. Lascia visibili i quattro angoli. Le nuove installazioni partono con **ChessQ Lite V6 · Default**.
 3. Attendi **Scacchiera riconosciuta · Pronto per giocare**. Premi **Gioca**, scegli colore, difficoltà di Stockfish, tempo e conferma delle mosse.
 4. Muovi un pezzo e togli la mano. Aspetta che la mossa venga confermata prima di eseguire a mano la risposta di Stockfish. Il programma verifica anche quella. [Partita fisica](PHYSICAL_CHESS_MODE.md) · [Webcam e calibrazione](LIVE_CAMERA_SETUP.md)
 

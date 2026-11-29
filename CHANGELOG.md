@@ -1,5 +1,9 @@
 # Cronologia
 
+## 0.4.2.dev3 · Anteprima 3
+
+- Selezione della webcam e ricerca dei dispositivi ripristinate nella schermata Visione AI. La ricerca conserva l’indice selezionato.
+
 ## 0.4.2.dev2 · Anteprima 2
 
 - Selettore della qualità con i profili Default, Rapida e Prudente.

@@ -8,7 +8,7 @@ In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. 
 
 Estrai tutto lo ZIP Windows in una cartella scrivibile e apri **Avvia RoboChess.cmd**. Al primo avvio servono Internet e circa 475 MiB di download. La preparazione installa Python, Stockfish e i modelli verificati nella sottocartella `.local`. I file e le licenze dei modelli provengono dai rispettivi autori. L'anteprima con questi modelli è destinata all'uso personale e non commerciale. [Pesi e licenze](MODEL_SOURCES.md)
 
-Agli avvii successivi, apri lo stesso file. Gioco e visione funzionano offline. Su una nuova installazione la conferma ibrida è attiva e la webcam si apre quando la selezioni in **Visione AI**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
+Agli avvii successivi, apri lo stesso file. Gioco e visione funzionano offline. In una nuova installazione, **Visione AI** parte con ChessQ Lite V6 e il profilo Default. Scegli la webcam dal menu e premi **Attiva webcam**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
 
 ## Avvio da una copia del codice
 
@@ -79,7 +79,7 @@ Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso co
 .\.venv\Scripts\python -m build
 ```
 
-Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/robochess_ai-0.4.2.dev2-py3-none-any.whl --output dist/RoboChess-AI-0.4.2-Anteprima-2-Windows-x64.zip`. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
+Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/robochess_ai-0.4.2.dev3-py3-none-any.whl --output dist/RoboChess-AI-0.4.2-Anteprima-3-Windows-x64.zip`. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
 
 ## Ciclo ottico virtuale
 

@@ -15,7 +15,7 @@ from time import monotonic, process_time
 import chess
 import cv2
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
                                QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox,
@@ -485,20 +485,33 @@ class VisionPanel(QWidget):
         self.camera_button.clicked.connect(lambda: self.run(self.toggle_camera))
         self.live_controls.addWidget(self.camera_button, 0, 0, 1, 2)
 
+        self.camera_devices = QComboBox()
+        self.camera_devices.setAccessibleName("Seleziona webcam")
+        self.camera_devices.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.camera_devices.setMinimumContentsLength(16)
+        self.camera_devices.setToolTip("Scegli la webcam prima di avviare l’anteprima.")
+        for index in range(6):
+            self.camera_devices.addItem(f"Webcam {index}", index)
+        self.camera_devices.currentIndexChanged.connect(self.choose_device)
+        self.camera_scan = QPushButton("Cerca videocamere…")
+        self.camera_scan.clicked.connect(lambda: self.run(self.find_devices))
+        camera_label = QLabel("Webcam")
+        camera_label.setBuddy(self.camera_devices)
+        camera_selection = QHBoxLayout()
+        camera_selection.addWidget(camera_label)
+        camera_selection.addWidget(self.camera_devices, 1)
+        camera_selection.addWidget(self.camera_scan)
+        profiles.addLayout(camera_selection, 3, 0, 1, 2)
+
         self.camera_tools = QWidget(self)
         self.camera_tools.hide()
         camera_row = QHBoxLayout(self.camera_tools)
-        self.camera_devices = QComboBox()
-        self.camera_devices.addItem("Indice manuale", None)
-        self.camera_devices.currentIndexChanged.connect(self.choose_device)
-        camera_row.addWidget(self.camera_devices)
         self.camera_index = QSpinBox()
         self.camera_index.setRange(0, 255)
         self.camera_index.setAccessibleName("Indice webcam")
+        self.camera_index.valueChanged.connect(self.sync_device_selection)
+        camera_row.addWidget(QLabel("Indice webcam"))
         camera_row.addWidget(self.camera_index)
-        scan = QPushButton("Cerca videocamere…")
-        scan.clicked.connect(lambda: self.run(self.find_devices))
-        camera_row.addWidget(scan)
         options = QPushButton("Impostazioni webcam…")
         options.clicked.connect(lambda: self.run(self.configure_source))
         camera_row.addWidget(options)
@@ -726,6 +739,8 @@ class VisionPanel(QWidget):
         self.assisted_camera = False
         self.assisted_reader = None
         self.camera_button.setText("Attiva webcam")
+        self.camera_devices.setEnabled(True)
+        self.camera_scan.setEnabled(self.scan_job is None)
         self.active_device = None
         self.pending_frame = None
         self.original.board_corners = None
@@ -1414,6 +1429,8 @@ class VisionPanel(QWidget):
         self.assisted_camera = assisted
         self.free = False
         self.camera_button.setText("Disattiva webcam")
+        self.camera_devices.setEnabled(False)
+        self.camera_scan.setEnabled(False)
         self.active_device = (index,self.options)
         if self.profile_device is not None and self.active_device != self.profile_device:
             self.begin_live_setup()
@@ -1438,6 +1455,14 @@ class VisionPanel(QWidget):
         if index is not None:
             self.camera_index.setValue(index)
 
+    def sync_device_selection(self, index: int) -> None:
+        row = self.camera_devices.findData(index)
+        with QSignalBlocker(self.camera_devices):
+            if row < 0:
+                row = self.camera_devices.count()
+                self.camera_devices.addItem(f"Webcam {index}", index)
+            self.camera_devices.setCurrentIndex(row)
+
     def find_devices(self):
         self.require_released_camera()
         if self.video is not None or self.scan_job is not None:
@@ -1450,6 +1475,7 @@ class VisionPanel(QWidget):
             return
         self.scan_cancel.clear()
         self.scan_job = Future()
+        self.camera_scan.setEnabled(False)
         Thread(target=self.scan_in_background,args=(self.scan_job,self.options),daemon=True,
                name="robochess-camera-list").start()
         self.status.setText("Ricerca delle videocamere…")
@@ -1484,17 +1510,23 @@ class VisionPanel(QWidget):
             QTimer.singleShot(60,self.poll_devices)
             return
         job,self.scan_job = self.scan_job,None
+        self.camera_scan.setEnabled(not self.live)
         self.run(lambda: self.show_devices(job.result()))
 
-    def show_devices(self,devices):
-        self.camera_devices.clear()
-        self.camera_devices.addItem("Indice manuale",None)
-        for index,backend in devices:
-            self.camera_devices.addItem(f"Webcam {index} · {backend}",index)
+    def show_devices(self, devices):
+        with QSignalBlocker(self.camera_devices):
+            self.camera_devices.clear()
+            for index, backend in devices:
+                suffix = f" · {backend}" if backend else ""
+                self.camera_devices.addItem(f"Webcam {index}{suffix}", index)
+            if not devices:
+                for index in range(6):
+                    self.camera_devices.addItem(f"Webcam {index}", index)
+        self.sync_device_selection(self.camera_index.value())
         if devices:
-            self.camera_devices.setCurrentIndex(1)
-        self.status.setText(f"Webcam apribili negli indici 0–5: {len(devices)}. "
-                            "Puoi selezionare un altro indice manualmente.")
+            self.status.setText(f"Videocamere trovate: {len(devices)}. Scegline una dal menu Webcam.")
+        else:
+            self.status.setText("Nessuna videocamera rilevata. Controlla il collegamento e riprova.")
 
     def start_stream(self) -> None:
         self.frame_number = 0
