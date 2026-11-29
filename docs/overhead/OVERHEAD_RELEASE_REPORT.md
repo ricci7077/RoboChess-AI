@@ -4,6 +4,8 @@
 
 Il modello nervato a quattro montanti è il candidato sperimentale distribuito. È più leggero dell'11,2% rispetto al riferimento. È disponibile con la struttura di riferimento, il portale a due montanti per confronto e provini separati per la giunzione e per il supporto webcam a tre inclinazioni. Le quote della struttura si possono rigenerare da CadQuery con i parametri del progetto. Desktop, ChessQ Lite V6 e la visione mantengono i propri profili.
 
+È disponibile anche il nervato con fermi trasversali su tutte le 50 sedi. Pesa 15,11 kg nella stima CAD e occupa 778 × 728 × 693,5 mm. La variante rimane selezionabile separatamente nel configuratore, in attesa delle prove fisiche di sfilamento e durata. [Dettagli delle giunzioni](OVERHEAD_ASSEMBLY_GUIDE.md)
+
 | Parametro | Candidato nervato |
 |---|---:|
 | Altezza del piano di montaggio dalla superficie di gioco | 567,5 mm |

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .overhead import camera_visibility, printed_profile, tray_support_conflicts
 from .printed_cad import CAD_DIR, export_project, layout_summary
-from .printed_frame import Frame
+from .printed_frame import KEY_RETAINED, Frame
 
 
 def current_frame(window):
@@ -99,6 +99,7 @@ def show_panel(window):
     presets.addItem("Profilo corrente",current_frame(window))
     presets.addItem("Riferimento · 575 mm",Frame())
     presets.addItem("Nervato sperimentale · 567,5 mm",Frame.ribbed_candidate())
+    presets.addItem("Nervato con fermi · 567,5 mm",replace(Frame.ribbed_candidate(), joint=KEY_RETAINED))
     presets.addItem("Portale sperimentale · 567,5 mm",replace(Frame.ribbed_candidate(), architecture="Portale", tray_y=20.))
     layout.addWidget(presets)
     params = QPlainTextEdit(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2))

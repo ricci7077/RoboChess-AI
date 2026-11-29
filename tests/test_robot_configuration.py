@@ -99,6 +99,10 @@ def test_loopback_web_and_qt_share_configuration(tmp_path):
                               "architecture": "Portale", "token": token}).encode()
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
             assert code == 200 and "a contatto con il telaio 0/6" in page
+            form = urlencode({"operation": "applica", "frame": '{"tray_y":20}', "architecture": "Portale",
+                              "joint": "Chiavetta con fermo", "token": token}).encode()
+            code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+            assert code == 200 and window.session.sim.profile.printed_frame.joint == "Chiavetta con fermo"
             window.switch_robot_configuration("DESKTOP")
             assert "Attiva: DESKTOP" in fetch(web.url)[1]
         finally:

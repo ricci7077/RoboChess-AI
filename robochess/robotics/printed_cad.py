@@ -12,7 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from .printed_beam import beam_screen
 from .printed_frame import (
-    MATERIAL_DENSITY, PRINTERS, Frame, architecture_screen, axes, bounds, foot_centers, modules, nodes, runs,
+    KEY_RETAINED, MATERIAL_DENSITY, PRINTERS, Frame, architecture_screen, bounds, foot_centers,
+    locking_sites, modules, node_directions, nodes, runs, splice_centers,
 )
 
 
@@ -81,6 +82,15 @@ def orient(shape, axis, negative=False):
     return shape
 
 
+def retained_fasteners(cq, section):
+    length = section + 18.
+    tail = section/2 + 5.
+    key = box(cq,length,9.4,9.4).union(box(cq,6,16,16,(-length/2+3,0,0)))
+    key = key.cut(box(cq,3.4,5.4,11.,(tail,0,0)))
+    keeper = box(cq,3.,5.,17.).union(box(cq,3.,10.,3.,(0,0,-7.5)))
+    return key, keeper, tail
+
+
 @dataclass
 class Part:
     name: str
@@ -89,6 +99,7 @@ class Part:
     placement: tuple = ()
     axis: int = 0
     sample: bool = False
+    flat_axis: int = 0
 
 
 def frame_parts(cq, frame):
@@ -96,28 +107,18 @@ def frame_parts(cq, frame):
         raise ValueError("Il reticolo richiede nodi diagonali e resta disponibile per la sola analisi strutturale.")
     counts = {}
     s = frame.section
-    x,y,z = axes(frame)
     for run in runs(frame):
         for center,length in modules(frame,run):
             key = (run.label,round(length,5))
             counts.setdefault(key,[]).append((center,run.axis))
     parts = [Part(f"{label.replace(' ','_')}-{index}",tube(cq,length,frame),len(poses),tuple(poses))
              for index,((label,length),poses) in enumerate(counts.items(),1)]
-    splice_centers = []
-    for run in runs(frame):
-        for mid,length in tuple(modules(frame,run))[:-1]:
-            center = list(mid)
-            center[run.axis] += length/2
-            splice_centers.append((tuple(center),run.axis))
-    parts.append(Part("manicotto_stampa",sleeve(cq,frame),len(splice_centers),tuple(splice_centers)))
+    splices = splice_centers(frame)
+    parts.append(Part("manicotto_stampa",sleeve(cq,frame),len(splices),tuple(splices)))
     node_fasteners = 0
     for index, center in enumerate(nodes(frame),1):
         # A T along the side rail; three tongues enter the adjoining tube ends.
-        a,b,_ = center
-        directions = ((0,1 if a==x[0] else -1),(1,1),(1,-1)) if b==250 else (
-            (0,1 if a==x[0] else -1),(1,1 if b==y[0] else -1),(2,-1))
-        if frame.architecture == "Portale":
-            directions = ((0, 1 if a == x[0] else -1), (2, -1))
+        directions = node_directions(frame, center)
         node_fasteners += len(directions)
         shape = box(cq,s,s,s)
         if frame.ribbed or frame.pocketed_nodes:
@@ -131,9 +132,17 @@ def frame_parts(cq, frame):
             position[axis] = sign*(s/2+17.98)
             shape = shape.union(orient(sleeve(cq,frame,one_side=True),axis,sign<0).translate(position))
         parts.append(Part(f"nodo-{index}",shape,1,((center,0),)))
-    key_length = s + 10
-    key = box(cq,key_length,9.4,9.4).union(box(cq,6,16,16,(-key_length/2+3,0,0)))
-    parts.append(Part("chiavetta_prototipo",key,len(splice_centers)*2 + node_fasteners))
+    if frame.joint == KEY_RETAINED:
+        key, keeper, tail = retained_fasteners(cq, s)
+        sites = locking_sites(frame)
+        keepers = tuple(((x-tail,y,z) if axis == 2 else (x,y,z+tail),axis)
+                        for (x,y,z),axis in sites)
+        parts += [Part("chiavetta_forata",key,len(sites),sites,axis=2),
+                  Part("fermo_trasversale",keeper,len(keepers),keepers,axis=2,flat_axis=2)]
+    else:
+        key_length = s + 10
+        key = box(cq,key_length,9.4,9.4).union(box(cq,6,16,16,(-key_length/2+3,0,0)))
+        parts.append(Part("chiavetta_prototipo",key,len(splices)*2 + node_fasteners))
     foot = box(cq,s+8,s+8,5).union(orient(sleeve(cq,frame,one_side=True),2).translate((0,0,20.5)))
     feet = foot_centers(frame)
     parts.append(Part("piedino",foot,len(feet),tuple((center,0) for center in feet)))
@@ -141,7 +150,8 @@ def frame_parts(cq, frame):
 
 
 def placed_solids(part):
-    return tuple(orient(part.shape,axis).translate(at).val() for at,axis in part.placement)
+    shape = orient(part.shape,part.axis)
+    return tuple(orient(shape,axis).translate(at).val() for at,axis in part.placement)
 
 
 @lru_cache(maxsize=3)
@@ -270,7 +280,6 @@ def diagram(frame, path):
 
 
 def exploded_diagram(frame, path):
-    x, y, top = axes(frame)
     elements = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720">',
                 '<rect width="960" height="720" fill="#edf1f5"/>',
                 f'<text x="20" y="30" font-size="17" font-family="sans-serif">{WARNING}</text>']
@@ -384,7 +393,7 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
     rows, stages = [], []
     trays = []
     for part in parts:
-        shape = part.shape
+        shape = orient(part.shape,part.flat_axis)
         if part.name == "vassoio_5_posizioni":
             aligned = orient(shape, 1)
             trays = [aligned.translate(center).val() for center,_ in tray_plate_centers(profile)]

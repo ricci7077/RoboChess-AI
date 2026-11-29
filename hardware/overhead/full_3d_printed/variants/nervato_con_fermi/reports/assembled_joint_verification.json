@@ -1,0 +1,12 @@
+{
+  "four_post": {
+    "reimported_valid_solids": 149,
+    "locking_sites": 50,
+    "positive_volume_overlap_mm3": []
+  },
+  "portal": {
+    "generated_solids": 55,
+    "locking_sites": 18,
+    "positive_volume_overlap_mm3": []
+  }
+}

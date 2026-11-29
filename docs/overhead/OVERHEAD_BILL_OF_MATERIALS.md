@@ -13,3 +13,7 @@ Il CAD nervato usa 25 moduli, 14 manicotti, sei nodi, 46 chiavette, quattro pied
 Il portale nervato usa nove moduli, sei manicotti, due nodi, sedici chiavette, due piedi e 21 accessori. Per i 56 pezzi dell'assieme la stima geometrica è 5,53 kg. L'ipotesi del 12% aggiuntivo porta il filamento a 6,20 kg, circa 155 € a 25 €/kg. Lo scenario indica 224 ore di lavoro e circa 31 kWh. La stima dei piatti è quattro per Voron 350, due per AD5X e uno per A1 Mini. Tutti i tipi hanno almeno una macchina assegnata per ingombro. Le macchine e i materiali effettivi richiedono ancora verifica di processo.
 
 [Distinta del portale](../../hardware/overhead/full_3d_printed/variants/portale/bill_of_materials/parts.csv)
+
+## Candidato nervato con fermi trasversali
+
+La distinta comprende 170 componenti contro i 116 del telaio nervato originale. Le 46 chiavette semplici della distinta sono sostituite da 50 chiavette forate e 50 fermi, incluse le quattro coppie sui piedi. A H 567,5 mm la massa CAD stimata è 15,11 kg, con circa 89 g in più rispetto al candidato originale. L'ingombro esterno del telaio assemblato passa da 768 × 728 × 684,5 mm a 778 × 728 × 693,5 mm per le sporgenze dei fissaggi. Lo scenario prevede circa 614 ore macchina, 86 kWh e 423 € di materiale a 25 €/kg con il 12% in più rispetto alla massa CAD. La disposizione geometrica usa dieci piatti Voron, due K2, due AD5X e uno A1 Mini. [Distinta del candidato con fermi](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/bill_of_materials/parts.csv)

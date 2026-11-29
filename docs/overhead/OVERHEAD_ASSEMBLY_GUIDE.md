@@ -14,3 +14,11 @@ Una coda di rondine prova l'allineamento laterale e richiede un arresto di sfila
 ## Provino regolabile per webcam
 
 Il provino separato comprende basetta, culla, perno e indice stampati. Si verificano prima i due fori coassiali con il perno e poi i tre angoli indicizzati −20°, 0° e +20°. La piattaforma misura 34 × 32 mm e ha un foro pilota Ø4 mm. Il CAD non ha rilevato interferenze positive nei tre assiemi. La piattaforma va adattata all'interfaccia effettiva della webcam. I perni da banco e il foro pilota non sono sistemi di ritenuta qualificati. [Quote ed esito dei controlli](../../hardware/overhead/full_3d_printed/variants/nervato/test_samples/webcam/assembly_check.json)
+
+## Giunzione con chiavetta forata nell'assieme
+
+Il parametro `joint` seleziona **Chiavetta** o **Chiavetta con fermo**. Nel secondo caso il CAD posiziona la coppia di elementi su ogni foro di manicotti, nodi e piedi. Per il telaio nervato a quattro montanti ci sono 50 sedi, di cui 28 sui manicotti, 18 sui nodi e quattro sui piedi. Il solido STEP d'assieme contiene le chiavette e i fermi. Gli STL e i 3MF sono singoli, orientati per il piatto.
+
+Il foro della chiavetta e il fermo hanno un gioco nominale di 0,20 mm per lato. Nella prova virtuale, spostare assialmente la chiavetta di 2 mm con il fermo in sede causa un'interferenza di 84,6 mm³. Il fermo ostacola l'estrazione lungo quell'asse. Spostando il fermo lungo il proprio asse si verifica invece un percorso libero. I test fisici dovranno quindi misurare anche lo sfilamento del fermo, il gioco dopo cicli e la resistenza del foro nelle direzioni di carico previste. La coppia serve al bloccaggio della singola giunzione. La ritenuta indipendente del robot resta da progettare e qualificare.
+
+[Parametri dell'assieme con fermi](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/cad/source/parameters.json) · [Verifica di estrazione](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/reports/joint_extraction.json) · [Controllo degli assiemi](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/reports/assembled_joint_verification.json)

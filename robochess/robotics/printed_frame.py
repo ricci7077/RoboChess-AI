@@ -33,6 +33,8 @@ PRINTERS = {
 MATERIAL_DENSITY = {"PLA": 1.24, "PLA+": 1.24, "PETG": 1.27, "ABS": 1.04, "ASA": 1.07,
                     "PA": 1.14, "PA-CF": 1.22, "PC": 1.20}
 PRINTED_PRESET = "Quattro montanti"
+KEY_STANDARD = "Chiavetta"
+KEY_RETAINED = "Chiavetta con fermo"
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,7 @@ class Frame:
     max_nozzle_c: float | None = None
     actual_enclosure: str | None = None
     supported_materials: tuple[str, ...] | None = None
+    joint: str = KEY_STANDARD
 
     def __post_init__(self):
         limits = {"height":(250,650), "width":(650,800), "depth":(650,800),
@@ -92,6 +95,8 @@ class Frame:
             raise ValueError("Una parete inferiore a 5 mm richiede la variante nervata.")
         if self.architecture not in (PRINTED_PRESET, "Portale", "Reticolare"):
             raise ValueError("Architettura della struttura sconosciuta.")
+        if self.joint not in (KEY_STANDARD, KEY_RETAINED):
+            raise ValueError("Giunzione della struttura sconosciuta.")
         if self.printer not in PRINTERS or self.material not in MATERIAL_DENSITY:
             raise ValueError("Stampante o materiale sconosciuto.")
 
@@ -181,6 +186,34 @@ def foot_centers(frame):
     return tuple((u, v, -frame.board_thickness - 2.5) for u in x for v in rows)
 
 
+def along(center, axis, offset):
+    return tuple(value + (offset if i == axis else 0) for i, value in enumerate(center))
+
+
+def splice_centers(frame):
+    return [(along(mid, run.axis, length/2), run.axis) for run in runs(frame)
+            for mid, length in tuple(modules(frame, run))[:-1]]
+
+
+def node_directions(frame, center):
+    x, y, _ = axes(frame)
+    primary = (0, 1 if center[0] == x[0] else -1)
+    if frame.architecture == "Portale":
+        return primary, (2, -1)
+    if center[1] == 250:
+        return primary, (1, 1), (1, -1)
+    return primary, (1, 1 if center[1] == y[0] else -1), (2, -1)
+
+
+def locking_sites(frame):
+    sites = [(along(center, axis, offset), axis) for center, axis in splice_centers(frame)
+             for offset in (-18., 18.)]
+    sites += [(along(center, axis, sign*(frame.section/2 + 18)), axis) for center in nodes(frame)
+              for axis, sign in node_directions(frame, center)]
+    sites += [(along(center, 2, 20.5), 2) for center in foot_centers(frame)]
+    return tuple(sites)
+
+
 def bounds(frame):
     """Volumi conservativi, condivisi da CAD, vista e preflight."""
     s = frame.section/2
@@ -193,6 +226,11 @@ def bounds(frame):
     boxes.extend((tuple(v-s for v in center),tuple(v+s for v in center)) for center in nodes(frame))
     a = s+4
     boxes.extend(((u-a,v-a,z-2.5),(u+a,v+a,z+2.5)) for u,v,z in foot_centers(frame))
+    if frame.joint == KEY_RETAINED:
+        for center, axis in locking_sites(frame):
+            reach = s + 9
+            half = (reach, 8., 8.5) if axis == 2 else (8.5, 8.5, reach)
+            boxes.append((tuple(v-h for v,h in zip(center,half)), tuple(v+h for v,h in zip(center,half))))
     return tuple(boxes)
 
 

@@ -11,9 +11,9 @@ from robochess.geometry import MotionError, MotionProfile
 from robochess.reachability import layout_candidates
 from robochess.robotics.overhead import printed_profile, support_boxes, tray_support_conflicts
 from robochess.robotics.printed_beam import midpoint_deflection
-from robochess.robotics.printed_cad import assembly_triangles, export_project, layout_summary
+from robochess.robotics.printed_cad import assembly_interference, assembly_triangles, export_project, layout_summary, retained_fasteners
 from robochess.robotics.printed_controls import decode_frame
-from robochess.robotics.printed_frame import Frame, PRINTERS, bounds, modules, runs
+from robochess.robotics.printed_frame import KEY_RETAINED, Frame, PRINTERS, bounds, locking_sites, modules, runs
 from robochess.session import Session
 
 
@@ -122,3 +122,27 @@ def test_portal_exports_the_geometry_used_for_simulation(tmp_path):
     assert 0 < y_limit < x_limit
     assert (tmp_path / "assembly" / "SPERIMENTALE_telaio_virtuale.step").exists()
     assert (tmp_path / "assembly" / "SPERIMENTALE_vassoi_posizionati.step").exists()
+
+
+def test_retained_joint_assembly_has_a_keeper_at_every_locking_site(tmp_path):
+    cq = pytest.importorskip("cadquery")
+    frame = replace(Frame.ribbed_candidate(), joint=KEY_RETAINED)
+    assert len(locking_sites(frame)) == 50
+    report = export_project(frame, tmp_path)
+    assert report["parts"] == 170
+    assert not report["solid_interference_mm3"]
+    rows = json.loads((tmp_path/"bill_of_materials/parts.json").read_text(encoding="utf-8"))
+    keeper = next(row for row in rows if row["component"] == "fermo_trasversale")
+    assert (keeper["x_mm"], keeper["y_mm"], keeper["z_mm"]) == (17.5, 10., 3.)
+    assembly = cq.importers.importStep(str(tmp_path/"assembly/SPERIMENTALE_telaio_virtuale.step"))
+    assert len(assembly.solids().vals()) == 149
+    assert support_boxes(printed_profile(frame)) == bounds(frame)
+
+
+def test_keeper_blocks_geometric_key_withdrawal():
+    cq = pytest.importorskip("cadquery")
+    key, keeper, tail = retained_fasteners(cq, 94.)
+    keeper = keeper.translate((tail,0,0))
+    assert not assembly_interference([key.val(), keeper.val()])
+    assert assembly_interference([key.translate((-2,0,0)).val(), keeper.val()])
+    assert not assembly_interference([key.val(), keeper.translate((0,0,-18)).val()])
