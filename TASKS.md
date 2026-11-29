@@ -1,5 +1,7 @@
 # Registro attività
 
+**Visione semplificata** — Baseline `baseline-vision-default`, flusso webcam/gioco, preferenze, calibrazione e diagnostica. Profilo Default conservato. Collaudo con una nuova sessione della webcam dell’utilizzatore e provider GPU alternativi da verificare separatamente. V42-01 conserva il caso e8c8.
+
 ## Visione neurale 0.4.2
 
 | ID | Evidenza attesa | Stato |

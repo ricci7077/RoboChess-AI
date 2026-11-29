@@ -12,7 +12,8 @@ import chess
 import cv2
 import numpy as np
 
-from .live_vision import _ordered, grid_alignment, refine_grid_vertices, starting_optics
+from .live_vision import (_ordered, detect_starting_board, grid_alignment, light_home_corner,
+                          refine_grid_vertices, starting_optics)
 from .optics import OpticalReading, Optics, changed_pixel_fractions, guard_neural_changes
 from .vision import Calibration, ColorModel, Frame, FrameAssessment, VisionError, _tiles, _validate_frame, colors
 
@@ -761,3 +762,47 @@ class NeuralFreeOptics:
         reading = FrameAssessment(pieces, tuple(sorted(uncertain)), 0., scores=tuple(scores))
         return OpticalReading(rectified, reading, types, (perf_counter()-begin)*1000, sharpness,
                               detections, self.name, weak_neural_colors=weak_colors or None)
+
+
+def assisted_starting_reader(frame: Frame, name: str, models: Path, geometry: Calibration | None,
+                             playing: bool, classical: Optics | None = None,
+                             ) -> tuple[Optics | NeuralFreeOptics | None, OpticalReading | None]:
+    """Verify the board before using it for observation or marking the starting position ready."""
+    classic = name == "Visione classica"
+    if not classic:
+        try:
+            _free_backend(name, models)
+        except OSError as exc:
+            raise VisionError(f"Pesi locali non disponibili per {name}.") from exc
+    rectified = (geometry.rectify(frame) if geometry is not None and
+                 frame.shape[:2] == (geometry.height, geometry.width) else None)
+    usable = rectified is not None and grid_alignment(rectified) >= .55 and light_home_corner(rectified)
+    if usable and not classic:
+        reader = NeuralFreeOptics(geometry, name, models)
+        return reader, reader.read(frame)
+    if classic and usable and classical is not None:
+        return classical, classical.read(frame)
+    if playing:
+        return None, None
+
+    reader = None
+    if usable:
+        try:
+            reader = starting_optics(frame, geometry)
+        except VisionError:
+            pass
+    if reader is None:
+        _, reader = detect_starting_board(frame)
+    if reader is None:
+        reader = neural_starting_optics(frame, models)
+    if reader is None:
+        candidate = start_tracking_optics(frame, models)
+        if candidate is None or classic:
+            return None, None
+        reader = candidate
+    if not classic:
+        reader = NeuralFreeOptics(reader.calibration, name, models)
+    reading = reader.read(frame)
+    if grid_alignment(reading.rectified) < .55:
+        return None, None
+    return reader, reading

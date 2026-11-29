@@ -39,7 +39,7 @@ from .views import BoardView
 from .viewport import BenchViewport
 from .vision import AmbiguousMove, CameraOptions
 from .virtual_camera import VirtualCameraSettings
-from .vision_panel import Preview, VisionPanel
+from .vision_panel import CLASSIC_MODEL, DEFAULT_MODEL, Preview, VisionPanel
 
 
 STYLE = """
@@ -48,7 +48,9 @@ QLabel#brand {font-size:21pt;font-weight:700;}
 QLabel#heading {font-size:16pt;font-weight:650;}
 QLabel#muted {color:#9baabd;}
 QLabel#mode {color:#83e4b1;background:#203a34;padding:5px 12px;border-radius:11px;}
+QWidget#visionSelection {background:#202b3b;border-radius:8px;}
 QLabel#metric {background:#202b3b;border-radius:6px;padding:10px;}
+QLabel#metric[ready="true"] {color:#83e4b1;background:#203a34;}
 QPushButton {background:#29374b;border:1px solid #3d4e65;border-radius:6px;padding:7px 10px;}
 QPushButton:hover {background:#354966;}
 QPushButton:pressed {background:#415c80;}
@@ -117,7 +119,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.2 · anteprima")
+        brand = QLabel("RoboChess AI 0.4.2")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -217,13 +219,16 @@ class MainWindow(QMainWindow):
         self.optics.physical_neural_reference = self.physical_neural_reference
         self.optics.can_follow_start = self.can_follow_start
         self.optics.on_starting_position = self.follow_starting_position
-        self.physical_start = self.optics.live_action("Avvia partita fisica",lambda:self.action(self.start_physical),0,2)
+        self.optics.on_assisted_state = self.physical_sync_controls
+        self.optics.on_model_changed = self.recheck_optical_model
+        self.physical_start = button("Gioca", lambda: self.action(self.configure_physical_game), "primary")
+        self.optics.live_controls.addWidget(self.physical_start, 0, 2, 1, 2)
         self.physical_confirm = self.optics.live_action("Conferma mossa",lambda:self.action(self.confirm_physical),1,0)
-        self.physical_correct = self.optics.live_action("Correggi posizione",lambda:self.action(self.correct_physical),1,1)
-        self.physical_sync = self.optics.live_action("Risincronizza",lambda:self.action(self.resync_physical),1,2)
-        self.physical_pause = self.optics.live_action("Pausa",lambda:self.action(self.pause_physical),1,3)
-        self.physical_stop = self.optics.live_action("Arresta partita",lambda:self.action(self.stop_physical),2,0)
-        self.physical_digital = self.optics.live_action("Continua in digitale",lambda:self.action(self.continue_digital),2,1)
+        self.physical_sync = self.optics.live_action("Risincronizza",lambda:self.action(self.resync_physical),2,1)
+        self.physical_pause = self.optics.live_action("Pausa",lambda:self.action(self.pause_physical),1,2)
+        self.physical_stop = self.optics.live_action("Arresta partita",lambda:self.action(self.stop_physical),1,3)
+        self.physical_digital = self.optics.live_action("Continua in digitale",lambda:self.action(self.continue_digital),2,2)
+        self.robot_page.layout().addLayout(self.optics.virtual_controls)
         self.optical_toggle = button("Avvia ciclo virtuale",lambda:self.action(self.toggle_autonomy),"primary")
         self.optics.virtual_controls.addWidget(self.optical_toggle)
         self.optical_confirm = button("Conferma proposta",lambda:self.action(self.confirm_optical))
@@ -255,6 +260,7 @@ class MainWindow(QMainWindow):
         self.timer.start(25)
         self.tabs.setCurrentWidget(self.play_page)
         self.load_preferences()
+        self.connect_vision_preferences()
         self.optics.restore_profile()
         self.probe_timer = QTimer(self)
         self.probe_timer.setSingleShot(True)
@@ -394,7 +400,9 @@ class MainWindow(QMainWindow):
         self.calibration_table.setHorizontalHeaderLabels(["Casella","X (mm)","Y (mm)","Z (mm)"])
         self.calibration_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.calibration_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        layout.addWidget(self.calibration_table)
+        layout.addWidget(self.calibration_table, 1)
+        layout.addWidget(self.optics.calibration_tools)
+        self.optics.calibration_tools.show()
         self.calibration_key = None
         return page
 
@@ -402,14 +410,18 @@ class MainWindow(QMainWindow):
         page = QWidget()
         layout = QVBoxLayout(page)
         self.diagnostics_view = QTextBrowser()
-        layout.addWidget(self.diagnostics_view)
+        layout.addWidget(self.diagnostics_view, 1)
+        layout.addWidget(self.optics.diagnostic_tools)
+        self.optics.diagnostic_tools.show()
         controls = QHBoxLayout()
         self.event_filter = QComboBox()
         self.event_filter.addItems(["Tutti gli eventi","Evento","Avviso","Errore"])
         self.event_filter.currentIndexChanged.connect(lambda _:self.refresh_status())
         controls.addWidget(self.event_filter)
         controls.addWidget(button("Esporta rapporto…",lambda:self.action(self.export_diagnostics)))
-        controls.addWidget(button("Rapporto delle prove",lambda:self.action(self.show_test_report)))
+        controls.addWidget(button("Rapporto delle prove", lambda: self.action(self.show_test_report)))
+        controls.addWidget(button("Benchmark e modelli", lambda: show_report(
+            self, "PERFORMANCE_BENCHMARK.md", "Benchmark di Visione AI")))
         controls.addStretch()
         layout.addLayout(controls)
         return page
@@ -471,15 +483,22 @@ class MainWindow(QMainWindow):
         form.addRow("Aspetto", self.appearance)
         form.addRow("Lingua",QLabel("Italiano"))
         self.launch_page = QComboBox()
-        self.launch_page.addItems(["Partita","Dashboard","Simulatore 3D"])
+        self.launch_page.addItems(["Partita","Dashboard","Simulatore 3D","Visione AI"])
         form.addRow("Scheda all'avvio",self.launch_page)
         self.files_folder = QLineEdit("")
         form.addRow("Cartella file",self.files_folder)
         form.addRow(button("Salva preferenze",lambda:self.action(self.save_preferences)))
         grid.addWidget(prefs,1,0,1,2)
+        vision = QGroupBox("Visione e webcam")
+        form = QFormLayout(vision)
+        form.addRow(self.optics.camera_tools)
+        self.optics.camera_tools.show()
+        form.addRow("Accelerazione inferenza", QLabel("Automatica · backend compatibile"))
+        form.addRow(button("Ripristina impostazioni predefinite", lambda: self.action(self.restore_vision_defaults)))
+        grid.addWidget(vision, 2, 0, 1, 2)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
-        grid.setRowStretch(2, 1)
+        grid.setRowStretch(3, 1)
         return page
 
     def notify(self, message: str, level: str = "Evento"):
@@ -731,25 +750,51 @@ class MainWindow(QMainWindow):
         self.after_human(move)
         self.refresh()
 
-    def start_physical(self):
-        if self.physical:
-            raise ValueError("Riprendi o risincronizza la partita fisica aperta.")
-        self.optics.prepare_hybrid_profile()
-        if self.optics.tracking_reader() is None:
-            self.optics.require_profile()
-        if (self.optics.video is None or not self.optics.orientation_confirmed
-                or self.optics.geometry_lost or self.optics.latest is None):
-            raise ValueError("Avvia una sorgente calibrata e inquadra la posizione iniziale.")
+    def configure_physical_game(self) -> None:
+        if not self.optics.assisted_camera or self.optics.ready_at is None or self.physical:
+            raise ValueError("Attendi che venga verificata la posizione iniziale.")
         if not self.engine_field.text().strip():
             raise EngineError("Seleziona Stockfish nelle impostazioni.")
-        self.optics.follow_start_requested = False
         if not self.can_replace():
             return
-        name, chosen = QInputDialog.getItem(self,"Partita fisica","Con quale colore giochi?",
-                                            ["Bianco","Nero"],0,False)
-        if not chosen:
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Partita fisica assistita")
+        form = QFormLayout(dialog)
+        side = QComboBox()
+        side.addItems(("Bianco", "Nero"))
+        side.setCurrentIndex(1 if self.game_mode.currentIndex() == 1 else 0)
+        difficulty = QSpinBox()
+        difficulty.setRange(0, 20)
+        difficulty.setValue(self.skill.value())
+        clock = QSpinBox()
+        clock.setRange(0, 180)
+        clock.setSpecialValueText("Senza limite")
+        clock.setSuffix(" min")
+        clock.setValue(self.clock_minutes.value())
+        confirmation = QComboBox()
+        confirmation.addItems([mode.value for mode in RecognitionMode])
+        confirmation.setCurrentText(self.optics.assisted_confirmation.value)
+        for label, field in (("Colore", side), ("Difficoltà Stockfish", difficulty),
+                             ("Tempo per giocatore", clock), ("Conferma delle mosse", confirmation)):
+            form.addRow(label, field)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Gioca")
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(buttons)
+        if not dialog.exec():
             return
-        self.begin_physical(chess.WHITE if name == "Bianco" else chess.BLACK)
+        ready = self.optics.ready_at
+        if ready is None or monotonic() - ready > 2.:
+            raise ValueError("La posizione è cambiata. Attendi che torni pronta e premi Gioca.")
+        self.skill.setValue(difficulty.value())
+        self.clock_minutes.setValue(clock.value())
+        self.game_mode.setCurrentIndex(side.currentIndex())
+        self.optics.assisted_confirmation = RecognitionMode(confirmation.currentText())
+        self.optics.live_mode.setCurrentIndex(confirmation.currentIndex())
+        if self.preferences is not None:
+            self.save_preferences(quiet=True)
+        self.begin_physical(chess.WHITE if side.currentIndex() == 0 else chess.BLACK)
 
     def can_follow_start(self) -> bool:
         return (self.physical is None and self.autonomy is None and not self.future and not self.preflight
@@ -796,7 +841,8 @@ class MainWindow(QMainWindow):
         physical, model = self.physical, self.optics.model
         if physical is None or reading.pixel_guarded:
             return reading
-        if (self.optics.tracking_reader() is not None and physical.confirmed_image is not None
+        if ((self.optics.tracking_reader() is not None or
+             self.optics.assisted_camera and reading.model_name) and physical.confirmed_image is not None
                 and physical.phase is not PhysicalPhase.SYNC and not physical.paused):
             return guard_neural_changes(reading, physical.confirmed_image, physical.board.piece_map())
         if model is not None and model.foreground:
@@ -893,11 +939,12 @@ class MainWindow(QMainWindow):
 
     def fresh_physical_reading(self) -> bool:
         return (self.optics.video is not None and self.optics.stable_at is not None
-                and monotonic()-self.optics.stable_at <= .45)
+                and monotonic()-self.optics.stable_at <= (1.8 if self.optics.assisted_camera else .45))
 
     def after_physical(self, move: chess.Move, *, earlier: tuple[chess.Move, ...] = ()):
         self.clock.timestamp = None
         self.optics.physical_gate.reset()
+        self.optics.assisted_gate.reset()
         self.optics.stable_at = None
         self.optics.last_detected.setText(f"Ultima mossa confermata · {move.uci()}")
         if earlier:
@@ -950,23 +997,33 @@ class MainWindow(QMainWindow):
         physical = self.physical
         playing = bool(physical and not physical.game.finished)
         self.optics.physical_move_status.setVisible(physical is not None)
+        self.optics.live_sync.setVisible(physical is not None)
+        self.optics.last_detected.setVisible(physical is None)
+        for control in (self.physical_sync, self.physical_pause,
+                        self.physical_stop, self.physical_digital):
+            control.setVisible(physical is not None)
         if physical is not None:
             confirmed = physical.last.uci() if physical.last else "—"
             detected = ", ".join(move.uci() for move in physical.proposal.moves) if physical.proposal else confirmed
             self.optics.physical_move_status.setText(f"Ultima rilevata · {detected}    Ultima confermata · {confirmed}")
-        self.physical_start.setEnabled(physical is None)
+        self.physical_start.setEnabled(physical is None and self.optics.ready_at is not None)
+        self.physical_confirm.setVisible(bool(playing and (physical.proposal or physical.sync_conflict)))
         self.physical_confirm.setEnabled(bool(playing and (physical.proposal or physical.sync_conflict)
                                               and not physical.paused))
-        self.physical_correct.setEnabled(playing)
         self.physical_sync.setEnabled(playing)
         self.physical_pause.setEnabled(playing)
         self.physical_pause.setText("Riprendi" if playing and physical.paused else "Pausa")
         self.physical_stop.setEnabled(physical is not None)
         self.physical_digital.setEnabled(playing)
 
-    def correct_physical(self):
-        self.resync_physical()
-        self.optics.log_live("Ripristina le caselle indicate usando la posizione confermata nella scheda Partita.")
+    def recheck_optical_model(self) -> None:
+        if not self.physical or self.physical.game.finished:
+            return
+        self.cancel_work()
+        self.physical.invalidate("Verifica la posizione confermata con il nuovo modello.", resync=True)
+        if self.optics.neural_selector.currentText() == CLASSIC_MODEL and self.optics.model is None:
+            self.optics.status.setText("Visione classica richiede un profilo ottico. Caricalo in Calibrazione.")
+        self.update_physical_views()
 
     def resync_physical(self):
         if not self.physical or self.physical.game.finished:
@@ -1564,7 +1621,7 @@ class MainWindow(QMainWindow):
                 "Simulatore":self.prompt.text(), "Telecamera":"Webcam autorizzata" if self.optics.live else
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.2.dev0",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.2.dev1",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
@@ -1664,6 +1721,8 @@ class MainWindow(QMainWindow):
                    "camera_options":asdict(self.optics.options),"camera_index":self.optics.camera_index.value(),
                    "virtual_camera":asdict(self.optics.virtual_settings),
                    "free_vision_model":self.optics.neural_selector.currentText(),
+                   "analysis_profile":"Default","inference_acceleration":"automatic",
+                   "move_confirmation":self.optics.assisted_confirmation.value,
                    "neural_boxes":self.optics.neural_boxes.isChecked(),
                    "hybrid_confirmation":self.optics.hybrid_confirmation.isChecked(),
                    "vision_settle_seconds":self.optics.MOVE_SETTLE_SECONDS,
@@ -1693,8 +1752,11 @@ class MainWindow(QMainWindow):
             self.files_folder.setText(value["files"])
             self.optics.options = CameraOptions(**value.get("camera_options",{}))
             self.optics.camera_index.setValue(int(value.get("camera_index",self.optics.camera_index.value())))
-            index = self.optics.neural_selector.findText(value.get("free_vision_model","Visione classica"))
+            index = self.optics.neural_selector.findText(value.get("free_vision_model",DEFAULT_MODEL))
             self.optics.neural_selector.setCurrentIndex(max(0, index))
+            confirmation = value.get("move_confirmation")
+            if confirmation in tuple(RecognitionMode):
+                self.optics.assisted_confirmation = RecognitionMode(confirmation)
             self.optics.neural_boxes.setChecked(bool(value.get("neural_boxes", True)))
             self.optics.hybrid_confirmation.setChecked(bool(value.get("hybrid_confirmation", False)))
             self.optics.virtual_settings = VirtualCameraSettings(**value.get("virtual_camera",{}))
@@ -1704,9 +1766,26 @@ class MainWindow(QMainWindow):
                 self.optics.MOVE_SETTLE_SECONDS = settle
             self.optics.physical_stability = StabilitySettings(**value.get("physical_stability",{"seconds":settle}))
             self.optics.physical_gate = OpticalStability(self.optics.physical_stability)
-            self.tabs.setCurrentWidget((self.play_page,self.dashboard,self.robot_page)[value["launch"]])
+            self.tabs.setCurrentWidget((self.play_page,self.dashboard,self.robot_page,self.optics)[value["launch"]])
         except (TypeError,ValueError,KeyError,IndexError,OSError) as exc:
             self.notify(f"Preferenze locali illeggibili · {exc}","Errore")
+
+    def connect_vision_preferences(self) -> None:
+        if self.preferences is None:
+            return
+        for signal in (self.optics.neural_selector.currentIndexChanged, self.optics.camera_index.valueChanged,
+                       self.optics.neural_boxes.toggled,
+                       self.optics.hybrid_confirmation.toggled, self.skill.valueChanged, self.clock_minutes.valueChanged,
+                       self.game_mode.currentIndexChanged, self.appearance.currentIndexChanged,
+                       self.launch_page.currentIndexChanged, self.optics.preferences_changed):
+            signal.connect(lambda *_: self.action(lambda: self.save_preferences(quiet=True)))
+
+    def restore_vision_defaults(self) -> None:
+        self.optics.neural_selector.setCurrentText(DEFAULT_MODEL)
+        self.optics.assisted_confirmation = RecognitionMode.AUTO
+        if self.preferences is not None:
+            self.save_preferences(quiet=True)
+        self.notify("Visione ripristinata · ChessQ Lite V6 · Default · Accelerazione automatica.")
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.timer.stop()
@@ -1738,7 +1817,8 @@ def main() -> int:
     app.setStyleSheet(STYLE)
     preferences = Path(".local/settings.json")
     window = MainWindow(preferences=preferences)
-    if not preferences.exists() and Path(".local/portable-ready.sha256").is_file():
-        window.optics.hybrid_confirmation.setChecked(True)
+    if not preferences.exists():
+        window.launch_page.setCurrentIndex(3)
+        window.tabs.setCurrentWidget(window.optics)
     window.show()
     return app.exec()

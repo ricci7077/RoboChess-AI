@@ -1,5 +1,7 @@
 # Limitazioni note
 
+Per ChessQ su CPU attendi la conferma di ogni mossa. Brevissimi intervalli fra due mosse possono impedire la conferma. La robustezza dipende da luce, posa della webcam e visibilità dei pezzi. La configurazione personale al momento della prova precedente non è recuperabile dalla copia di lavoro. Il caso robotico e8c8 rimane registrato in V42-01. [Misure](PERFORMANCE_BENCHMARK.md)
+
 ## Visione neurale 0.4.2 in sviluppo
 
 - Lo ZIP portatile è stato collaudato su Windows x64. La prima preparazione richiede circa 475 MiB dai fornitori ufficiali. I successivi avvii usano l'installazione locale. Le condizioni dei modelli scaricati per l'anteprima includono l'uso non commerciale. [Pesi e licenze](MODEL_SOURCES.md)

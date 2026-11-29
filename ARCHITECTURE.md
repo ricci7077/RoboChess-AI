@@ -1,5 +1,7 @@
 # Architettura
 
+La schermata Visione AI osserva la sorgente e abilita Gioca solo a posizione iniziale stabile. La conferma fisica usa `PhysicalGame`, inventario e regole esistenti. Calibrazione, Diagnostica, Impostazioni e Simulatore 3D possiedono i rispettivi controlli. [Visione AI](AI_VISION_ARCHITECTURE.md)
+
 ### Scacchiera fisica assistita da 0.4.1
 
 PhysicalGame gestisce l'avanzamento indipendentemente dalla simulazione. Condivide Game, python-chess e i trasferimenti dell'inventario dei 32 originali. Un risultato UCI viene registrato come richiesta. La partita cambia dopo una lettura stabile compatibile con la richiesta. Le sorgenti ottiche e le verifiche della calibrazione risiedono in VisionPanel e live_vision. La GUI conserva separati tipo visivo, deduzione e posizione ufficiale. [Visione](VISION_ARCHITECTURE.md) · [Guida partita](PHYSICAL_CHESS_MODE.md)

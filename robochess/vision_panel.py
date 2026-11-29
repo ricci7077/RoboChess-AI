@@ -3,13 +3,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 from math import hypot, nextafter
+from os import cpu_count
 from pathlib import Path
 from collections import deque
 from threading import Event, Lock, Thread
-from time import monotonic
+from time import monotonic, process_time
 
 import chess
 import cv2
@@ -18,7 +19,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
                                QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox,
-                               QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QTabWidget,
+                               QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter,
                                QVBoxLayout, QWidget)
 
 from .autonomy import RecognitionMode
@@ -27,13 +28,19 @@ from .live_vision import (detect_board, detect_starting_board, grid_alignment, l
                           load_geometry, load_live_profile, observed_fen, save_geometry, save_live_profile,
                           starting_optics)
 from .neural_vision import (DETECTION_MODELS, Detection, HYBRID_MODEL, NEURAL_MODELS, NeuralFreeOptics,
-                            guard_tracking_reading, hybrid_reading,
+                            assisted_starting_reader, guard_tracking_reading, hybrid_reading,
                             neural_starting_optics, recover_tracking_reading, start_tracking_optics)
 from .optics import OpticalReading, OpticalStability, OpticalState, Optics, StabilitySettings, TypeModel
 from .physical_game import PIECE_NAMES
+
 from .vision import (AmbiguousMove, Calibration, CameraOptions, ColorModel, FrameAssessment, ImageSequence,
                      VideoCamera, VisionError, colors, infer_move)
 from .virtual_camera import VirtualCameraSettings
+
+
+ASSISTED_STABILITY = StabilitySettings(seconds=.75)
+DEFAULT_MODEL = NEURAL_MODELS[2]
+CLASSIC_MODEL = "Visione classica"
 
 
 class WebcamStream:
@@ -294,6 +301,8 @@ class ObservedBoard(QWidget):
 class VisionPanel(QWidget):
     MOVE_SETTLE_SECONDS = 0.75
 
+    preferences_changed = Signal()
+
     def __init__(self, accept: Callable[[dict[int, bool]], None], notify: Callable[[str], None],
                  reference: Callable[[], chess.Board | None] | None = None):
         super().__init__()
@@ -318,6 +327,11 @@ class VisionPanel(QWidget):
         self.follow_start_requested = False
         self.follow_start_since = 0.
         self.free = False
+        self.assisted_camera = False
+        self.assisted_reader: Optics | NeuralFreeOptics | None = None
+        self.ready_at: float | None = None
+        self.on_assisted_state: Callable[[], None] | None = None
+        self.on_model_changed: Callable[[], None] | None = None
         self.profile_pointer: Path | None = None
         self.orientation_confirmed = False
         self.live_setup = False
@@ -335,6 +349,8 @@ class VisionPanel(QWidget):
         self.live_messages: deque[str] = deque(maxlen=2)
         self.physical_stability = StabilitySettings(seconds=.75)
         self.physical_gate = OpticalStability(self.physical_stability)
+        self.ready_gate = OpticalStability(ASSISTED_STABILITY)
+        self.assisted_gate = OpticalStability(ASSISTED_STABILITY)
         self.stable_at: float | None = None
         self.scan_job: Future | None = None
         self.scan_cancel = Event()
@@ -360,78 +376,56 @@ class VisionPanel(QWidget):
         self.observed_board = ObservedBoard()
         self.preview.corner_added.connect(self.set_corners)
         self.preview.square_selected.connect(self.describe_square)
-        self.status = QLabel("Avvia la webcam per calibrare la scacchiera oppure apri una sorgente locale.")
+        self.status = QLabel("Attiva la webcam e inquadra tutti i 32 pezzi nella posizione iniziale.")
         self.status.setWordWrap(True)
+        self.status.setObjectName("metric")
+        self.original.setText("Webcam disattivata.")
         layout = QVBoxLayout(self)
         views = QSplitter()
-        for label,view in (("Immagine originale",self.original),("Immagine rettificata",self.preview),
-                           ("Scacchiera osservata",self.observed_board)):
-            view.setMinimumSize(240,155)
+        for label, view in (("Webcam in diretta", self.original),
+                            ("Scacchiera riconosciuta", self.observed_board)):
+            view.setMinimumSize(220, 150)
             pane = QWidget()
             box = QVBoxLayout(pane)
-            box.setContentsMargins(2,0,2,0)
-            header = QHBoxLayout()
-            header.addWidget(QLabel(label),1)
-            if view is not self.preview:
-                zoom = QPushButton("Ingrandisci")
-                zoom.setAccessibleName(f"Ingrandisci {label.lower()}")
-                zoom.clicked.connect(lambda checked=False, target=view:self.run(lambda:self.enlarge(target)))
-                header.addWidget(zoom)
-            box.addLayout(header)
-            box.addWidget(view,1)
+            box.setContentsMargins(2, 0, 2, 0)
+            box.addWidget(QLabel(label))
+            box.addWidget(view, 1)
             views.addWidget(pane)
-        views.setSizes([410,410,320])
-        layout.addWidget(views,3)
-        metrics = QHBoxLayout()
-        self.source_metrics = QLabel("Sorgente · —")
-        self.quality = QLabel("Caselle classificate · —")
-        self.last_detected = QLabel("Ultima mossa · —")
-        self.calibration_state = QLabel("Calibrazione · da eseguire")
-        for indicator in (self.source_metrics,self.quality,self.last_detected,self.calibration_state):
-            indicator.setWordWrap(True)
-            indicator.setObjectName("metric")
-            metrics.addWidget(indicator,1)
-        layout.addLayout(metrics)
+        views.setSizes([500, 500])
+        layout.addWidget(views, 1)
         layout.addWidget(self.status)
-        self.square_detail = QLabel("Punto blu · tipo dedotto dalle regole. Cerchio · solo colore visibile. "
-                                   "Seleziona una casella nella vista rettificata per i dettagli.")
-        self.square_detail.setWordWrap(True)
-        layout.addWidget(self.square_detail)
-        controls = QTabWidget()
-        layout.addWidget(controls)
-        live_page, calibration_page, file_page = QWidget(), QWidget(), QWidget()
-        self.live_controls = QGridLayout(live_page)
-        calibration_controls = QGridLayout(calibration_page)
-        side = QGridLayout(file_page)
-        controls.addTab(live_page,"Live Chess Vision")
-        controls.addTab(calibration_page,"Calibrazione webcam")
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        scroll.setWidget(file_page)
-        controls.addTab(scroll,"Foto, video e simulazione")
-        actions = [
-            ("Tavola vuota…", self.open_empty),
-            ("Seleziona i quattro angoli", self.manual_corners),
-            ("Ruota orientamento", self.rotate),
-            ("Apprendi dalla posizione iniziale…", self.train),
-            ("Salva profilo ottico…", self.save),
-            ("Carica profilo ottico…", self.load),
-            ("Osserva una foto…", self.photo),
-            ("Leggi un video…", self.play),
-            ("Sequenza di immagini…", self.play_images),
-            ("Acquisisci la posizione", self.use),
-            ("Impostazioni sorgente…", self.configure_source),
-            ("Impostazioni virtuali…", self.configure_virtual),
-        ]
-        for i,(label, callback) in enumerate(actions):
-            button = QPushButton(label)
-            button.clicked.connect(lambda checked=False, fn=callback: self.run(fn))
-            side.addWidget(button,i//4,i%4)
-        camera_row = QHBoxLayout()
-        camera_row.addWidget(QLabel("Webcam"))
+        self.live_sync = QLabel()
+        self.live_sync.setWordWrap(True)
+        self.live_sync.hide()
+        layout.addWidget(self.live_sync)
+        self.physical_move_status = QLabel()
+        self.physical_move_status.hide()
+        layout.addWidget(self.physical_move_status)
+        self.last_detected = QLabel("Ultima mossa · —")
+        layout.addWidget(self.last_detected)
+
+        selection = QWidget()
+        selection.setObjectName("visionSelection")
+        form = QFormLayout(selection)
+        self.neural_selector = QComboBox()
+        self.neural_selector.addItems((DEFAULT_MODEL, *(name for name in NEURAL_MODELS if name != DEFAULT_MODEL),
+                                       CLASSIC_MODEL))
+        self.neural_selector.setAccessibleName("Modello di intelligenza artificiale")
+        self.neural_selector.currentIndexChanged.connect(self.select_neural_model)
+        form.addRow("Modello di intelligenza artificiale", self.neural_selector)
+        form.addRow("Qualità di analisi", QLabel("Default"))
+        layout.addWidget(selection)
+        self.live_controls = QGridLayout()
+        layout.addLayout(self.live_controls)
+        self.camera_button = QPushButton("Attiva webcam")
+        self.camera_button.clicked.connect(lambda: self.run(self.toggle_camera))
+        self.live_controls.addWidget(self.camera_button, 0, 0, 1, 2)
+
+        self.camera_tools = QWidget(self)
+        self.camera_tools.hide()
+        camera_row = QHBoxLayout(self.camera_tools)
         self.camera_devices = QComboBox()
-        self.camera_devices.addItem("Indice manuale",None)
+        self.camera_devices.addItem("Indice manuale", None)
         self.camera_devices.currentIndexChanged.connect(self.choose_device)
         camera_row.addWidget(self.camera_devices)
         self.camera_index = QSpinBox()
@@ -441,77 +435,103 @@ class VisionPanel(QWidget):
         scan = QPushButton("Cerca videocamere…")
         scan.clicked.connect(lambda: self.run(self.find_devices))
         camera_row.addWidget(scan)
-        camera_button = QPushButton("Apri webcam…")
-        camera_button.clicked.connect(lambda: self.run(self.open_camera))
-        camera_row.addWidget(camera_button)
-        layout.insertLayout(0,camera_row)
+        options = QPushButton("Impostazioni webcam…")
+        options.clicked.connect(lambda: self.run(self.configure_source))
+        camera_row.addWidget(options)
+        legacy_open = QPushButton("Webcam · segui entrambi i colori…")
+        legacy_open.clicked.connect(lambda: self.run(self.open_camera))
         self.stop_button = QPushButton("Chiudi sorgente")
         self.stop_button.clicked.connect(self.close_source)
         self.stop_button.setEnabled(False)
-        camera_row.addWidget(self.stop_button)
-        self.auto_capture = QCheckBox("Acquisisci automaticamente le mosse del giocatore")
-        self.auto_capture.setEnabled(reference is not None)
-        self.auto_capture.toggled.connect(self.reset_turn_capture)
-        modes = QHBoxLayout()
-        modes.addWidget(self.auto_capture)
-        self.recognition = QComboBox()
-        self.recognition.addItems([mode.value for mode in RecognitionMode])
-        self.recognition.setCurrentIndex(2)
-        modes.addWidget(self.recognition)
-        overlay = QCheckBox("Griglia e caselle occupate")
-        overlay.setChecked(True)
-        overlay.toggled.connect(self.set_grid)
-        modes.addWidget(overlay)
-        side.addLayout(modes,3,0,1,4)
-        self.virtual_controls = QHBoxLayout()
-        side.addLayout(self.virtual_controls,4,0,1,4)
-        self.live_mode = QComboBox()
-        self.live_mode.addItems([mode.value for mode in RecognitionMode])
-        self.live_controls.addWidget(self.live_mode,0,0,1,2)
-        setup_actions = (
-            ("Calibra automaticamente",self.auto_calibrate),
-            ("Calibra manualmente",self.manual_live),
-            ("Orienta la scacchiera…",self.orient_live),
-            ("Acquisisci tavola vuota",self.capture_empty),
-            ("Apprendi i pezzi",self.train_live),
-            ("Aggiungi foto pezzo…",self.add_piece_photo),
-            ("Salva profilo…",self.save),
-            ("Carica profilo…",self.load),
-            ("Impostazioni webcam…",self.configure_source),
-            ("Usa la posizione iniziale",self.request_starting_position),
-        )
-        for i,(label,callback) in enumerate(setup_actions):
-            self.live_action(label,callback,i//4,i%4,grid=calibration_controls)
-        self.live_action("Riconoscimento libero",self.toggle_free,2,2)
-        self.live_action("Esporta FEN…",self.export_fen,2,3)
-        self.neural_selector = QComboBox()
-        self.neural_selector.addItems(("Visione classica", *NEURAL_MODELS))
-        self.neural_selector.setAccessibleName("Modello del riconoscimento libero")
-        self.neural_selector.currentIndexChanged.connect(self.select_neural_model)
-        self.live_controls.addWidget(self.neural_selector, 3, 0, 1, 2)
-        self.neural_state = QLabel("Riconoscimento libero · Visione classica")
-        self.live_controls.addWidget(self.neural_state, 3, 2, 1, 2)
+
+        self.calibration_tools = QWidget(self)
+        self.calibration_tools.hide()
+        calibration_layout = QVBoxLayout(self.calibration_tools)
+        calibration_actions = QGridLayout()
+        calibration_layout.addLayout(calibration_actions)
+        for i, (label, callback) in enumerate((
+            ("Rileva griglia", self.auto_calibrate),
+            ("Seleziona i quattro angoli", self.select_manual_corners),
+            ("Orienta la scacchiera…", self.orient_live),
+            ("Salva profilo ottico…", self.save),
+            ("Carica profilo ottico…", self.load),
+            ("Esporta geometria…", self.export_geometry),
+            ("Importa geometria…", self.import_geometry),
+        )):
+            self.live_action(label, callback, i // 3, i % 3, grid=calibration_actions)
+        self.classic_tools = QWidget()
+        classic_layout = QGridLayout(self.classic_tools)
+        for i, (label, callback) in enumerate((
+            ("Acquisisci tavola vuota", self.capture_empty),
+            ("Tavola vuota…", self.open_empty),
+            ("Apprendi i pezzi", self.train_live),
+            ("Apprendi dalla posizione iniziale…", self.train),
+            ("Aggiungi foto pezzo…", self.add_piece_photo),
+        )):
+            self.live_action(label, callback, i // 3, i % 3, grid=classic_layout)
+        self.classic_tools.hide()
+        calibration_layout.addWidget(self.classic_tools)
+        self.preview.setMinimumHeight(160)
+        self.preview.setMaximumHeight(270)
+        calibration_layout.addWidget(self.preview)
+        self.calibration_state = QLabel("Calibrazione · da eseguire")
+        calibration_layout.addWidget(self.calibration_state)
+        self.square_detail = QLabel("Seleziona una casella nella vista rettificata per i dettagli.")
+        self.square_detail.setWordWrap(True)
+        calibration_layout.addWidget(self.square_detail)
+
+        self.diagnostic_tools = QWidget(self)
+        self.diagnostic_tools.hide()
+        diagnostic_layout = QVBoxLayout(self.diagnostic_tools)
+        actions = QGridLayout()
+        diagnostic_layout.addLayout(actions)
+        for i, (label, callback) in enumerate((
+            ("Riconoscimento libero", self.toggle_free), ("Osserva una foto…", self.photo),
+            ("Leggi un video…", self.play), ("Sequenza di immagini…", self.play_images),
+            ("Acquisisci la posizione", self.use), ("Esporta FEN…", self.export_fen),
+        )):
+            self.live_action(label, callback, i // 3, i % 3, grid=actions)
+        actions.addWidget(self.stop_button, 2, 0)
         self.neural_boxes = QCheckBox("Riquadri e punteggi neurali")
         self.neural_boxes.setChecked(True)
         self.neural_boxes.toggled.connect(self.set_neural_boxes)
-        self.live_controls.addWidget(self.neural_boxes, 4, 0, 1, 2)
-        self.hybrid_confirmation = QCheckBox("Conferma ibrida delle mosse")
+        actions.addWidget(self.neural_boxes, 2, 1)
+        self.hybrid_confirmation = QCheckBox("Conferma ibrida nei flussi precedenti")
         self.hybrid_confirmation.toggled.connect(self.set_hybrid_confirmation)
-        self.live_controls.addWidget(self.hybrid_confirmation, 4, 2, 1, 2)
+        actions.addWidget(self.hybrid_confirmation, 2, 2)
+        actions.addWidget(legacy_open, 3, 0)
+        self.auto_capture = QCheckBox("Acquisisci automaticamente le mosse del giocatore")
+        self.auto_capture.setEnabled(reference is not None)
+        self.auto_capture.toggled.connect(self.reset_turn_capture)
+        diagnostic_layout.addWidget(self.auto_capture)
+        self.recognition = QComboBox()
+        self.recognition.addItems([mode.value for mode in RecognitionMode])
+        self.recognition.setCurrentIndex(2)
+        diagnostic_layout.addWidget(self.recognition)
+        self.neural_state = QLabel("ChessQ Lite V6 · Default")
+        self.runtime_status = QLabel(f"CPU logiche rilevate: {cpu_count() or '—'}")
+        self.resource_time = (monotonic(), process_time())
+        self.technical_status = QLabel()
+        self.technical_status.setWordWrap(True)
+        diagnostic_layout.addWidget(self.runtime_status)
+        diagnostic_layout.addWidget(self.technical_status)
+        self.source_metrics = QLabel("Sorgente · —")
+        self.quality = QLabel("Caselle classificate · —")
         self.live_log = QLabel("Registro visione · —")
-        self.live_log.setWordWrap(True)
-        self.live_sync = QLabel("Sincronizzazione · —")
-        self.live_sync.setWordWrap(True)
-        layout.addWidget(self.live_sync)
-        self.physical_move_status = QLabel()
-        self.physical_move_status.hide()
-        layout.addWidget(self.physical_move_status)
-        layout.addWidget(self.live_log)
         self.events = QLabel()
-        self.events.setWordWrap(True)
-        self.events.setObjectName("metric")
         self.events.hide()
-        layout.addWidget(self.events)
+        for indicator in (self.neural_state, self.source_metrics, self.quality, self.live_log, self.events):
+            indicator.setWordWrap(True)
+            diagnostic_layout.addWidget(indicator)
+
+        self.virtual_controls = QHBoxLayout()
+        virtual_settings = QPushButton("Impostazioni camera virtuale…")
+        virtual_settings.clicked.connect(lambda: self.run(self.configure_virtual))
+        self.virtual_controls.addWidget(virtual_settings)
+        self.live_mode = QComboBox(self)
+        self.live_mode.addItems([mode.value for mode in RecognitionMode])
+        self.assisted_confirmation = RecognitionMode.AUTO
+        self.live_mode.hide()
 
     def live_action(self, label, callback, row, column, *, grid=None):
         control = QPushButton(label)
@@ -523,10 +543,6 @@ class VisionPanel(QWidget):
         if not self.live_messages or self.live_messages[-1] != message:
             self.live_messages.append(message)
             self.live_log.setText("Registro visione\n" + "\n".join(self.live_messages))
-
-    def set_grid(self, enabled: bool):
-        self.preview.grid = enabled
-        self.preview.redraw()
 
     def set_neural_boxes(self, enabled: bool) -> None:
         self.original.grid = enabled
@@ -568,6 +584,15 @@ class VisionPanel(QWidget):
         if getattr(self.video,"unsupported",()):
             detail += "\nParametri rifiutati: " + ", ".join(self.video.unsupported)
         self.source_metrics.setText(detail)
+        if now - self.resource_time[0] >= 1.:
+            cpu_time = process_time()
+            cores = (cpu_time - self.resource_time[1]) / (now - self.resource_time[0])
+            self.runtime_status.setText(f"CPU logiche: {cpu_count() or '—'} · Processo: {cores:.2f} CPU equivalenti")
+            self.resource_time = (now, cpu_time)
+        if reading is not None and streamed and len(times) > 1 and times[-1] - times[-2] > 1.8:
+            self.technical_status.setText("Inferenza lenta. Mantieni ferma la posizione oppure prova un altro modello.")
+        else:
+            self.technical_status.clear()
         self.show_calibration_state()
         self.latest = reading
         self.observed_board.reading = reading
@@ -577,7 +602,12 @@ class VisionPanel(QWidget):
             return
         assessment = reading.assessment
         if reading.model_name:
-            self.neural_state.setText(f"Inferenza locale · {reading.model_name}")
+            runtime = ("LiteRT · CPU" if reading.model_name == NEURAL_MODELS[3] else
+                       "ONNX Runtime · CPUExecutionProvider")
+            version = " · 644 × 644 · int8 r1" if reading.model_name == DEFAULT_MODEL else ""
+            self.neural_state.setText(f"{reading.model_name}{version} · Profilo Default · {runtime}")
+        elif self.assisted_camera:
+            self.neural_state.setText("Visione classica · Profilo Default · OpenCV CPU")
         elif self.physical_active and self.hybrid_confirmation.isChecked():
             self.neural_state.setText(f"{HYBRID_MODEL} · in attesa di una casella incerta")
         self.preview.show_frame(reading.rectified,rectified=True,assessment=assessment)
@@ -628,6 +658,9 @@ class VisionPanel(QWidget):
         self.stop_button.setEnabled(False)
         self.reset_turn_capture()
         self.live = False
+        self.assisted_camera = False
+        self.assisted_reader = None
+        self.camera_button.setText("Attiva webcam")
         self.active_device = None
         self.pending_frame = None
         self.original.board_corners = None
@@ -638,6 +671,7 @@ class VisionPanel(QWidget):
         self.preview.last_move = None
         self.quality.setText("Caselle classificate · —")
         if was_live:
+            self.last_detected.setText("Ultima mossa · —")
             for view in (self.original,self.preview):
                 view.frame = None
                 view.setText("Webcam arrestata.")
@@ -646,6 +680,22 @@ class VisionPanel(QWidget):
         self.stop()
         self.scan_cancel.set()
         self.executor.shutdown(wait=False,cancel_futures=True)
+
+    def toggle_camera(self) -> None:
+        if self.live:
+            self.close_source()
+        else:
+            self.open_camera(assisted=True)
+
+    def set_ready(self, instant: float | None) -> None:
+        changed = (self.ready_at is None) != (instant is None)
+        self.ready_at = instant
+        if changed:
+            self.status.setProperty("ready", instant is not None)
+            self.status.style().unpolish(self.status)
+            self.status.style().polish(self.status)
+            if self.on_assisted_state:
+                self.on_assisted_state()
 
     def close_source(self) -> None:
         self.stop()
@@ -706,15 +756,6 @@ class VisionPanel(QWidget):
         self.status.setText("Griglia rilevata. Verifica a8 in alto a sinistra o seleziona gli angoli.")
         self.preview.show_frame(self.calibration.rectify(frame),rectified=True)
 
-    def rotate(self):
-        if self.empty is None or self.calibration is None:
-            raise VisionError("Rileva prima la scacchiera vuota.")
-        self.stop()
-        self.calibration = self.calibration.rotated(1)
-        self.model = self.type_model = None
-        self.preview.show_frame(self.calibration.rectify(self.empty),rectified=True)
-        self.status.setText("Orientamento ruotato di 90°. Verifica a8 e apprendi la posizione.")
-
     def manual_corners(self):
         if self.empty is None:
             raise VisionError("Apri prima la foto della tavola vuota.")
@@ -732,7 +773,9 @@ class VisionPanel(QWidget):
                 self.calibration = Calibration.from_corners(source, self.preview.corners)
             except VisionError as exc:
                 self.preview.select_corners(True)
-                self.status.setText(f"{exc} Riseleziona a8, h8, h1, a1.")
+                message = f"{exc} Riseleziona a8, h8, h1, a1."
+                self.status.setText(message)
+                self.calibration_state.setText(message)
                 return
             self.model = None
             self.preview.select_corners(False)
@@ -744,8 +787,10 @@ class VisionPanel(QWidget):
                 self.geometry_lost = False
                 if self.orientation_confirmed:
                     self.remember_geometry()
-                self.status.setText("Angoli acquisiti. Acquisisci la tavola vuota." if self.orientation_confirmed
-                                    else "Verifica l'ordine degli angoli. In questa ripresa h1 risulta scura.")
+                self.invalidate_live("Angoli acquisiti. Verifica della scacchiera in corso." if self.assisted_camera
+                                     else "Angoli acquisiti. Acquisisci la tavola vuota.")
+                if not self.orientation_confirmed:
+                    self.calibration_state.setText("Verifica l’ordine degli angoli. In questa ripresa h1 risulta scura.")
             else:
                 self.status.setText("Geometria impostata. Apri la foto della posizione iniziale.")
 
@@ -766,7 +811,8 @@ class VisionPanel(QWidget):
         self.require_profile()
         path, _ = QFileDialog.getSaveFileName(self, "Salva profilo ottico", "", "Profilo (*.json)")
         if path:
-            save_live_profile(Path(path),self.reader(),self.options,self.camera_index.value())
+            save_live_profile(Path(path), Optics(self.calibration, self.model, self.type_model),
+                              self.options, self.camera_index.value())
             self.remember_profile(Path(path))
             self.status.setText("Profilo ottico salvato.")
 
@@ -800,7 +846,7 @@ class VisionPanel(QWidget):
             self.orientation_confirmed = False
             self.invalidate_live(None)
         self.calibration,self.model,self.type_model = optics.calibration,optics.model,optics.type_model
-        self.tracking_optics = None
+        self.assisted_reader = self.tracking_optics = None
         self.options = options
         self.camera_index.setValue(index)
         self.profile_device = (index,options)
@@ -808,7 +854,6 @@ class VisionPanel(QWidget):
         self.live_setup = False
         self.orientation_confirmed = True
         self.geometry_lost = False
-        self.live_mode.setCurrentIndex(0)
         self.original.board_corners = None
         self.reset_turn_capture()
         self.invalidate_live("Profilo caricato. Verifica orientamento e posizione prima di giocare.")
@@ -816,6 +861,9 @@ class VisionPanel(QWidget):
     def invalidate_live(self, message: str | None):
         self.generation += 1
         self.physical_gate.reset()
+        self.assisted_gate.reset()
+        self.ready_gate.reset()
+        self.set_ready(None)
         self.stable_at = None
         self.latest = None
         self.observed_board.reading = None
@@ -828,11 +876,13 @@ class VisionPanel(QWidget):
             self.log_live(message)
 
     def show_calibration_state(self):
+        if self.preview.selecting_corners:
+            return
         status = ("griglia persa o coperta" if self.geometry_lost else
                   "da eseguire" if self.calibration is None else
                   "orientamento da confermare" if not self.orientation_confirmed else
                   "profilo neurale pronto" if self.tracking_reader() is not None else
-                  "geometria pronta" if self.free and self.neural_selector.currentIndex() else
+                  "geometria pronta" if self.assisted_camera or self.free and self.neural_selector.currentText() != CLASSIC_MODEL else
                   "apprendimento da completare" if self.model is None else
                   "profilo pronto")
         self.calibration_state.setText(f"Calibrazione · {status}")
@@ -867,6 +917,7 @@ class VisionPanel(QWidget):
         self.follow_start_requested = False
         self.live_setup = True
         self.calibration = self.model = self.empty = self.type_model = None
+        self.assisted_reader = None
         self.tracking_optics = None
         self.calibration_frame = self.candidate = None
         self.profile_device = None
@@ -876,13 +927,21 @@ class VisionPanel(QWidget):
         self.preview.select_corners(False)
         self.invalidate_live(None)
 
+    def select_manual_corners(self) -> None:
+        if self.video is None and self.empty is not None:
+            self.manual_corners()
+        else:
+            self.manual_live()
+
     def manual_live(self):
         frame = self.live_frame()
         self.begin_live_setup()
         self.calibration_frame = frame
         self.preview.select_corners(True)
         self.preview.show_frame(frame)
-        self.status.setText("Seleziona a8, h8, h1, a1 sulla vista rettificata, in quest’ordine.")
+        instructions = "Seleziona a8, h8, h1, a1 nella vista qui sotto."
+        self.status.setText(instructions)
+        self.calibration_state.setText(instructions)
 
     def orient_live(self):
         self.follow_start_requested = False
@@ -909,10 +968,42 @@ class VisionPanel(QWidget):
         if calibration != self.calibration:
             self.empty = self.model = self.type_model = None
         self.calibration = calibration
+        self.assisted_reader = None
         self.orientation_confirmed = True
         self.remember_geometry()
         self.preview.show_frame(warped,rectified=True)
-        self.invalidate_live("Orientamento confermato. Acquisisci la tavola vuota.")
+        self.invalidate_live("Orientamento confermato. Verifica della scacchiera in corso." if self.assisted_camera
+                             else "Orientamento confermato. Acquisisci la tavola vuota.")
+
+    def export_geometry(self) -> None:
+        if self.calibration is None or not self.orientation_confirmed:
+            raise VisionError("Conferma la geometria e l’orientamento prima di esportarli.")
+        path, _ = QFileDialog.getSaveFileName(self, "Esporta geometria", "", "Profilo (*.json)")
+        if path:
+            index, options = self.active_device or (self.camera_index.value(), self.options)
+            save_geometry(Path(path), self.calibration, options, index)
+            self.log_live("Geometria esportata.")
+
+    def import_geometry(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Importa geometria", "", "Profilo (*.json)")
+        if not path:
+            return
+        calibration, options, index = load_geometry(Path(path))
+        if self.active_device is not None and self.active_device != (index, options):
+            self.stop()
+        self.options = options
+        self.camera_index.setValue(index)
+        self.calibration = calibration
+        self.profile_device = (index, options)
+        self.orientation_confirmed = True
+        self.geometry_lost = False
+        self.assisted_reader = self.tracking_optics = None
+        self.model = self.type_model = None
+        self.preview.select_corners(False)
+        self.invalidate_live("Geometria importata. Verifica l’inquadratura sulla scacchiera.")
+        if self.profile_pointer:
+            save_geometry(self.profile_pointer.with_name("live-geometry.json"), calibration, options, index)
+        self.preferences_changed.emit()
 
     def remember_geometry(self) -> None:
         if self.profile_pointer and self.calibration is not None and self.active_device is not None:
@@ -923,7 +1014,7 @@ class VisionPanel(QWidget):
                 self.log_live(f"Profilo geometrico non salvato. {exc}")
 
     def restore_neural_geometry(self) -> None:
-        if not (self.free and self.neural_selector.currentIndex() and self.profile_pointer
+        if not ((self.assisted_camera or self.free) and self.profile_pointer
                 and self.calibration is None and self.active_device is not None):
             return
         path = self.profile_pointer.with_name("live-geometry.json")
@@ -960,12 +1051,14 @@ class VisionPanel(QWidget):
         self.display(frame, optics.read(frame))
 
     def adopt_starting_reader(self, optics: Optics | NeuralFreeOptics) -> None:
+        same_geometry = self.calibration == optics.calibration
         self.calibration = optics.calibration
         if isinstance(optics, Optics):
             self.model, self.type_model = optics.model, optics.type_model
             self.tracking_optics = None
         else:
-            self.model = self.type_model = None
+            if not self.assisted_camera or not same_geometry:
+                self.model = self.type_model = None
             self.tracking_optics = optics
         self.orientation_confirmed = True
         self.live_setup = False
@@ -1040,26 +1133,33 @@ class VisionPanel(QWidget):
         if self.physical_active:
             raise VisionError("Arresta la partita fisica prima di usare il riconoscimento libero.")
         self.free = not self.free
+        if self.free:
+            self.restore_neural_geometry()
+        self.invalidate_live(None)
         self.reset_turn_capture()
         self.observed_board.deduced = {}
         self.live_sync.setText("Riconoscimento libero · partita separata" if self.free else "Sincronizzazione · —")
         self.log_live("Riconoscimento libero attivo." if self.free else "Riconoscimento libero chiuso.")
 
     def select_neural_model(self, index: int) -> None:
-        if self.physical_active:
-            self.neural_selector.blockSignals(True)
-            self.neural_selector.setCurrentIndex(0)
-            self.neural_selector.blockSignals(False)
-            tracking = self.tracking_reader()
-            self.neural_state.setText(f"Partita in corso · {tracking.name if tracking else 'Visione classica'}")
-            return
+        name = self.neural_selector.itemText(index)
+        self.classic_tools.setVisible(name == CLASSIC_MODEL)
         self.follow_start_requested = False
-        self.free = bool(index) or self.free
         self.observed_board.deduced = {}
-        name = self.neural_selector.currentText()
-        self.neural_state.setText(f"{name} · attesa di una ripresa calibrata" if index else "Visione classica")
-        self.restore_neural_geometry()
-        self.invalidate_live(None)
+        self.neural_state.setText(f"{name} · Default · in attesa di inferenza")
+        if self.assisted_camera:
+            self.assisted_reader = None
+            self.pending_frame = None
+            self.geometry_jobs = 0.
+            self.follow_start_since = monotonic()
+            self.invalidate_live("Cambio modello. Attendi una nuova verifica della posizione.")
+            if self.physical_active and self.on_model_changed:
+                self.on_model_changed()
+        elif self.physical_active:
+            self.invalidate_live("Verifica la posizione confermata prima di riprendere.")
+        elif self.free:
+            self.restore_neural_geometry()
+            self.invalidate_live(None)
 
     def export_fen(self):
         if not self.free or self.latest is None:
@@ -1090,38 +1190,33 @@ class VisionPanel(QWidget):
             Path(path).write_text(fen+"\n",encoding="utf-8")
             self.log_live("Posizione osservata esportata.")
 
-    def enlarge(self, view):
-        dialog = QDialog(self)
-        dialog.resize(960,720)
-        layout = QVBoxLayout(dialog)
-        target = Preview() if isinstance(view,Preview) else ObservedBoard()
-        layout.addWidget(target)
-        def update_view():
-            if isinstance(view,Preview) and view.frame is not None:
-                if target.frame is not view.frame:
-                    target.show_frame(view.frame)
-            elif isinstance(view,ObservedBoard):
-                target.reading,target.deduced,target.move,target.capture = view.reading,view.deduced,view.move,view.capture
-                target.update()
-        timer = QTimer(dialog)
-        timer.timeout.connect(update_view)
-        timer.start(40)
-        update_view()
-        dialog.exec()
-
     def require_profile(self):
         if self.calibration is None or self.model is None:
             raise VisionError("Calibra la visione oppure carica un profilo ottico.")
 
+    def require_file_profile(self) -> None:
+        if self.free and self.neural_selector.currentText() != CLASSIC_MODEL:
+            if self.calibration is None:
+                raise VisionError("Calibra una sorgente della stessa risoluzione prima dell’analisi neurale.")
+        else:
+            self.require_profile()
+
     def photo(self):
-        self.require_profile()
+        self.require_file_profile()
         frame = self.image_file()
         if frame is not None:
+            if self.free:
+                reader = self.reader()
+                if frame.shape[:2] != (reader.calibration.height, reader.calibration.width):
+                    raise VisionError("La foto e il profilo geometrico hanno risoluzioni diverse.")
+                self.display(frame, reader.read(frame))
+                self.log_live("Foto analizzata in riconoscimento libero.")
+                return
             self.observed = self.annotate(frame)
             self.status.setText(f"Foto analizzata. Pezzi osservati: {len(self.observed)}. Puoi confermare la lettura.")
 
     def play(self):
-        self.require_profile()
+        self.require_file_profile()
         path, _ = QFileDialog.getOpenFileName(self, "Apri video", "", "Video (*.avi *.mp4 *.mov *.mkv)")
         if path:
             self.stop()
@@ -1129,7 +1224,7 @@ class VisionPanel(QWidget):
             self.start_stream()
 
     def play_images(self):
-        self.require_profile()
+        self.require_file_profile()
         names,_ = QFileDialog.getOpenFileNames(self,"Apri sequenza","", "Immagini (*.png *.jpg *.jpeg *.bmp)")
         if names:
             self.stop()
@@ -1183,6 +1278,7 @@ class VisionPanel(QWidget):
             self.physical_stability = StabilitySettings(frames.value(), settle.value())
             self.physical_gate = OpticalStability(self.physical_stability)
             self.status.setText("Impostazioni applicate alla prossima acquisizione. Verifica il profilo ottico.")
+            self.preferences_changed.emit()
 
     def configure_virtual(self):
         dialog = QDialog(self)
@@ -1220,31 +1316,39 @@ class VisionPanel(QWidget):
         controls.rejected.connect(dialog.reject)
         form.addRow(controls)
 
-    def open_camera(self) -> None:
+    def open_camera(self, *, assisted: bool = False) -> None:
         self.require_released_camera()
         if self.live:
             raise VisionError("La webcam è già attiva. Arrestala prima di cambiare dispositivo.")
         index = self.camera_index.value()
-        answer = QMessageBox.question(
-            self, "Autorizza la webcam",
-            f"Aprire la webcam fisica {index} per acquisire immagini in locale?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return
+        if not assisted:
+            answer = QMessageBox.question(
+                self, "Autorizza la webcam",
+                f"Aprire la webcam fisica {index} per acquisire immagini in locale?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
         if self.scan_job is not None:
             raise VisionError("Attendi la fine della ricerca delle videocamere.")
         self.stop()
         self.video = WebcamStream(index,self.options if self.options != CameraOptions() else None)
         self.live = True
+        self.assisted_camera = assisted
+        self.free = False
+        self.camera_button.setText("Disattiva webcam")
         self.active_device = (index,self.options)
         if self.profile_device is not None and self.active_device != self.profile_device:
             self.begin_live_setup()
             self.log_live("Sorgente o impostazioni cambiate. È richiesta una calibrazione.")
         self.restore_neural_geometry()
         self.start_stream()
-        if not self.free and self.can_follow_start is not None and self.can_follow_start():
+        if assisted:
+            self.follow_start_since = monotonic()
+            self.geometry_jobs = 0.
+            self.status.setText("Ricerca della scacchiera. Inquadra tutti e quattro gli angoli.")
+        elif not self.free and self.can_follow_start is not None and self.can_follow_start():
             self.request_starting_position()
 
     def require_released_camera(self):
@@ -1349,7 +1453,7 @@ class VisionPanel(QWidget):
     def reader(self):
         if self.physical_active and (tracking := self.tracking_reader()) is not None:
             return tracking
-        if self.free and self.calibration and self.neural_selector.currentIndex():
+        if self.free and self.calibration and self.neural_selector.currentText() != CLASSIC_MODEL:
             return NeuralFreeOptics(self.calibration, self.neural_selector.currentText(), Path(".local/model-evaluation"))
         return Optics(self.calibration,self.model,self.type_model) if self.calibration and self.model else None
 
@@ -1370,7 +1474,7 @@ class VisionPanel(QWidget):
             self.show_calibration_state()
 
     def check_alignment(self):
-        return self.live or self.physical_active or self.live_setup
+        return self.live or self.physical_active or self.live_setup or self.free
 
     def wants_detection(self):
         now = monotonic()
@@ -1382,6 +1486,17 @@ class VisionPanel(QWidget):
         return False
 
     def analysis_arguments(self):
+        if self.assisted_camera and not self.free:
+            now = monotonic()
+            detect = (not self.preview.selecting_corners and self.assisted_reader is None and
+                      (not self.physical_active or self.orientation_confirmed) and now >= self.geometry_jobs)
+            if detect:
+                self.geometry_jobs = now + .6
+            geometry = self.calibration if self.orientation_confirmed else None
+            return (self.assisted_reader, True, detect, False, geometry,
+                    None, None, None, None, None,
+                    (self.neural_selector.currentText(), Path(".local/model-evaluation"), self.physical_active,
+                     Optics(geometry, self.model, self.type_model) if geometry and self.model else None))
         detect = self.wants_detection()
         follow_start = self.follow_start_requested and detect
         models = Path(".local/model-evaluation")
@@ -1398,10 +1513,25 @@ class VisionPanel(QWidget):
     @staticmethod
     def process_frame(frame, optics, aligned, detect, follow_start=False, calibration=None,
                       alignment_reference=None, hybrid_models=None, startup_models=None, tracking_models=None,
-                      neural_reference=None):
+                      neural_reference=None, assisted=None):
         if frame is None:
             return None,None,None,None,None
         reading = candidate = score = starting = None
+        if assisted is not None:
+            name, models, playing, classical = assisted
+            if optics is None and detect:
+                starting, reading = assisted_starting_reader(frame, name, models, calibration, playing, classical)
+                if starting is not None:
+                    score = grid_alignment(reading.rectified)
+            elif optics is not None:
+                geometry = optics.calibration
+                if frame.shape[:2] != (geometry.height, geometry.width):
+                    score = 0.
+                else:
+                    score = grid_alignment(geometry.rectify(frame))
+                    if score >= .36:
+                        reading = optics.read(frame)
+            return frame, reading, score, None, starting
         usable = (follow_start and calibration is not None
                   and frame.shape[:2] == (calibration.height, calibration.width)
                   and grid_alignment(calibration.rectify(frame)) >= .36)
@@ -1476,6 +1606,8 @@ class VisionPanel(QWidget):
                 elif self.last_capture_time is not None and monotonic()-self.last_capture_time > .55:
                     if self.stable_at is not None:
                         self.invalidate_live("Fotogrammi in ritardo. Attendi una lettura stabile.")
+                    elif self.ready_at is not None:
+                        self.invalidate_live("Fotogrammi in ritardo. Attendi una lettura stabile.")
             if job is not None and job.done():
                 self.read_job = None
                 result = job.result()
@@ -1510,6 +1642,10 @@ class VisionPanel(QWidget):
 
     def consume_result(self, result, board, *, original=True):
         frame,reading,score,detected,starting = result
+        if self.assisted_camera and not self.free and starting is not None:
+            self.assisted_reader = starting
+            self.adopt_starting_reader(starting)
+            self.log_live("Geometria e orientamento verificati.")
         if starting is not None and self.follow_start_requested:
             self.follow_start_requested = False
             if self.can_follow_start and self.can_follow_start() and self.on_starting_position:
@@ -1523,6 +1659,10 @@ class VisionPanel(QWidget):
             newly_lost = not self.geometry_lost
             self.geometry_lost = True
             self.original.board_corners = None
+            if self.assisted_camera and not self.physical_active:
+                self.assisted_reader = None
+                self.orientation_confirmed = False
+                self.follow_start_since = monotonic()
             if newly_lost:
                 self.invalidate_live("Griglia coperta o disallineata. Libera il campo e verifica l'inquadratura.")
             self.display(frame,streamed=True,original=original)
@@ -1555,6 +1695,9 @@ class VisionPanel(QWidget):
         if reading is not None and self.physical_active and self.refine_physical:
             reading = self.refine_physical(reading)
         self.display(frame,reading,streamed=True,original=original)
+        if self.assisted_camera and not self.free and not self.physical_active:
+            self.consume_ready(reading)
+            return
         if self.follow_start_requested:
             message = ("Posizione iniziale da verificare. Inquadra i 32 pezzi e lascia visibili le caselle."
                        if self.calibration else "Ricerca della scacchiera con i pezzi schierati.")
@@ -1602,17 +1745,52 @@ class VisionPanel(QWidget):
         else:
             self.track_turn(board, sample)
 
+    def consume_ready(self, reading: OpticalReading | None) -> None:
+        if reading is None:
+            self.ready_gate.reset()
+            self.set_ready(None)
+            if not self.preview.selecting_corners:
+                if self.follow_start_since and monotonic() - self.follow_start_since >= 8.:
+                    self.status.setText("Posizione iniziale da verificare. Inquadra tutti i pezzi e riduci i riflessi. "
+                                        "Se la ricerca continua, usa la scheda Calibrazione.")
+                else:
+                    self.status.setText("Ricerca della posizione iniziale. Inquadra i 32 pezzi e tutti e quattro gli angoli.")
+            return
+        now = monotonic()
+        previous = self.ready_gate.last_time
+        if previous is not None and now <= previous:
+            now = nextafter(previous, float("inf"))
+        gate = self.ready_gate.update(reading, now)
+        initial = chess.Board().piece_map()
+        exact_types = {square: piece.piece_type for square, piece in initial.items()}
+        types_match = (reading.types == exact_types if reading.model_name else
+                       all(exact_types.get(square) == kind for square, kind in reading.types.items()))
+        ready = (gate is OpticalState.STABLE and reading.assessment.pieces == colors(initial) and types_match)
+        self.set_ready(now if ready else None)
+        if ready:
+            self.status.setText("Scacchiera riconosciuta · Pronto per giocare")
+        elif gate is OpticalState.STABLE:
+            self.status.setText("Ripristina la posizione iniziale con tutti i 32 pezzi.")
+        else:
+            warnings = self.technical_status.text()
+            self.status.setText(f"{gate.value} · {warnings}" if warnings else gate.value)
+
     def consume_physical(self, reading):
         if self.on_physical is None:
             return
         now = monotonic()
-        previous = self.physical_gate.last_time
-        if previous is not None and now-previous > .55:
-            self.physical_gate.reset()
+        stability = self.assisted_gate if self.assisted_camera else self.physical_gate
+        previous = stability.last_time
+        if previous is not None and now-previous > (2. if self.assisted_camera else .55):
+            stability.reset()
         elif previous is not None and now <= previous:
             now = nextafter(previous,float("inf"))
-        gate = self.physical_gate.update(reading,now)
-        self.status.setText(gate.value)
+        if self.assisted_camera and reading.model_name:
+            # Require the observed piece types to stay stable as well as occupancy.
+            reading = replace(reading, neural_support=tuple(sorted(reading.types)))
+        gate = stability.update(reading,now)
+        warnings = self.technical_status.text()
+        self.status.setText(f"{gate.value} · {warnings}" if warnings else gate.value)
         self.stable_at = now if gate is OpticalState.STABLE else None
         self.on_physical(reading if self.stable_at is not None else None, reading, now)
 

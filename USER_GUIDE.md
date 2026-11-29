@@ -1,6 +1,9 @@
 # Guida utente · RoboChess AI 0.4.1
 
-Per giocare con pezzi veri, apri **Visione AI** e attiva la webcam. In **Calibrazione webcam** conferma gli angoli, acquisisci la tavola vuota e apprendi i 32 pezzi. In **Live Chess Vision** avvia la partita fisica e scegli il colore. Usa le caselle evidenziate e le istruzioni per replicare le risposte di Stockfish. [Configurazione e collaudo](LIVE_CAMERA_SETUP.md) · [Regole della modalità fisica](PHYSICAL_CHESS_MODE.md)
+1. Disponi i 32 pezzi nella posizione iniziale e apri **Visione AI**.
+2. Premi **Attiva webcam** e lascia visibili i quattro angoli. Le nuove installazioni partono con **ChessQ Lite V6 · Default**.
+3. Attendi **Scacchiera riconosciuta · Pronto per giocare**. Premi **Gioca**, scegli colore, difficoltà di Stockfish, tempo e conferma delle mosse.
+4. Muovi un pezzo e togli la mano. Aspetta che la mossa venga confermata prima di eseguire a mano la risposta di Stockfish. Il programma verifica anche quella. [Partita fisica](PHYSICAL_CHESS_MODE.md) · [Webcam e calibrazione](LIVE_CAMERA_SETUP.md)
 
 **Avvio.** Da Windows eseguire `Avvia RoboChess.cmd`. La GUI iniziale si apre in Partita. In Impostazioni si possono modificare motore, tempo di calcolo, abilità, tema, cartella e scheda di avvio. **Salva preferenze** memorizza le scelte localmente. Connessione robotica fisica disabilitata.
 
@@ -20,27 +23,12 @@ Per giocare con pezzi veri, apri **Visione AI** e attiva la webcam. In **Calibra
 
 **Analisi dei depositi.** I posti C0–C29 sono condivisi tra i colori. Cliccare sui posti dopo l'analisi per leggere esito di rilascio e recupero per ciascun livello di occupazione. Il confronto grafico riassume le prove sentinella del montaggio iniziale e di quello proposto. Avviare l'analisi integrale sul profilo selezionato per ottenere le mappe definitive del modello.
 
-## Foto, video e simulazione nella scheda Visione AI
+## Visione AI, calibrazione e diagnostica
 
-- In Visione AI scegli riconoscimento automatico, conferma delle mosse incerte o conferma di ogni mossa. Avvia il ciclo virtuale. Attendi posizione iniziale e 32 identità verificate. Gioca da Partita. La scena mostrata in Visione AI comprende immagine originale, rettifica, fonti di incertezza e ultima mossa. Clicca su una casella per leggerne stato, colore, tipo disponibile e indice.
-- Per un nuovo profilo da foto, carica la tavola vuota, verifica a8 o ruota il risultato, seleziona manualmente gli angoli se necessario. Acquisisci la posizione iniziale con lo stesso ritaglio e la stessa luce. Salva il profilo e provalo con foto o sequenze. In Impostazioni sorgente si possono regolare area, rotazione, esposizione se supportata e durata di stabilizzazione. La webcam richiede conferma ogni volta che viene aperta.
-- Se una mossa è ambigua o promuove, controlla tipo e colore del pezzo e usa **Conferma proposta**. Se il tipo originale è indisponibile, leggi l'errore e scegli esplicitamente se continuare in digitale. L'inventario virtuale mostra solo i 32 originali.
-- Per arrestare premi **Arresta** o Esc. In presenza di incoerenza, leggi caselle e posti segnalati. Ripristina dal Simulatore 3D confermando il ritorno all'ultimo stato valido. La Diagnostica esporta anche gli eventi del ciclo. [Architettura](VISION_ARCHITECTURE.md) · [Limiti](KNOWN_LIMITATIONS.md)
-## Anteprima della visione neurale 0.4.2
+- **Impostazioni** conserva il dispositivo e i parametri della webcam. **Ripristina impostazioni predefinite** riporta il modello a ChessQ Lite V6 e la conferma su Automatico.
+- **Calibrazione** ospita rettifica, orientamento, geometria e strumenti per Visione classica. Usala se la ricerca automatica resta incerta. [Guida webcam](LIVE_CAMERA_SETUP.md)
+- **Diagnostica** ospita riconoscimento libero, foto, video e sequenze, acquisizione, FEN, frequenze, dettagli d’inferenza e rapporti.
+- **Simulatore 3D** ospita impostazioni della camera virtuale e ciclo ottico. Il simulatore e la partita digitale sono disponibili anche a webcam spenta.
+- Per la distribuzione Windows, estrai lo ZIP e apri **Avvia RoboChess.cmd**. L’installazione iniziale scarica i componenti verificati. La webcam si apre quando premi il relativo pulsante. [Installazione](README.md)
 
-Se usi lo ZIP Windows, estrai tutti i file e apri **Avvia RoboChess.cmd**. La preparazione avviene al primo avvio. Quando si apre la finestra, vai in **Visione AI** e scegli **Apri webcam…**. La conferma ibrida è già attiva per le nuove installazioni portatili. [Dettagli dell'installazione](README.md)
-
-In **Visione AI → Live Chess Vision**, scegli un modello nel selettore del riconoscimento libero. Apri la webcam con il consenso o carica una sorgente di prova. Conferma l'orientamento della griglia quando richiesto. Puoi osservare pezzi disposti liberamente sulla tavola. Il riquadro sull'immagine originale, quando il detector lo fornisce, mostra casella, tipo, colore e punteggio.
-
-Scegli **ChessCam MobileNetV4 v2** per una lettura più rapida da una webcam già calibrata. Scegli **ChessQ Lite V6** per la lettura più accurata nelle prove su foto diverse. L'anteprima locale contiene già i pesi verificati. Le preferenze di visione e l'indice della videocamera vengono salvati alla chiusura normale dell'app.
-
-Scegli **ChessCam LeYOLO** e attiva **Riquadri e punteggi neurali** per vedere i pezzi rilevati con nome, colore, casella e punteggio nell'immagine originale. In modalità **Segui scacchiera**, il programma usa LeYOLO come seconda lettura quando i pesi sono disponibili e **Conferma ibrida delle mosse** è attiva.
-
-Per la partita fisica, torna a **Visione classica**, attiva **Conferma ibrida delle mosse** e inquadra la posizione iniziale. La modalità assistita usa Stockfish localmente e verifica le repliche eseguite a mano. La rete aiuta a esaminare le caselle incerte. Continua ad aspettare la conferma visibile prima di muovere di nuovo. Guarda [le limitazioni dell'anteprima](KNOWN_LIMITATIONS.md).
-
-Con l'opzione ibrida attiva, l'anteprima può partire dai 32 pezzi già schierati anche quando la calibrazione cromatica fallisce. Attendi **Posizione stabile** prima della prima mossa. Durante la partita, se la lettura si ferma con **Campo coperto**, libera la scacchiera e aspetta la conferma.
-
-Per seguire entrambi i colori, lascia i 32 pezzi schierati, apri la webcam in una partita nuova e attendi **Posizione stabile** con **32 pezzi · 0 incerte**. L'anteprima verifica lo schieramento all'apertura. Se la webcam è già attiva, usa **Usa la posizione iniziale** in **Calibrazione webcam**. Dopo ogni mossa attendi la conferma prima di spostare il pezzo successivo.
-
-Con **Conferma ibrida delle mosse** e modalità **Automatico**, **Segui scacchiera** può recuperare due mosse ravvicinate verso caselle libere. Il registro segnala il recupero e la scacchiera digitale avanza di due semimosse quando entrambi gli spostamenti risultano chiari.
-
+Il profilo **Default** è l’unico disponibile. L’attesa dipende dalla durata dell’inferenza e dalla stabilità dell’inquadratura. [Profili](PERFORMANCE_PROFILES.md) · [Misure](PERFORMANCE_BENCHMARK.md)

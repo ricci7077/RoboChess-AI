@@ -79,8 +79,8 @@ Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso co
 .\.venv\Scripts\python -m build
 ```
 
-Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/robochess_ai-0.4.2.dev0-py3-none-any.whl --output dist/RoboChess-AI-0.4.2-anteprima-Windows-x64.zip`. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
+Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/robochess_ai-0.4.2.dev1-py3-none-any.whl --output dist/RoboChess-AI-0.4.2-Visione-semplificata-Windows-x64.zip`. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
 
 ## Ciclo ottico virtuale
 
-In **Visione AI → Foto, video e simulazione** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](USER_GUIDE.md) · [Campagna ottica](VISION_TEST_REPORT.md) · [Requisiti webcam](CAMERA_REQUIREMENTS.md) · [Acquisto](PURCHASE_RECOMMENDATION.md)
+In **Simulatore 3D** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](USER_GUIDE.md) · [Campagna ottica](VISION_TEST_REPORT.md) · [Requisiti webcam](CAMERA_REQUIREMENTS.md) · [Acquisto](PURCHASE_RECOMMENDATION.md)

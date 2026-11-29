@@ -1,5 +1,11 @@
 # Rapporto prove
 
+## Visione semplificata · 0.4.2.dev1
+
+Windows x64, Python 3.13.18, Qt offscreen, Stockfish locale. **243 test superati**, inclusa la regressione della GUI assistita. Il nuovo test esercita attivazione esplicita, posizione iniziale incompleta, calibrazione, blocco ottico durante l’occlusione, riconoscimento della mossa, replica manuale di Stockfish, cambio modello e arresto. La sorgente e la risposta del motore sono controllate in quel test. L’integrazione reale del binario UCI è verificata separatamente nella suite.
+
+Su due filmati pubblici, tutte le 68 letture ChessQ confrontate con `baseline-vision-default` coincidono alla precisione documentata. La prova alle cadenze originali e la riproduzione rallentata sono descritte nel [benchmark](PERFORMANCE_BENCHMARK.md). Questa verifica non comprende la webcam fisica dell’utilizzatore né movimenti di un braccio reale.
+
 ## 0.4.2 in sviluppo
 
 Windows. Suite completa con Stockfish 19 locale e Qt fuori schermo, 242/242 test con Python 3.12.16 e 242/242 con Python 3.13.18. Il rapporto neurale registra il confronto ONNX e LiteRT, i due replay cronologici e la prova della distribuzione Windows installata in una cartella pulita. Le prove usano file locali e sorgenti simulate. [Rapporto neurale](AI_VISION_TEST_REPORT.md)

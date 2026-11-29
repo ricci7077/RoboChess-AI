@@ -1,5 +1,11 @@
 # Cronologia
 
+## 0.4.2.dev1 · Visione semplificata
+
+- ChessQ Lite V6 con Default per le nuove configurazioni, avvio webcam esplicito e verifica automatica della posizione iniziale.
+- Gioca apre la configurazione della partita fisica assistita con Stockfish. I recuperi ottici sono in Calibrazione. Diagnostica ospita i file locali e il benchmark. La telecamera virtuale si gestisce dal Simulatore 3D.
+- Rimossi i sottopannelli della precedente scheda Visione e i comandi ridondanti di ingrandimento e rotazione ciclica.
+
 ## 0.4.2 in sviluppo
 
 - Preservate le correzioni 0.4.1 per avvio dalla posizione iniziale, riflessi, mossa e2e4 e riallineamento.

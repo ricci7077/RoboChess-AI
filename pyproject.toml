@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robochess-ai"
-version = "0.4.2.dev0"
+version = "0.4.2.dev1"
 description = "Postazione desktop per gli scacchi robotizzati"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -32,7 +32,7 @@ include = ["robochess*"]
                        "PURCHASE_RECOMMENDATION.md", "VISION_TEST_REPORT.md", "VISION_ARCHITECTURE.md", "DATASET.md",
                        "LIVE_CAMERA_SETUP.md", "PHYSICAL_CHESS_MODE.md", "KNOWN_LIMITATIONS.md",
                        "AI_VISION_ARCHITECTURE.md", "AI_MODEL_COMPARISON.md", "AI_VISION_TEST_REPORT.md",
-                       "MODEL_SOURCES.md"]
+                       "MODEL_SOURCES.md", "PERFORMANCE_BENCHMARK.md", "PERFORMANCE_PROFILES.md"]
 "share/robochess-ai/reports" = ["reports/robochess-030.json.gz", "reports/robochess-040.json.gz",
                                "reports/robochess-041.json"]
 

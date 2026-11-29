@@ -1,5 +1,7 @@
 # Stato del progetto
 
+Anteprima Visione semplificata su branch `codex/vision-semplificata`. La baseline locale conserva i sorgenti esaminati prima dell’aggiornamento; i pesi sono identificati dal manifesto verificato. [Guida](USER_GUIDE.md) · [Test](TEST_REPORT.md)
+
 ## 0.4.2 in sviluppo
 
 28 novembre 2026. Base di sviluppo ottenuta dalla 0.4.1 effettivamente installata e identificata in `BASELINE-0.4.1.sha256`. Disponibili quattro misure ONNX locali e una prima integrazione Qt per il riconoscimento libero. I risultati preliminari sul set in legno richiedono ancora lavoro prima di scegliere il riconoscitore per le partite. [Confronto](AI_MODEL_COMPARISON.md) · [Architettura](AI_VISION_ARCHITECTURE.md) · [Test](AI_VISION_TEST_REPORT.md)

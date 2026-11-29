@@ -1,5 +1,7 @@
 # Milestone
 
+Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La pianificazione robotica per e8c8 rimane in V42-01.
+
 Le righe M0–M14 in TASKS.md associano a ciascuna milestone dipendenze e prova di accettazione. M0 apre lo sviluppo. M1–M10 convergono sulla partita simulata. M11, M12 e M13 richiedono nell'ordine calibrazione, prove di precisione e partita fisica. M14 prepara il pacchetto locale e i documenti anche in assenza dell'hardware.
 
 M4-02 e M6-02 estendono il simulatore cartesiano con modello articolato 3D, cinematica inversa e preflight dei link. Le prove della prima distribuzione sono riportate in TEST_REPORT.md. Il prossimo passaggio sul banco è M11-01.
