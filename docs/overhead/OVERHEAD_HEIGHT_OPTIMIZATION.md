@@ -83,7 +83,7 @@ Nella campagna sui 30 slot da d4 con tre alternative, **18 delle 180 direzioni**
 
 Un'ulteriore verifica ha rigiocato al contrario i campioni di giunto delle sei sedi utilizzabili per il deposito. Ha accettato il ritorno a d4 da C10, C12, C14, C25, C27 e C29, a vassoi altrimenti vuoti. I percorsi inversi comprendono da 109 a 162 campioni di posa a sede, con controllo delle interpolazioni, collisioni e transizioni della pinza. Per ciascuna sede è stato verificato un raccordo dalla posa nominale sopra il vassoio, usando un rialzo di 1 mm. Nei 303 campioni di quota di ciascun raccordo, la minima coincide con la quota di sicurezza di 230 mm. Restano aperti l'integrazione nella pianificazione ordinaria, il raccordo da altre pose iniziali e la verifica con occupazioni diverse.
 
-La campagna completa finale a H 567,5 mm verifica 64 caselle statiche, **220 trasferimenti su 384** e 44 caselle con almeno un trasferimento riuscito. Il nervato con vassoi a quota zero ne completa 280 e ne copre almeno uno su ciascuna delle 64 caselle. La quota di transito comune passa da 158 a 230 mm per consentire il passaggio sopra i pezzi sui vassoi rialzati. Le prove sui 30 slot coincidono con la campagna dedicata. Il profilo rialzato resta un confronto sperimentale. [Campagna completa del candidato rialzato](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/kinematics_full.json.gz)
+La campagna completa a H 567,5 mm, precedente al recupero guidato, verifica 64 caselle statiche, **220 trasferimenti su 384** e 44 caselle con almeno un trasferimento riuscito. Il nervato con vassoi a quota zero ne completa 280 e ne copre almeno uno su ciascuna delle 64 caselle. La quota di transito comune passa da 158 a 230 mm per consentire il passaggio sopra i pezzi sui vassoi rialzati. Le prove sui 30 slot coincidono con la campagna dedicata dello stesso periodo. Il profilo rialzato resta un confronto sperimentale. [Campagna completa del candidato rialzato](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/kinematics_full.json.gz)
 
 ### Contatti per tipo di pezzo
 
@@ -98,6 +98,17 @@ Sono stati verificati contatto verticale e presa con un unico pezzo presente, pe
 | Donna | 10 | 30 |
 
 [Contatti per singola sede](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_contact_types.json)
+
+### Recupero ordinario dopo l'integrazione
+
+Con il rigioco integrato, la campagna a H 567,5 mm prova tutte le 30 sedi verso d4 con la donna, due direzioni e tre stati di occupazione. Dalla posa sopra l'origine, 36 direzioni su 180 riescono. Le sei sedi bidirezionali sono C10, C12, C14, C25, C27 e C29. La campagna precedente accettava il solo deposito nelle stesse sei sedi. [Risultati con partenza sopra l'origine](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_runtime_hover.json.gz)
+
+Partendo dalla posa di parcheggio per ciascuna direzione, la prova ripete 36 successi su 180 e le stesse sei sedi bidirezionali. Le altre 24 sedi rimangono aperte. I due rapporti sono relativi alla donna sul collegamento d4. Le prove composte di promozione verificano separatamente le perdite di copertura prima del recupero. [Risultati dal parcheggio](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_runtime_parking.json.gz)
+
+```powershell
+.\.venv\Scripts\python -m scripts.printed_overhead deposits --config hardware/overhead/full_3d_printed/variants/vassoi_rialzati/cad/source/parameters.json --anchor d4 --alternatives 3 --out .local/raised-runtime-final-hover.json
+.\.venv\Scripts\python -m scripts.printed_overhead deposits --config hardware/overhead/full_3d_printed/variants/vassoi_rialzati/cad/source/parameters.json --anchor d4 --alternatives 3 --from-parking --out .local/raised-runtime-final-parking.json
+```
 
 ```powershell
 .\.venv\Scripts\python -m scripts.printed_overhead deposit-elevations --config hardware/overhead/full_3d_printed/variants/nervato/cad/source/parameters.json --out .local/printed-raised-screen.json

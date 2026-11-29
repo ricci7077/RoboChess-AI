@@ -8,7 +8,7 @@ Il modello nervato a quattro montanti è il candidato sperimentale distribuito. 
 
 Il reticolare è esportato e selezionabile come terza architettura. A H 567,5 mm usa 16 segmenti e 20 perni oltre al telaio nervato, per 16,52 kg totali. Il modello FEM ideale è meno cedevole e la copertura cinematica provata coincide con il nervato alla stessa quota. Ho mantenuto il nervato come candidato principale per il minore ingombro, la massa di 15,02 kg e l'assenza dei giunti diagonali ancora da caratterizzare. [Dettagli del reticolare](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
 
-La variante con piano dei vassoi rialzato di 75 mm pesa 15,40 kg e ha 12 piedistalli. Raggiunge staticamente tutte le 30 sedi a vassoio vuoto. Da d4, sei sedi superano il deposito in tutti e tre gli stati di occupazione provati e nessuna supera il recupero. Rimane un'opzione di confronto. [Risultati dei vassoi rialzati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+La variante con piano dei vassoi rialzato di 75 mm pesa 15,40 kg e ha 12 piedistalli. Raggiunge staticamente tutte le 30 sedi della donna a vassoio vuoto. Con il recupero guidato, sei sedi superano entrambe le direzioni verso d4 nei tre stati di occupazione provati, anche dal parcheggio. Le prove composte di promozione si arrestano prima del recupero. Rimane un'opzione di confronto. [Risultati dei vassoi rialzati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 | Parametro | Candidato nervato |
 |---|---:|

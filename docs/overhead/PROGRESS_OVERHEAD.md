@@ -10,4 +10,5 @@ Baseline `baseline-overhead-0.4.3.dev1` al commit `e5428a0`. Le modifiche introd
 - `1f5bab9` conserva la variante a 50 coppie chiavetta e fermo, i controlli di assemblaggio e il selettore del tipo di giunzione in Qt e web.
 - `71f8460` integra il telaio reticolare parametrico, i controventi stampabili, gli inviluppi per il preflight e il confronto FEM aggiornato.
 - `4a2d0b6` registra i vassoi rialzati e la correzione delle collisioni al piedistallo. La scansione verifica 30 contatti verticali a vassoio vuoto e sei sedi di deposito da d4. Il recupero ordinario resta aperto.
+- `e3aacb3` integra il recupero guidato nel pianificatore, ricontrolla la scena e mantiene le azioni di presa e rilascio originali. La regressione con i recuperi sopra la sede e dal parcheggio supera 276 test.
 - [Verifica dei 28 punti](OVERHEAD_COMPLETION_AUDIT.md), [campagna sulle altezze](OVERHEAD_HEIGHT_OPTIMIZATION.md) e [stato del candidato](OVERHEAD_RELEASE_REPORT.md) documentano i risultati. Entrambe le generazioni e il portale a due montanti sono inclusi nella distribuzione CAD verificata. Il portale e la verifica degli appoggi sono conservati in `892faaa`.
