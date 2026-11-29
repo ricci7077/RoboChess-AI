@@ -1,5 +1,11 @@
 # Rapporto test Overhead
 
+## Telaio sperimentale interamente stampato
+
+La suite finale ha superato 268 test su Windows x64 con Python 3.13, Qt offscreen e Stockfish locale. Il controllo mirato del configuratore, del loopback web e del CAD ha superato 9 test. La campagna cinematica misura cinque configurazioni finaliste, 384 sequenze di trasferimento e 30 slot per configurazione. Le pose statiche, i trasferimenti e le prove di deposito hanno criteri di accettazione distinti. I test CAD separati hanno riaperto i file STEP, misurato gli ingombri e controllato scala, chiusura delle mesh STL e 3MF e interferenze volumetriche degli assemblaggi. Si aggiungono la prova del provino di giunzione e i controlli di convergenza ed equilibrio delle reazioni del modello lineare.
+
+[Altezze e verifiche cinematiche](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Analisi strutturale](OVERHEAD_STRUCTURAL_ANALYSIS.md) · [Limiti della verifica](OVERHEAD_SAFETY_REPORT.md)
+
 Windows x64, Python 3.13, Qt offscreen, Stockfish locale. La prova indipendente di cinematica confronta la trasformazione di giunti e ganasce, la direzione della gravità, l'inversa e tre imbardate. Sono verificati una mossa completa, i 32 originali, il rifiuto del piano Desktop, le occlusioni nel modello, la persistenza e lo stato condiviso tra Qt e browser.
 
 ## Campagna di partita a 575 mm

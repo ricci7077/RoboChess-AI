@@ -72,7 +72,7 @@ class RobotWebView(QObject):
 <title>RoboChess AI · Configurazione robotica</title>
 <style>body{{font:1rem system-ui;color:#e5ebf6;background:#141a24;margin:0}}
 main{{max-width:35rem;margin:12vh auto;padding:1.5rem}}form{{display:grid;gap:1rem}}
-select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}button{{background:#2461d8;color:white;border:0}}</style>
+select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{white-space:pre-wrap;overflow-wrap:anywhere}}button{{background:#2461d8;color:white;border:0}}</style>
 <main><h1>Configurazione robotica</h1><p>Attiva: {escape(active)} · Simulazione</p>
 <p role="status">{escape(message[0] if isinstance(message,tuple) else message)}</p><form method="post">
 <label for="mode">RoArm-M3-S</label><select id="mode" name="mode">{options}</select>

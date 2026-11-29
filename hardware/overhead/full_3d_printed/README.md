@@ -9,3 +9,6 @@ File per simulazione, controllo geometrico e provini su banco. Pericoloso usare 
 - Dalla radice del progetto, con CadQuery 2.8, avviare `python -m scripts.printed_overhead export --config hardware/overhead/full_3d_printed/cad/source/parameters.json --out cartella`.
 
 Consultare i rapporti in `docs/overhead`.
+
+
+La cartella `variants/nervato` contiene la variante alleggerita e due provini separati, per il bloccaggio trasversale e la webcam indicizzata. I due rilasci CAD restano separati. La rigenerazione usa il repository RoboChess e l'opzione CadQuery in `.[cad]`. Nell'app il telaio si apre da Hardware dopo aver selezionato Overhead. Il menu delle quote mostra il riferimento e il candidato nervato. Il browser locale applica gli stessi parametri e usa la medesima analisi.

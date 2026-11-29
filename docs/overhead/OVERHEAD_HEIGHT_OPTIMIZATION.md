@@ -1,0 +1,44 @@
+# Ottimizzazione dell'altezza Overhead
+
+H è la distanza verticale fra la superficie di gioco e il piano di appoggio della base invertita. Il CAD mantiene separate la quota H e l'altezza esterna, che include scacchiera, piedi e traversa. La piastra di riferimento riproduce il piano CAD. Una futura staffa portante può modificare quella quota e richiede un nuovo controllo.
+
+## Scansione della presa verticale
+
+| H (mm) | 250 | 275 | 300 | 325 | 350 | 375 | 400 | 425 | 450 | 475 | 500 | 525 | 550 | 575 | 600 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Caselle statiche / 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 8 | 16 | 32 | 64 | 64 | 64 | 60 |
+
+Il raffinamento ha misurato 64 caselle a 537,5, 562,5 e 587,5 mm e 60 a 612,5 mm. Le prove complete hanno usato tre alternative di traiettoria, vicini dell'ingombro del re da 95 mm e un pezzo per ciascuno dei sei tipi. Per ciascuna casella si provano presa, sollevamento, percorso sopra gli ostacoli e rilascio sulla destinazione di prova, con controlli di collisione, continuità e vincoli articolari. È una copertura di casi rappresentativi, non di tutte le coppie fra caselle o di tutte le posizioni di gioco. I vassoi sono verificati per slot, in entrambi i sensi e con tre livelli di occupazione. La visibilità calcolata riguarda i riferimenti a1, h1, a8 e h8 con il braccio parcheggiato, nel modello virtuale.
+
+| Telaio | H (mm) | Caselle statiche | Trasferimenti / 384 | Caselle con ≥1 tipo / 64 | Caselle con 6 tipi / 64 | Slot completi / 30 | Margine statico minimo (°) | Condizionamento statico minimo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Riferimento | 562,5 | 64 | 312 | 64 | 0 | 0 | 0,611 | 0,18125 |
+| Riferimento | 575 | 64 | 128 | 64 | 0 | 0 | 8,130 | 0,54600 |
+| Nervato | 562,5 | 64 | 312 | 64 | 0 | 0 | 0,611 | 0,18125 |
+| Nervato | 567,5 | 64 | 280 | 64 | 0 | 0 | 0,611 | 0,62420 |
+| Nervato | 572,5 | 64 | 200 | 64 | 0 | 0 | 2,907 | 0,57413 |
+
+Tutte le configurazioni della tabella hanno raggiunto staticamente le quattro caselle centrali. A 567,5 mm, quattro perturbazioni indipendenti di ±5 mm lungo X e Y hanno conservato le 64 caselle statiche. Nei campioni dinamici di sei caselle ciascuna hanno superato da 1 a 5 sequenze su 36, con 0 slot completi su 4. I risultati mostrano sensibilità allo spostamento del robot.
+
+La quota di 562,5 mm massimizza i trasferimenti verificati nella campagna, ma lascia 0,61° al limite articolare statico. La quota nervata di 567,5 mm è quella esportata. Conserva 280 trasferimenti e ha il miglior condizionamento minimo fra i finalisti. La quota nervata di 572,5 mm è la migliore fra quelle nervate per margine statico, con 200 trasferimenti. Nessun finalista soddisfa la copertura dinamica dei sei tipi e dei depositi. Tutte le quote rimangono sperimentali.
+
+Le dimensioni esterne del telaio nervato esportato sono 768 × 728 × 684,5 mm. Il riferimento a 575 mm misura 768 × 728 × 674 mm. Sono ingombri dei due modelli CAD, inclusi i rispettivi profili di traversa e appoggio.
+
+## Riproduzione
+
+```powershell
+.\.venv\Scripts\python -m scripts.printed_overhead heights --out .local/printed-height
+.\.venv\Scripts\python -m scripts.printed_overhead full --config hardware/overhead/full_3d_printed/variants/nervato/cad/source/parameters.json --height 562.5 --height 567.5 --height 572.5 --alternatives 3 --workers 4 --out .local/printed-ribbed-full
+```
+
+[Dati grezzi di scansione, riferimento e scostamenti](../../hardware/overhead/full_3d_printed/reports/kinematics_reference.json.gz) · [Dati grezzi delle tre quote nervate](../../hardware/overhead/full_3d_printed/reports/kinematics_ribbed.json.gz)
+
+## Ricerca locale sui vassoi
+
+Sul candidato a H 567,5 mm sono state provate le nove combinazioni di distanza laterale dei primi slot (20, 40 e 60 mm) e altezza della base del pezzo (0, 17,5 e 35 mm), mantenendo le altre quote. Le quattro sentinelle C0, C7, C21 e C29 coprono entrambe le fiancate. Per combinazione sono state eseguite 24 prove direzionali con vassoio vuoto, parziale e pieno e un pezzo delle dimensioni della donna. Hanno restituito 0 trasferimenti su 216 in questa ricerca e 0 slot completi. Le interruzioni ricorrenti riguardano discesa e continuità dei tratti di trasporto. La posizione dei vassoi esportati rimane quella del candidato di confronto. Per proseguire la validazione cinematica occorre verificare la continuità, le pose di presa e un layout fuori dalla griglia provata, senza presumere che basti cambiare la quota.
+
+```powershell
+.\.venv\Scripts\python -m scripts.printed_overhead trays --config hardware/overhead/full_3d_printed/variants/nervato/cad/source/parameters.json --alternatives 3 --workers 4 --out .local/tray-layouts.json
+```
+
+[Dati per distanza, quota, slot e direzione](../../hardware/overhead/full_3d_printed/reports/kinematics_trays.json.gz)

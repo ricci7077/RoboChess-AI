@@ -6,3 +6,8 @@
 - Materiali, anisotropia, creep, resistenza a fatica e prove con carichi sostitutivi. Aperti.
 - Staffa specifica portante, ritenuta indipendente, qualifica della base invertita. Aperti.
 - Depositi bidirezionali e copertura completa per tutti i pezzi. Aperto.
+
+- Conservare gli export di entrambe le generazioni, le evidenze e la distinta. Implementato.
+- Verificare l'analisi strutturale anche dal configuratore web. Implementato.
+- Estendere i controlli virtuali sui depositi senza cambiare le quote del CAD distribuito. Risultati nel rapporto cinematico.
+- Identificare corpo webcam, interfaccia di fissaggio, orientamento e collegamenti. La dima è disponibile per il controllo geometrico.

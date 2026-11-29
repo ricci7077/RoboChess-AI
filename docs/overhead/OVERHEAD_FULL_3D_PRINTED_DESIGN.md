@@ -10,7 +10,7 @@ Il candidato a quattro montanti usa tubi scatolati 76 × 76 mm, pareti da 7 mm, 
 
 Il confronto è topologico. La scelta a quattro montanti è il punto di partenza per la verifica degli ingombri. Nodi, chiavette e moduli hanno gli stessi riferimenti delle parti CAD. La vista e il pianificatore condividono gli inviluppi conservativi, con le cavità trattate come occupate nel preflight.
 
-Il menu Hardware di Overhead e la pagina web locale usano lo stesso profilo parametrico. Con CadQuery attivo, gli esportatori generano STEP, STL, 3MF e distinta. Il browser avvia gli export in una cartella locale e riporta il percorso. L'apertura nativa della cartella è un'azione Qt.
+Il menu Hardware di Overhead e la pagina web locale usano lo stesso profilo parametrico. Con CadQuery attivo, gli esportatori generano STEP, STL, 3MF e distinta. Il browser avvia gli export in una cartella locale e riporta il percorso. L'apertura della cartella da entrambe le interfacce passa al file manager del computer che esegue Qt.
 
 I disegni, l'assieme e i campioni sono sperimentali. Le dime del RoArm servono al confronto sul banco. Staffa portante, ritenuta realmente indipendente, connettori e passaggio cavi devono essere convalidati prima di una proposta sospesa. [Sicurezza](OVERHEAD_SAFETY_REPORT.md) · [Struttura](OVERHEAD_STRUCTURAL_ANALYSIS.md)
 

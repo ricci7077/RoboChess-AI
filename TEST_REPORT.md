@@ -1,5 +1,9 @@
 # Rapporto prove
 
+## Telaio sperimentale Overhead stampato
+
+Windows x64, Python 3.13, Qt offscreen e Stockfish locale. Suite di regressione **268 superati**. Sono state verificate separatamente le geometrie CAD delle due generazioni e le prove cinematiche virtuali. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
 ## Configurazioni Desktop e Overhead · 0.4.3.dev1
 
 Windows x64 e Python 3.13. **261 test superati**, zero falliti e zero saltati. I marcatori raggruppano 27 test CORE, 78 VISION, 98 DESKTOP, 6 OVERHEAD, 23 INTEGRATION e 29 sul protocollo comune. La verifica mirata Overhead e integrazione ha ripetuto 29 test. La baseline Desktop conta 253 test.

@@ -29,6 +29,25 @@ def full_site(task):
     return check_deposit(p,model,site,max_alternatives=alternatives)
 
 
+def tray_layouts(frame, pool, alternatives):
+    """Compare deposit envelopes by moving the same two CAD trays."""
+    sites = ("C0", "C7", "C21", "C29")
+    candidates = [replace(frame, tray_distance=distance, tray_z=height)
+                  for distance in (20., 40., 60.) for height in (0., 17.5, 35.)]
+    checks = iter(pool.map(full_site, ((candidate, site, alternatives)
+                                      for candidate in candidates for site in sites)))
+    results = []
+    for candidate in candidates:
+        deposits = [asdict(next(checks)) for _ in sites]
+        directions = [direction for deposit in deposits
+                      for _, out, back in deposit["deposit_checks"] for direction in (out, back)]
+        results.append({"distance_mm": candidate.tray_distance, "height_mm": candidate.tray_z,
+                        "checks": len(directions), "successful_directions": sum(directions),
+                        "complete_slots": sum(d["transfer"] and d["recoverable"] for d in deposits),
+                        "deposits": deposits})
+    return {"geometry": asdict(frame), "alternatives": alternatives, "layouts": results}
+
+
 def measure(task, full_results=None):
     frame, complete, alternatives = task
     p = printed_profile(frame)
@@ -66,7 +85,7 @@ def measure(task, full_results=None):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity"))
+    cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays"))
     cli.add_argument("--config",type=Path)
     cli.add_argument("--out",type=Path,required=True)
     cli.add_argument("--height",type=float,action="append")
@@ -78,6 +97,9 @@ def main():
         print(json.dumps(export_project(frame,args.out),ensure_ascii=False,indent=2))
     elif args.operation=="structure":
         write_json(args.out,layout_summary(frame))
+    elif args.operation=="trays":
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            write_json(args.out, tray_layouts(frame, pool, args.alternatives))
     else:
         heights=args.height or ([frame.height] if args.operation=="full" else list(range(250,601,25)))
         tasks=[(replace(frame,height=h,camera_z=h+100.),args.operation=="full",args.alternatives) for h in heights]

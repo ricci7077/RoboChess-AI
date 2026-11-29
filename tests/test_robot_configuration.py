@@ -87,6 +87,9 @@ def test_loopback_web_and_qt_share_configuration(tmp_path):
             code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
             assert code == 200 and "Profilo del telaio stampato applicato" in page
             assert window.session.sim.profile.printed_frame.height == 562.5
+            form = urlencode({"operation": "struttura", "frame": "{}", "token": token}).encode()
+            code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+            assert code == 200 and "rigid_joints" in page
             window.switch_robot_configuration("DESKTOP")
             assert "Attiva: DESKTOP" in fetch(web.url)[1]
         finally:

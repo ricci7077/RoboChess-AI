@@ -1,0 +1,35 @@
+# RoboChess Overhead stampato
+
+## Configurazione distribuita
+
+Il modello nervato a quattro montanti è il candidato sperimentale distribuito. È più leggero dell'11,2% rispetto al riferimento. È disponibile con la struttura di riferimento e con provini separati per la giunzione e per il supporto webcam a tre inclinazioni. Le quote della struttura si possono rigenerare da CadQuery con i parametri del progetto. Desktop, ChessQ Lite V6 e la visione mantengono i propri profili.
+
+| Parametro | Candidato nervato |
+|---|---:|
+| Altezza del piano di montaggio dalla superficie di gioco | 567,5 mm |
+| Ingombro esterno L × P × H | 768 × 728 × 684,5 mm |
+| Moduli, manicotti, nodi e chiavette | 25, 14, 6 e 46 |
+| Totale di pezzi d'assieme | 116 |
+| Massa CAD in scenario ASA | 15,02 kg |
+| Materiale con extra ipotetico del 12% | 16,82 kg |
+| Costo materiale a 25 €/kg | circa 421 € |
+| Tempo macchina ed energia stimati | circa 602 ore e 84 kWh |
+| Piatti geometrici Voron 350, Creality K2, Flashforge AD5X, Bambu Lab A1 Mini | 9, 2, 2, 1 |
+
+L'ASA è il candidato per i provini per il compromesso documentato fra rigidezza e condizioni d'esercizio. L'effettiva compatibilità termica e la rigidezza delle giunzioni dipendono dalla stampante, dal filamento, dall'orientamento e dal processo. La distinta associa ogni pezzo a una macchina candidata e registra dimensioni, quote di accoppiamento e stime. [Materiali](OVERHEAD_MATERIAL_COMPARISON.md) · [Distinta](OVERHEAD_BILL_OF_MATERIALS.md) · [Stampanti](OVERHEAD_PRINTER_COMPATIBILITY.md)
+
+## Verifiche simulate
+
+La campagna individua a 562,5 mm il massimo di 312 sequenze riuscite su 384 fra i finalisti, con 0,61° di margine articolare statico minimo. A 567,5 mm il candidato raggiunge 64 caselle staticamente, realizza 280 trasferimenti su 384 e ha almeno un tipo trasferibile da ognuna delle 64 caselle. Le cinque configurazioni finaliste contano zero caselle con tutti e sei i tipi riusciti e zero slot completamente bidirezionali su 30. Anche la ricerca locale su nove quote e posizioni dei vassoi ha dato 0 su 216 prove direzionali. Gli scenari usano sagome, quote della pinza e occupazioni rappresentative. [Cinematica](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Gli indicatori nominali della sezione nervata crescono dell'11,8% in flessione e del 12,8% in torsione. Il modello lineare a trave riduce la freccia ideale di metà luce da 0,0558 a 0,0379 mm nello scenario statico unitario con vincoli ideali. Il modello spaziale confronta portale, telaio a quattro montanti e reticolare assumendo piedi fissi e giunti rigidi. I risultati non qualificano i giunti, la staffa o i carichi dinamici. [Modelli strutturali](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
+## File e integrazione
+
+Il progetto si apre in **Hardware → Overhead — Struttura 100% stampata in 3D** nel programma, con controlli equivalenti nel configuratore web locale. Export, verifica degli ingombri e simulatore usano i parametri condivisi. Con CadQuery il simulatore visualizza le triangolazioni dei solidi. Senza la dipendenza opzionale usa gli inviluppi di simulazione. [Progetto CAD](../../hardware/overhead/full_3d_printed/README.md) · [Assemblaggio](OVERHEAD_ASSEMBLY_GUIDE.md) · [Test](OVERHEAD_TEST_REPORT.md)
+
+Nel pacchetto, `cad/step`, `cad/stl`, `cad/3mf` e `assembly` sono relativi alla cartella del riferimento. Le cartelle equivalenti in `variants/nervato` contengono l'alleggerito. Le istruzioni di stampa e i profili geometrici sono sperimentali. L'archivio include un manifest SHA-256.
+
+## Condizioni per il collaudo successivo
+
+Restano necessari l'accertamento del montaggio invertito con il produttore, la funzione e le quote dei fissaggi reali, gli ingombri dei connettori, la caratterizzazione dei carichi con il braccio in movimento, una ritenuta indipendente, le prove di giunzione, fatica e creep e le misure della webcam effettiva. Il candidato è destinato alla simulazione e ai provini separati. Il montaggio sospeso rimane escluso. [Sicurezza](OVERHEAD_SAFETY_REPORT.md) · [Verifica del perimetro](OVERHEAD_COMPLETION_AUDIT.md)

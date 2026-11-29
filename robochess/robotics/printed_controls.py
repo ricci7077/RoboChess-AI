@@ -36,7 +36,11 @@ def control(window, operation, frame, output=None):
         return (f"Ingombro {summary['dimensions_mm']} mm. Parcheggio libero. "
                 f"Centri agli angoli visibili {sum(visibility.values())}/4. {summary['status']}.")
     if operation == "struttura":
-        return json.dumps(layout_summary(frame),ensure_ascii=False,indent=2)
+        from .printed_spaceframe import study
+
+        result = layout_summary(frame)
+        result["spaceframe"] = study(frame)
+        return json.dumps(result,ensure_ascii=False,indent=2)
     if operation in ("applica","altezza","raggiungibilita","collisioni"):
         if window.hardware.future is not None or window.calibrating_robot or window.physical or window.autonomy:
             raise ValueError("Termina l'analisi, la calibrazione o la partita assistita prima di applicare.")
@@ -54,7 +58,15 @@ def control(window, operation, frame, output=None):
         result = export_project(frame,output,formats)
         return f"Esportati in {output.resolve()}. Componenti stimati {result['parts']}."
     if operation == "apri":
-        return str(CAD_DIR.resolve())
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        folder = CAD_DIR if CAD_DIR.exists() else Path(".local")/"printed-overhead"
+        folder.mkdir(parents=True,exist_ok=True)
+        path = folder.resolve()
+        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            raise RuntimeError(f"Apertura della cartella non riuscita. Percorso {path}.")
+        return str(path)
     raise ValueError("Operazione non riconosciuta.")
 
 
@@ -68,11 +80,8 @@ OPERATIONS = {
 
 
 def show_panel(window):
-    from PySide6.QtCore import QUrl
-    from PySide6.QtGui import QDesktopServices
     from PySide6.QtWidgets import (QComboBox,QDialog,QFileDialog,QGridLayout,QLabel,QPlainTextEdit,
                                    QPushButton,QVBoxLayout)
-    from pathlib import Path
 
     dialog = QDialog(window)
     dialog.setWindowTitle("Overhead — Struttura 100% stampata in 3D")
@@ -97,11 +106,6 @@ def show_panel(window):
 
     def invoke(name):
         try:
-            if name=="apri":
-                destination = CAD_DIR if CAD_DIR.exists() else Path(".local")/"printed-overhead"
-                destination.mkdir(parents=True,exist_ok=True)
-                QDesktopServices.openUrl(QUrl.fromLocalFile(str(destination.resolve())))
-                return
             output = None
             if name in ("genera","stl","step","3mf","distinta"):
                 target = QFileDialog.getExistingDirectory(dialog,"Cartella per il progetto stampato")

@@ -1,3 +1,9 @@
 # Avanzamento Overhead stampato
 
 Baseline `baseline-overhead-0.4.3.dev1` al commit `e5428a0`. Le modifiche introducono un prototipo virtuale a quattro montanti non qualificato, l'esportazione nativa e i provini. Il lavoro è stato svolto direttamente nella sessione disponibile e senza deleghe nuove. I livelli di ragionamento richiesti negli allegati non sono selezionabili in modo verificabile in questa sessione. [Progetto](OVERHEAD_FULL_3D_PRINTED_DESIGN.md) · [Sicurezza](OVERHEAD_SAFETY_REPORT.md)
+
+## Rilascio sperimentale locale
+
+- `b0b560a` conserva il telaio iniziale, le dime e il collegamento al simulatore e ai configuratori.
+- `2e18deb` conserva il telaio da 15,02 kg, l'analisi strutturale comparativa e il provino per giunzione stampata.
+- [Verifica dei 28 punti](OVERHEAD_COMPLETION_AUDIT.md), [campagna sulle altezze](OVERHEAD_HEIGHT_OPTIMIZATION.md) e [stato del candidato](OVERHEAD_RELEASE_REPORT.md) documentano i risultati. Entrambe le generazioni sono incluse nella distribuzione CAD verificata.
