@@ -19,7 +19,30 @@ Il test sentinella misura le pose statiche per sei tipi su tutte le caselle, cin
 | A | 26/64 | 0/5 | 4/5 |
 | B | 52/64 | 2/5 | 4/5 |
 
-Per il 25 mm è stata anche ripetuta l'analisi completa con 64 caselle, 30 slot e budget di cinque alternative per prova. Sia prima sia dopo risultano **16/64** statiche, **0/64** complete, **30/30** depositi in ingresso e **28/30** slot bidirezionali. L'ingombro di base, tavola e vassoi è **304 × 464 mm**.
+### Analisi completa abbinata
+
+Entrambe le versioni hanno usato lo stesso profilo, 64 caselle e 30 siti, cinque alternative per prova, sei tipi per casella e tre livelli di occupazione per deposito e recupero. I conteggi coincidono tra Anteprima 3 e 0.4.3 per tutti e tredici i profili comuni. Il 35-ovest è un nuovo candidato verificato soltanto nella 0.4.3.
+
+| Profilo | Statiche | Sequenze affollate | Deposito | Bidirezionali | Statiche robuste ±5 mm | Margine minimo fra caselle complete | Spazio nominale tra pezzi (mm) | Ingombro XY (mm) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 25 | 16/64 | 0/64 | 30/30 | 28/30 | 0/64 | — | 7,64 | 304,0 × 464,0 |
+| 30 | 24/64 | 0/64 | 30/30 | 24/30 | 10/64 | — | 9,16 | 344,0 × 504,0 |
+| 31,25 | 28/64 | 18/64 | 30/30 | 23/30 | 12/64 | 20,02° | 9,55 | 354,0 × 514,0 |
+| 32 | 32/64 | 22/64 | 30/30 | 22/30 | 12/64 | 19,02° | 9,78 | 360,0 × 520,0 |
+| 33 | 34/64 | 28/64 | 30/30 | 22/30 | 14/64 | 8,30° | 10,08 | 368,0 × 528,0 |
+| 35 | 44/64 | 34/64 | 30/30 | 18/30 | 16/64 | 12,05° | 10,70 | 384,0 × 544,0 |
+| 35-variante | 44/64 | 36/64 | 30/30 | 16/30 | 16/64 | 11,25° | 10,70 | 404,7 × 544,0 |
+| 36 | 52/64 | 12/64 | 29/30 | 16/30 | 16/64 | 10,75° | 11,00 | 392,0 × 557,0 |
+| 40 | 64/64 | 12/64 | 24/30 | 10/30 | 30/64 | 9,40° | 12,22 | 424,0 × 609,0 |
+| 45 | 64/64 | 6/64 | 16/30 | 5/30 | 60/64 | 7,06° | 13,76 | 464,0 × 674,0 |
+| 50 | 58/64 | 2/64 | 11/30 | 3/30 | 56/64 | 11,70° | 18,76 | 504,0 × 739,0 |
+| A | 26/64 | 24/64 | 30/30 | 16/30 | 8/64 | 8,06° | 9,55 | 382,0 × 542,0 |
+| B | 52/64 | 12/64 | 29/30 | 16/30 | 16/64 | 10,75° | 11,00 | 392,0 × 557,0 |
+| 35-ovest | 42/64 | 6/64 | 28/30 | 14/30 | 12/64 | 14,38° | 10,70 | 414,5 × 544,0 |
+
+La colonna statica robusta misura sei perturbazioni di ±5 mm della posa del re, oltre alle verifiche statiche della casella. Il margine è il minimo fra le pose statiche dei sei tipi sulle caselle che completano le sequenze. Lo spazio nominale misura il passo meno due raggi massimi del profilo. È una distanza geometrica fra inviluppi di pezzi sulla stessa traversa e va letta insieme all'ingombro della pinza e alle interferenze in traiettoria. I dati di ogni casella e delle sei verifiche per sito sono nell'archivio delle misure.
+
+Il risultato migliore per le sequenze complete è **36/64** nella variante da 35 mm. Il più alto per il recupero bidirezionale è **28/30** nel profilo da 25 mm. Le due soglie desiderate rimangono aperte. Nei profili grandi il braccio raggiunge molte pose statiche, ma il percorso richiesto da un quadrante all’altro e il recupero da siti lontani riducono la copertura. Nei profili compatti lo spazio fra pezzi limita l’avvicinamento. In ciascun caso un risultato rosso indica una ricerca esaurita entro il budget e con i modelli indicati.
 
 ### Montaggio
 

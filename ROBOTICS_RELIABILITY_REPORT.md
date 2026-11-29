@@ -26,6 +26,17 @@ Comando `python -m scripts.verify_robotics --max-plies 14 --workers 2 --out .loc
 
 I dati accoppiati, inclusi PGN e istantanee, sono in `reports/robotics-043-campaign.json.gz`. Il denominatore include gli otto trasferimenti delle mosse rifiutate prima di avviare il robot virtuale. Il replay degli otto arresti ritrova in tutti i casi almeno una collisione di posa e un rifiuto di continuità fra candidati. In quattro casi scarta anche un assetto lungo l’interpolazione. Le categorie possono coesistere nella stessa ricerca. Le partenze e le destinazioni sono registrate per ogni arresto. Sono usati FEN, PGN, profilo, giunti, TCP, inventario iniziale e parziale. `python -m scripts.verify_robotics --replay percorso.json` riesegue un preflight sull'istantanea prima dell'errore. I risultati delle prese non misurano la forza fisica.
 
+| Scenario interrotto nella nuova versione | Mossa | Ultima fase rifiutata nel replay |
+|---|---|---|
+| 04 Gambetto di donna | d1a4 | Discesa su d1 |
+| 05 Caro-Kann | d8a5 | Discesa su d8 |
+| 07 Arrocco bianco | f6a6 | Discesa su a6 |
+| 10 Finale | g2g7 | Discesa su g7 |
+| 14 Gambetto di donna | d1a4 | Discesa su a4 |
+| 15 Caro-Kann | d8a5 | Discesa su d8 |
+| 17 Arrocco bianco | f6a6 | Discesa su a6 |
+| 20 Finale | g1g7 | Discesa su g7 |
+
 ## Confronto con Anteprima 3
 
 Sono state riprodotte le stesse scelte grazie a `--repeat`, inclusa l'ultima mossa tentata in ogni caso. Quando il preflight dell'Anteprima 3 si arresta, le successive mosse della stessa partita appartengono solo al collaudo della 0.4.3.
