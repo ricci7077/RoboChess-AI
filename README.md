@@ -8,6 +8,8 @@ In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. 
 
 In **Hardware**, il menu **Configurazione robotica** seleziona il RoArm appoggiato oppure la simulazione del RoArm sospeso sopra una tavola da 50 cm. Per aprire il selettore nel browser usa **Vista web locale**. Il browser legge la stessa sessione Qt. I profili sono salvati individualmente e vengono applicati solo dopo un cambio consentito. [Confronto delle configurazioni](docs/common/ROBOT_CONFIGURATION_COMPARISON.md)
 
+Con Overhead attivo, apri **Struttura 100% stampata in 3D** in Hardware o nel configuratore web locale. Il pannello applica il profilo al simulatore e genera gli esportati CAD con la dipendenza opzionale `.[cad]`. Gli assiemi salvati sono sperimentali e destinati alla simulazione e ai provini separati. [Rapporto e accesso ai file Overhead](docs/overhead/OVERHEAD_RELEASE_REPORT.md)
+
 ## Anteprima portatile per Windows x64
 
 Estrai tutto lo ZIP Windows in una cartella scrivibile e apri **Avvia RoboChess.cmd**. Al primo avvio servono Internet e circa 475 MiB di download. La preparazione installa Python, Stockfish e i modelli verificati nella sottocartella `.local`. I file e le licenze dei modelli provengono dai rispettivi autori. L'anteprima con questi modelli è destinata all'uso personale e non commerciale. [Pesi e licenze](MODEL_SOURCES.md)

@@ -5,7 +5,7 @@
 - CAD stampabile di moduli, giunti e accessori. Esportati prototipi e dime.
 - Materiali, anisotropia, creep, resistenza a fatica e prove con carichi sostitutivi. Aperti.
 - Staffa specifica portante, ritenuta indipendente, qualifica della base invertita. Aperti.
-- Depositi bidirezionali e copertura completa per tutti i pezzi. Aperto.
+- Depositi bidirezionali e copertura completa per tutti i pezzi. Aperto. Lo slot C0 ha superato le prove isolate dai quattro angoli.
 
 - Conservare gli export di entrambe le generazioni, le evidenze e la distinta. Implementato.
 - Verificare l'analisi strutturale anche dal configuratore web. Implementato.

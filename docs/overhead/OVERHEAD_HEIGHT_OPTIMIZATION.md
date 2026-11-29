@@ -42,3 +42,13 @@ Sul candidato a H 567,5 mm sono state provate le nove combinazioni di distanza l
 ```
 
 [Dati per distanza, quota, slot e direzione](../../hardware/overhead/full_3d_printed/reports/kinematics_trays.json.gz)
+
+## Influenza della casella di partenza
+
+La campagna su 30 slot parte sempre da d4. Un secondo esperimento ha verificato i quattro slot C0, C7, C21 e C29 da sei caselle distinte. Le quote del candidato (H 567,5 mm, vassoi in posizione di riferimento) sono identiche. Sono riuscite 24 prove direzionali su 144. Tutte riguardano C0, che ha superato entrambe le direzioni nei tre scenari di occupazione da ciascuna casella d'angolo a1, a8, h1 e h8. Da d4 ed e4 il risultato resta zero. Gli altri tre slot campionati non hanno superato alcuna prova. L'occupazione riguarda i vassoi e la scacchiera contiene solo la donna quando si trova sulla casella di prova. Un collegamento riuscito in questo esperimento non garantisce la stessa traiettoria con la scacchiera occupata.
+
+```powershell
+.\.venv\Scripts\python -m scripts.printed_overhead anchors --config hardware/overhead/full_3d_printed/variants/nervato/cad/source/parameters.json --alternatives 3 --workers 4 --out .local/deposit-anchors.json
+```
+
+[Dati dei 24 abbinamenti fra slot e caselle](../../hardware/overhead/full_3d_printed/reports/kinematics_deposit_anchors.json.gz)

@@ -193,8 +193,9 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
 
 
 def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
-                  cancelled: Event | None = None, max_alternatives: int = 4) -> CellResult:
-    """Prova bidirezionale con una donna originale, gli altri originali occupano i posti."""
+                  cancelled: Event | None = None, max_alternatives: int = 4,
+                  board_site: str = "d4") -> CellResult:
+    """Prova bidirezionale tra una casella e un deposito con una donna originale."""
     piece = chess.Piece(chess.QUEEN,chess.WHITE)
     others = [chess.Piece(kind,color) for color in chess.COLORS
               for kind,count in ((chess.PAWN,8),(chess.KNIGHT,2),(chess.BISHOP,2),(chess.ROOK,2),(chess.QUEEN,1))
@@ -211,7 +212,7 @@ def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
             raise MotionError("Analisi di raggiungibilità annullata.")
         occupied = dict(zip(available[:count],others))
         directions = []
-        for source,target in (("d4",site),(site,"d4")):
+        for source,target in ((board_site,site),(site,board_site)):
             world = occupied|{source:piece}
             try:
                 start = (*profile.site_xyz(source)[:2],profile.safe_z)

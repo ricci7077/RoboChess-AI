@@ -29,6 +29,23 @@ def full_site(task):
     return check_deposit(p,model,site,max_alternatives=alternatives)
 
 
+def deposit_from(task):
+    frame, slot, anchor, alternatives = task
+    profile = printed_profile(frame)
+    return check_deposit(profile, ArmModel.from_profile(profile), slot,
+                         max_alternatives=alternatives, board_site=anchor)
+
+
+def deposit_anchors(frame, pool, alternatives):
+    slots = ("C0", "C7", "C21", "C29")
+    anchors = ("a1", "a8", "h1", "h8", "e4", "d4")
+    pairs = [(anchor, slot) for anchor in anchors for slot in slots]
+    checks = pool.map(deposit_from, ((frame, slot, anchor, alternatives) for anchor, slot in pairs))
+    return {"geometry": asdict(frame), "alternatives": alternatives,
+            "results": [{"anchor": anchor, "slot": slot, "result": asdict(result)}
+                        for (anchor, slot), result in zip(pairs, checks, strict=True)]}
+
+
 def tray_layouts(frame, pool, alternatives):
     """Compare deposit envelopes by moving the same two CAD trays."""
     sites = ("C0", "C7", "C21", "C29")
@@ -85,7 +102,7 @@ def measure(task, full_results=None):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays"))
+    cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays","anchors"))
     cli.add_argument("--config",type=Path)
     cli.add_argument("--out",type=Path,required=True)
     cli.add_argument("--height",type=float,action="append")
@@ -100,6 +117,9 @@ def main():
     elif args.operation=="trays":
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             write_json(args.out, tray_layouts(frame, pool, args.alternatives))
+    elif args.operation=="anchors":
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            write_json(args.out, deposit_anchors(frame, pool, args.alternatives))
     else:
         heights=args.height or ([frame.height] if args.operation=="full" else list(range(250,601,25)))
         tasks=[(replace(frame,height=h,camera_z=h+100.),args.operation=="full",args.alternatives) for h in heights]
