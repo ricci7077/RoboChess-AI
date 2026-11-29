@@ -22,3 +22,14 @@ La campata ideale passa da 608 a 572 mm. Con il peso proprio CAD della traversa 
 Le tre topologie sono confrontate anche con aste a flessione biassiale, torsione e carico assiale, E ipotetico di 1.000 MPa, peso proprio stimato delle sezioni e azione laterale di 3 N sul centro. Sono assunti nodi rigidi e incastri ideali ai piedi. Nella geometria nervata lo spostamento laterale calcolato è circa 0,082 mm per il portale, 0,017 mm con quattro montanti e 0,013 mm per il reticolo concettuale. Il portale accorcia il percorso verticale del carico ma ha la risposta laterale meno favorevole. Il reticolo richiede aste e nodi aggiuntivi e rimane un confronto concettuale. L'analisi conserva tre discretizzazioni e le reazioni globali.
 
 Il confronto giustifica la scelta dei quattro montanti per lo studio CAD. Gli incastri e i nodi reali saranno più cedevoli e mancano dati su creep, gioco, torsione dei giunti, fatica, urti, ancoraggio e comportamento in assenza di alimentazione. Nessun verificatore ha autorizzato un montaggio fisico. [Telaio tridimensionale](../../hardware/overhead/full_3d_printed/structural_analysis/spaceframe_screen.json)
+
+## Confronto del sollevamento di un bordo
+
+Ho confrontato i corpi STEP reimportati del portale e del telaio nervato a quattro montanti a H 567,5 mm. Il modello rigido appoggia su un piano orizzontale, usa la gravità dei corpi d'assieme e la massa nominale del braccio concentrata nel punto di montaggio. Una forza orizzontale ipotetica applicata al piano della base del braccio ha una leva di 590,5 mm. Il sollevamento di un bordo è il punto in cui la reazione sul lato opposto si annulla nel bilancio dei momenti.
+
+| Assieme | Massa del modello con braccio (kg) | Forza ipotetica lungo X (N) | Forza ipotetica lungo Y (N) |
+|---|---:|---:|---:|
+| Nervato, quattro montanti | 15,120 | 96,425 | 91,403 |
+| Nervato, portale | 5,961 | 38,013 | 5,049 |
+
+Il calcolo include i corpi dell'assieme STEP ed esclude vassoi, accessori sciolti e fissaggi. Dipende dall'appoggio ideale, dal carico applicato e dal baricentro ipotizzato. Scivolamento, carichi in movimento, giochi, deformazioni e terreno reale sono fuori dal modello. Il portale evidenzia la forte sensibilità frontale dei piedi distanti appena 102 mm tra i bordi esterni lungo Y. Questo è un motivo per mantenere il telaio a quattro montanti come candidato sperimentale. [Confronto numerico](../../hardware/overhead/full_3d_printed/structural_analysis/topology_tipping_comparison.json)

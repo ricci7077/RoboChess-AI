@@ -1,11 +1,11 @@
 """Operazioni condivise dal pannello Qt e dalla vista locale."""
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 
-from .overhead import camera_visibility, printed_profile
+from .overhead import camera_visibility, printed_profile, tray_support_conflicts
 from .printed_cad import CAD_DIR, export_project, layout_summary
 from .printed_frame import Frame
 
@@ -33,7 +33,9 @@ def control(window, operation, frame, output=None):
         virtual = Session(profile=printed_profile(frame))
         visibility = camera_visibility(virtual.sim.profile,virtual.arm_pose,frame.camera)
         summary = layout_summary(frame)
+        clashes = tray_support_conflicts(virtual.sim.profile)
         return (f"Ingombro {summary['dimensions_mm']} mm. Parcheggio libero. "
+                f"Piastre dei vassoi a contatto con il telaio {len(clashes)}/6. "
                 f"Centri agli angoli visibili {sum(visibility.values())}/4. {summary['status']}.")
     if operation == "struttura":
         from .printed_spaceframe import study
@@ -44,11 +46,16 @@ def control(window, operation, frame, output=None):
     if operation in ("applica","altezza","raggiungibilita","collisioni"):
         if window.hardware.future is not None or window.calibrating_robot or window.physical or window.autonomy:
             raise ValueError("Termina l'analisi, la calibrazione o la partita assistita prima di applicare.")
-        window.apply_profile(printed_profile(frame))
+        profile = printed_profile(frame)
+        window.apply_profile(profile)
         if operation != "applica":
             window.hardware.analyse(mounts=operation=="altezza")
             return "Analisi in corso. Lo stato è visibile nella sezione Hardware."
-        return "Profilo del telaio stampato applicato al simulatore."
+        clashes = tray_support_conflicts(profile)
+        message = "Profilo del telaio stampato applicato al simulatore."
+        if clashes:
+            message += f" Interferenze fra telaio e {len(clashes)} piastre. Verifica tray_y e tray_distance."
+        return message
     if operation in ("genera","stl","step","3mf","distinta"):
         if output is None:
             from datetime import datetime
@@ -92,6 +99,7 @@ def show_panel(window):
     presets.addItem("Profilo corrente",current_frame(window))
     presets.addItem("Riferimento · 575 mm",Frame())
     presets.addItem("Nervato sperimentale · 567,5 mm",Frame.ribbed_candidate())
+    presets.addItem("Portale sperimentale · 567,5 mm",replace(Frame.ribbed_candidate(), architecture="Portale", tray_y=20.))
     layout.addWidget(presets)
     params = QPlainTextEdit(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2))
     presets.currentIndexChanged.connect(

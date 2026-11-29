@@ -2,7 +2,7 @@
 
 ## Telaio sperimentale Overhead stampato
 
-Windows x64, Python 3.13, Qt offscreen e Stockfish locale. Suite di regressione **268 superati**. Sono state verificate separatamente le geometrie CAD delle due generazioni e le prove cinematiche virtuali. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+Windows x64, Python 3.13, Qt offscreen e Stockfish locale. Suite di regressione **269 superati** dopo l'introduzione del portale e 10 test mirati per i controlli finali Qt, web e CAD. Sono state verificate separatamente le geometrie CAD delle due generazioni e le prove cinematiche virtuali. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 ## Configurazioni Desktop e Overhead · 0.4.3.dev1
 

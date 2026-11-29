@@ -7,3 +7,9 @@ Il caso 575 mm comprende 29 moduli strutturali, 18 manicotti, 6 nodi, 54 chiavet
 ## Variante nervata a H 567,5 mm
 
 Il CAD nervato usa 25 moduli, 14 manicotti, sei nodi, 46 chiavette, quattro piedi e 21 accessori per 116 pezzi. Sono separati nove provini ordinari e il kit della giunzione di laboratorio. La struttura CAD misura 768 × 728 × 684,5 mm. I montanti usano due elementi riutilizzabili da 200 mm e un elemento superiore da 185,5 mm. Lo scenario di massa è 15,02 kg, circa il 11,2% in meno del riferimento. Con 12% di extra il consumo calcolato è 16,82 kg. Il costo a 25 €/kg è circa 421 €, il tempo calcolato 602 ore macchina e l'energia circa 84 kWh. La proposta di ripartizione geometrica usa nove piatti Voron, due K2, due AD5X e uno A1 Mini. Il calcolo considera solo il volume CAD, gli ingombri piani e le ipotesi del modello. Non sono stati eseguiti slicing o stampe. [CSV della variante](../../hardware/overhead/full_3d_printed/variants/nervato/bill_of_materials/parts.csv)
+
+## Portale geometrico da confronto
+
+Il portale nervato usa nove moduli, sei manicotti, due nodi, sedici chiavette, due piedi e 21 accessori. Per i 56 pezzi dell'assieme la stima geometrica è 5,53 kg. L'ipotesi del 12% aggiuntivo porta il filamento a 6,20 kg, circa 155 € a 25 €/kg. Lo scenario indica 224 ore di lavoro e circa 31 kWh. La stima dei piatti è quattro per Voron 350, due per AD5X e uno per A1 Mini. Tutti i tipi hanno almeno una macchina assegnata per ingombro. Le macchine e i materiali effettivi richiedono ancora verifica di processo.
+
+[Distinta del portale](../../hardware/overhead/full_3d_printed/variants/portale/bill_of_materials/parts.csv)

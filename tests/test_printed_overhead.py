@@ -9,7 +9,7 @@ import pytest
 
 from robochess.geometry import MotionError, MotionProfile
 from robochess.reachability import layout_candidates
-from robochess.robotics.overhead import printed_profile, support_boxes
+from robochess.robotics.overhead import printed_profile, support_boxes, tray_support_conflicts
 from robochess.robotics.printed_beam import midpoint_deflection
 from robochess.robotics.printed_cad import assembly_triangles, export_project, layout_summary
 from robochess.robotics.printed_controls import decode_frame
@@ -102,5 +102,23 @@ def test_spaceframe_reactions_and_lateral_topology():
     assert four_posts["support_force_n"] == pytest.approx(
         [-value for value in four_posts["loaded_force_n"]],abs=1e-7)
     assert 0 < four_posts["mount_delta_mm"][1] < two_posts["mount_delta_mm"][1]
-    with pytest.raises(MotionError,match="quattro montanti"):
+    with pytest.raises(MotionError,match="sola analisi strutturale"):
         printed_profile(replace(f,architecture="Reticolare"))
+
+
+def test_portal_exports_the_geometry_used_for_simulation(tmp_path):
+    pytest.importorskip("cadquery")
+    frame = replace(Frame.ribbed_candidate(), architecture="Portale")
+    assert len(tray_support_conflicts(printed_profile(frame))) == 6
+    frame = replace(frame, tray_y=20.)
+    profile = printed_profile(frame)
+    report = export_project(frame, tmp_path)
+    assert MotionProfile.from_mapping(asdict(profile)) == profile
+    assert support_boxes(profile) == bounds(frame)
+    assert report["assembly_bbox_mm"] == report["dimensions_mm"] == [768., 102., 684.5]
+    assert report["solid_interference_mm3"] == []
+    assert report["tray_frame_envelope_conflicts"] == []
+    x_limit, y_limit = (a["hypothetical_edge_liftoff_n"][0] for a in report["tipping_screen"]["axes"])
+    assert 0 < y_limit < x_limit
+    assert (tmp_path / "assembly" / "SPERIMENTALE_telaio_virtuale.step").exists()
+    assert (tmp_path / "assembly" / "SPERIMENTALE_vassoi_posizionati.step").exists()

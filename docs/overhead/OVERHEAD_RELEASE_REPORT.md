@@ -2,7 +2,7 @@
 
 ## Configurazione distribuita
 
-Il modello nervato a quattro montanti è il candidato sperimentale distribuito. È più leggero dell'11,2% rispetto al riferimento. È disponibile con la struttura di riferimento e con provini separati per la giunzione e per il supporto webcam a tre inclinazioni. Le quote della struttura si possono rigenerare da CadQuery con i parametri del progetto. Desktop, ChessQ Lite V6 e la visione mantengono i propri profili.
+Il modello nervato a quattro montanti è il candidato sperimentale distribuito. È più leggero dell'11,2% rispetto al riferimento. È disponibile con la struttura di riferimento, il portale a due montanti per confronto e provini separati per la giunzione e per il supporto webcam a tre inclinazioni. Le quote della struttura si possono rigenerare da CadQuery con i parametri del progetto. Desktop, ChessQ Lite V6 e la visione mantengono i propri profili.
 
 | Parametro | Candidato nervato |
 |---|---:|

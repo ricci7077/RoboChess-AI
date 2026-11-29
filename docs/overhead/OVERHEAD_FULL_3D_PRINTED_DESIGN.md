@@ -19,3 +19,9 @@ I disegni, l'assieme e i campioni sono sperimentali. Le dime del RoArm servono a
 Il candidato nervato mantiene il perimetro orizzontale e porta le travi a 94 mm di sezione. L'integrazione CAD usa nervature longitudinali, guide interne, spessore locale di 7 mm nelle sedi delle chiavette e nodi con tasche aperte. La stima è 15,02 kg contro 16,92 kg del riferimento. Il telaio a pareti piene resta nell'archivio per confronto. Il nuovo preset Qt è **Nervato sperimentale · 567,5 mm**. I medesimi parametri sono applicabili dalla vista web locale. Con CadQuery installato la vista Qt rende i solidi dell'assieme STEP. Il controllo di collisione mantiene gli inviluppi conservativi.
 
 Il provino separato con chiavetta forata e fermo trasversale dimostra l'accoppiamento geometrico. Non è una ritenuta indipendente del robot. L'assemblaggio digitale non sostituisce la misura di resistenza e giochi.
+
+## Portale a due montanti
+
+Il portale nervato usa i moduli a parete sottile già modellati, due nodi angolari e due piedi. A H 567,5 mm la distinta stima 56 componenti per 5,53 kg di plastica. L'ingombro del solo telaio è 768 × 102 × 684,5 mm. Nel profilo esportato i vassoi avanzano di 130 mm rispetto al profilo a quattro montanti. La verifica sui solidi STEP reimportati ha trovato zero intersezioni positive fra le sei piastre e il telaio con questo posizionamento. Mantengono lo stesso reticolo di 15 sedi per lato. Il portale si può applicare nel simulatore o esportare dal preset Qt e dal selettore di architettura web. Il reticolo rimane nell'analisi strutturale fino alla progettazione delle giunzioni diagonali.
+
+[Rapporto degli esportati del portale](../../hardware/overhead/full_3d_printed/variants/portale/reports/cad_verification.json) · [Analisi strutturale e stabilità al ribaltamento](OVERHEAD_STRUCTURAL_ANALYSIS.md)

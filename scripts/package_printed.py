@@ -1,4 +1,4 @@
-"""Pack both CAD generations with reports and regenerators."""
+"""Pack the Overhead CAD variants with reports and regenerators."""
 from __future__ import annotations
 
 import argparse

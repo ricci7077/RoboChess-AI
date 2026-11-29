@@ -151,6 +151,8 @@ class MotionProfile:
             object.__setattr__(self, name, point(getattr(self, name)))
         if self.printed_frame is not None:
             f = self.printed_frame
+            if f.architecture == "Reticolare":
+                raise MotionError("Il reticolo resta disponibile per la sola analisi strutturale.")
             if self.arm_origin != (250.+f.offset_x,250.+f.offset_y,f.height-1.) or self.board_thickness_mm != f.board_thickness:
                 raise MotionError("Correggi altezza, base o spessore dal configuratore della struttura stampata.")
         for name in ("heights", "radii", "grip_heights"):

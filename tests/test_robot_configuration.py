@@ -90,6 +90,15 @@ def test_loopback_web_and_qt_share_configuration(tmp_path):
             form = urlencode({"operation": "struttura", "frame": "{}", "token": token}).encode()
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
             assert code == 200 and "rigid_joints" in page
+            form = urlencode({"operation": "applica", "frame": "{}", "architecture": "Portale",
+                              "token": token}).encode()
+            code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+            assert code == 200 and window.session.sim.profile.printed_frame.architecture == "Portale"
+            assert "Interferenze fra telaio e 6 piastre" in page
+            form = urlencode({"operation": "analizza", "frame": '{"tray_y":20}',
+                              "architecture": "Portale", "token": token}).encode()
+            code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+            assert code == 200 and "a contatto con il telaio 0/6" in page
             window.switch_robot_configuration("DESKTOP")
             assert "Attiva: DESKTOP" in fetch(web.url)[1]
         finally:

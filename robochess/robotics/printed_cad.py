@@ -11,7 +11,9 @@ from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from .printed_beam import beam_screen
-from .printed_frame import MATERIAL_DENSITY, PRINTERS, PRINTED_PRESET, Frame, architecture_screen, axes, modules, nodes, runs
+from .printed_frame import (
+    MATERIAL_DENSITY, PRINTERS, Frame, architecture_screen, axes, bounds, foot_centers, modules, nodes, runs,
+)
 
 
 WARNING = "SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI"
@@ -90,8 +92,8 @@ class Part:
 
 
 def frame_parts(cq, frame):
-    if frame.architecture != PRINTED_PRESET:
-        raise ValueError("Il CAD assemblato è disponibile per il candidato a quattro montanti.")
+    if frame.architecture == "Reticolare":
+        raise ValueError("Il reticolo richiede nodi diagonali e resta disponibile per la sola analisi strutturale.")
     counts = {}
     s = frame.section
     x,y,z = axes(frame)
@@ -108,11 +110,15 @@ def frame_parts(cq, frame):
             center[run.axis] += length/2
             splice_centers.append((tuple(center),run.axis))
     parts.append(Part("manicotto_stampa",sleeve(cq,frame),len(splice_centers),tuple(splice_centers)))
+    node_fasteners = 0
     for index, center in enumerate(nodes(frame),1):
         # A T along the side rail; three tongues enter the adjoining tube ends.
         a,b,_ = center
         directions = ((0,1 if a==x[0] else -1),(1,1),(1,-1)) if b==250 else (
             (0,1 if a==x[0] else -1),(1,1 if b==y[0] else -1),(2,-1))
+        if frame.architecture == "Portale":
+            directions = ((0, 1 if a == x[0] else -1), (2, -1))
+        node_fasteners += len(directions)
         shape = box(cq,s,s,s)
         if frame.ribbed or frame.pocketed_nodes:
             # The cavity is accessible from above and leaves an 18 mm floor.
@@ -127,9 +133,10 @@ def frame_parts(cq, frame):
         parts.append(Part(f"nodo-{index}",shape,1,((center,0),)))
     key_length = s + 10
     key = box(cq,key_length,9.4,9.4).union(box(cq,6,16,16,(-key_length/2+3,0,0)))
-    parts.append(Part("chiavetta_prototipo",key,len(splice_centers)*2 + 18))
+    parts.append(Part("chiavetta_prototipo",key,len(splice_centers)*2 + node_fasteners))
     foot = box(cq,s+8,s+8,5).union(orient(sleeve(cq,frame,one_side=True),2).translate((0,0,20.5)))
-    parts.append(Part("piedino",foot,4,tuple(((a,b,-frame.board_thickness-2.5),0) for a in x for b in y)))
+    feet = foot_centers(frame)
+    parts.append(Part("piedino",foot,len(feet),tuple((center,0) for center in feet)))
     return parts
 
 
@@ -229,8 +236,11 @@ def layout_summary(frame):
     load = .9735*9.80665
     estimates = [{"hypothetical_e_mpa":e, "deflection_mm":load*line**3/(48*e*inertia)}
                  for e in (500,1000,2000)]
+    boxes = bounds(frame)
+    dimensions = [round(max(high[i] for _,high in boxes) - min(low[i] for low,_ in boxes), 3)
+                  for i in range(3)]
     return {"status":WARNING, "architecture":architecture_screen(frame),
-            "dimensions_mm":[frame.width+8,frame.depth+8,frame.height+frame.section+frame.board_thickness+5],
+            "dimensions_mm":dimensions,
             "section_i_mm4":inertia,"thin_shell_j_mm4":torsion,
             "assumed_flat_panel_mm":flat_panel,"panel_slenderness":flat_panel/frame.wall,
             "locking_hole_wall_mm":max(frame.wall,7.) if frame.ribbed else frame.wall,
@@ -246,12 +256,14 @@ def diagram(frame, path):
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520">',
            '<rect width="980" height="520" fill="#f0f3f8"/>',
            f'<text x="26" y="34" font-size="18" font-family="sans-serif">{WARNING}</text>']
-    svg += [rect(28,68,frame.width/2,frame.depth/2,"#cad6e5"),
+    portal = frame.architecture == "Portale"
+    depth = frame.section if portal else frame.depth
+    svg += [rect(28,68+(frame.depth-depth)/4,frame.width/2,depth/2,"#cad6e5"),
             rect(28+(frame.width-500)/4,68+(frame.depth-500)/4,250,250,"#d6b395"),
             rect(530,70,frame.width/2,frame.section/2,"#8398b2"),
             rect(530,70+frame.section/2,frame.section/2,(frame.height+frame.board_thickness)/2,"#8398b2"),
             rect(530+(frame.width-frame.section)/2,70+frame.section/2,frame.section/2,(frame.height+frame.board_thickness)/2,"#8398b2"),
-            f'<text x="28" y="468" font-family="sans-serif">Pianta profili · {frame.width:g} × {frame.depth:g} mm</text>',
+            f'<text x="28" y="468" font-family="sans-serif">Pianta profili · {frame.architecture} · {frame.width:g} × {depth:g} mm</text>',
             f'<text x="530" y="468" font-family="sans-serif">Prospetto · H {frame.height:g} mm · Totale {frame.height+frame.section+frame.board_thickness+5:g} mm</text>',
             '</svg>']
     path.write_text("".join(svg),encoding="utf-8")
@@ -304,6 +316,29 @@ def assembly_interference(stages):
     return check
 
 
+def tipping_screen(frame, stages):
+    """Rigid-body moment balance on a flat floor, with no sliding or anchorage."""
+    density = MATERIAL_DENSITY[frame.material] / 1000000
+    weights = [(part.Volume() * density, part.Center().toTuple()) for part in stages]
+    weights.append((.9735, (250. + frame.offset_x, 250. + frame.offset_y, frame.height)))
+    mass = sum(value for value,_ in weights)
+    gravity_xy = [sum(value * point[i] for value,point in weights) / mass for i in range(2)]
+    feet = foot_centers(frame)
+    foot_half_side = frame.section / 2 + 4
+    height = frame.height + frame.board_thickness + 5
+    limits = []
+    for i, axis in enumerate(("x", "y")):
+        low = min(point[i] for point in feet) - foot_half_side
+        high = max(point[i] for point in feet) + foot_half_side
+        limits.append({"axis": axis, "support_edges_mm": [low, high],
+                       "hypothetical_edge_liftoff_n": [round(mass * 9.80665 * m / height, 3)
+                                                       for m in (gravity_xy[i] - low, high - gravity_xy[i])]})
+    return {"assembled_model_mass_with_centered_arm_kg": round(mass, 3),
+            "gravity_projection_mm": [round(value, 3) for value in gravity_xy],
+            "horizontal_load_lever_mm": height, "axes": limits,
+            "scope": "Ideal rigid support, CAD bodies and nominal arm, no sliding, dynamics or safety rating"}
+
+
 def plate_bound(rows,frame):
     # Rectangular shelf packing, one orientation per component, with a 4 mm gap.
     counts={}
@@ -336,6 +371,8 @@ def plate_bound(rows,frame):
 
 
 def export_project(frame, folder: Path, formats=("stl","step","3mf")):
+    from .overhead import printed_profile, tray_plate_centers, tray_support_conflicts
+
     cq = cad_backend()
     folder = Path(folder)
     output = ("cad/source","cad/stl","cad/step","cad/3mf","assembly","drawings","slicer_profiles",
@@ -343,9 +380,14 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
     for relative in output:
         (folder/relative).mkdir(parents=True,exist_ok=True)
     parts = frame_parts(cq,frame)+accessory_parts(cq,frame)
+    profile = printed_profile(frame)
     rows, stages = [], []
+    trays = []
     for part in parts:
         shape = part.shape
+        if part.name == "vassoio_5_posizioni":
+            aligned = orient(shape, 1)
+            trays = [aligned.translate(center).val() for center,_ in tray_plate_centers(profile)]
         volumes = shape.solids().vals()
         if len(volumes)!=1 or not all(body.isValid() for body in volumes):
             raise ValueError(f"Solido CAD non valido: {part.name}.")
@@ -393,6 +435,8 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
     assembly = cq.Compound.makeCompound(stages)
     if "step" in formats:
         cq.exporters.export(assembly,str(folder/"assembly"/"SPERIMENTALE_telaio_virtuale.step"))
+        cq.exporters.export(cq.Compound.makeCompound(trays),
+                            str(folder/"assembly"/"SPERIMENTALE_vassoi_posizionati.step"))
     diagram(frame,folder/"drawings"/"schema_quotato.svg")
     exploded_diagram(frame,folder/"assembly"/"vista_esplosa.svg")
     summary = layout_summary(frame)
@@ -402,6 +446,8 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
     summary.update({"assembly_bbox_mm":[round(boundary.xlen,3),round(boundary.ylen,3),round(boundary.zlen,3)],
                     "plates_shelf_scenario":plate_bound(rows,frame),
                     "solid_interference_mm3":conflicts,
+                    "tray_frame_envelope_conflicts":tray_support_conflicts(profile),
+                    "tipping_screen":tipping_screen(frame, stages),
                     "parts":sum(row["quantity"] for row in rows if not row["sample"]),
                     "samples":sum(row["quantity"] for row in rows if row["sample"]),
                     "grams_parts":round(totals,1),"hours_at_8_mm3_s_scenario":round(hours,1),

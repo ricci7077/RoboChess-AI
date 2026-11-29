@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from concurrent.futures import Future, TimeoutError
 from html import escape
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 
 from .printed_controls import OPERATIONS, control, current_frame, decode_frame
@@ -65,6 +65,9 @@ class RobotWebView(QObject):
                     frame_form = f'''<h2>Overhead — Struttura 100% stampata in 3D</h2>
 <form method="post"><label for="frame">Parametri in mm</label>
 <textarea name="frame" id="frame" rows="16">{escape(config)}</textarea>
+<label for="architecture">Architettura</label><select name="architecture" id="architecture">
+<option value="">Dal profilo</option><option>Quattro montanti</option><option>Portale</option>
+<option>Reticolare</option></select>
 <label for="operation">Operazione</label><select id="operation" name="operation">{actions}</select>
 <input type="hidden" name="token" value="{token}"><button>Esegui</button></form>'''
                 self.respond(409 if message and isinstance(message,tuple) else 200, f"""<!doctype html><html lang="it">
@@ -101,7 +104,8 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
                         params, = body["frame"]
                         if action not in OPERATIONS:
                             raise ValueError
-                        mode = (action,params)
+                        architecture, = body.get("architecture", ("",))
+                        mode = (action, params, architecture)
                     else:
                         mode, = body.get("mode", ())
                         if mode not in ("DESKTOP","OVERHEAD"):
@@ -124,8 +128,10 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
         if mode is not None:
             try:
                 if isinstance(mode,tuple):
-                    operation, parameters = mode
+                    operation, parameters, architecture = mode
                     frame = decode_frame(parameters)
+                    if architecture:
+                        frame = replace(frame, architecture=architecture)
                     if operation in ("genera","stl","step","3mf","distinta"):
                         if self.window.session.sim.profile.configuration != "OVERHEAD":
                             raise ValueError("Seleziona Overhead prima di esportare.")

@@ -55,6 +55,7 @@ class Frame:
     camera_z: float = 675.
     tray_distance: float = 40.
     tray_z: float = 0.
+    tray_y: float = 150.
     printer: str = "Voron 350"
     material: str = "ASA"
     nozzle: float = .4
@@ -71,7 +72,7 @@ class Frame:
                   "segment":(160,300), "section":(64,95), "wall":(3.5,12),
                   "board_thickness":(5,50), "fit":(.1,.65), "offset_x":(-30,30),
                   "offset_y":(-30,30), "camera_x":(-600,1100), "camera_y":(-800,1100),
-                  "camera_z":(250,1200), "tray_distance":(20,60), "tray_z":(0,35),
+                  "camera_z":(250,1200), "tray_distance":(20,60), "tray_z":(0,35), "tray_y":(0,385),
                   "nozzle":(.25,1.2), "printer_x":(155,500), "printer_y":(155,500),
                   "printer_z":(100,500), "bed_margin":(0,20), "max_nozzle_c":(180,450)}
         for key, (lo, hi) in limits.items():
@@ -174,6 +175,12 @@ def nodes(frame):
     return tuple((a,b,top) for a in x for b in (*y,250.))
 
 
+def foot_centers(frame):
+    x, y, _ = axes(frame)
+    rows = (250.,) if frame.architecture == "Portale" else y
+    return tuple((u, v, -frame.board_thickness - 2.5) for u in x for v in rows)
+
+
 def bounds(frame):
     """Volumi conservativi, condivisi da CAD, vista e preflight."""
     s = frame.section/2
@@ -184,11 +191,8 @@ def bounds(frame):
             half[run.axis] = length/2
             boxes.append((tuple(a-b for a,b in zip(center,half)),tuple(a+b for a,b in zip(center,half))))
     boxes.extend((tuple(v-s for v in center),tuple(v+s for v in center)) for center in nodes(frame))
-    if frame.architecture != "Portale":
-        x,y,_ = axes(frame)
-        a = s+4
-        z = -frame.board_thickness
-        boxes.extend(((u-a,v-a,z-5),(u+a,v+a,z)) for u in x for v in y)
+    a = s+4
+    boxes.extend(((u-a,v-a,z-2.5),(u+a,v+a,z+2.5)) for u,v,z in foot_centers(frame))
     return tuple(boxes)
 
 
