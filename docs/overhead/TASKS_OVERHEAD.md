@@ -11,3 +11,4 @@
 - Verificare l'analisi strutturale anche dal configuratore web. Implementato.
 - Confrontare portale e quattro montanti con i vassoi fisicamente separati dai supporti. Due campagne completate. Accesso bidirezionale complessivo ancora aperto.
 - Identificare corpo webcam, interfaccia di fissaggio, orientamento e collegamenti. La dima è disponibile per il controllo geometrico.
+- Integrare la chiavetta con fermo nell'assieme. Disponibile nel modello parametrico e verificata geometricamente. Restano da misurare estrazione del fermo, carichi, usura e tolleranze fisiche.

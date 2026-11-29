@@ -12,6 +12,10 @@ Windows x64, Python 3.13, Qt offscreen, Stockfish locale. La prova indipendente 
 
 La suite dopo l'introduzione del portale ha superato 269 test. Dieci test mirati hanno verificato le rifiniture del configuratore e dei controlli CAD, inclusi l'avviso del web locale con i vassoi centrati e l'allineamento dei supporti simulati e del telaio STEP. Sono stati verificati 21 tipi di parte del portale nei tre formati, e le sei piastre dei vassoi nello STEP dedicato.
 
+## Candidato con fermi trasversali
+
+La regressione finale Windows ha superato 271 test. Il controllo CAD ha riletto 149 solidi dell'assieme e verificato 28 tipi di parte nei tre formati. Il provino ha verificato l'interferenza della chiavetta sotto estrazione e 18 posizioni consecutive, distanti 1 mm, lungo l'estrazione del fermo. Una prova separata attraverso la sessione di gioco ha completato e2e4 e confermato le 32 identità originali. [Controllo assiemi](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/reports/assembled_joint_verification.json)
+
 ## Campagna di partita a 575 mm
 
 Stockfish livello 5 o 20, 500 nodi, fino a 12 semimosse per caso, 20 scenari. Il setup usa aperture, finali, arrocchi, en passant e promozioni con cattura. Sono riuscite 47 semimosse robotiche e 47 trasferimenti su 84 richiesti (**55,95%**). Tutti i casi si sono fermati prima della movimentazione di una mossa ulteriore. Il denominatore include i trasferimenti delle mosse multioperazione rifiutate dal preflight. Il tempo medio di pianificazione delle mosse riuscite è 1,54 s e la mediana 1,48 s sul PC di prova. I tempi variano con il carico. Il replay degli arresti in questa esecuzione ha riportato continuità articolare in 19 casi e assenza di una soluzione cinematica in uno. Gli arrocchi mirati, l'en passant e le promozioni con cattura sono stati tentati e fermati nel preflight. Le prove archiviano PGN, FEN, posa, inventario e motivo.

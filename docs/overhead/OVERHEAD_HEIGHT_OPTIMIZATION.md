@@ -64,3 +64,7 @@ Le due prove integrali usano H 567,5 mm e tre alternative di traiettoria. `tray_
 | Portale, vassoi avanzati | 20 mm | 0/6 | 64 | 224 | 52 | 0 |
 
 A parità di quota, avanzare le piastre elimina la loro interferenza geometrica e lascia invariata la copertura cinematica rilevata. Le due prove del portale hanno prodotto zero trasferimenti in ciascuno dei 180 controlli direzionali sui depositi. In entrambi i casi il margine statico minimo è 0,611° e i quattro riferimenti restano visibili con il braccio parcheggiato. La minore copertura dinamica del portale e la sensibilità al sollevamento dei piedi motivano la preferenza per il candidato a quattro montanti. [Dati delle due campagne](../../hardware/overhead/full_3d_printed/reports/kinematics_portal.json.gz) · [Analisi degli appoggi](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
+## Candidato con fermi trasversali
+
+A H 567,5 mm, la campagna completa con gli ingombri dei fermi rileva 64 pose statiche, 280 sequenze riuscite su 384 e zero slot su 30 verificati in entrambe le direzioni partendo da d4. Il confronto con il nervato originale alla stessa quota coincide per il numero di sequenze riuscite per casella e per ciascun controllo direzionale degli slot. I quattro riferimenti restano visibili a braccio parcheggiato. La prova riguarda le traiettorie campionate. [Dati della campagna con fermi](../../hardware/overhead/full_3d_printed/reports/kinematics_retained.json.gz)
