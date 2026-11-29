@@ -75,6 +75,9 @@ class Session:
             except (TypeError,ValueError) as exc:
                 raise InventoryError(f"Profilo fisico archiviato non valido. {exc}") from exc
         profile = profile or MotionProfile()
+        if (not self.digital and self.game.physical_profile is not None
+                and self.game.physical_profile.get("configuration", "DESKTOP") != profile.configuration):
+            raise SessionError("La partita appartiene a una diversa configurazione robotica.")
         board_scene = chess.Board() if self.digital else self.game.board
         archived = None if self.digital else self.game.physical
         if stock is None and archived is not None:
@@ -334,7 +337,7 @@ class Session:
             self.manual_joints((*self.arm_pose.joints[:5],opened))
             self.home_after_open = True
         else:
-            self.manual(*self.sim.profile.a1[:2], self.sim.profile.safe_z)
+            self.manual(*self.sim.profile.home_xyz)
 
     def step(self) -> None:
         self.paused = True
@@ -387,7 +390,8 @@ class Session:
             source = source.__cause__
 
     def robot_state(self) -> dict:
-        return {"fen": self.game.board.fen(), "inventory": self.sim.stock.dump(),
+        return {"configuration": self.sim.profile.configuration,
+                "fen": self.game.board.fen(), "inventory": self.sim.stock.dump(),
                 "joints": self.arm_pose.joints, "tcp": self.sim.position}
 
     def robot_interruption(self) -> dict | None:

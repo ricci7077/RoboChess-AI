@@ -111,15 +111,21 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
 
     angle = radians(profile.arm_yaw_deg)
     cosine, sine = cos(angle), sin(angle)
-    base_origin = (*profile.arm_origin[:2], profile.arm_origin[2] + profile.arm.base_height)
+    base_origin = (*profile.arm_origin[:2], profile.arm_origin[2] + (-1 if profile.configuration == "OVERHEAD" else 1)*profile.arm.base_height)
+    overhead = profile.configuration == "OVERHEAD"
+    support = ()
+    if overhead:
+        from .robotics.overhead import support_boxes
+
+        support = support_boxes(profile)
     occupied_top = float(np.max(centers[:, 2] + heights)) if len(sites) else -float("inf")
 
     def in_base_frame(xyz: Point) -> Point:
         x, y, z = (a - b for a, b in zip(xyz, base_origin))
-        return (cosine*x + sine*y, -sine*x + cosine*y, z)
+        return (cosine*x + sine*y, sine*x - cosine*y, -z) if overhead else (cosine*x + sine*y, -sine*x + cosine*y, z)
 
     def touches_base(start: Point, end: Point, radius: float) -> bool:
-        if profile.arm.name != "RoArm-M3-S" or min(start[2], end[2]) > base_origin[2] + BASE_HIGH[2] + radius:
+        if profile.arm.name != "RoArm-M3-S" or not overhead and min(start[2], end[2]) > base_origin[2] + BASE_HIGH[2] + radius:
             return False
         return _touches_box(in_base_frame(start), in_base_frame(end), BASE_LOW, BASE_HIGH, radius)
 
@@ -159,6 +165,9 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
         squared_radii = np.square(radius + radii[spans_z])
         return bool((np.square(center-closest).sum(axis=1) < squared_radii).any())
 
+    def touches_support(start: Point, end: Point, radius: float) -> bool:
+        return any(_touches_box(start, end, lo, hi, radius) for lo, hi in support)
+
     def clear(pose: ArmPose, contact: str = "", held: chess.Piece | None = None) -> bool:
         tool = profile.tool_radius_mm
         if any(value - tool < lo - 1e-6 or value + tool > hi + 1e-6
@@ -170,7 +179,8 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
         ends = (*pose.origins[2:-1], tuple(a + .55*(b-a) for a, b in zip(starts[-1], pose.tcp)))
         radii_links = profile.arm.link_radii
         for index, (start, end, radius) in enumerate(zip(starts, ends, radii_links)):
-            if near_surface(start, end, radius) or touches_pieces(start, end, radius, all_sites):
+            if (near_surface(start, end, radius) or touches_pieces(start, end, radius, all_sites)
+                    or overhead and touches_support(start, end, radius)):
                 return False
             if index > 0 and touches_base(start, end, radius):
                 return False
@@ -185,7 +195,8 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
                           vertical_radius=profile.clearance_mm):
             return False
         for start, end in pose.jaws:
-            if near_surface(start, end, jaw_radius) or touches_base(start, end, jaw_radius):
+            if (near_surface(start, end, jaw_radius) or touches_base(start, end, jaw_radius)
+                    or overhead and touches_support(start, end, jaw_radius)):
                 return False
             if touches_pieces(start, end, jaw_radius + profile.clearance_mm, mask):
                 return False
@@ -199,7 +210,7 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
             crown = tuple(a - x*above for a, x in zip(pose.tcp, axis))
             vertical_radius = radius * min(1., hypot(*axis[:2]))
             if near_surface(bottom, crown, radius, under=vertical_radius) \
-                    or touches_base(bottom, crown, radius):
+                    or touches_base(bottom, crown, radius) or overhead and touches_support(bottom, crown, radius):
                 return False
             if any(min(a, b) - radius < lo or max(a, b) + radius > hi
                    for a, b, lo, hi in zip(bottom[:2], crown[:2], profile.low[:2], profile.high[:2])):
@@ -222,6 +233,8 @@ class ArticulatedRun:
                  cancelled: Event | None = None, *,
                  _search_steps: Mapping[int, float | None] | None = None):
         _check_cancelled(cancelled)
+        if plan.configuration != profile.configuration:
+            raise MotionError("Traiettoria di una configurazione robotica diversa.")
         self.plan = plan
         self.model = ArmModel.from_profile(profile)
         self.samples: dict[int, tuple[JointPose, ...]] = {}
@@ -299,12 +312,18 @@ class ArticulatedRun:
         count = max(1, ceil(length / SAMPLE_MM))
         site_z = profile.site_xyz(step.site)[2] if step.site else None
         tilt = radians(profile.grip_tilt_deg)
+        overhead = profile.configuration == "OVERHEAD"
+        contact_z = min(start[2], step.target[2])
         beam = [(0., initial, (initial.joints,))]
 
         def pitch_window(z: float) -> float:
             # La tolleranza configurata vale presso la presa. La rotazione
             # può aumentare con l'altezza, dove si controlla il pezzo inclinato.
-            return pi if site_z is None else min(pi, tilt + radians(max(0., z - site_z - 45.)))
+            if site_z is None:
+                return pi
+            if overhead:
+                return min(pi, radians(max(0., z - contact_z) * 1.3))
+            return min(pi, tilt + radians(max(0., z - site_z - 45.)))
 
         for tick in range(1, count + 1):
             _check_cancelled(cancelled)
@@ -336,7 +355,7 @@ class ArticulatedRun:
                         continue
                     next_beam[joints] = (cost + score, candidate, (*path, joints))
                     accepted += 1
-                    if accepted >= (4 if search else 1):
+                    if accepted >= (4 if search else 2 if overhead else 1):
                         break
             if not next_beam:
                 reason = ("Nessun assetto articolare continuo e libero" if candidate_exists
@@ -360,8 +379,8 @@ class ArticulatedRun:
             target, grip=previous.joints[5], roll=r, pitch_window=window)}
         ranked = []
         for joints in sorted(choices):
-            pitch = abs(sum(joints[1:4]) % (2*pi) - pi)
-            score = pitch + 3. * dist(previous.joints[:5], joints[:5])
+            pitch = self.model.down_error(joints)
+            score = pitch * (8. if previous.down_pitch == 0. else 1.) + 3. * dist(previous.joints[:5], joints[:5])
             if search:
                 elbow = joints[2] - atan2(self.model.geometry.upper[1], self.model.geometry.upper[0])
                 score += .12 / (.1 + self.model.joint_margin(joints)) + .12 / (.15 + abs(sin(elbow)))
@@ -445,6 +464,14 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
     travels = [i for i in range(index, -1, -1) if steps[i].kind == "move" and not steps[i].site
                and dist(startpoints[i][:2], steps[i].target[:2]) > 1e-8]
     previous = travels[0] if travels else 0
+    if profile.configuration == "OVERHEAD" and travels and not retained:
+        from .robotics.overhead import center_detours
+
+        travel = travels[0]
+        for points in center_detours(profile, startpoints[travel], steps[travel].target):
+            insert = tuple(Step("move", point, "Aggiramento asse sospeso") for point in points)
+            alternate = replace(plan, steps=(*steps[:travel], *insert, *steps[travel:]))
+            yield alternate, dict.fromkeys(range(travel, index + len(insert)+1)), index + len(insert)
     angles = (None, 45., -45.)
     if abs(initial_roll) > 1e-8 or any(retained.values()):
         # Test the neutral tool orientation before widening the Cartesian path.

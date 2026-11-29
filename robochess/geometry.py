@@ -114,8 +114,27 @@ class MotionProfile:
     table_z: float | None = None
     position_tolerance_mm: float = 2.
     grip_tilt_deg: float = 15.
+    configuration: str = "DESKTOP"
+    parking_xy: tuple[float, float] | None = None
+    support_width_mm: float = 40.
+    piece_masses_g: tuple[float, ...] | None = None
 
     def __post_init__(self) -> None:
+        if self.configuration not in ("DESKTOP", "OVERHEAD"):
+            raise MotionError("Configurazione robotica sconosciuta.")
+        if self.configuration == "OVERHEAD" and self.parking_xy is None:
+            raise MotionError("Il profilo Overhead richiede un parcheggio esplicito.")
+        if not number(self.support_width_mm) or self.support_width_mm <= 0:
+            raise MotionError("Involucro della struttura non valido.")
+        if self.piece_masses_g is not None:
+            masses = self.piece_masses_g
+            if not isinstance(masses, (tuple, list)) or len(masses) != 6 or not all(number(m) and m > 0 for m in masses):
+                raise MotionError("Servono sei masse positive in grammi.")
+            object.__setattr__(self, "piece_masses_g", tuple(masses))
+        if self.parking_xy is not None:
+            parked = point((*self.parking_xy, self.safe_z))
+            self.check_bounds(parked)
+            object.__setattr__(self, "parking_xy", parked[:2])
         if isinstance(self.arm, dict):
             object.__setattr__(self, "arm", ArmGeometry(**self.arm))
         if not isinstance(self.arm, ArmGeometry):
@@ -223,6 +242,10 @@ class MotionProfile:
     def check_bounds(self, xyz: Point) -> None:
         if not all(lo <= v <= hi for v, lo, hi in zip(point(xyz), self.low, self.high)):
             raise MotionError("Destinazione fuori dallo spazio di lavoro.")
+
+    @property
+    def home_xyz(self) -> Point:
+        return (*(self.parking_xy or self.a1[:2]), self.safe_z)
 
     def square_xyz(self, square: int) -> Point:
         if type(square) is not int or not 0 <= square < 64:

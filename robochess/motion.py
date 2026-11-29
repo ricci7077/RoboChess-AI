@@ -34,6 +34,7 @@ class MotionPlan:
     final_inventory: tuple[tuple[str, chess.Piece], ...]
     start_records: PhysicalInventory | None = None
     final_records: PhysicalInventory | None = None
+    configuration: str = "DESKTOP"
 
     @property
     def waypoints(self) -> tuple[Point, ...]:
@@ -149,7 +150,7 @@ def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,
                     held = _grip(scene, held, step)
                 steps.append(step)
                 current = step.target
-    return MotionPlan(tuple(steps), start, _snapshot(inventory), _snapshot(scene))
+    return MotionPlan(tuple(steps), start, _snapshot(inventory), _snapshot(scene), configuration=profile.configuration)
 
 
 @dataclass(frozen=True)
@@ -265,7 +266,7 @@ class Simulator:
         self.stock = stock
         self._plan = self._issued = None
         self._request = None
-        self.position: Point = (*self.profile.a1[:2], self.profile.safe_z)
+        self.position: Point = self.profile.home_xyz
         self._trail.clear()
         self._trail.append(self.position)
         self.stopped = False
@@ -315,7 +316,7 @@ class Simulator:
         if held or scene != final:
             raise MotionError("Piano incoerente con la scena finale.")
         plan = MotionPlan(tuple(steps), self.position, _snapshot(self.inventory), _snapshot(final),
-                          self.stock,self.stock)
+                          self.stock,self.stock,self.profile.configuration)
         self._issued = plan
         return plan
 

@@ -120,7 +120,7 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
     evidence = []
     opened = profile.arm.limits[5][0]
     clear = obstacle_check(profile, neighbors)
-    max_tilt = radians(min(VERTICAL_LIMIT, profile.grip_tilt_deg))
+    max_tilt = 0. if profile.configuration == "OVERHEAD" else radians(min(VERTICAL_LIMIT, profile.grip_tilt_deg))
     try:
         above = model.inverse(away, grip=opened, is_clear=clear)
     except MotionError as exc:
@@ -321,7 +321,12 @@ def _footprints(profile: MotionProfile) -> tuple[tuple[tuple[float, float], ...]
 
 def bench_dimensions(profile: MotionProfile) -> tuple[float,float]:
     """Ingombro XY di tavola, vassoi e base da STL. Esclude cablaggi e corsa del braccio."""
-    xs, ys = zip(*(point for footprint in _footprints(profile) for point in footprint))
+    footprints = _footprints(profile)
+    if profile.configuration == "OVERHEAD":
+        from .robotics.overhead import support_boxes
+
+        footprints += tuple((lo[:2], hi[:2]) for lo, hi in support_boxes(profile))
+    xs, ys = zip(*(point for footprint in footprints for point in footprint))
     return max(xs)-min(xs), max(ys)-min(ys)
 
 
@@ -390,13 +395,16 @@ class LayoutRank:
 
     @property
     def score(self) -> tuple:
-        return (_mount_clear(self.profile), self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
+        return (self.profile.configuration == "OVERHEAD" or _mount_clear(self.profile), self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
                 -self.extent[0]*self.extent[1],-self.travel_mm)
 
 
 def layout_candidates(profile: MotionProfile) -> tuple[MotionProfile,...]:
     """Ricerca locale deterministica con quote dei pezzi preservate."""
     x,y,z = profile.arm_origin
+    if profile.configuration == "OVERHEAD":
+        return (profile, *(replace(profile, arm_origin=(x, y, h), high=(*profile.high[:2], max(profile.high[2], h)))
+                           for h in (500., 525., 550., 575., 600., 625., 650.) if h != z))
     pitch = profile.square_mm
     variants = [
         {"arm_origin":(x-18.,y,z),"arm_yaw_deg":12.},

@@ -1,0 +1,112 @@
+"""Configurazione sperimentale del RoArm capovolto, soltanto per simulazione."""
+from __future__ import annotations
+
+from math import atan2, ceil, cos, hypot, pi, radians, sin
+
+from ..geometry import MotionProfile, Point
+from ..kinematics import ArmModel, ArmPose, JointPose, rotate
+
+
+HEIGHTS = (250, 300, 350, 400, 450, 500, 550, 600)
+
+
+class OverheadArmModel(ArmModel):
+    """Applica Rz(imbardata) Rx(pi) alla catena espressa nel riferimento locale."""
+
+    def to_world(self, point: Point) -> Point:
+        x, y = rotate(point[0], -point[1], radians(self.yaw_deg))
+        a, b, c = self.origin
+        return (a + x, b + y, c - point[2])
+
+    def to_local(self, point: Point) -> Point:
+        x, y = rotate(point[0] - self.origin[0], point[1] - self.origin[1], -radians(self.yaw_deg))
+        return (x, -y, self.origin[2] - point[2])
+
+    def forward(self, joints: JointPose) -> ArmPose:
+        local = ArmModel((0., 0., 0.), self.geometry).forward(joints)
+        return ArmPose(joints, tuple(map(self.to_world, local.origins)),
+                       tuple(tuple(map(self.to_world, jaw)) for jaw in local.jaws), 0.)
+
+    def solutions(self, target: Point, *, grip: float = 0., roll: float = 0.,
+                  preferred: float = pi, pitch_window: float = pi,
+                  increments: int = 36) -> list[JointPose]:
+        local = ArmModel((0., 0., 0.), self.geometry)
+        return local.solutions(self.to_local(target), grip=grip, roll=roll, preferred=pi-preferred,
+                               pitch_window=pitch_window, increments=increments)
+
+    def pitch_error(self, joints: JointPose, preferred: float) -> float:
+        return super().pitch_error(joints, pi-preferred)
+
+
+def profile(height: float = 575., *, board_offset: float = 0., tray_z: float = 0.,
+            tray_distance: float = 40., tray_columns: int = 5,
+            tray_start_y: float = 150.) -> MotionProfile:
+    # Solo altezza e base del re, lato della tavola e passo sono misurati.
+    # Le sagome sintetiche sostituibili consentono una prima campagna ripetibile.
+    return MotionProfile(configuration="OVERHEAD", square_mm=55., board_mm=500.,
+                         a1=(57.5, 57.5, 0.), low=(-210., -100., -25.),
+                         high=(700., 600., max(320., height)), safe_z=max(158., tray_z + 155.),
+                         heights=(40., 49., 55., 46., 64., 95.),
+                         radii=(11., 13., 13., 13., 14., 15.),
+                         grip_heights=(19., 26., 27., 22., 32., 45.),
+                         capture_origin=(-tray_distance, tray_start_y, tray_z),
+                         second_tray_origin=(500.+tray_distance, tray_start_y, tray_z),
+                         tray_pitch_mm=39., tray_columns=tray_columns, tray_yaw_deg=90.,
+                         arm_origin=(250.+board_offset, 250., height), parking_xy=(250., 100.))
+
+
+def support_boxes(profile: MotionProfile) -> tuple[tuple[Point, Point], ...]:
+    """Ingombri virtuali nel riferimento della tavola, in millimetri."""
+    z = profile.arm_origin[2] + 3.
+    base_z = -profile.board_thickness_mm
+    width = profile.support_width_mm
+    center = profile.arm_origin[1]
+    y0, y1 = center-width/2, center+width/2
+    return (
+        ((-165.-width/2, y0, base_z), (-165.+width/2, y1, z+width)),
+        ((665.-width/2, y0, base_z), (665.+width/2, y1, z+width)),
+        ((-165.-width/2, y0, z), (665.+width/2, y1, z+width)),
+    )
+
+def camera_candidates(profile: MotionProfile) -> tuple[Point, ...]:
+    """Posizioni ipotetiche della camera, orientata verso il centro di gioco."""
+    height = profile.arm_origin[2] + 100.
+    return ((250., -300., height), (500., -160., height), (-140., 250., height))
+
+
+def camera_visibility(profile: MotionProfile, pose: ArmPose, camera: Point) -> dict[str, bool]:
+    """Visibilità geometrica dei quattro centri agli angoli, raggi contro solidi."""
+    import chess
+    from ..articulated import _capsules_overlap, _touches_box
+
+    links = tuple(zip(pose.origins[1:-1], pose.origins[2:], profile.arm.link_radii))
+    return {
+        chess.square_name(corner): not (
+            any(_touches_box(camera, target, low, high, 0.) for low, high in support_boxes(profile))
+            or any(_capsules_overlap(camera, target, a, b, radius) for a, b, radius in links)
+            or any(_capsules_overlap(camera, target, a, b, profile.arm.jaw_thickness_mm/2)
+                   for a, b in pose.jaws)
+        ) for corner in (chess.A1, chess.H1, chess.A8, chess.H8)
+        for target in (profile.square_xyz(corner),)
+    }
+
+
+def center_detours(profile: MotionProfile, start: Point, end: Point):
+    """Archi alla quota di trasporto per attraversare la zona vicina all'asse."""
+    x, y, _ = profile.arm_origin
+    a = atan2(start[1]-y, start[0]-x)
+    b = atan2(end[1]-y, end[0]-x)
+    short = (b-a+pi) % (2*pi) - pi
+    if abs(short) < radians(20.) or min(start[2], end[2]) < profile.safe_z:
+        return
+    sweep = (short, short-2*pi if short > 0 else short+2*pi)
+    radius = max(85., min(hypot(start[0]-x, start[1]-y), hypot(end[0]-x, end[1]-y)))
+    for arc in sweep:
+        pieces = ceil(abs(arc) / radians(24.))
+        if pieces < 2:
+            continue
+        z = max(start[2], end[2])
+        points = tuple((x + radius*cos(a + arc*i/pieces), y + radius*sin(a + arc*i/pieces), z)
+                       for i in range(pieces+1))
+        if all(all(lo <= v <= hi for lo,v,hi in zip(profile.low,p,profile.high)) for p in points):
+            yield tuple(p for p in points if p not in (start,end))

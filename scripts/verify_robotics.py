@@ -67,12 +67,18 @@ def error_detail(error: Exception) -> dict:
 
 
 def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Path,
-             recorded: tuple[str, ...] | None = None) -> dict:
+             recorded: tuple[str, ...] | None = None, configuration: str = "DESKTOP",
+             height: float = 575.) -> dict:
     name, setup, forced = SCENARIOS[index % len(SCENARIOS)]
     skill = 5 if index % 2 else 20
     case_id = f"{index+1:02d}-{name}"
     game = Game(initial_board(setup))
-    session = Session(game, human_color=None)
+    robot_profile = None
+    if configuration == "OVERHEAD":
+        from robochess.robotics.overhead import profile as overhead_profile
+
+        robot_profile = overhead_profile(height)
+    session = Session(game, profile=robot_profile, human_color=None)
     profile = asdict(session.sim.profile)
     steps, failures = [], []
     outcome = "ply_limit"
@@ -130,7 +136,7 @@ def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Pa
         })
     if game.finished and not failures:
         outcome = "finished"
-    result = {"id": case_id, "setup": name, "nodes": nodes, "skill": skill, "ply_limit": max_plies,
+    result = {"configuration": configuration, "id": case_id, "setup": name, "nodes": nodes, "skill": skill, "ply_limit": max_plies,
               "initial_fen": initial_board(setup).fen(), "result": game.result, "outcome": outcome,
               "moves": steps, "failures": failures, "final": checkpoint(session), "profile": profile}
     game.export_pgn(output / f"{case_id}.pgn", "Stockfish", "Stockfish")
@@ -185,6 +191,8 @@ def main() -> int:
     parser.add_argument("--games", default=20, type=int)
     parser.add_argument("--max-plies", default=24, type=int)
     parser.add_argument("--workers", default=2, type=int)
+    parser.add_argument("--configuration", choices=("DESKTOP", "OVERHEAD"), default="DESKTOP")
+    parser.add_argument("--height", default=575., type=float)
     parser.add_argument("--out", type=Path, default=Path(".local/robotics-campaign"))
     parser.add_argument("--replay", type=Path)
     parser.add_argument("--repeat", type=Path, help="Rigioca tutte le scelte già registrate, senza ricalcolare Stockfish")
@@ -199,7 +207,7 @@ def main() -> int:
     cases = (recorded_cases(args.repeat) if args.repeat else
              ((index, args.nodes, args.max_plies, None) for index in range(args.games)))
     with ProcessPoolExecutor(max_workers=args.workers) as workers:
-        jobs = [workers.submit(run_case, index, args.engine, nodes, max_plies, args.out, recorded)
+        jobs = [workers.submit(run_case, index, args.engine, nodes, max_plies, args.out, recorded, args.configuration, args.height)
                 for index, nodes, max_plies, recorded in cases]
         for job in as_completed(jobs):
             result = job.result()
