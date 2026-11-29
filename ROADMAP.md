@@ -1,5 +1,11 @@
 # Milestone
 
+## Percorsi Desktop e Overhead
+
+- [Desktop](docs/desktop/DESKTOP_KNOWN_LIMITATIONS.md) conserva l'anteprima robotica e le verifiche del braccio appoggiato.
+- [Overhead](docs/overhead/OVERHEAD_KNOWN_LIMITATIONS.md) parte dalla simulazione a 500 mm. Le attività successive riguardano continuità angolare, accesso ai depositi e misure della pinza. La progettazione della struttura reale dipende dalle evidenze e dalle specifiche del produttore.
+- [CORE e Visione](docs/common/SHARED_ARCHITECTURE.md) mantengono un solo flusso di gioco e di acquisizione.
+
 ## Sequenza concordata
 
 | Versione | Ambito |

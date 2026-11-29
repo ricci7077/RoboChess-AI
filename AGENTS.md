@@ -25,3 +25,13 @@ Seguire la configurazione di [README.md](README.md). In Windows eseguire `.\.ven
 Prima di ogni commit condiviso esaminare le modifiche e i file in staging. Tenere in `.local/` dati di partita personali, foto, video, diagnostica, profili del banco reale e configurazioni specifiche del PC. Le evidenze versionate in `reports/` devono provenire da scenari sintetici. Conservare le credenziali nel portachiavi del sistema o nel gestore di segreti autorizzato.
 
 Per la 0.4.0 confrontare il codice con `v0.3.0`. Verificare con pixel, posizioni indipendenti e prove riproducibili. I risultati del simulatore e delle acquisizioni reali vanno riportati separatamente, compresi arresti e caselle incerte. La conferma della promozione resta esplicita. Aggiornare VISION_TEST_REPORT.md, CAMERA_REQUIREMENTS.md e il rapporto d'acquisto quando cambiano geometria o attendibilità misurata.
+
+## Ambito delle attività robotiche
+
+- `SCOPE: DESKTOP` riguarda il montaggio appoggiato, i suoi profili e le sue evidenze.
+- `SCOPE: OVERHEAD` riguarda il montaggio sospeso, i suoi profili e le sue evidenze.
+- `SCOPE: CORE` riguarda componenti condivisi, salvataggi, inventario e interfaccia generale.
+- `SCOPE: VISION` riguarda visione e integrazioni ottiche strettamente necessarie.
+- `SCOPE: ALL` richiede la verifica di entrambe le modalità.
+
+Per modifiche comuni documentare l'impatto e provare entrambe le modalità. Conservare il tag `baseline-desktop-0.4.3`, i rapporti storici e le calibrazioni separate. I rapporti delle due configurazioni partono dall'[architettura condivisa](docs/common/SHARED_ARCHITECTURE.md).

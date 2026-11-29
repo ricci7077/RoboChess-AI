@@ -1,5 +1,7 @@
 # Architettura
 
+Il montaggio robotico è selezionato dal profilo e dal modello cinematico della sessione. [Architettura Desktop, Overhead e CORE](docs/common/SHARED_ARCHITECTURE.md)
+
 Nel preflight 0.4.3, `MoveRequest` può produrre due ordini per l'arrocco standard. `ArticulatedRun` restituisce la rotta verificata e conserva, se c'è una variante, i waypoint originari per la vista 3D. L'archivio di un arresto conserva l'ultima posizione confermata e un rilievo separato della scena parziale. Il ripristino simulato parte dall'inventario confermato. [Pianificazione e misure](MOTION_PLANNING_REPORT.md)
 
 La schermata Visione AI osserva la sorgente e abilita Gioca solo a posizione iniziale stabile. La conferma fisica usa `PhysicalGame`, inventario e regole esistenti. Calibrazione, Diagnostica, Impostazioni e Simulatore 3D possiedono i rispettivi controlli. [Visione AI](AI_VISION_ARCHITECTURE.md)

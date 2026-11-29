@@ -1,5 +1,12 @@
 # Rapporto prove
 
+## Configurazioni Desktop e Overhead · 0.4.3.dev1
+
+Windows x64 e Python 3.13. **261 test superati**, zero falliti e zero saltati. I marcatori raggruppano 27 test CORE, 78 VISION, 98 DESKTOP, 6 OVERHEAD, 23 INTEGRATION e 29 sul protocollo comune. La verifica mirata Overhead e integrazione ha ripetuto 29 test. La baseline Desktop conta 253 test.
+
+Per ripetere un gruppo usare `python -m pytest -m core`, `-m vision`, `-m desktop`, `-m overhead`, `-m integration` o `-m robotics_common`. Per la suite completa usare `python -m pytest` con Stockfish locale. I due filmati pubblici hanno restituito le stesse firme di lettura ChessQ di 0.4.3.dev0 su 68 fotogrammi. I test web esercitano la connessione locale e il cambio di configurazione bidirezionale. Le prove fisiche restano aperte. [Desktop](docs/desktop/DESKTOP_TEST_REPORT.md) · [Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md) · [Confronto](docs/common/ROBOT_CONFIGURATION_COMPARISON.md)
+
+
 ## Affidabilità robotica · 0.4.3.dev0
 
 Windows x64, Python 3.13.18, Qt offscreen e Stockfish locale. L'Anteprima 3 ha superato **245 test**. La 0.4.3.dev0 ha superato **253 test, zero falliti e zero saltati**. È rimasta presente l'intera suite precedente. Le otto nuove prove coprono i quattro arrocchi parametrizzati, il caso ricostruito V42-01, il salvataggio diagnostico di una presa interrotta con 32 originali, i montaggi su quattro lati e il recupero dalla GUI con rifiuto e accettazione espliciti.

@@ -1,0 +1,14 @@
+# Rapporto test Overhead
+
+Windows x64, Python 3.13, Qt offscreen, Stockfish locale. La prova indipendente di cinematica confronta la trasformazione di giunti e ganasce, la direzione della gravità, l'inversa e tre imbardate. Sono verificati una mossa completa, i 32 originali, il rifiuto del piano Desktop, le occlusioni nel modello, la persistenza e lo stato condiviso tra Qt e browser.
+
+## Campagna di partita a 575 mm
+
+Stockfish livello 5 o 20, 500 nodi, fino a 12 semimosse per caso, 20 scenari. Il setup usa aperture, finali, arrocchi, en passant e promozioni con cattura. Sono riuscite 47 semimosse robotiche e 47 trasferimenti su 84 richiesti (**55,95%**). Tutti i casi si sono fermati prima della movimentazione di una mossa ulteriore. Il denominatore include i trasferimenti delle mosse multioperazione rifiutate dal preflight. Il tempo medio di pianificazione delle mosse riuscite è 1,54 s e la mediana 1,48 s sul PC di prova. I tempi variano con il carico. Il replay degli arresti in questa esecuzione ha riportato continuità articolare in 19 casi e assenza di una soluzione cinematica in uno. Gli arrocchi mirati, l'en passant e le promozioni con cattura sono stati tentati e fermati nel preflight. Le prove archiviano PGN, FEN, posa, inventario e motivo.
+
+```powershell
+.\.venv\Scripts\python -m scripts.verify_robotics --configuration OVERHEAD --height 575 --games 20 --max-plies 12 --out .local/overhead-games
+.\.venv\Scripts\python -m pytest -m overhead
+```
+
+[Dati della campagna](../../reports/overhead-043-campaign.json.gz) · [Compatibilità Overhead](OVERHEAD_HARDWARE_COMPATIBILITY.md)

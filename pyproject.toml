@@ -36,7 +36,11 @@ include = ["robochess*"]
                        "ROBOTICS_RELIABILITY_REPORT.md", "MOTION_PLANNING_REPORT.md"]
 "share/robochess-ai/reports" = ["reports/robochess-030.json.gz", "reports/robochess-040.json.gz",
                                "reports/robochess-041.json", "reports/v42-01-reconstructed.json",
-                               "reports/robotics-043-campaign.json.gz", "reports/robotics-043-layout-probes.json.gz"]
+                               "reports/robotics-043-campaign.json.gz", "reports/robotics-043-layout-probes.json.gz",
+                               "reports/overhead-043-survey.json.gz", "reports/overhead-043-campaign.json.gz"]
+"share/robochess-ai/docs/desktop" = ["docs/desktop/*.md"]
+"share/robochess-ai/docs/overhead" = ["docs/overhead/*.md"]
+"share/robochess-ai/docs/common" = ["docs/common/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

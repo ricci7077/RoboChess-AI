@@ -1,5 +1,18 @@
 # Registro attività
 
+## Configurazioni robotiche indipendenti
+
+| Attività | Configurazione e priorità | Stato e limite | File e verifica | Commit |
+|---|---|---|---|---|
+| CORE-001 | CORE · Alta | Profili e identificatori indipendenti, dati storici migrabili come Desktop | `geometry.py`, `motion.py`, `session.py`; test di rifiuto incrociato | `8c7091a` |
+| CORE-002 | CORE · Alta | Selettore Qt e HTTP locale con la stessa sessione, cambio bloccato durante il moto | `gui.py`, `hardware_panel.py`, `robotics/web.py`; test di integrazione | `f657fd1` |
+| VISION-001 | VISION · Alta | Regressione dei modelli e della visione assistita. Per Overhead verifica ottica sintetica | Suite `vision` e misure di occlusione | `f657fd1` |
+| DESKTOP-001 | DESKTOP · Alta | Baseline, configurazioni, campagna e prova e8c8 preservate. Verifica hardware aperta | Tag e [rapporto Desktop](docs/desktop/DESKTOP_TEST_REPORT.md) | `5063e35` |
+| OVERHEAD-001 | OVERHEAD · Alta | Riferimento invertito, piano e 32 originali verificati in simulazione | `robotics/overhead.py`, `test_overhead.py`; confronto diretto e inverso | `8c7091a` |
+| OVERHEAD-002 | OVERHEAD · Alta | Analisi quote, collisioni e vassoi. Copertura integrale e validazione fisica aperte | [Compatibilità Overhead](docs/overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md) | `8c7091a` |
+| OVERHEAD-003 | OVERHEAD · Alta | Struttura virtuale valutata geometricamente, specifiche di sostegno da ottenere | [Struttura Overhead](docs/overhead/OVERHEAD_STRUCTURE_DESIGN.md) | `8c7091a` |
+
+
 ## 0.4.3 · Stabilità robotica
 
 | Attività | Accettazione |

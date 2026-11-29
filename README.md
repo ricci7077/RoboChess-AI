@@ -1,8 +1,12 @@
-# RoboChess AI 0.4.3 · anteprima robotica
+# RoboChess AI 0.4.3 · anteprima Desktop e Overhead
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
 
 In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](LIVE_CAMERA_SETUP.md) · [Prima partita](PHYSICAL_CHESS_MODE.md)
+
+## Configurazioni robotiche
+
+In **Hardware**, il menu **Configurazione robotica** seleziona il RoArm appoggiato oppure la simulazione del RoArm sospeso sopra una tavola da 50 cm. Per aprire il selettore nel browser usa **Vista web locale**. Il browser legge la stessa sessione Qt. I profili sono salvati individualmente e vengono applicati solo dopo un cambio consentito. [Confronto delle configurazioni](docs/common/ROBOT_CONFIGURATION_COMPARISON.md)
 
 ## Anteprima portatile per Windows x64
 

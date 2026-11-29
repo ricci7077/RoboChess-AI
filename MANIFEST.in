@@ -11,3 +11,5 @@ include reports/robochess-041.json
 include reports/v42-01-reconstructed.json
 include reports/robotics-043-campaign.json.gz
 include reports/robotics-043-layout-probes.json.gz
+include reports/overhead-043-survey.json.gz
+include reports/overhead-043-campaign.json.gz

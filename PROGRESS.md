@@ -1,5 +1,15 @@
 # Stato del progetto
 
+## Configurazioni robotiche · 0.4.3.dev1
+
+- **CORE** · Due profili persistenti in una GUI, selettore web locale e Qt, guardie per moto, presa, calibrazione e partita. Suite comune e protocollo con simulazione.
+- **VISION** · Benchmark identico su 68 fotogrammi. Per il banco sospeso, prova geometrica distinta su tre posizioni virtuali.
+- **DESKTOP** · Baseline `baseline-desktop-0.4.3` a `5063e35`, evidenze originali e regressione conservate.
+- **OVERHEAD** · Montaggio sopra il centro della tavola da 500 mm, trasformazione rigida, collisioni con la traversa, ricerca attorno all'asse e campagna di 20 scenari. Copertura completa e validazione fisica aperte.
+
+Lavoro svolto direttamente nella sessione Codex disponibile, senza nuove deleghe o passaggi a profili specialistici. La sessione non espone un cambio verificabile del livello di ragionamento per questa lavorazione. [Modello e architettura](docs/common/SHARED_ARCHITECTURE.md) · [Risultati](docs/common/ROBOT_CONFIGURATION_COMPARISON.md)
+
+
 ## 0.4.3 · Stabilità robotica
 
 Il branch locale `codex/robotics-0.4.3` parte da `baseline-0.4.2-anteprima-3` sul commit `e2acddf`. Il tree coincide con quello pubblicato su main in `e28d6e1`. Baseline rieseguita con 245 test Windows, Stockfish e sorgenti controllate. V42-01 riprodotta e corretta nella scena simulata. La campagna di 20 scenari ha portato il tasso di trasferimenti tentati dal 92,92% al 96,75%. I 68 fotogrammi ChessQ e il replay a cadenza rallentata corrispondono al riferimento. La distribuzione portatile usa una wheel verificata in una installazione Windows offline separata. Il confronto completo su 13 profili comuni lascia come massimi 36/64 sequenze affollate e 28/30 siti bidirezionali. La variante a ovest con impronta separata è stata misurata anche integralmente. Rapporti e comandi nei documenti [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) e [Pianificazione](MOTION_PLANNING_REPORT.md).
