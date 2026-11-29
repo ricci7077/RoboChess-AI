@@ -2,6 +2,8 @@
 
 ## Telaio sperimentale Overhead stampato
 
+Il profilo reticolare con la posizione della webcam aggiornata ha superato **273 test**. La regressione include il preflight con i controventi, la configurazione web locale e il confronto degli ingombri con gli export CAD.
+
 La regressione della variante con fermi trasversali ha superato **271 test** con le quote finali dei componenti. Le prove comprendono la riapertura dello STEP d'assieme e l'applicazione della giunzione dal configuratore locale.
 
 Windows x64, Python 3.13, Qt offscreen e Stockfish locale. Suite di regressione **269 superati** dopo l'introduzione del portale e 10 test mirati per i controlli finali Qt, web e CAD. Sono state verificate separatamente le geometrie CAD delle due generazioni e le prove cinematiche virtuali. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)

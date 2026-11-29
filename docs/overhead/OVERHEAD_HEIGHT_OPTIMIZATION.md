@@ -68,3 +68,7 @@ A parità di quota, avanzare le piastre elimina la loro interferenza geometrica 
 ## Candidato con fermi trasversali
 
 A H 567,5 mm, la campagna completa con gli ingombri dei fermi rileva 64 pose statiche, 280 sequenze riuscite su 384 e zero slot su 30 verificati in entrambe le direzioni partendo da d4. Il confronto con il nervato originale alla stessa quota coincide per il numero di sequenze riuscite per casella e per ciascun controllo direzionale degli slot. I quattro riferimenti restano visibili a braccio parcheggiato. La prova riguarda le traiettorie campionate. [Dati della campagna con fermi](../../hardware/overhead/full_3d_printed/reports/kinematics_retained.json.gz)
+
+## Reticolare con controventi
+
+Il reticolare a H 567,5 mm ha verificato 64 pose statiche e 280 trasferimenti su 384. Le sequenze riuscite per casella e gli esiti dei controlli direzionali dei 30 slot coincidono con il nervato originale alla stessa quota. La copertura dei depositi da d4 resta 0/30. La campagna integrale usava ancora la camera virtuale a Y −300 mm e rileva tre riferimenti visibili a braccio parcheggiato. La prova ottica separata a Y −250 mm verifica quattro riferimenti visibili. La camera virtuale interviene nel controllo di visibilità e le coordinate dei controventi restano le stesse. [Campagna reticolare](../../hardware/overhead/full_3d_printed/reports/kinematics_lattice.json.gz) · [Verifica virtuale camera](../../hardware/overhead/full_3d_printed/variants/reticolare/reports/camera_placement.json)
