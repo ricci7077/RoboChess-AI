@@ -4,14 +4,16 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
 import json
 from itertools import product
+from math import ceil, dist, pi, radians
 from pathlib import Path
 
 import chess
 
-from robochess.articulated import obstacle_check
+from robochess.articulated import INTERPOLATION_INCREMENT, JointRun, obstacle_check, plan_route
 from robochess.game import write_json
 from robochess.geometry import MotionError
 from robochess.kinematics import ArmModel
+from robochess.motion import _clear_segment, _grip, transfer_plan
 from robochess.reachability import check_cell, check_deposit, survey
 from robochess.robotics.overhead import camera_visibility, printed_profile
 from robochess.robotics.printed_cad import export_project, layout_summary
@@ -69,6 +71,83 @@ def elevated_deposit_screen(frame):
         rows.append({"height_mm":height,"deck_mm":deck,"distance_mm":distance,"first_y_mm":y,
                      "contact_sites":sites})
     return {"reference":asdict(frame),"cases":rows}
+
+
+def retrace_deposit(profile, anchor, slot, alternatives):
+    """Recheck recorded joint samples in reverse from the exact seating posture."""
+    model = ArmModel.from_profile(profile)
+    queen = chess.Piece(chess.QUEEN,chess.WHITE)
+    world = {anchor:queen}
+    start = (*profile.site_xyz(anchor)[:2],profile.safe_z)
+    initial = model.inverse(start,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,world))
+    run = plan_route(profile,transfer_plan(profile,start,world,[(anchor,slot)]),initial,
+                     max_alternatives=alternatives)
+    scene = dict(run.plan.final_inventory)
+    held = None
+    xyz = run.plan.steps[-1].target
+    clear = obstacle_check(profile,scene)
+    nominal = model.inverse(xyz,grip=profile.arm.limits[5][0],is_clear=clear)
+    witness = model.forward(run.samples[id(run.plan.steps[-1])][-1])
+    try:
+        raised = (*xyz[:2],xyz[2]+1.)
+        lifted = []
+        for pose in (nominal,witness):
+            candidates = model.solutions(raised,grip=pose.joints[5],roll=pose.joints[4],
+                                         preferred=pi-sum(pose.joints[1:4]),pitch_window=0.)
+            options = (model.forward(j) for j in sorted(candidates,key=lambda j:dist(j,pose.joints)))
+            next_pose = next((value for value in options if clear(value)),None)
+            if next_pose is None:
+                raise MotionError("Nessuna posa di raccordo al rialzo campionato.")
+            lifted.append(next_pose)
+        stages = (nominal,*lifted,witness)
+        joins = [JointRun(profile,a,b.joints,scene) for a,b in zip(stages,stages[1:])]
+        minimum = min(join.pose(i/100).tcp[2] for join in joins for i in range(101))
+        if minimum < profile.safe_z-1e-6:
+            raise MotionError("Il raccordo scende sotto la quota di sicurezza.")
+    except MotionError as error:
+        approach = {"verified":False,"error":str(error)}
+    else:
+        approach = {"verified":True,"minimum_z_mm":minimum,"duration_s":sum(j.duration for j in joins),
+                    "z_samples":303,"lift_mm":1.}
+    checked = 0
+    for previous in reversed(run.plan.steps):
+        joints = run.samples[id(previous)][::-1]
+        clear = obstacle_check(profile,scene)
+        try:
+            if previous.kind == "move":
+                target = run.origins[id(previous)]
+                step = replace(previous,target=target)
+                _clear_segment(profile,xyz,step,scene,held)
+                contact_z = min(xyz[2],target[2])
+
+                def window(z):
+                    return min(pi,radians(max(0.,z-contact_z)*1.3)) if step.site else pi
+
+                poses = [model.forward(j) for j in joints]
+                checked += len(poses)
+                if any(p.tilt > window(p.tcp[2])+1e-8 or not clear(p,step.site,held) for p in poses):
+                    raise MotionError("Campione di posa non valido nel ritorno.")
+                if any(not run._clear_between(profile,a,b,window,clear,step.site,held)
+                       for a,b in zip(poses,poses[1:])):
+                    raise MotionError("Interpolazione non valida nel ritorno.")
+                xyz = target
+            else:
+                step = replace(previous,kind="pick" if previous.kind=="place" else "place")
+                before,after = joints
+                samples = max(1,ceil(abs(after[-1]-before[-1])/INTERPOLATION_INCREMENT))
+                for i in range(samples+1):
+                    pose = model.forward((*before[:5],before[-1]+(after[-1]-before[-1])*i/samples))
+                    checked += 1
+                    if not clear(pose,step.site,held):
+                        raise MotionError("Interferenza nella manovra delle dita al ritorno.")
+                held = _grip(scene,held,step)
+                if not obstacle_check(profile,scene)(pose,step.site):
+                    raise MotionError("Interferenza nella scena aggiornata al ritorno.")
+        except MotionError as error:
+            return {"slot":slot,"approach":approach,"retrace":False,"pose_samples":checked,
+                    "stopped_at":previous.label,"error":str(error)}
+    return {"slot":slot,"approach":approach,"retrace":scene==world and held is None and xyz==start,
+            "pose_samples":checked}
 
 
 def deposit_anchors(frame, pool, alternatives):
@@ -138,13 +217,14 @@ def measure(task, full_results=None):
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays","anchors",
-                                         "deposit-contacts","deposit-elevations","deposits"))
+                                         "deposit-contacts","deposit-elevations","deposits","deposit-retrace"))
     cli.add_argument("--config",type=Path)
     cli.add_argument("--out",type=Path,required=True)
     cli.add_argument("--height",type=float,action="append")
     cli.add_argument("--alternatives",type=int,default=0)
     cli.add_argument("--workers",type=int,default=4)
     cli.add_argument("--anchor",choices=chess.SQUARE_NAMES,default="d4")
+    cli.add_argument("--slot",choices=tuple(f"C{i}" for i in range(30)),action="append")
     args=cli.parse_args()
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
     if args.operation=="export":
@@ -162,11 +242,21 @@ def main():
     elif args.operation=="deposit-elevations":
         write_json(args.out,elevated_deposit_screen(frame))
     elif args.operation=="deposits":
-        sites = printed_profile(frame).deposit_sites
+        sites = args.slot or printed_profile(frame).deposit_sites
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             results = pool.map(deposit_from,((frame,site,args.anchor,args.alternatives) for site in sites))
             write_json(args.out,{"geometry":asdict(frame),"anchor":args.anchor,"alternatives":args.alternatives,
                                  "slots":[asdict(result) for result in results]})
+    elif args.operation=="deposit-retrace":
+        profile = printed_profile(frame)
+        results = []
+        for slot in args.slot or ("C12","C27"):
+            try:
+                results.append(retrace_deposit(profile,args.anchor,slot,args.alternatives))
+            except MotionError as error:
+                results.append({"slot":slot,"retrace":False,"stopped_at":"Deposito iniziale","error":str(error)})
+        write_json(args.out,{"geometry":asdict(frame),"anchor":args.anchor,"alternatives":args.alternatives,
+                             "slots":results})
     else:
         heights=args.height or ([frame.height] if args.operation=="full" else list(range(250,601,25)))
         tasks=[(replace(frame,height=h,camera_z=h+100.),args.operation=="full",args.alternatives) for h in heights]
