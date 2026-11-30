@@ -109,6 +109,8 @@ La campagna successiva, con scelta automatica della quota interna, completa 24 d
 
 Con lo stesso budget interno del volo impostato a 230 mm, la scelta automatica passa da 2/6 a 4/6 per la donna in C12. I due nuovi trasferimenti sono depositi con vassoio parziale e pieno. L'estensione a C10, C14, C25 e C29 verifica 16 direzioni su 24 per la donna. Ciascuna delle quattro sedi riesce in tutti i depositi e nel recupero a vassoio vuoto. [Verifica C12](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/c12_staged_budget_campaign.json) · [Quattro sedi esterne](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/outer_deposit_campaign.json)
 
+Il rigioco di un deposito calcolato dal parcheggio completa i due recuperi mancanti della donna in C12. Con la scelta automatica del pianificatore, la sede raggiunge 6/6 da e verso d4, includendo vassoio vuoto, parziale e pieno. [Campagna automatica dopo il rigioco](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/c12_parking_recovery_campaign.json)
+
 ### Recupero ordinario dopo l'integrazione
 
 Con il rigioco integrato, la campagna a H 567,5 mm prova tutte le 30 sedi verso d4 con la donna, due direzioni e tre stati di occupazione. Dalla posa sopra l'origine, 36 direzioni su 180 riescono. Le sei sedi bidirezionali sono C10, C12, C14, C25, C27 e C29. La campagna precedente accettava il solo deposito nelle stesse sei sedi. [Risultati con partenza sopra l'origine](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_runtime_hover.json.gz)

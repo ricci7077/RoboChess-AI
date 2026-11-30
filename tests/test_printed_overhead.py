@@ -298,6 +298,30 @@ def test_raised_recovery_reuses_checked_samples_and_original_identity(from_parki
         ArticulatedRun(profile,run.plan,initial,_guided_moves={id(moving):(first,wrong)})
 
 
+def test_stepped_tray_replays_a_parking_witness_with_neighbors():
+    from robochess.articulated import obstacle_check
+    from robochess.kinematics import ArmModel
+    from robochess.motion import transfer_plan
+    from robochess.robotics.raised_recovery import recovery_route
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    # The nearest 14 seats to C12 are occupied in the partial-tray campaign.
+    symbols = ("r","n","n","b","P","b","B","N","B","r","R","q","Q","N","R")
+    world = {f"C{i}":chess.Piece.from_symbol(piece) for i,piece in enumerate(symbols)}
+    start = profile.home_xyz
+    model = ArmModel.from_profile(profile)
+    initial = model.inverse(start,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,world))
+    plan = transfer_plan(profile,start,world,[("C12","d4")],cruise_z=230.)
+    plan = replace(plan,steps=tuple(replace(step,identity="d1") if step.kind!="move" else step
+                                    for step in plan.steps))
+    result = recovery_route(profile,plan,initial,None,4)
+    actions = [step for step in result.plan.steps if step.kind!="move"]
+    assert actions == [step for step in plan.steps if step.kind!="move"]
+    assert any(step.label=="Transito guidato a pinza vuota" for step in result.plan.steps)
+    assert result.plan.final_inventory == plan.final_inventory
+    assert result.plan.waypoints[-1] == (*profile.site_xyz("d4")[:2],230.)
+
+
 def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
     from robochess.motion import Step, _clear_segment, _inventory_cruise_floor, inventory_cruise_plans, transfer_plan
 

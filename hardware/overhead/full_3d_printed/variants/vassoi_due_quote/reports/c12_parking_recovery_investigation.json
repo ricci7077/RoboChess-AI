@@ -1,0 +1,243 @@
+{
+  "scope": "synthetic queen retrieval C12 to d4",
+  "columns_only": [
+    {
+      "occupancy": "Vuoto",
+      "modeled_other_pieces": 0,
+      "rows": [
+        {
+          "altitude_mm": 230.0,
+          "holding": false,
+          "clear_contact_poses": 18,
+          "valid_reverse_columns": 18,
+          "rejected_constraints": []
+        },
+        {
+          "altitude_mm": 230.0,
+          "holding": true,
+          "clear_contact_poses": 18,
+          "valid_reverse_columns": 18,
+          "rejected_constraints": []
+        },
+        {
+          "altitude_mm": 240.0,
+          "holding": false,
+          "clear_contact_poses": 18,
+          "valid_reverse_columns": 9,
+          "rejected_constraints": [
+            "continuità articolare"
+          ]
+        },
+        {
+          "altitude_mm": 240.0,
+          "holding": true,
+          "clear_contact_poses": 18,
+          "valid_reverse_columns": 9,
+          "rejected_constraints": [
+            "continuità articolare"
+          ]
+        }
+      ]
+    },
+    {
+      "occupancy": "Parziale",
+      "modeled_other_pieces": 14,
+      "rows": [
+        {
+          "altitude_mm": 230.0,
+          "holding": false,
+          "clear_contact_poses": 12,
+          "valid_reverse_columns": 12,
+          "rejected_constraints": []
+        },
+        {
+          "altitude_mm": 230.0,
+          "holding": true,
+          "clear_contact_poses": 12,
+          "valid_reverse_columns": 12,
+          "rejected_constraints": []
+        },
+        {
+          "altitude_mm": 240.0,
+          "holding": false,
+          "clear_contact_poses": 12,
+          "valid_reverse_columns": 6,
+          "rejected_constraints": [
+            "continuità articolare"
+          ]
+        },
+        {
+          "altitude_mm": 240.0,
+          "holding": true,
+          "clear_contact_poses": 12,
+          "valid_reverse_columns": 6,
+          "rejected_constraints": [
+            "continuità articolare"
+          ]
+        }
+      ]
+    },
+    {
+      "occupancy": "Pieno",
+      "modeled_other_pieces": 29,
+      "rows": [
+        {
+          "altitude_mm": 230.0,
+          "holding": false,
+          "clear_contact_poses": 12,
+          "valid_reverse_columns": 12,
+          "rejected_constraints": []
+        },
+        {
+          "altitude_mm": 230.0,
+          "holding": true,
+          "clear_contact_poses": 12,
+          "valid_reverse_columns": 12,
+          "rejected_constraints": []
+        },
+        {
+          "altitude_mm": 240.0,
+          "holding": false,
+          "clear_contact_poses": 12,
+          "valid_reverse_columns": 6,
+          "rejected_constraints": [
+            "continuità articolare"
+          ]
+        },
+        {
+          "altitude_mm": 240.0,
+          "holding": true,
+          "clear_contact_poses": 12,
+          "valid_reverse_columns": 6,
+          "rejected_constraints": [
+            "continuità articolare"
+          ]
+        }
+      ]
+    }
+  ],
+  "guided_parking_witness_experiment": [
+    {
+      "occupancy": "Parziale",
+      "complete": true,
+      "points": [
+        [
+          250.0,
+          100.0,
+          240.0
+        ],
+        [
+          250.0,
+          100.0,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ],
+        [
+          -98.0,
+          250.0,
+          230.0
+        ],
+        [
+          -98.0,
+          250.0,
+          117.0
+        ],
+        [
+          -98.0,
+          250.0,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          32.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ]
+      ],
+      "actions": [
+        [
+          "pick",
+          "C12"
+        ],
+        [
+          "place",
+          "d4"
+        ]
+      ]
+    },
+    {
+      "occupancy": "Pieno",
+      "complete": true,
+      "points": [
+        [
+          250.0,
+          100.0,
+          240.0
+        ],
+        [
+          250.0,
+          100.0,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ],
+        [
+          -98.0,
+          250.0,
+          230.0
+        ],
+        [
+          -98.0,
+          250.0,
+          117.0
+        ],
+        [
+          -98.0,
+          250.0,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          32.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ]
+      ],
+      "actions": [
+        [
+          "pick",
+          "C12"
+        ],
+        [
+          "place",
+          "d4"
+        ]
+      ]
+    }
+  ]
+}

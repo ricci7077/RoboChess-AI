@@ -1,0 +1,126 @@
+{
+  "geometry": {
+    "height": 567.5,
+    "width": 760.0,
+    "depth": 720.0,
+    "segment": 235.0,
+    "section": 94.0,
+    "wall": 3.5,
+    "ribbed": true,
+    "pocketed_nodes": true,
+    "board_thickness": 18.0,
+    "architecture": "Quattro montanti",
+    "fit": 0.25,
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "camera_x": 250.0,
+    "camera_y": -300.0,
+    "camera_z": 667.5,
+    "tray_distance": 20.0,
+    "tray_z": 75.0,
+    "tray_y": 172.0,
+    "printer": "Voron 350",
+    "material": "ASA",
+    "nozzle": 0.4,
+    "printer_x": null,
+    "printer_y": null,
+    "printer_z": null,
+    "bed_margin": 6.0,
+    "max_nozzle_c": null,
+    "actual_enclosure": null,
+    "supported_materials": null,
+    "joint": "Chiavetta",
+    "outer_tray_z": 85.0
+  },
+  "anchor": "d4",
+  "alternatives": 4,
+  "from_parking": true,
+  "piece": "queen",
+  "slots": [
+    {
+      "site": "C12",
+      "xyz": [
+        -98.0,
+        250.0,
+        85.0
+      ],
+      "status": "yellow",
+      "static": 0,
+      "transfer": true,
+      "joints": null,
+      "tilt_deg": null,
+      "margin_deg": null,
+      "conditioning": null,
+      "robust": false,
+      "notes": [
+        "Pezzo originale movimentato · donna"
+      ],
+      "path": [
+        [
+          250.0,
+          100.0,
+          240.0
+        ],
+        [
+          250.0,
+          100.0,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ],
+        [
+          -98.0,
+          250.0,
+          230.0
+        ],
+        [
+          -98.0,
+          250.0,
+          117.0
+        ],
+        [
+          -98.0,
+          250.0,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          32.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ]
+      ],
+      "recoverable": true,
+      "deposit_checks": [
+        [
+          "Vuoto",
+          true,
+          true
+        ],
+        [
+          "Parziale",
+          true,
+          true
+        ],
+        [
+          "Pieno",
+          true,
+          true
+        ]
+      ],
+      "rerouted": 6
+    }
+  ]
+}

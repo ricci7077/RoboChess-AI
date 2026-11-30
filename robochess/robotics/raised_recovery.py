@@ -106,6 +106,22 @@ def _assemble(profile, plan, initial, cancelled, witness, pickup, delivery, step
     return ArticulatedRun(profile,assembled,initial,cancelled,_guided_moves=guides)
 
 
+def _deposit_witness(profile, model, inventory, source, target, altitude, cancelled, alternatives, *, from_parking):
+    above_source = (*profile.site_xyz(source)[:2],altitude)
+    start = profile.home_xyz if from_parking else above_source
+    pose = model.inverse(start,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,inventory))
+    plan = transfer_plan(profile,start,inventory,[(source,target)],cruise_z=altitude)
+    witness = plan_route(profile,plan,pose,cancelled,max_alternatives=min(4 if from_parking else 3,alternatives),
+                         _retrace=False)
+    if from_parking:
+        descent = next((i for i,step in enumerate(witness.plan.steps) if step.kind=="move" and step.site==source),None)
+        if descent is None or dist(witness.origins[id(witness.plan.steps[descent])],above_source)>1e-8:
+            raise MotionError("La riproduzione dal parcheggio non raggiunge la colonna di destinazione.")
+        # Reverse only the transfer, keeping the final pose above the board square.
+        witness.plan = replace(witness.plan,start_xyz=above_source,steps=witness.plan.steps[descent:])
+    return witness
+
+
 def recovery_route(profile, plan, initial, cancelled, alternatives):
     picks = [i for i,s in enumerate(plan.steps) if s.kind=="pick" and s.site in profile.deposit_sites]
     if len(picks)!=1:
@@ -133,22 +149,31 @@ def recovery_route(profile, plan, initial, cancelled, alternatives):
     del deposited[pick.site]
     deposited[place.site] = pick.piece
     altitude = hover.target[2]
-    start = (*profile.site_xyz(place.site)[:2],altitude)
     model = ArmModel.from_profile(profile)
-    start_pose = model.inverse(start,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,deposited))
-    witness_plan = transfer_plan(profile,start,deposited,[(place.site,pick.site)],cruise_z=altitude)
-    witness = plan_route(profile,witness_plan,start_pose,cancelled,
-                         max_alternatives=min(3,alternatives),_retrace=False)
-    ending = witness.model.forward(witness.samples[id(witness.plan.steps[-1])][-1])
     suffix = plan.steps[place_index+2:]
+
+    def replay(witness):
+        ending = model.forward(witness.samples[id(witness.plan.steps[-1])][-1])
+        try:
+            steps,guides,current = _prefix(profile,plan,prefix,world,initial,cancelled,alternatives)
+            bridge,bridge_guides = _bridge(model,profile,current,ending,world,cancelled)
+            guides.update(bridge_guides)
+            steps.extend(bridge)
+            return _assemble(profile,plan,initial,cancelled,witness,pick,place,steps,guides,witness.plan.steps,suffix)
+        except _PlanningCancelled:
+            raise
+        except MotionError:
+            steps,guides,recorded = _via_witness(profile,plan,prefix[:-1],world,initial,witness,pick,cancelled,alternatives)
+        return _assemble(profile,plan,initial,cancelled,witness,pick,place,steps,guides,recorded,suffix)
+
     try:
-        steps,guides,current = _prefix(profile,plan,prefix,world,initial,cancelled,alternatives)
-        bridge,bridge_guides = _bridge(model,profile,current,ending,world,cancelled)
-        guides.update(bridge_guides)
-        steps.extend(bridge)
-        return _assemble(profile,plan,initial,cancelled,witness,pick,place,steps,guides,witness.plan.steps,suffix)
+        return replay(_deposit_witness(profile,model,deposited,place.site,pick.site,altitude,cancelled,
+                                       alternatives,from_parking=False))
     except _PlanningCancelled:
         raise
     except MotionError:
-        steps,guides,recorded = _via_witness(profile,plan,prefix[:-1],world,initial,witness,pick,cancelled,alternatives)
-    return _assemble(profile,plan,initial,cancelled,witness,pick,place,steps,guides,recorded,suffix)
+        frame = profile.printed_frame
+        if frame is None or frame.outer_tray_z is None or altitude>=profile.safe_z or alternatives<4:
+            raise
+    return replay(_deposit_witness(profile,model,deposited,place.site,pick.site,altitude,cancelled,
+                                   alternatives,from_parking=True))
