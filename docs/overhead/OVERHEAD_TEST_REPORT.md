@@ -40,6 +40,8 @@ La suite nativa con Qt offscreen ha superato **279 test** in 790,95 s. Il test d
 
 La regressione mirata del rigioco verifica il recupero da C12 con 14 sedi vicine occupate. Mantiene l'identità della donna e termina sopra d4 alla quota del transito. La campagna automatica prova anche il vassoio pieno e completa **6 direzioni su 6**. [C12 automatico](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/c12_parking_recovery_campaign.json)
 
+La revisione del budget e del riuso dei campioni completa **279 test nativi** in 810,44 s prima dell'aggiunta del nuovo rigioco. Tre test nativi mirati verificano anche l'ultimo calcolo dei momenti unitari e la sua presenza nel configuratore locale. [Analisi strutturale](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
 ## Campagna di partita a 575 mm
 
 Stockfish livello 5 o 20, 500 nodi, fino a 12 semimosse per caso, 20 scenari. Il setup usa aperture, finali, arrocchi, en passant e promozioni con cattura. Sono riuscite 47 semimosse robotiche e 47 trasferimenti su 84 richiesti (**55,95%**). Tutti i casi si sono fermati prima della movimentazione di una mossa ulteriore. Il denominatore include i trasferimenti delle mosse multioperazione rifiutate dal preflight. Il tempo medio di pianificazione delle mosse riuscite è 1,54 s e la mediana 1,48 s sul PC di prova. I tempi variano con il carico. Il replay degli arresti in questa esecuzione ha riportato continuità articolare in 19 casi e assenza di una soluzione cinematica in uno. Gli arrocchi mirati, l'en passant e le promozioni con cattura sono stati tentati e fermati nel preflight. Le prove archiviano PGN, FEN, posa, inventario e motivo.

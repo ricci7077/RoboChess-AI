@@ -584,5 +584,10 @@
         "rerouted": 4
       }
     }
-  ]
+  ],
+  "parking_witness_rerun": {
+    "code_commit": "31d43e3",
+    "identical_reported_results": true,
+    "same_direction_outcomes": true
+  }
 }

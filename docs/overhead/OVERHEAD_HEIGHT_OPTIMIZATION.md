@@ -111,6 +111,8 @@ Con lo stesso budget interno del volo impostato a 230 mm, la scelta automatica p
 
 Il rigioco di un deposito calcolato dal parcheggio completa i due recuperi mancanti della donna in C12. Con la scelta automatica del pianificatore, la sede raggiunge 6/6 da e verso d4, includendo vassoio vuoto, parziale e pieno. [Campagna automatica dopo il rigioco](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/c12_parking_recovery_campaign.json)
 
+La ripetizione sulle quattro sedi esterne C10, C14, C25 e C29 conferma tutti gli esiti precedenti, per un totale di 16/24. Il recupero a vassoio occupato resta da risolvere in queste quattro sedi. [Confronto delle due esecuzioni](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/outer_deposit_campaign.json)
+
 ### Recupero ordinario dopo l'integrazione
 
 Con il rigioco integrato, la campagna a H 567,5 mm prova tutte le 30 sedi verso d4 con la donna, due direzioni e tre stati di occupazione. Dalla posa sopra l'origine, 36 direzioni su 180 riescono. Le sei sedi bidirezionali sono C10, C12, C14, C25, C27 e C29. La campagna precedente accettava il solo deposito nelle stesse sei sedi. [Risultati con partenza sopra l'origine](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_runtime_hover.json.gz)

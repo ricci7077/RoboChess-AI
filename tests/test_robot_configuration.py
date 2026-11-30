@@ -93,6 +93,7 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             form = urlencode({"operation": "struttura", "frame": "{}", "token": token}).encode()
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
             assert code == 200 and "rigid_joints" in page
+            assert "unit_moment_scenario" in page
             form = urlencode({"operation": "applica", "frame": "{}", "architecture": "Portale",
                               "token": token}).encode()
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))

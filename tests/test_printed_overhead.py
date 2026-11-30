@@ -113,6 +113,13 @@ def test_spaceframe_reactions_and_lateral_topology():
     refined = solve(f,8,modal=True)["modal"][0]
     assert refined["frequencies_hz"][0] == pytest.approx(light["frequencies_hz"][0],rel=.01)
 
+    moment = (0.,0.,1000.)
+    torsion = solve(f,4,(0.,0.,0.),self_weight=False,point_moment=moment)
+    assert torsion["support_force_n"] == pytest.approx((0.,0.,0.),abs=1e-8)
+    assert torsion["loaded_moment_about_mount_nmm"] == pytest.approx(moment)
+    assert torsion["support_moment_about_mount_nmm"] == pytest.approx((0.,0.,-1000.),abs=1e-7)
+    assert torsion["mount_rotation_rad"][2] > 0.
+
 
 def test_portal_exports_the_geometry_used_for_simulation(tmp_path):
     pytest.importorskip("cadquery")

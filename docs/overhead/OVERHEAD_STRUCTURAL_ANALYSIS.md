@@ -35,6 +35,18 @@ Lo stesso FEM a 567,5 mm stima le prime quattro frequenze non smorzate. Le masse
 
 Tra 4 e 8 elementi per asta la prima frequenza varia meno dello 0,33% per ciascuna topologia. Nel modello reticolare i primi quattro modi hanno spostamento al centro inferiore all'1% del massimo nodale. Piedi ideali e giunti rigidi restano ipotesi. Le frequenze cambiano con irrigidimenti, massa distribuita del braccio, inerzie rotazionali, materiali e vincoli reali. Smorzamento, eccitazione dei motori, arresti e margini di risonanza restano senza misura. Il rapporto è riproducibile con `scripts.printed_overhead structure` ed è visibile nel comando **Analizza struttura** di Qt e del web locale. [Risultati modali](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/modal_screen.json)
 
+## Momenti unitari al centro della traversa
+
+Il modello lineare a 567,5 mm e otto elementi per asta applica separatamente 1 N·m attorno a ciascuno degli assi globali. Il peso proprio e le forze sono esclusi in questi nove scenari, così da isolare la risposta alla coppia. La verifica del bilancio dei momenti attorno al centro della traversa chiude entro 0,000001 N·mm in tutti i casi.
+
+| Topologia | Rotazione attorno a X | Rotazione attorno a Y | Rotazione attorno a Z |
+|---|---:|---:|---:|
+| Portale | 0,020390° | 0,001915° | 0,007939° |
+| Quattro montanti | 0,010844° | 0,002215° | 0,003179° |
+| Reticolare | 0,010821° | 0,002210° | 0,002494° |
+
+Il confronto usa un carico ipotetico e la geometria ideale già adottata per il FEM. Per stimare il comportamento in servizio servono lo spettro di coppie del robot, la cedevolezza delle giunzioni stampate e l'ancoraggio reale. Il rapporto è disponibile nel comando **Analizza struttura**. [Carichi, rotazioni e reazioni](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/unit_moment_screen.json)
+
 ## Confronto del sollevamento di un bordo
 
 Ho confrontato i corpi STEP reimportati del portale e del telaio nervato a quattro montanti a H 567,5 mm. Il modello rigido appoggia su un piano orizzontale, usa la gravità dei corpi d'assieme e la massa nominale del braccio concentrata nel punto di montaggio. Una forza orizzontale ipotetica applicata al piano della base del braccio ha una leva di 590,5 mm. Il sollevamento di un bordo è il punto in cui la reazione sul lato opposto si annulla nel bilancio dei momenti.

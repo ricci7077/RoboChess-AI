@@ -87,7 +87,8 @@ def lowest_modes(matrix, free, nodal_mass, mount_node):
     return modes
 
 
-def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *, self_weight=True, modal=False):
+def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *,
+          self_weight=True, modal=False, point_moment=(0.,0.,0.)):
     if elements_per_member < 2 or elements_per_member % 2:
         raise ValueError("Usa almeno due elementi per asta e un numero pari.")
     points = {}
@@ -123,31 +124,47 @@ def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *, self_weigh
         nodal_mass[[points[a],points[b]]] += half_mass
         if self_weight:
             force[[i+2,j+2]] -= half_mass*GRAVITY
-    top = round(axes(frame)[-1],8)
-    base_axis = points[(250.,250.,top)]*6
+    mount = (250.,250.,round(axes(frame)[-1],8))
+    base_axis = points[mount]*6
     force[base_axis:base_axis+3] += point_force
+    force[base_axis+3:base_axis+6] += point_moment
     floor = {index*6+dof for xyz,index in points.items() if xyz[2] == -frame.board_thickness for dof in range(6)}
     free = [i for i in range(n) if i not in floor]
     result = np.zeros(n)
     result[free] = np.linalg.solve(matrix[np.ix_(free,free)],force[free])
     reaction = matrix@result-force
+    arms = np.asarray(list(points)) - mount
+
+    def resultant_moment(load):
+        nodal = load.reshape((-1,6))
+        return (nodal[:,3:] + np.cross(arms,nodal[:,:3])).sum(axis=0).tolist()
+
     report = {"elements":len(segments),"rigid_nodes":len(points),"total_member_mm":sum(dist(a,b) for a,b in lines),
             "mount_delta_mm":result[base_axis:base_axis+3].tolist(),
+            "mount_rotation_rad":result[base_axis+3:base_axis+6].tolist(),
             "support_force_n":reaction.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
-            "loaded_force_n":force.reshape((-1,6))[:,:3].sum(axis=0).tolist()}
+            "loaded_force_n":force.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
+            "support_moment_about_mount_nmm":resultant_moment(reaction),
+            "loaded_moment_about_mount_nmm":resultant_moment(force)}
     if modal:
         report["modal"] = lowest_modes(matrix,free,nodal_mass,base_axis//6)
     return report
 
 
 def study(frame):
-    alt = [{"architecture":kind,
-            "samples":[solve(replace(frame,architecture=kind),n,(0.,3.,-9.5468),modal=True) for n in (2,4,8)]}
-           for kind in ("Portale","Quattro montanti","Reticolare")]
+    alt = []
+    for kind in ("Portale","Quattro montanti","Reticolare"):
+        candidate = replace(frame,architecture=kind)
+        samples = [solve(candidate,n,(0.,3.,-9.5468),modal=True) for n in (2,4,8)]
+        moments = [(1000.,0.,0.),(0.,1000.,0.),(0.,0.,1000.)]
+        torque = [solve(candidate,8,(0.,0.,0.),self_weight=False,point_moment=moment)
+                  for moment in moments]
+        alt.append({"architecture":kind,"samples":samples,"unit_moments":torque})
     return {"height_mm":frame.height,"material_scenario":"E=1000 MPa, nu=.35, homogeneous shell",
             "diagonals":"Solid rectangular weak-axis screen, reduced laps and eccentric anchors not modeled",
             "modal_scenario":{"nominal_robot_kg":ROBOT_MASS_KG,
                               "material_density_kg_m3":MATERIAL_DENSITY[frame.material]*1000.,
                               "scope":"Undamped; beam mass lumped at nodes and centered mount mass; rotational inertia, compliant joints and motor excitation omitted"},
+            "unit_moment_scenario":"1 N m about each global axis in isolation at the central mount; no force or self-weight",
             "fixed_feet":True,"rigid_joints":True,"loads":"9.5468 N vertical, 3 N hypothetical lateral and shell self-weight",
             "architectures":alt}
