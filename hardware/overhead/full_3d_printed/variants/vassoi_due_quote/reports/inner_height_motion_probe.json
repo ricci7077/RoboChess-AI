@@ -1,0 +1,197 @@
+{
+  "forced_cruise_z_mm": 230.0,
+  "forced": {
+    "pawn": {
+      "site": "C12",
+      "xyz": [
+        -98.0,
+        250.0,
+        85.0
+      ],
+      "status": "red",
+      "static": 0,
+      "transfer": false,
+      "joints": null,
+      "tilt_deg": null,
+      "margin_deg": null,
+      "conditioning": null,
+      "robust": false,
+      "notes": [
+        "Vuoto · d4 → C12 · Risalita da C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Risalita da C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818).",
+        "Vuoto · C12 → d4 · Risalita da C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Risalita da C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818).",
+        "Parziale · d4 → C12 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 104.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Risalita da C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818).",
+        "Parziale · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818).",
+        "Pieno · d4 → C12 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 104.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Risalita da C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818).",
+        "Pieno · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 149.8181818181818).",
+        "Pezzo originale movimentato · pedone"
+      ],
+      "path": [],
+      "recoverable": false,
+      "deposit_checks": [
+        [
+          "Vuoto",
+          false,
+          false
+        ],
+        [
+          "Parziale",
+          false,
+          false
+        ],
+        [
+          "Pieno",
+          false,
+          false
+        ]
+      ],
+      "rerouted": 0
+    },
+    "queen": {
+      "site": "C12",
+      "xyz": [
+        -98.0,
+        250.0,
+        85.0
+      ],
+      "status": "red",
+      "static": 0,
+      "transfer": true,
+      "joints": null,
+      "tilt_deg": null,
+      "margin_deg": null,
+      "conditioning": null,
+      "robust": false,
+      "notes": [
+        "Parziale · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 150.9). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 150.9).",
+        "Pieno · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 150.9). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 150.9).",
+        "Pezzo originale movimentato · donna"
+      ],
+      "path": [
+        [
+          250.0,
+          100.0,
+          240.0
+        ],
+        [
+          250.0,
+          100.0,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ],
+        [
+          222.5,
+          222.5,
+          32.0
+        ],
+        [
+          222.5,
+          222.5,
+          230.0
+        ],
+        [
+          -98.0,
+          250.0,
+          230.0
+        ],
+        [
+          -98.0,
+          250.0,
+          117.0
+        ],
+        [
+          -98.0,
+          250.0,
+          230.0
+        ]
+      ],
+      "recoverable": false,
+      "deposit_checks": [
+        [
+          "Vuoto",
+          true,
+          true
+        ],
+        [
+          "Parziale",
+          true,
+          false
+        ],
+        [
+          "Pieno",
+          true,
+          false
+        ]
+      ],
+      "rerouted": 3
+    }
+  },
+  "automatic_recovery": {
+    "complete": true,
+    "source": "C12",
+    "target": "d4",
+    "occupancy": "empty except source",
+    "piece": "queen",
+    "start": [
+      250.0,
+      100.0,
+      240.0
+    ],
+    "points": [
+      [
+        250.0,
+        100.0,
+        240.0
+      ],
+      [
+        250.0,
+        100.0,
+        230.0
+      ],
+      [
+        222.5,
+        222.5,
+        230.0
+      ],
+      [
+        -98.0,
+        250.0,
+        230.0
+      ],
+      [
+        -98.0,
+        250.0,
+        117.0
+      ],
+      [
+        -98.0,
+        250.0,
+        230.0
+      ],
+      [
+        222.5,
+        222.5,
+        230.0
+      ],
+      [
+        222.5,
+        222.5,
+        32.0
+      ],
+      [
+        222.5,
+        222.5,
+        230.0
+      ],
+      [
+        222.5,
+        222.5,
+        230.0
+      ]
+    ],
+    "alternatives_tested": 8
+  }
+}

@@ -98,13 +98,19 @@ def test_spaceframe_reactions_and_lateral_topology():
 
     f = Frame.ribbed_candidate()
     two_posts = solve(replace(f,architecture="Portale"),4,(0.,3.,-9.5468))
-    four_posts = solve(f,4,(0.,3.,-9.5468))
+    four_posts = solve(f,4,(0.,3.,-9.5468),modal=True)
     assert four_posts["support_force_n"] == pytest.approx(
         [-value for value in four_posts["loaded_force_n"]],abs=1e-7)
     assert 0 < four_posts["mount_delta_mm"][1] < two_posts["mount_delta_mm"][1]
     lattice = solve(replace(f,architecture="Reticolare"),4,(0.,3.,-9.5468))
     assert lattice["support_force_n"] == pytest.approx([-n for n in lattice["loaded_force_n"]],abs=1e-7)
     assert 0 < lattice["mount_delta_mm"][1] < four_posts["mount_delta_mm"][1]
+    light, loaded = four_posts["modal"]
+    assert all(0 < f_loaded <= f_light+1e-8
+               for f_loaded,f_light in zip(loaded["frequencies_hz"],light["frequencies_hz"],strict=True))
+    assert all(0 <= share <= 1. for share in light["mount_to_max_displacement"])
+    refined = solve(f,8,modal=True)["modal"][0]
+    assert refined["frequencies_hz"][0] == pytest.approx(light["frequencies_hz"][0],rel=.01)
 
 
 def test_portal_exports_the_geometry_used_for_simulation(tmp_path):
@@ -281,3 +287,13 @@ def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
     assert lowered.start_inventory==plan.start_inventory and lowered.final_inventory==plan.final_inventory
     assert [s for s in lowered.steps if s.kind!="move"] == [s for s in plan.steps if s.kind!="move"]
     assert any(s.inventory_clearance and s.target[2]<raised.safe_z for s in lowered.steps)
+
+    stepped = printed_profile(Frame.stepped_tray_candidate())
+    transfers = [("C12","d4")]
+    nominal = transfer_plan(stepped,stepped.home_xyz,world,transfers)
+    forced = transfer_plan(stepped,stepped.home_xyz,world,transfers,cruise_z=230.)
+    inner = list(inventory_cruise_plans(stepped,nominal))[-1]
+    assert inner.waypoints == forced.waypoints
+    assert inner.steps[0].target == (*stepped.home_xyz[:2],230.)
+    assert not inner.steps[0].inventory_clearance
+    assert [s for s in inner.steps if s.kind!="move"] == [s for s in nominal.steps if s.kind!="move"]

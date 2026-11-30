@@ -534,7 +534,7 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
 
 def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cancelled: Event | None = None,
                *, max_alternatives: int = 24, _retrace: bool = True) -> ArticulatedRun:
-    """Try the standard budget, then up to three checked scene-dependent heights."""
+    """Try the standard budget, then a bounded set of checked scene-dependent heights."""
     if type(max_alternatives) is not int or max_alternatives < 0:
         raise MotionError("Numero di alternative non valido.")
     try:

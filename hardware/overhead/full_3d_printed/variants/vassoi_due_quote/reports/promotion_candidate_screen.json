@@ -1,0 +1,366 @@
+{
+  "targeted_cases": [
+    {
+      "fen": "r1bqkbnr/pPpppppp/2n5/3p4/8/8/P1PPPPPP/RNB1KBNR w KQkq - 0 1",
+      "move": "b7b8q",
+      "queen_slot": "C27",
+      "pawn_slot": "C12",
+      "slot_candidate_rank": 13,
+      "success": false,
+      "error": "Trasferimento sopra b7: Nessun assetto articolare continuo e libero per (173.61111111111111, 259.72222222222223, 240.0). Ricerca terminata dopo 7 alternative. Ultimo impedimento: Trasferimento sopra b7: Nessun assetto articolare continuo e libero per (176.33928571428572, 254.01785714285714, 206.09278884763899). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 176.7065391822594).",
+      "failure_index": 0,
+      "atomic": true
+    },
+    {
+      "fen": "rnbqkb1r/ppppppPp/5n2/4p3/8/8/PPPPPP1P/RNB1KBNR w KQkq - 0 1",
+      "move": "g7g8q",
+      "queen_slot": "C12",
+      "pawn_slot": "C27",
+      "slot_candidate_rank": 13,
+      "success": true,
+      "actions": [
+        [
+          "pick",
+          "g7",
+          "g2"
+        ],
+        [
+          "place",
+          "C27",
+          "g2"
+        ],
+        [
+          "pick",
+          "C12",
+          "d1"
+        ],
+        [
+          "place",
+          "g8",
+          "d1"
+        ]
+      ]
+    }
+  ],
+  "direct_screen_for_g7g8q": [
+    {
+      "slot": "C19",
+      "rank": 1,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C19",
+      "details": "Discesa su C19: Nessun assetto articolare continuo e libero per (520.0, 328.0, 105.23076923076923).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C18",
+      "rank": 2,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C18",
+      "details": "Discesa su C18: Nessun assetto articolare continuo e libero per (520.0, 289.0, 105.23076923076923).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C17",
+      "rank": 3,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C17",
+      "details": "Discesa su C17: Nessun assetto articolare continuo e libero per (520.0, 250.0, 105.23076923076923).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C16",
+      "rank": 4,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C16",
+      "details": "Discesa su C16: Nessun assetto articolare continuo e libero per (520.0, 211.0, 105.23076923076923).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C15",
+      "rank": 5,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C15",
+      "details": "Discesa su C15: Nessun assetto articolare continuo e libero per (520.0, 172.0, 105.23076923076923).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C23",
+      "rank": 6,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C23",
+      "details": "Discesa su C23: Nessun assetto articolare continuo e libero per (559.0, 289.0, 94.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C24",
+      "rank": 7,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C22",
+      "rank": 8,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C22",
+      "details": "Discesa su C22: Nessun assetto articolare continuo e libero per (559.0, 250.0, 94.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C21",
+      "rank": 9,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C21",
+      "details": "Discesa su C21: Nessun assetto articolare continuo e libero per (559.0, 211.0, 94.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C20",
+      "rank": 10,
+      "complete": false,
+      "index": 11,
+      "stage": "Risalita da C12",
+      "details": "Risalita da C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 161.72727272727272).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C28",
+      "rank": 11,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (562.6101694915254, 287.0169491525424, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C29",
+      "rank": 12,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (574.4067796610169, 325.35593220338984, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C27",
+      "rank": 13,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (562.0, 250.0, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C26",
+      "rank": 14,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (562.6101694915254, 212.98305084745763, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C3",
+      "rank": 15,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C3",
+      "details": "Discesa su C3: Nessun assetto articolare continuo e libero per (-19.999999999999993, 289.0, 105.23076923076923).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C2",
+      "rank": 16,
+      "complete": false,
+      "index": 4,
+      "stage": "Trasferimento sopra C2",
+      "details": "Trasferimento sopra C2: Nessun assetto articolare continuo e libero per (-20.0, 250.0, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C4",
+      "rank": 17,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C4",
+      "details": "Discesa su C4: Nessun assetto articolare continuo e libero per (-19.99999999999999, 328.0, 105.23076923076923).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C1",
+      "rank": 18,
+      "complete": false,
+      "index": 4,
+      "stage": "Trasferimento sopra C1",
+      "details": "Trasferimento sopra C1: Nessun assetto articolare continuo e libero per (65.78947368421052, 248.1578947368421, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C25",
+      "rank": 19,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (574.4067796610169, 174.64406779661016, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C0",
+      "rank": 20,
+      "complete": false,
+      "index": 4,
+      "stage": "Trasferimento sopra C0",
+      "details": "Trasferimento sopra C0: Nessun assetto articolare continuo e libero per (126.28205128205127, 249.35897435897436, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C8",
+      "rank": 21,
+      "complete": false,
+      "index": 5,
+      "stage": "Discesa su C8",
+      "details": "Discesa su C8: Nessun assetto articolare continuo e libero per (-58.99999999999999, 289.0, 94.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C7",
+      "rank": 22,
+      "complete": false,
+      "index": 4,
+      "stage": "Trasferimento sopra C7",
+      "details": "Trasferimento sopra C7: Nessun assetto articolare continuo e libero per (-59.0, 250.0, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C9",
+      "rank": 23,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C6",
+      "rank": 24,
+      "complete": false,
+      "index": 4,
+      "stage": "Trasferimento sopra C6",
+      "details": "Trasferimento sopra C6: Nessun assetto articolare continuo e libero per (39.01219512195121, 249.7439024390244, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C5",
+      "rank": 25,
+      "complete": false,
+      "index": 4,
+      "stage": "Trasferimento sopra C5",
+      "details": "Trasferimento sopra C5: Nessun assetto articolare continuo e libero per (100.46428571428572, 248.96428571428572, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C13",
+      "rank": 26,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C14",
+      "rank": 27,
+      "complete": false,
+      "index": 8,
+      "stage": "Trasferimento sopra C12",
+      "details": "Trasferimento sopra C12: Nessun assetto articolare continuo e libero per (-97.99999999999999, 294.57142857142856, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C11",
+      "rank": 28,
+      "complete": false,
+      "index": 4,
+      "stage": "Trasferimento sopra C11",
+      "details": "Trasferimento sopra C11: Nessun assetto articolare continuo e libero per (1.306818181818187, 247.10227272727272, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    },
+    {
+      "slot": "C10",
+      "rank": 29,
+      "complete": false,
+      "index": 4,
+      "stage": "Trasferimento sopra C10",
+      "details": "Trasferimento sopra C10: Nessun assetto articolare continuo e libero per (74.6222222222222, 248.62222222222223, 240.0).",
+      "constraint": [
+        "continuità articolare"
+      ]
+    }
+  ]
+}

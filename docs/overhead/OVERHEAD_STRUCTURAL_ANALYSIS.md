@@ -23,6 +23,18 @@ Le tre topologie sono confrontate anche con aste a flessione biassiale, torsione
 
 Il confronto giustifica la scelta dei quattro montanti per lo studio CAD. Gli incastri e i nodi reali saranno più cedevoli e mancano dati su creep, gioco, torsione dei giunti, fatica, urti, ancoraggio e comportamento in assenza di alimentazione. Nessun verificatore ha autorizzato un montaggio fisico. [Telaio tridimensionale](../../hardware/overhead/full_3d_printed/structural_analysis/spaceframe_screen.json)
 
+## Modi propri nel modello ideale
+
+Lo stesso FEM a 567,5 mm stima le prime quattro frequenze non smorzate. Le masse delle aste dipendono da sezione, lunghezza e densità ASA di 1.070 kg/m³ e sono distribuite ai nodi. La massa nominale di 0,9735 kg del braccio è concentrata al centro della traversa. Lo studio confronta anche una massa ipotetica aggiuntiva di 50 g. Le rotazioni prive di massa sono condensate prima di risolvere il problema agli autovalori. Lo studio conserva i risultati con 2, 4 e 8 elementi per asta.
+
+| Topologia | Primo modo senza carico aggiuntivo | Primo modo con 50 g | Spostamento al centro rispetto al massimo nodale |
+|---|---:|---:|---:|
+| Portale | 20,76 Hz | 20,52 Hz | 100% |
+| Quattro montanti | 29,47 Hz | 29,35 Hz | 100% |
+| Reticolare | 26,36 Hz | 26,36 Hz | 0,91% |
+
+Tra 4 e 8 elementi per asta la prima frequenza varia meno dello 0,33% per ciascuna topologia. Nel modello reticolare i primi quattro modi hanno spostamento al centro inferiore all'1% del massimo nodale. Piedi ideali e giunti rigidi restano ipotesi. Le frequenze cambiano con irrigidimenti, massa distribuita del braccio, inerzie rotazionali, materiali e vincoli reali. Smorzamento, eccitazione dei motori, arresti e margini di risonanza restano senza misura. Il rapporto è riproducibile con `scripts.printed_overhead structure` ed è visibile nel comando **Analizza struttura** di Qt e del web locale. [Risultati modali](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/modal_screen.json)
+
 ## Confronto del sollevamento di un bordo
 
 Ho confrontato i corpi STEP reimportati del portale e del telaio nervato a quattro montanti a H 567,5 mm. Il modello rigido appoggia su un piano orizzontale, usa la gravità dei corpi d'assieme e la massa nominale del braccio concentrata nel punto di montaggio. Una forza orizzontale ipotetica applicata al piano della base del braccio ha una leva di 590,5 mm. Il sollevamento di un bordo è il punto in cui la reazione sul lato opposto si annulla nel bilancio dei momenti.

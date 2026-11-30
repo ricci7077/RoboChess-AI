@@ -2,12 +2,16 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from math import dist
+from math import dist, pi
 
 import numpy as np
 
 from .printed_braces import BRACE_OFFSET, BRACE_THICKNESS, BRACE_WIDTH, add, brace_layout
 from .printed_frame import MATERIAL_DENSITY, axes
+
+
+ROBOT_MASS_KG = .9735
+GRAVITY = 9.80665
 
 
 def centerlines(frame):
@@ -57,7 +61,33 @@ def element(a, b, e, g, area, inertia, torsion):
     return rotate.T@stiffness@rotate,length
 
 
-def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *, self_weight=True):
+def lowest_modes(matrix, free, nodal_mass, mount_node):
+    translation = np.array([dof for dof in free if dof%6 < 3])
+    rotation = np.array([dof for dof in free if dof%6 >= 3])
+    cross = matrix[np.ix_(translation,rotation)]
+    stiffness = matrix[np.ix_(translation,translation)] - cross@np.linalg.solve(
+        matrix[np.ix_(rotation,rotation)],cross.T)
+    stiffness = (stiffness+stiffness.T)/2
+    nodes = translation//6
+    at_mount = nodes==mount_node
+    modes = []
+    for payload in (0.,.05):
+        mass = nodal_mass[nodes] + (ROBOT_MASS_KG+payload)*at_mount
+        # Newtons and millimetres use kg / 1000 as the compatible mass unit.
+        scale = np.sqrt(mass/1000.)
+        squared,vectors = np.linalg.eigh(stiffness/scale[:,None]/scale[None,:])
+        if squared[0] <= 0.:
+            raise ValueError("Il modello modale ideale ha un modo senza rigidezza positiva.")
+        displacements = vectors[:,:4]/scale[:,None]
+        peak = np.linalg.norm(displacements.reshape(-1,3,4),axis=1).max(axis=0)
+        mount = np.linalg.norm(displacements[at_mount],axis=0)
+        modes.append({"hypothetical_payload_kg":payload,
+                      "frequencies_hz":(np.sqrt(squared[:4])/(2*pi)).tolist(),
+                      "mount_to_max_displacement":(mount/peak).tolist()})
+    return modes
+
+
+def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *, self_weight=True, modal=False):
     if elements_per_member < 2 or elements_per_member % 2:
         raise ValueError("Usa almeno due elementi per asta e un numero pari.")
     points = {}
@@ -82,15 +112,17 @@ def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *, self_weigh
     g = e/(2*(1+nu))
     n = len(points)*6
     matrix, force = np.zeros((n,n)), np.zeros(n)
+    nodal_mass = np.zeros(len(points))
     for a,b,diagonal in segments:
         a_section,i_section,j_section = brace_section if diagonal else (area,inertia,torsion)
         local,length = element(a,b,e,g,a_section,i_section,j_section)
         i,j = points[a]*6,points[b]*6
         dofs = [*range(i,i+6),*range(j,j+6)]
         matrix[np.ix_(dofs,dofs)] += local
+        half_mass = a_section*length*density/2
+        nodal_mass[[points[a],points[b]]] += half_mass
         if self_weight:
-            weight = a_section*length*density*9.80665
-            force[[i+2,j+2]] -= weight/2
+            force[[i+2,j+2]] -= half_mass*GRAVITY
     top = round(axes(frame)[-1],8)
     base_axis = points[(250.,250.,top)]*6
     force[base_axis:base_axis+3] += point_force
@@ -99,17 +131,23 @@ def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *, self_weigh
     result = np.zeros(n)
     result[free] = np.linalg.solve(matrix[np.ix_(free,free)],force[free])
     reaction = matrix@result-force
-    return {"elements":len(segments),"rigid_nodes":len(points),"total_member_mm":sum(dist(a,b) for a,b in lines),
+    report = {"elements":len(segments),"rigid_nodes":len(points),"total_member_mm":sum(dist(a,b) for a,b in lines),
             "mount_delta_mm":result[base_axis:base_axis+3].tolist(),
             "support_force_n":reaction.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
             "loaded_force_n":force.reshape((-1,6))[:,:3].sum(axis=0).tolist()}
+    if modal:
+        report["modal"] = lowest_modes(matrix,free,nodal_mass,base_axis//6)
+    return report
 
 
 def study(frame):
     alt = [{"architecture":kind,
-            "samples":[solve(replace(frame,architecture=kind),n,(0.,3.,-9.5468)) for n in (2,4,8)]}
+            "samples":[solve(replace(frame,architecture=kind),n,(0.,3.,-9.5468),modal=True) for n in (2,4,8)]}
            for kind in ("Portale","Quattro montanti","Reticolare")]
     return {"height_mm":frame.height,"material_scenario":"E=1000 MPa, nu=.35, homogeneous shell",
             "diagonals":"Solid rectangular weak-axis screen, reduced laps and eccentric anchors not modeled",
+            "modal_scenario":{"nominal_robot_kg":ROBOT_MASS_KG,
+                              "material_density_kg_m3":MATERIAL_DENSITY[frame.material]*1000.,
+                              "scope":"Undamped; beam mass lumped at nodes and centered mount mass; rotational inertia, compliant joints and motor excitation omitted"},
             "fixed_feet":True,"rigid_joints":True,"loads":"9.5468 N vertical, 3 N hypothetical lateral and shell self-weight",
             "architectures":alt}

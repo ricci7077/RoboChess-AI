@@ -18,6 +18,7 @@ from robochess.reachability import check_cell, check_deposit, survey
 from robochess.robotics.overhead import camera_visibility, printed_profile
 from robochess.robotics.printed_cad import export_project, layout_summary
 from robochess.robotics.printed_frame import Frame
+from robochess.robotics.printed_spaceframe import study
 
 
 def full_site(task):
@@ -233,7 +234,9 @@ def main():
     if args.operation=="export":
         print(json.dumps(export_project(frame,args.out),ensure_ascii=False,indent=2))
     elif args.operation=="structure":
-        write_json(args.out,layout_summary(frame))
+        result = layout_summary(frame)
+        result["spaceframe"] = study(frame)
+        write_json(args.out,result)
     elif args.operation=="trays":
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             write_json(args.out, tray_layouts(frame, pool, args.alternatives))
