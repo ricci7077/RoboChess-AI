@@ -149,13 +149,14 @@ def inventory_cruise_plans(profile: MotionProfile, plan: MotionPlan):
             held = _grip(world,held,step)
             floor = max(floor,_inventory_cruise_floor(profile,world,held))
     lower = max(floor+1.,profile.a1[2]+158.)
-    candidates = dict.fromkeys((max(lower,profile.safe_z-delta) for delta in (25.,45.,65.)),False)
+    heights = dict.fromkeys(max(lower,profile.safe_z-delta) for delta in (25.,45.,65.))
+    candidates = [(altitude,False) for altitude in heights]
     frame = profile.printed_frame
     if frame.outer_tray_z is not None:
         inner_plate_cruise = frame.tray_z+155.
         if inner_plate_cruise >= lower:
-            candidates[inner_plate_cruise] = True
-    for altitude, staged in candidates.items():
+            candidates.append((inner_plate_cruise,True))
+    for altitude, staged in candidates:
         if altitude >= profile.safe_z-1e-8:
             continue
         steps = tuple(replace(step,target=(*step.target[:2],altitude),inventory_clearance=not step.site)

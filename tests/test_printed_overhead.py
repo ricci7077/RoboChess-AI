@@ -1,4 +1,5 @@
 from dataclasses import asdict, replace
+from itertools import islice
 from math import isclose
 import json
 from xml.etree import ElementTree as ET
@@ -234,6 +235,35 @@ def test_stepped_trays_share_site_geometry_and_collision_surfaces():
         assert all(slot["pick_solutions"] and slot["place_solutions"] for slot in contacts)
 
 
+def test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates():
+    from robochess.game import Game
+    from robochess.inventory import PhysicalInventory, PieceState
+
+    board = chess.Board("rnbqkb1r/ppppppPp/5n2/4p3/8/8/PPPPPP1P/RNB1KBNR w KQkq - 0 1")
+    move = board.parse_uci("g7g8q")
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    initial = PhysicalInventory.initial(board,profile)
+    stock = PhysicalInventory(tuple(replace(row,site="C12") if row.identity == "d1" else row
+                                    for row in initial.records))
+    session = Session(Game(board),profile,human_color=None,stock=stock)
+    first_deposits = {next(step.site for step in plan.steps if step.kind == "place")
+                      for plan in islice(session.sim.prepare(board,move).plans(),5)}
+    session.start_robot(move)
+    plan = session.articulated.plan
+    retired_site = next(step.site for step in plan.steps if step.kind == "place")
+    assert retired_site not in first_deposits
+    for _ in range(100):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.fault and session.game.board.peek() == move
+    assert len(session.confirmed.records) == 32
+    queen = session.confirmed.at("g8")
+    pawn = session.confirmed.at(retired_site)
+    assert queen.identity == "d1" and queen.state is PieceState.BOARD
+    assert pawn.identity == "g2" and pawn.state is PieceState.RETIRED
+
+
 @pytest.mark.parametrize("from_parking",[False,True])
 def test_raised_recovery_reuses_checked_samples_and_original_identity(from_parking):
     from robochess.articulated import ArticulatedRun, TrajectoryError, obstacle_check, plan_route
@@ -297,3 +327,10 @@ def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
     assert inner.steps[0].target == (*stepped.home_xyz[:2],230.)
     assert not inner.steps[0].inventory_clearance
     assert [s for s in inner.steps if s.kind!="move"] == [s for s in nominal.steps if s.kind!="move"]
+
+    taller = printed_profile(replace(Frame.stepped_tray_candidate(),outer_tray_z=100.))
+    nominal = transfer_plan(taller,taller.home_xyz,world,transfers)
+    same_height = [alt for alt in inventory_cruise_plans(taller,nominal) if alt.steps[0].target[2]==230.]
+    assert len(same_height) == 2
+    assert same_height[0].steps[0].inventory_clearance
+    assert same_height[1].steps[0].target[:2] == taller.home_xyz[:2]

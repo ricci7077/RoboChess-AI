@@ -15,7 +15,7 @@ from .game import Game, GameError
 from .kinematics import ArmModel, ArmPose, JointPose
 from .geometry import MotionError, Point, number
 from .inventory import GRIP, InventoryError, PhysicalInventory, PromotionUnavailable, alternatives
-from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator
+from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator, raised_tray_profile
 from .optics import Optics, TrayOptics
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
@@ -32,25 +32,30 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
         for plan in islice(request.plans(),30):
             if cancelled is not None and cancelled.is_set():
                 raise MotionError("Pianificazione annullata.")
-            direct.append(plan)
             try:
                 return ArticulatedRun(request.profile,plan,pose,cancelled)
             except MotionError as exc:
                 failures.append(exc)
+                step_index = exc.step_index if isinstance(exc,TrajectoryError) else None
+                direct.append((-1 if step_index is None else step_index,plan))
     except PromotionUnavailable:
         raise
     except MotionError as exc:
         failures.append(exc)
     if cancelled is not None and cancelled.is_set():
         raise MotionError("Pianificazione annullata.")
-    if direct:
-        for plan in direct[:5]:
-            if cancelled is not None and cancelled.is_set():
-                raise MotionError("Pianificazione annullata.")
-            try:
-                return plan_route(request.profile,plan,pose,cancelled,max_alternatives=16)
-            except MotionError as exc:
-                failures.append(exc)
+    retries = [(plan,16) for _,plan in direct[:5]]
+    if request.move.promotion and raised_tray_profile(request.profile):
+        # Give the retry budget to plans that have already verified more of the compound move.
+        preferred = sorted(direct,key=lambda failed: failed[0],reverse=True)
+        retries = [(plan,4) for _,plan in preferred[:5]] + retries
+    for plan,budget in retries:
+        if cancelled is not None and cancelled.is_set():
+            raise MotionError("Pianificazione annullata.")
+        try:
+            return plan_route(request.profile,plan,pose,cancelled,max_alternatives=budget)
+        except MotionError as exc:
+            failures.append(exc)
     if failures:
         cause = failures[-1]
         note = ""

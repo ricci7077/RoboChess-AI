@@ -2,6 +2,8 @@
 
 ## Telaio sperimentale Overhead stampato
 
+La suite nativa Windows con Qt offscreen ha superato **279 test** in 13 min 10 s. Comprende la promozione g7g8q nel flusso ordinario, il calcolo modale e il configuratore web. Il controllo mirato successivo delle due strategie alla stessa quota ha superato **1 test**. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
 La regressione nativa Windows del profilo a due quote ha superato **278 test**. I successivi **2 test** del configuratore hanno verificato il completamento dell'analisi via web e l'applicazione esplicita del profilo suggerito. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 La suite con il recupero integrato nel pianificatore ha superato **276 test**. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
