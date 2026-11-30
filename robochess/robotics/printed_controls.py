@@ -50,7 +50,7 @@ def control(window, operation, frame, output=None):
         window.apply_profile(profile)
         if operation != "applica":
             window.hardware.analyse(mounts=operation=="altezza")
-            return "Analisi in corso. Lo stato è visibile nella sezione Hardware."
+            return "Analisi avviata."
         clashes = tray_support_conflicts(profile)
         message = "Profilo del telaio stampato applicato al simulatore."
         if clashes:

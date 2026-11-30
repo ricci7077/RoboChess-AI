@@ -36,6 +36,8 @@ Gli indicatori nominali della sezione nervata crescono dell'11,8% in flessione e
 
 Il progetto si apre in **Hardware → Overhead — Struttura 100% stampata in 3D** nel programma, con controlli equivalenti nel configuratore web locale. Export, verifica degli ingombri e simulatore usano i parametri condivisi. Con CadQuery il simulatore visualizza le triangolazioni dei solidi. Senza la dipendenza opzionale usa gli inviluppi di simulazione. [Progetto CAD](../../hardware/overhead/full_3d_printed/README.md) · [Assemblaggio](OVERHEAD_ASSEMBLY_GUIDE.md) · [Test](OVERHEAD_TEST_REPORT.md)
 
+Nel configuratore web, **Aggiorna stato** mostra l'avanzamento e le sequenze verificate, con un conteggio separato per caselle e depositi bidirezionali. Al termine di **Ottimizza altezza**, il modulo carica il profilo suggerito. **Applica al simulatore** lo attiva nella sessione condivisa con Qt.
+
 Nel pacchetto, `cad/step`, `cad/stl`, `cad/3mf` e `assembly` sono relativi alla cartella del riferimento. Le cartelle equivalenti in `variants/nervato` contengono l'alleggerito. Le istruzioni di stampa e i profili geometrici sono sperimentali. L'archivio include un manifest SHA-256.
 
 ## Condizioni per il collaudo successivo

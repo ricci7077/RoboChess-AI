@@ -1,8 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from html import unescape
 import os
 import json
 import re
+from threading import Event
 from time import monotonic, sleep
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -15,6 +17,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from robochess.gui import MainWindow
+from robochess.reachability import LayoutRank, Survey, layout_candidates
 from robochess.robotics.web import RobotWebView
 
 
@@ -53,7 +56,7 @@ def test_independent_profiles_persist_and_protect_switch(tmp_path):
         reopened.close()
 
 
-def test_loopback_web_and_qt_share_configuration(tmp_path):
+def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
     app = QApplication.instance() or QApplication([])
     window = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False)
     window.robot_web = RobotWebView(window, window.switch_robot_configuration)
@@ -107,6 +110,44 @@ def test_loopback_web_and_qt_share_configuration(tmp_path):
                               "token": token}).encode()
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
             assert code == 200 and window.session.sim.profile.printed_frame.architecture == "Reticolare"
+            mixed = {"tray_z":75,"outer_tray_z":85,"tray_distance":20,"tray_y":172}
+            form = urlencode({"operation": "applica", "frame": json.dumps(mixed),
+                              "token": token}).encode()
+            code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+            assert code == 200
+            profile = window.session.sim.profile
+            assert profile.printed_frame.outer_tray_z == 85.
+            assert tuple(profile.site_xyz(site)[2] for site in ("C0","C5","C10")) == (75.,75.,85.)
+
+            finish_analysis = Event()
+
+            def survey(frame_profile,**kwargs):
+                assert finish_analysis.wait(6)
+                return Survey(frame_profile,(),(),())
+
+            optimized = next(candidate for candidate in layout_candidates(profile)
+                             if candidate.printed_frame.height == 567.5)
+            monkeypatch.setattr("robochess.hardware_panel.survey",survey)
+            monkeypatch.setattr("robochess.hardware_panel.optimize_layout",
+                                lambda *_: [LayoutRank(optimized,0,0,0,0.,0.,(768.,728.))])
+            form = urlencode({"operation": "altezza", "frame": json.dumps(mixed),
+                              "token": token}).encode()
+            try:
+                code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+                assert code == 200 and "Confronto dei montaggi" in page
+                future = window.hardware.future
+            finally:
+                finish_analysis.set()
+            future.result(timeout=2)
+            window.hardware.poll()
+            code, page = fetch(web.url)
+            assert code == 200 and "altezza del telaio 567.5 mm" in page
+            assert "Sequenze complete su 0/0 caselle" in page
+            assert window.session.sim.profile.printed_frame.height == 575.
+            proposed = unescape(re.search(r'<textarea[^>]+>(.*?)</textarea>',page,re.S)[1])
+            form = urlencode({"operation": "applica", "frame": proposed, "token": token}).encode()
+            code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+            assert code == 200 and window.session.sim.profile.printed_frame.height == 567.5
             window.switch_robot_configuration("DESKTOP")
             assert "Attiva: DESKTOP" in fetch(web.url)[1]
         finally:

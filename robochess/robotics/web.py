@@ -50,7 +50,7 @@ class RobotWebView(QObject):
                 result = Future()
                 bridge.dispatch.emit(selection, result)
                 try:
-                    active, message, config = result.result(timeout=12)
+                    active, message, config, analysis = result.result(timeout=12)
                 except TimeoutError:
                     result.cancel()
                     self.respond(503, "RoboChess occupato.")
@@ -64,6 +64,7 @@ class RobotWebView(QObject):
                     actions = "".join(f'<option value="{action}">{escape(label)}</option>'
                                       for action,label in OPERATIONS.items())
                     frame_form = f'''<h2>Overhead — Struttura 100% stampata in 3D</h2>
+<p role="status">{escape(analysis)}</p>
 <form method="post"><label for="frame">Parametri in mm</label>
 <textarea name="frame" id="frame" rows="16">{escape(config)}</textarea>
 <label for="architecture">Architettura</label><select name="architecture" id="architecture">
@@ -155,8 +156,25 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
                 message = self.printed_job.result()
             except (ValueError,OSError,RuntimeError) as error:
                 message = (str(error),)
-        config = json.dumps(asdict(current_frame(self.window)),ensure_ascii=False,indent=2)
-        result.set_result((self.window.session.sim.profile.configuration, message,config))
+        active = self.window.session.sim.profile.configuration
+        form_frame = current_frame(self.window)
+        analysis = ""
+        if active == "OVERHEAD":
+            panel = self.window.hardware
+            analysis = panel.status.text()
+            if panel.future is None and panel.result is not None:
+                survey = panel.result
+                cells = sum(cell.transfer for cell in survey.cells)
+                deposits = sum(slot.transfer and slot.recoverable for slot in survey.deposits)
+                frame = survey.profile.printed_frame
+                height = f" · altezza del telaio {frame.height:g} mm" if frame else ""
+                analysis += (f"\nSequenze complete su {cells}/{len(survey.cells)} caselle · "
+                             f"{deposits}/{len(survey.deposits)} depositi bidirezionali{height}.")
+                if frame is not None and frame != form_frame:
+                    form_frame = frame
+                    analysis += "\nIl modulo contiene il profilo suggerito. Applica al simulatore per usarlo."
+        config = json.dumps(asdict(form_frame),ensure_ascii=False,indent=2)
+        result.set_result((active,message,config,analysis))
 
     def close(self):
         self.server.shutdown()
