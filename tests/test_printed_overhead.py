@@ -313,7 +313,8 @@ def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
     with pytest.raises(MotionError,match="quota di sicurezza"):
         _clear_segment(raised,(x,y,floor+1),replace(step,target=(x+55,y,floor+1),inventory_clearance=False),world,pawn)
     plan = transfer_plan(raised,raised.home_xyz,{"d4":pawn,**world},[("d4","C0")])
-    lowered = next(inventory_cruise_plans(raised,plan))
+    lowered, staged = next(inventory_cruise_plans(raised,plan))
+    assert not staged
     assert lowered.start_inventory==plan.start_inventory and lowered.final_inventory==plan.final_inventory
     assert [s for s in lowered.steps if s.kind!="move"] == [s for s in plan.steps if s.kind!="move"]
     assert any(s.inventory_clearance and s.target[2]<raised.safe_z for s in lowered.steps)
@@ -322,7 +323,8 @@ def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
     transfers = [("C12","d4")]
     nominal = transfer_plan(stepped,stepped.home_xyz,world,transfers)
     forced = transfer_plan(stepped,stepped.home_xyz,world,transfers,cruise_z=230.)
-    inner = list(inventory_cruise_plans(stepped,nominal))[-1]
+    inner, staged = list(inventory_cruise_plans(stepped,nominal))[-1]
+    assert staged
     assert inner.waypoints == forced.waypoints
     assert inner.steps[0].target == (*stepped.home_xyz[:2],230.)
     assert not inner.steps[0].inventory_clearance
@@ -330,7 +332,7 @@ def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
 
     taller = printed_profile(replace(Frame.stepped_tray_candidate(),outer_tray_z=100.))
     nominal = transfer_plan(taller,taller.home_xyz,world,transfers)
-    same_height = [alt for alt in inventory_cruise_plans(taller,nominal) if alt.steps[0].target[2]==230.]
+    same_height = [alt for alt, _ in inventory_cruise_plans(taller,nominal) if alt.steps[0].target[2]==230.]
     assert len(same_height) == 2
     assert same_height[0].steps[0].inventory_clearance
     assert same_height[1].steps[0].target[:2] == taller.home_xyz[:2]

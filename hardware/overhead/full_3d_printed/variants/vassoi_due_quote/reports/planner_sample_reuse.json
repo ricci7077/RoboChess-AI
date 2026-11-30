@@ -1,0 +1,159 @@
+{
+  "baseline_commit": "f9ff0ae",
+  "profile": "stepped-tray candidate",
+  "start": "parking",
+  "occupancy": "only the moved piece",
+  "setup": "Three runs per implementation in interleaved order. Recorded wall times share the machine with other tests.",
+  "cases": [
+    {
+      "case": "board-pawn",
+      "same_steps_and_joint_samples": true,
+      "baseline_medians": {
+        "ik_calls": 323,
+        "pose_checks": 1762,
+        "seconds": 2.3698
+      },
+      "cached_medians": {
+        "ik_calls": 89,
+        "pose_checks": 1740,
+        "seconds": 2.3609
+      },
+      "runs": [
+        [
+          {
+            "ik_calls": 323,
+            "pose_checks": 1762,
+            "seconds": 1.4657
+          },
+          {
+            "ik_calls": 323,
+            "pose_checks": 1762,
+            "seconds": 2.3698
+          },
+          {
+            "ik_calls": 323,
+            "pose_checks": 1762,
+            "seconds": 2.6184
+          }
+        ],
+        [
+          {
+            "ik_calls": 89,
+            "pose_checks": 1740,
+            "seconds": 2.1874
+          },
+          {
+            "ik_calls": 89,
+            "pose_checks": 1740,
+            "seconds": 2.3609
+          },
+          {
+            "ik_calls": 89,
+            "pose_checks": 1740,
+            "seconds": 2.5991
+          }
+        ]
+      ]
+    },
+    {
+      "case": "deposit-pawn",
+      "same_steps_and_joint_samples": true,
+      "baseline_medians": {
+        "ik_calls": 375,
+        "pose_checks": 2111,
+        "seconds": 3.703
+      },
+      "cached_medians": {
+        "ik_calls": 105,
+        "pose_checks": 2069,
+        "seconds": 2.5088
+      },
+      "runs": [
+        [
+          {
+            "ik_calls": 375,
+            "pose_checks": 2111,
+            "seconds": 3.0084
+          },
+          {
+            "ik_calls": 375,
+            "pose_checks": 2111,
+            "seconds": 3.703
+          },
+          {
+            "ik_calls": 375,
+            "pose_checks": 2111,
+            "seconds": 4.2261
+          }
+        ],
+        [
+          {
+            "ik_calls": 105,
+            "pose_checks": 2069,
+            "seconds": 2.5088
+          },
+          {
+            "ik_calls": 105,
+            "pose_checks": 2069,
+            "seconds": 2.4547
+          },
+          {
+            "ik_calls": 105,
+            "pose_checks": 2069,
+            "seconds": 2.9858
+          }
+        ]
+      ]
+    },
+    {
+      "case": "deposit-queen-inner-cruise",
+      "same_steps_and_joint_samples": true,
+      "baseline_medians": {
+        "ik_calls": 329,
+        "pose_checks": 1755,
+        "seconds": 3.4797
+      },
+      "cached_medians": {
+        "ik_calls": 93,
+        "pose_checks": 1734,
+        "seconds": 3.668
+      },
+      "runs": [
+        [
+          {
+            "ik_calls": 329,
+            "pose_checks": 1755,
+            "seconds": 3.4797
+          },
+          {
+            "ik_calls": 329,
+            "pose_checks": 1755,
+            "seconds": 3.9237
+          },
+          {
+            "ik_calls": 329,
+            "pose_checks": 1755,
+            "seconds": 3.3446
+          }
+        ],
+        [
+          {
+            "ik_calls": 93,
+            "pose_checks": 1734,
+            "seconds": 3.668
+          },
+          {
+            "ik_calls": 93,
+            "pose_checks": 1734,
+            "seconds": 4.4996
+          },
+          {
+            "ik_calls": 93,
+            "pose_checks": 1734,
+            "seconds": 2.8651
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from math import dist, hypot, sqrt
 from typing import Literal, Protocol
@@ -138,7 +139,8 @@ def _grip(inventory: Inventory, held: chess.Piece | None, step: Step) -> chess.P
     return None
 
 
-def inventory_cruise_plans(profile: MotionProfile, plan: MotionPlan):
+def inventory_cruise_plans(profile: MotionProfile, plan: MotionPlan) -> Iterator[tuple[MotionPlan, bool]]:
+    """Yield cruise candidates and flag the one based on the inner plates."""
     if (not raised_tray_profile(profile) or any(step.inventory_clearance for step in plan.steps)
             or not any(step.kind=="pick" for step in plan.steps)):
         return
@@ -163,8 +165,8 @@ def inventory_cruise_plans(profile: MotionProfile, plan: MotionPlan):
                       if step.kind=="move" and step.target[2]==profile.safe_z else step for step in plan.steps)
         if staged and plan.start_xyz[2] != altitude and steps[0].target[:2] != plan.start_xyz[:2]:
             steps = (Step("move",(*plan.start_xyz[:2],altitude),"Quota di transito"),*steps)
-        if steps!=plan.steps:
-            yield replace(plan,steps=steps)
+        if steps!=plan.steps and any(step.inventory_clearance for step in steps):
+            yield replace(plan,steps=steps),staged
 
 
 def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,

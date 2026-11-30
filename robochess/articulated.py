@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import replace
+from functools import cache
 from math import atan2, ceil, cos, degrees, dist, hypot, pi, radians, sin, sqrt
 from threading import Event
 from typing import Protocol
@@ -337,8 +338,22 @@ class ArticulatedRun:
             next_beam = {}
             candidate_exists = False
             constraints = set()
+
+            @cache
+            def inverse_solutions(grip: float, roll: float) -> tuple[JointPose, ...]:
+                return tuple(self.model.solutions(target,grip=grip,roll=roll,pitch_window=window))
+
+            @cache
+            def sample_pose(joints: JointPose) -> tuple[ArmPose, str]:
+                pose = self.model.forward(joints)
+                if not clear(pose,step.site,held):
+                    return pose,"collisione nella posa"
+                if dist(pose.tcp,target) > 1e-5:
+                    return pose,"residuo cartesiano"
+                return pose,""
+
             for cost, previous, path in beam:
-                candidates = self._candidates(previous, target, window, search, roll_hint)
+                candidates = self._candidates(previous, inverse_solutions, search, roll_hint)
                 candidate_exists |= bool(candidates)
                 accepted = 0
                 for score, joints in candidates:
@@ -348,12 +363,9 @@ class ArticulatedRun:
                     if dist(previous.joints[:5], joints[:5]) > MAX_INCREMENT:
                         constraints.add("continuità articolare")
                         continue
-                    candidate = self.model.forward(joints)
-                    if not clear(candidate, step.site, held):
-                        constraints.add("collisione nella posa")
-                        continue
-                    if dist(candidate.tcp, target) > 1e-5:
-                        constraints.add("residuo cartesiano")
+                    candidate, constraint = sample_pose(joints)
+                    if constraint:
+                        constraints.add(constraint)
                         continue
                     if not self._clear_between(profile, previous, candidate, pitch_window, clear, step.site, held):
                         constraints.add("vincolo lungo l’interpolazione")
@@ -405,7 +417,8 @@ class ArticulatedRun:
             previous = pose
         return samples
 
-    def _candidates(self, previous: ArmPose, target: Point, window: float, search: bool,
+    def _candidates(self, previous: ArmPose,
+                    inverse_solutions: Callable[[float, float], tuple[JointPose, ...]], search: bool,
                     roll_hint: float | None) -> list[tuple[float, JointPose]]:
         roll = previous.joints[4]
         rolls = [roll]
@@ -415,8 +428,7 @@ class ArticulatedRun:
             neighbor = roll + max(-roll_step, min(roll_step, difference))
             if abs(neighbor - roll) > 1e-8:
                 rolls.insert(0, neighbor)
-        choices = {joints for r in rolls for joints in self.model.solutions(
-            target, grip=previous.joints[5], roll=r, pitch_window=window)}
+        choices = {joints for r in rolls for joints in inverse_solutions(previous.joints[5],r)}
         ranked = []
         for joints in sorted(choices):
             pitch = self.model.down_error(joints)
@@ -590,18 +602,21 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
             return run
     cruise_attempts = 0
     if _retrace:
-        for candidate in inventory_cruise_plans(profile,plan):
+        for candidate, staged in inventory_cruise_plans(profile,plan):
             if cruise_attempts>=max_alternatives:
                 break
             _check_cancelled(cancelled)
             cruise_attempts += 1
             try:
+                # The staged cruise matches an explicitly planned flight, including the
+                # recovery order and one more branch. The candidate cannot generate more cruises.
+                budget = 4 if staged and max_alternatives >= 4 else 3
                 try:
-                    run = plan_route(profile,candidate,initial,cancelled,max_alternatives=3,_retrace=False)
+                    run = plan_route(profile,candidate,initial,cancelled,max_alternatives=budget,_retrace=staged)
                 except _PlanningCancelled:
                     raise
                 except MotionError:
-                    if not has_recovery:
+                    if staged or not has_recovery:
                         raise
                     run = recovery_route(profile,candidate,initial,cancelled,3)
             except _PlanningCancelled:

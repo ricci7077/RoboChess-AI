@@ -1,0 +1,588 @@
+{
+  "scope": "pre-parking-witness, with staged cruise budget parity and sample reuse",
+  "anchor": "d4",
+  "tested_directions": 24,
+  "complete_directions": 16,
+  "completed_by_slot": {
+    "C10": 4,
+    "C14": 4,
+    "C25": 4,
+    "C29": 4
+  },
+  "cases": [
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "queen",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C10",
+        "xyz": [
+          -98.0,
+          172.0,
+          85.0
+        ],
+        "status": "red",
+        "static": 0,
+        "transfer": true,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Parziale · C10 → d4 · Discesa su C10: Nessun assetto articolare continuo e libero per (-98.0, 172.0, 139.36363636363637). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C10: Nessun assetto articolare continuo e libero per (-98.0, 172.0, 139.6). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C10: Nessun assetto articolare continuo e libero per (-98.0, 172.0, 139.6).",
+          "Pieno · C10 → d4 · Discesa su C10: Nessun assetto articolare continuo e libero per (-98.0, 172.0, 139.36363636363637). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C10: Nessun assetto articolare continuo e libero per (-98.0, 172.0, 139.6). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C10: Nessun assetto articolare continuo e libero per (-98.0, 172.0, 139.6).",
+          "Pezzo originale movimentato · donna"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            32.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            -98.0,
+            172.0,
+            240.0
+          ],
+          [
+            -98.0,
+            172.0,
+            117.0
+          ],
+          [
+            -98.0,
+            172.0,
+            240.0
+          ]
+        ],
+        "recoverable": false,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            false
+          ],
+          [
+            "Pieno",
+            true,
+            false
+          ]
+        ],
+        "rerouted": 1
+      }
+    },
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "queen",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C14",
+        "xyz": [
+          -97.99999999999999,
+          328.0,
+          85.0
+        ],
+        "status": "red",
+        "static": 0,
+        "transfer": true,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Parziale · C14 → d4 · Trasferimento sopra C14: Nessun assetto articolare continuo e libero per (11.371428571428567, 256.34285714285716, 240.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Trasferimento sopra C14: Nessun assetto articolare continuo e libero per (11.371428571428567, 256.34285714285716, 230.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C14: Nessun assetto articolare continuo e libero per (-97.99999999999999, 328.0, 139.6).",
+          "Pieno · C14 → d4 · Trasferimento sopra C14: Nessun assetto articolare continuo e libero per (11.371428571428567, 256.34285714285716, 240.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Trasferimento sopra C14: Nessun assetto articolare continuo e libero per (11.371428571428567, 256.34285714285716, 230.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C14: Nessun assetto articolare continuo e libero per (-97.99999999999999, 328.0, 139.6).",
+          "Pezzo originale movimentato · donna"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            32.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            189.89592359914346,
+            189.89592359914346,
+            240.0
+          ],
+          [
+            218.51498108536464,
+            171.04625668187066,
+            240.0
+          ],
+          [
+            252.25165230540927,
+            165.02982839904615,
+            240.0
+          ],
+          [
+            285.62233718785,
+            172.82455641024717,
+            240.0
+          ],
+          [
+            313.2029235311187,
+            193.16347602888123,
+            240.0
+          ],
+          [
+            330.5104288780696,
+            222.74067422203376,
+            240.0
+          ],
+          [
+            334.73167000331136,
+            256.7486367845621,
+            240.0
+          ],
+          [
+            325.1805211778143,
+            289.6596676162599,
+            240.0
+          ],
+          [
+            303.40943788955764,
+            316.12436725082125,
+            240.0
+          ],
+          [
+            272.9571188173727,
+            331.841130830439,
+            240.0
+          ],
+          [
+            238.77332139139224,
+            334.25533625485707,
+            240.0
+          ],
+          [
+            206.4143221269884,
+            322.97457560239775,
+            240.0
+          ],
+          [
+            181.1397925999442,
+            299.83243759662275,
+            240.0
+          ],
+          [
+            167.05788595363947,
+            268.59047383797736,
+            240.0
+          ],
+          [
+            -97.99999999999999,
+            328.0,
+            240.0
+          ],
+          [
+            -97.99999999999999,
+            328.0,
+            117.0
+          ],
+          [
+            -97.99999999999999,
+            328.0,
+            240.0
+          ]
+        ],
+        "recoverable": false,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            false
+          ],
+          [
+            "Pieno",
+            true,
+            false
+          ]
+        ],
+        "rerouted": 4
+      }
+    },
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "queen",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C25",
+        "xyz": [
+          598.0,
+          172.0,
+          85.0
+        ],
+        "status": "red",
+        "static": 0,
+        "transfer": true,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Parziale · C25 → d4 · Discesa su C25: Nessun assetto articolare continuo e libero per (598.0, 172.0, 139.36363636363637). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C25: Nessun assetto articolare continuo e libero per (598.0, 172.0, 139.6). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C25: Nessun assetto articolare continuo e libero per (598.0, 172.0, 139.6).",
+          "Pieno · C25 → d4 · Discesa su C25: Nessun assetto articolare continuo e libero per (598.0, 172.0, 139.36363636363637). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C25: Nessun assetto articolare continuo e libero per (598.0, 172.0, 139.6). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C25: Nessun assetto articolare continuo e libero per (598.0, 172.0, 139.6).",
+          "Pezzo originale movimentato · donna"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            32.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            598.0,
+            172.0,
+            240.0
+          ],
+          [
+            598.0,
+            172.0,
+            117.0
+          ],
+          [
+            598.0,
+            172.0,
+            240.0
+          ]
+        ],
+        "recoverable": false,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            false
+          ],
+          [
+            "Pieno",
+            true,
+            false
+          ]
+        ],
+        "rerouted": 1
+      }
+    },
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "queen",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C29",
+        "xyz": [
+          598.0,
+          328.0,
+          85.0
+        ],
+        "status": "red",
+        "static": 0,
+        "transfer": true,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Parziale · C29 → d4 · Discesa su C29: Nessun assetto articolare continuo e libero per (598.0, 328.0, 139.36363636363637). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C29: Nessun assetto articolare continuo e libero per (598.0, 328.0, 139.6). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C29: Nessun assetto articolare continuo e libero per (598.0, 328.0, 139.6).",
+          "Pieno · C29 → d4 · Discesa su C29: Nessun assetto articolare continuo e libero per (598.0, 328.0, 139.36363636363637). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C29: Nessun assetto articolare continuo e libero per (598.0, 328.0, 139.6). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C29: Nessun assetto articolare continuo e libero per (598.0, 328.0, 139.6).",
+          "Pezzo originale movimentato · donna"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            32.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            189.89592359914346,
+            189.89592359914346,
+            240.0
+          ],
+          [
+            215.55005377868676,
+            172.29413660894937,
+            240.0
+          ],
+          [
+            245.81955793018054,
+            165.10286280385608,
+            240.0
+          ],
+          [
+            276.64912982158717,
+            169.28554107378164,
+            240.0
+          ],
+          [
+            303.9084290814044,
+            184.28180408764104,
+            240.0
+          ],
+          [
+            323.9454366472763,
+            208.08255257003782,
+            240.0
+          ],
+          [
+            334.0757279165867,
+            237.49912101906077,
+            240.0
+          ],
+          [
+            332.94211404636053,
+            268.59047383797736,
+            240.0
+          ],
+          [
+            598.0,
+            328.0,
+            240.0
+          ],
+          [
+            598.0,
+            328.0,
+            117.0
+          ],
+          [
+            598.0,
+            328.0,
+            240.0
+          ]
+        ],
+        "recoverable": false,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            false
+          ],
+          [
+            "Pieno",
+            true,
+            false
+          ]
+        ],
+        "rerouted": 4
+      }
+    }
+  ]
+}
