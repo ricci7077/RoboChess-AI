@@ -2,6 +2,8 @@
 
 ## Telaio sperimentale Overhead stampato
 
+La suite nativa del nuovo rigioco ha superato **280 test** in 14 min 53 s. Dopo l'estensione FEM ai momenti unitari sono passati **3 test mirati** del modello strutturale e del configuratore condiviso. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
 La suite nativa Windows con Qt offscreen ha superato **279 test** in 13 min 10 s. Comprende la promozione g7g8q nel flusso ordinario, il calcolo modale e il configuratore web. Il controllo mirato successivo delle due strategie alla stessa quota ha superato **1 test**. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 La regressione nativa Windows del profilo a due quote ha superato **278 test**. I successivi **2 test** del configuratore hanno verificato il completamento dell'analisi via web e l'applicazione esplicita del profilo suggerito. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)

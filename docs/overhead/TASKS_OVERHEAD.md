@@ -18,3 +18,5 @@
 - Piastre esterne a 85 mm, interne e intermedie a 75 mm. Profilo, contatti statici e modello CAD verificati a due quote. Completare la verifica delle traiettorie bidirezionali e delle promozioni. [Scansione delle quote](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 - A due quote, il rigioco dal parcheggio porta la donna in C12 a 6/6 da e verso d4. Estendere il confronto alle altre sedi, alle partenze da una posizione diversa dal parcheggio e agli altri pezzi. [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
 - Dopo la promozione g7g8q verificata, coprire altre posizioni, promozioni con cattura e altri tipi. Ridurre il tempo del preflight composto mantenendo la verifica di collisione e la riproduzione delle identità.
+- Nel caso e4d5 collegare la risalita da C27, riuscita nel campionamento sperimentale a 6 mm, al transito verso e4. Il preflight ordinario di e4d5 e dell'en passant e5d6 conserva l'inventario quando si arresta. [Catture e sedi provate](OVERHEAD_MOTION_PLANNING.md)
+- Nell'arrocco e1g1 riprodotto dal prefisso di sei semimosse, la discesa al re in e1 resta da risolvere. [Mosse composte](OVERHEAD_MOTION_PLANNING.md)
