@@ -1,0 +1,194 @@
+{
+  "scene": "synthetic",
+  "configuration": "OVERHEAD",
+  "profile": "stepped-tray candidate",
+  "frame_height_mm": 567.5,
+  "transit_mm": 250.0,
+  "king_grip_mm": 58.0,
+  "entry_point": "Session.start_robot",
+  "execution": "simulation",
+  "completed_cases": [
+    {
+      "move": "e1c1",
+      "grip_mm": 58.0,
+      "fen": "r3kbnr/pppqpppp/2n5/3p1b2/3P1B2/2N5/PPPQPPPP/R3KBNR w KQkq - 6 5",
+      "history": [
+        "d2d4",
+        "d7d5",
+        "b1c3",
+        "b8c6",
+        "c1f4",
+        "c8f5",
+        "d1d2",
+        "d8d7"
+      ],
+      "complete": true,
+      "steps": 1376,
+      "inventory_preserved": true,
+      "actions": [
+        [
+          "pick",
+          "e1",
+          "e1"
+        ],
+        [
+          "place",
+          "c1",
+          "e1"
+        ],
+        [
+          "pick",
+          "a1",
+          "a1"
+        ],
+        [
+          "place",
+          "d1",
+          "a1"
+        ]
+      ],
+      "elapsed_seconds": 23.917
+    },
+    {
+      "move": "e1g1",
+      "grip_mm": 58.0,
+      "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+      "history": [
+        "g1f3",
+        "g8f6",
+        "e2e4",
+        "e7e5",
+        "f1c4",
+        "f8c5"
+      ],
+      "complete": true,
+      "steps": 2197,
+      "inventory_preserved": true,
+      "actions": [
+        [
+          "pick",
+          "e1",
+          "e1"
+        ],
+        [
+          "place",
+          "g1",
+          "e1"
+        ],
+        [
+          "pick",
+          "h1",
+          "h1"
+        ],
+        [
+          "place",
+          "f1",
+          "h1"
+        ]
+      ],
+      "elapsed_seconds": 53.562
+    },
+    {
+      "move": "e8c8",
+      "grip_mm": 58.0,
+      "fen": "r3kbnr/pppqpppp/2n5/3p1b2/3P1B2/P1N5/1PPQPPPP/R3KBNR b KQkq - 0 5",
+      "history": [
+        "d2d4",
+        "d7d5",
+        "b1c3",
+        "b8c6",
+        "c1f4",
+        "c8f5",
+        "d1d2",
+        "d8d7",
+        "a2a3"
+      ],
+      "complete": true,
+      "steps": 1493,
+      "inventory_preserved": true,
+      "actions": [
+        [
+          "pick",
+          "e8",
+          "e8"
+        ],
+        [
+          "place",
+          "c8",
+          "e8"
+        ],
+        [
+          "pick",
+          "a8",
+          "a8"
+        ],
+        [
+          "place",
+          "d8",
+          "a8"
+        ]
+      ],
+      "elapsed_seconds": 25.151
+    },
+    {
+      "move": "e8g8",
+      "grip_mm": 58.0,
+      "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/P4N2/1PPP1PPP/RNBQK2R b KQkq - 0 4",
+      "history": [
+        "g1f3",
+        "g8f6",
+        "e2e4",
+        "e7e5",
+        "f1c4",
+        "f8c5",
+        "a2a3"
+      ],
+      "complete": true,
+      "steps": 1805,
+      "inventory_preserved": true,
+      "actions": [
+        [
+          "pick",
+          "e8",
+          "e8"
+        ],
+        [
+          "place",
+          "g8",
+          "e8"
+        ],
+        [
+          "pick",
+          "h8",
+          "h8"
+        ],
+        [
+          "place",
+          "f8",
+          "h8"
+        ]
+      ],
+      "elapsed_seconds": 37.535
+    }
+  ],
+  "before_loaded_path_resampling": [
+    {
+      "move": "e8g8",
+      "grip_mm": 58.0,
+      "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/P4N2/1PPP1PPP/RNBQK2R b KQkq - 0 4",
+      "history": [
+        "g1f3",
+        "g8f6",
+        "e2e4",
+        "e7e5",
+        "f1c4",
+        "f8c5",
+        "a2a3"
+      ],
+      "complete": false,
+      "cause": "Sequenza non eseguibile per e8g8. Discesa su e8: Nessun assetto articolare continuo e libero per (277.5, 442.5, 58.0). Ricerca terminata dopo 20 alternative. Ultimo impedimento: Discesa su e8: Nessun assetto articolare continuo e libero per (277.5, 442.5, 58.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su e8: Nessun assetto articolare continuo e libero per (277.5, 442.5, 58.0).",
+      "inventory_preserved": true,
+      "elapsed_seconds": 207.557
+    }
+  ]
+}

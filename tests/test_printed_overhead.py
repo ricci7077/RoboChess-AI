@@ -290,14 +290,20 @@ def test_stepped_trays_complete_capture_across_two_joint_branches(history,notati
     assert {record.identity for record in session.confirmed.records} == identities
 
 
-def test_stepped_trays_complete_castling_with_configured_king_contact():
+@pytest.mark.parametrize(("history","notation","rook_source","rook_target"),[
+    (("g1f3","g8f6","e2e4","e7e5","f1c4","f8c5"),"e1g1","h1","f1"),
+    (("g1f3","g8f6","e2e4","e7e5","f1c4","f8c5","a2a3"),"e8g8","h8","f8"),
+    (("d2d4","d7d5","b1c3","b8c6","c1f4","c8f5","d1d2","d8d7"),"e1c1","a1","d1"),
+    (("d2d4","d7d5","b1c3","b8c6","c1f4","c8f5","d1d2","d8d7","a2a3"),"e8c8","a8","d8"),
+])
+def test_stepped_trays_complete_castling_with_configured_king_contact(history,notation,rook_source,rook_target):
     from dataclasses import replace
     from robochess.game import Game
 
     board = chess.Board()
-    for notation in ("g1f3","g8f6","e2e4","e7e5","f1c4","f8c5"):
-        board.push_uci(notation)
-    move = board.parse_uci("e1g1")
+    for previous in history:
+        board.push_uci(previous)
+    move = board.parse_uci(notation)
     default = printed_profile(Frame.stepped_tray_candidate())
     profile = replace(default,grip_heights=(*default.grip_heights[:-1],58.),safe_z=250.)
     session = Session(Game(board),profile,human_color=None)
@@ -305,15 +311,16 @@ def test_stepped_trays_complete_castling_with_configured_king_contact():
 
     session.start_robot(move)
     route = session.articulated.plan
-    assert [s.identity for s in route.steps if s.kind!="move"]==["e1","e1","h1","h1"]
+    king_source = notation[:2]
+    assert [s.identity for s in route.steps if s.kind!="move"]==[king_source,king_source,rook_source,rook_source]
     assert any(s.label=="Trasferimento articolare del re" for s in route.steps)
     for _ in range(5*len(route.steps)):
         if not session.active:
             break
         session.tick(3.)
     assert not session.active and not session.fault and session.game.board.peek()==move
-    assert session.confirmed.at("g1").identity=="e1"
-    assert session.confirmed.at("f1").identity=="h1"
+    assert session.confirmed.at(notation[2:]).identity==king_source
+    assert session.confirmed.at(rook_target).identity==rook_source
     assert {record.identity for record in session.confirmed.records}==identities
 
 

@@ -21,14 +21,14 @@ def _subdivisions(start, end, increment):
     return max(1,ceil(max(abs(a-b) for a,b in zip(start,end))/increment))
 
 
-def _joint_path(profile, start, end, clear, floor, cancelled, model):
+def _joint_path(profile, start, end, clear, floor, cancelled, model, *, focus_near_ends=False):
     rng = Random(601)
     roots = (start.joints[:5],end.joints[:5])
     trees = [([root],[None]) for root in roots]
-    open_grip = start.joints[5]
+    grip = start.joints[5]
 
     def valid(joints):
-        pose = model.forward((*joints,open_grip))
+        pose = model.forward((*joints,grip))
         return pose.tcp[2]>=floor and clear(pose)
 
     def edge(first,last,count):
@@ -63,11 +63,22 @@ def _joint_path(profile, start, end, clear, floor, cancelled, model):
 
     if not all(valid(root) for root in roots):
         raise MotionError("Gli estremi del raccordo non rispettano la quota o la scena del transito.")
-    for i in range(4096):
+    budget = 16000 if focus_near_ends else 4096
+    for i in range(budget):
         _check_cancelled(cancelled)
         side = i%2
         left,right = trees[side],trees[1-side]
-        target = right[0][0] if i%10==0 else tuple(rng.uniform(lo,hi) for lo,hi in profile.arm.limits[:5])
+        if i%10==0:
+            target = right[0][0]
+        elif focus_near_ends and i%3!=0:
+            # Keep some global samples so a narrow usable path can also leave
+            # the neighbourhood of its endpoints.
+            centre = _interpolate(*roots,rng.random())
+            spread = (.20,.45,.65,.55,.60)
+            target = tuple(max(lo,min(hi,rng.gauss(value,delta))) for value,delta,(lo,hi) in
+                           zip(centre,spread,profile.arm.limits))
+        else:
+            target = tuple(rng.uniform(lo,hi) for lo,hi in profile.arm.limits[:5])
         if not valid(target):
             continue
         tip,_ = extend(left,target)
@@ -84,14 +95,23 @@ def _joint_path(profile, start, end, clear, floor, cancelled, model):
                 if all(edge(a,b,2*_subdivisions(a,b,radians(.375))) for a,b in zip(path,path[1:])):
                     return path
                 break
-    raise MotionError("Il raccordo a pinza vuota non è stato trovato entro il limite della ricerca.")
+    raise MotionError("Il raccordo articolare non è stato trovato entro il limite della ricerca.")
 
 
 def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
             minimum_height=158., label="Raccordo a pinza vuota dopo la cattura"):
     floor = max(profile.a1[2]+minimum_height,_inventory_cruise_floor(profile,scene,held)+1.)
     clear = obstacle_check(profile,scene)
-    path = _joint_path(profile,start,end,lambda pose: clear(pose,"",held),floor,cancelled,model)
+    def clear_grip(pose):
+        return clear(pose,"",held)
+
+    try:
+        path = _joint_path(profile,start,end,clear_grip,floor,cancelled,model)
+    except MotionError:
+        _check_cancelled(cancelled)
+        if held is None:
+            raise
+        path = _joint_path(profile,start,end,clear_grip,floor,cancelled,model,focus_near_ends=True)
     steps,guides = [],{}
     previous = start
     for begin,finish in zip(path,path[1:]):

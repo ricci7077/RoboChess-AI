@@ -2,7 +2,7 @@
 
 ## Telaio sperimentale Overhead stampato
 
-La suite nativa Windows del raccordo per catture composte supera **282 test** in 37 min 44 s, senza errori o casi saltati. Dopo il filtro sono passati cinque test mirati. L'integrazione successiva dell'arrocco e1g1 con presa del re configurata è coperta da una regressione mirata di tre casi. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa Windows del raccordo per catture composte supera **282 test** in 37 min 44 s, senza errori o casi saltati. Dopo il filtro sono passati cinque test mirati. L'integrazione successiva completa sei test mirati di cattura, en passant e quattro arrocchi Overhead con presa sintetica configurata. Passano anche 11 test Desktop e della sessione comune. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 La suite nativa del nuovo rigioco ha superato **280 test** in 14 min 53 s. Dopo l'estensione FEM ai momenti unitari sono passati **3 test mirati** del modello strutturale e del configuratore condiviso. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
