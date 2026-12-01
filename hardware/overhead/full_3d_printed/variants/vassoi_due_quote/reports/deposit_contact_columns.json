@@ -121,6 +121,36 @@
     "fingerprint": "8ba761a4c87d2f6255576085a8fce27254bcd7e16b19ca87494ea1452c650ad0",
     "rows": [
       {
+        "site": "C0",
+        "xyz": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ],
+        "rerouted": 6,
+        "status": "yellow",
+        "notes": [
+          "Pezzo originale movimentato · donna"
+        ]
+      },
+      {
         "site": "C2",
         "xyz": [
           -19.999999999999996,
