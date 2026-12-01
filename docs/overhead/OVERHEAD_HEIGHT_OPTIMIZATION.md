@@ -137,3 +137,8 @@ Partendo dalla posa di parcheggio per ciascuna direzione, la prova ripete 36 suc
 ```
 
 [Scansione delle 216 quote e posizioni](../../hardware/overhead/full_3d_printed/reports/deposit_elevation_screen.json.gz) · [Contatti del candidato](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_contacts.json) · [Campagna dei 30 slot](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_routes.json.gz) · [Rigioco inverso](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_retrace.json)
+
+
+### Campagna completa del pedone a due quote
+
+Il pianificatore al commit ed51d8d ha provato tutte le 30 sedi dal parcheggio, con d4 come casella di collegamento. Il pedone completa 66 direzioni su 180. A vassoio vuoto riescono 14 depositi e 14 recuperi, con vassoio parziale 12 depositi e 7 recuperi, con vassoio pieno 12 depositi e 7 recuperi. Le sedi C5, C11, C13, C24, C26, C27 e C28 completano entrambe le direzioni nelle tre occupazioni. La campagna precede il raccordo delle colonne e fornisce il riferimento per ripetere la misura con il nuovo pianificatore. [Risultati completi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/pawn_parking_campaign.json.gz)
