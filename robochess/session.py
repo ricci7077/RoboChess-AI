@@ -65,6 +65,17 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
                 return capture_route(profile,plan,pose,cancelled)
             except MotionError as exc:
                 failures.append(exc)
+    if direct and frame is not None and frame.outer_tray_z is not None and request.board.is_castling(request.move):
+        from .robotics.compound_route import castling_route
+
+        king_first = next((plan for _,plan in direct
+                           if next(step for step in plan.steps if step.kind=="pick").piece.piece_type==chess.KING),
+                          None)
+        if king_first is not None:
+            try:
+                return castling_route(profile,king_first,pose,cancelled)
+            except MotionError as exc:
+                failures.append(exc)
     retries = [(plan,16) for _,plan in direct[:5]]
     if request.move.promotion and raised_tray_profile(request.profile):
         # Give the retry budget to plans that have already verified more of the compound move.

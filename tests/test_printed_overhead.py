@@ -290,6 +290,33 @@ def test_stepped_trays_complete_capture_across_two_joint_branches(history,notati
     assert {record.identity for record in session.confirmed.records} == identities
 
 
+def test_stepped_trays_complete_castling_with_configured_king_contact():
+    from dataclasses import replace
+    from robochess.game import Game
+
+    board = chess.Board()
+    for notation in ("g1f3","g8f6","e2e4","e7e5","f1c4","f8c5"):
+        board.push_uci(notation)
+    move = board.parse_uci("e1g1")
+    default = printed_profile(Frame.stepped_tray_candidate())
+    profile = replace(default,grip_heights=(*default.grip_heights[:-1],58.),safe_z=250.)
+    session = Session(Game(board),profile,human_color=None)
+    identities = {record.identity for record in session.confirmed.records}
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert [s.identity for s in route.steps if s.kind!="move"]==["e1","e1","h1","h1"]
+    assert any(s.label=="Trasferimento articolare del re" for s in route.steps)
+    for _ in range(5*len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek()==move
+    assert session.confirmed.at("g1").identity=="e1"
+    assert session.confirmed.at("f1").identity=="h1"
+    assert {record.identity for record in session.confirmed.records}==identities
+
+
 def test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates():
     from robochess.game import Game
     from robochess.inventory import PhysicalInventory, PieceState
