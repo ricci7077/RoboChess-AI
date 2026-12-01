@@ -652,6 +652,24 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
                 run.alternatives_tested = visited+cruise_attempts
                 run.original_waypoints = plan.waypoints
                 return run
+    frame = profile.printed_frame
+    if (_retrace and frame is not None and frame.outer_tray_z is not None
+            and not any(step.inventory_clearance for step in plan.steps)):
+        actions = [step for step in plan.steps if step.kind!="move"]
+        if ([step.kind for step in actions]==["pick","place"]
+                and sum(step.site in profile.deposit_sites for step in actions)==1):
+            from .robotics.compound_route import deposit_transfer_route
+
+            try:
+                run = deposit_transfer_route(profile,plan,initial,cancelled)
+            except _PlanningCancelled:
+                raise
+            except MotionError as exc:
+                last_failure = exc
+                visited += 1
+            else:
+                run.alternatives_tested += visited+cruise_attempts
+                return run
     raise TrajectoryError(f"{first_failure} Ricerca terminata dopo {visited+cruise_attempts} alternative. "
                           f"Ultimo impedimento: {last_failure}", first_failure.target,
                           step_index=first_failure.step_index, step=first_failure.step, piece=first_failure.piece,

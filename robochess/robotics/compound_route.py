@@ -1,4 +1,4 @@
-"""Plan checked joint-space connections between transfers of a compound move."""
+"""Plan checked joint-space connections for transfers and compound moves."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -157,7 +157,7 @@ def capture_route(profile, plan, initial, cancelled):
     bridge,guides = _bridge(profile,model,start,end,scene,cancelled)
     guides.update({id(step): run.samples[id(step)] for run, steps in
                    ((deposit,deposit.plan.steps),(finish,tail)) for step in steps if step.kind=="move"})
-    accepted = _checked_compound(profile,plan,initial,cancelled,
+    accepted = _checked_actions(profile,plan,initial,cancelled,
                                  (*deposit.plan.steps,*bridge,*tail),guides)
     accepted.used_alternative = True
     accepted.alternatives_tested = deposit.alternatives_tested+finish.alternatives_tested+1
@@ -165,7 +165,7 @@ def capture_route(profile, plan, initial, cancelled):
     return accepted
 
 
-def _checked_compound(profile, plan, initial, cancelled, steps, guides):
+def _checked_actions(profile, plan, initial, cancelled, steps, guides):
     actions = [step for step in plan.steps if step.kind!="move"]
     proposed = [step for step in steps if step.kind!="move"]
     if [(s.kind,s.site,s.target,s.piece) for s in actions] != [
@@ -176,10 +176,10 @@ def _checked_compound(profile, plan, initial, cancelled, steps, guides):
     return ArticulatedRun(profile,assembled,initial,cancelled,_guided_moves=guides)
 
 
-def _castle_columns(profile, lead, down, up, empty_scene, carrying_scene, king, cancelled):
-    model = lead.model
+def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene, piece, cancelled):
+    model = reference.model
     opened = profile.arm.limits[5][0]
-    grip = model.grip_angle(2*profile.radii[chess.KING-1])
+    grip = model.grip_angle(2*profile.radii[piece.piece_type-1])
     empty_clear = obstacle_check(profile,empty_scene)
     carrying_clear = obstacle_check(profile,carrying_scene)
     for roll in (0,-45,45,-90,90,-135,135,-180,180):
@@ -187,12 +187,12 @@ def _castle_columns(profile, lead, down, up, empty_scene, carrying_scene, king, 
             _check_cancelled(cancelled)
             open_pose = model.forward(joints)
             held_pose = model.forward((*joints[:5],grip))
-            if not empty_clear(open_pose,up.site) or not carrying_clear(held_pose,up.site,king):
+            if not empty_clear(open_pose,up.site) or not carrying_clear(held_pose,up.site,piece):
                 continue
             try:
-                empty = lead._move(profile,up,down.target,open_pose,empty_clear,None,cancelled,
+                empty = reference._move(profile,up,down.target,open_pose,empty_clear,None,cancelled,
                                    search=True,roll_hint=None)
-                loaded = lead._move(profile,up,down.target,held_pose,carrying_clear,king,cancelled,
+                loaded = reference._move(profile,up,down.target,held_pose,carrying_clear,piece,cancelled,
                                     search=True,roll_hint=None)
             except MotionError:
                 _check_cancelled(cancelled)
@@ -224,9 +224,9 @@ def castling_route(profile, plan, initial, cancelled):
     model = lead.model
     start = model.forward(lead.samples[id(lead.plan.steps[-1])][-1])
 
-    sources = tuple(islice(_castle_columns(profile,lead,source_down,source_up,scene,
+    sources = tuple(islice(_transfer_columns(profile,lead,source_down,source_up,scene,
                                           carrying_scene,king,cancelled),2))
-    targets = tuple(islice(_castle_columns(profile,lead,target_down,target_up,arrived,
+    targets = tuple(islice(_transfer_columns(profile,lead,target_down,target_up,arrived,
                                           carrying_scene,king,cancelled),2))
     if not sources or not targets:
         raise MotionError("La presa configurata non offre colonne verificate per l'arrocco.",
@@ -262,7 +262,7 @@ def castling_route(profile, plan, initial, cancelled):
                                id(target_down):loaded_target[::-1],id(target_up):empty_target})
                 steps = (*lead.plan.steps,*entry,source_down,pick,source_up,*carry,
                          target_down,place,target_up,*exit_steps,*tail)
-                result = _checked_compound(profile,plan,initial,cancelled,steps,guides)
+                result = _checked_actions(profile,plan,initial,cancelled,steps,guides)
             except MotionError as exc:
                 _check_cancelled(cancelled)
                 failure = exc
@@ -272,3 +272,70 @@ def castling_route(profile, plan, initial, cancelled):
             result.original_waypoints = plan.waypoints
             return result
     raise MotionError(f"Nessun raccordo d'arrocco verificato. {failure}",target=failure.target) from failure
+
+
+def deposit_transfer_route(profile, plan, initial, cancelled):
+    """Plan a board/deposit transfer from both contact poses and join them aloft."""
+    pick,place = (step for step in plan.steps if step.kind!="move")
+    stock = dict(plan.start_inventory)
+    piece = stock[pick.site]
+    carrying_scene = {site:obstacle for site,obstacle in stock.items() if site!=pick.site}
+    arrived = carrying_scene | {place.site:piece}
+    reference = ArticulatedRun(profile,replace(plan,
+                               steps=(Step("move",plan.start_xyz,"Posa iniziale del trasferimento"),),
+                               final_inventory=plan.start_inventory,final_records=plan.start_records),
+                               initial,cancelled)
+    model = reference.model
+    start = model.forward(initial.joints)
+    floor = _inventory_cruise_floor(profile,carrying_scene,piece)+2.
+    heights = dict.fromkeys((max(floor,profile.a1[2]+165.),max(floor,profile.a1[2]+195.),profile.safe_z))
+    attempts = 0
+    last_failure = MotionError("La scena non offre due colonne libere alla quota di transito.",target=pick.target)
+    for altitude in heights:
+        _check_cancelled(cancelled)
+        if altitude>profile.safe_z or altitude<floor:
+            continue
+        try:
+            candidate = transfer_plan(profile,plan.start_xyz,stock,[(pick.site,place.site)],cruise_z=altitude)
+        except MotionError as exc:
+            last_failure = exc
+            continue
+        source_down,_,source_up,_,target_down,_,target_up = candidate.steps[-7:]
+        sources = tuple(islice(_transfer_columns(profile,reference,source_down,source_up,stock,
+                                                carrying_scene,piece,cancelled),2))
+        if not sources:
+            continue
+        targets = tuple(islice(_transfer_columns(profile,reference,target_down,target_up,arrived,
+                                                carrying_scene,piece,cancelled),2))
+        if not targets:
+            continue
+        for empty_source,loaded_source in sources:
+            try:
+                entry,guides = _bridge(profile,model,start,model.forward(empty_source[-1]),stock,cancelled,
+                                       minimum_height=135.,label="Raccordo verso la colonna di presa")
+            except MotionError as exc:
+                _check_cancelled(cancelled)
+                last_failure = exc
+                continue
+            for empty_target,loaded_target in targets:
+                attempts += 1
+                try:
+                    carry,carry_guides = _bridge(profile,model,model.forward(loaded_source[-1]),
+                                                 model.forward(loaded_target[-1]),carrying_scene,cancelled,
+                                                 held=piece,label="Trasferimento articolare del deposito")
+                    movement_guides = guides | carry_guides | {
+                        id(source_down):empty_source[::-1], id(source_up):loaded_source,
+                        id(target_down):loaded_target[::-1], id(target_up):empty_target,
+                    }
+                    steps = (*entry,source_down,pick,source_up,*carry,target_down,place,target_up)
+                    result = _checked_actions(profile,plan,initial,cancelled,steps,movement_guides)
+                except MotionError as exc:
+                    _check_cancelled(cancelled)
+                    last_failure = exc
+                    continue
+                result.used_alternative = True
+                result.alternatives_tested = attempts
+                result.original_waypoints = plan.waypoints
+                return result
+    raise MotionError(f"Trasferimento del deposito non raccordato. {last_failure}",
+                      target=last_failure.target) from last_failure

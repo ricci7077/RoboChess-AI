@@ -387,6 +387,34 @@ def test_raised_recovery_reuses_checked_samples_and_original_identity(from_parki
         ArticulatedRun(profile,run.plan,initial,_guided_moves={id(moving):(first,wrong)})
 
 
+@pytest.mark.parametrize(("source","target"),[
+    ("d4","C0"),("C0","d4"),("d4","C2"),("C2","d4"),
+])
+def test_stepped_tray_connects_verified_contact_columns(source,target):
+    from robochess.articulated import obstacle_check, plan_route
+    from robochess.kinematics import ArmModel
+    from robochess.motion import transfer_plan
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    model = ArmModel.from_profile(profile)
+    queen = chess.Piece(chess.QUEEN,chess.WHITE)
+    inventory = {source:queen}
+    pose = model.inverse(profile.home_xyz,grip=profile.arm.limits[5][0],
+                         is_clear=obstacle_check(profile,inventory))
+    plan = transfer_plan(profile,profile.home_xyz,inventory,[(source,target)])
+
+    run = plan_route(profile,plan,pose,max_alternatives=1)
+
+    assert run.used_alternative and run.original_waypoints==plan.waypoints
+    assert any(step.label=="Trasferimento articolare del deposito" for step in run.plan.steps)
+    assert [step for step in run.plan.steps if step.kind!="move"]==[
+        step for step in plan.steps if step.kind!="move"]
+    assert dict(run.plan.final_inventory)=={target:queen}
+    end = run.plan.steps[-1]
+    assert end.site==target and end.target[2]==pytest.approx(165.)
+    assert all(step_id in run.samples for step_id in map(id,run.plan.steps))
+
+
 def test_stepped_tray_replays_a_parking_witness_with_neighbors():
     from robochess.articulated import obstacle_check
     from robochess.kinematics import ArmModel

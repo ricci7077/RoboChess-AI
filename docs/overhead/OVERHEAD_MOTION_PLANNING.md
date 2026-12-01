@@ -53,3 +53,10 @@ Overhead mantiene la verticale al contatto con il piano e usa una tolleranza che
 ## Presa del re da 95 mm
 
 Con la quota sintetica di presa di 45 mm, il controllo del volume del polso può intersecare la corona del re prima che le dita raggiungano il contatto. Una presa virtuale a 58–60 mm ha consentito i trasferimenti d4–d5 e d4–h8 nelle prove mirate con un solo pezzo. Il percorso a1–b1 è ancora rifiutato per continuità nella discesa di arrivo. La quota di presa più alta richiede la misura della forma e della larghezza effettive del re e della presa sul pezzo reale.
+
+
+### Raccordo tra le colonne dei vassoi a due quote
+
+Il pianificatore dei trasferimenti singoli tra tavola e deposito prova un raccordo articolare dopo i percorsi ordinari. Parte dal contatto e verifica la risalita con pinza aperta e carica. Collega al di sopra degli ostacoli le pose delle due colonne, poi ripercorre il piano con gli stessi controlli geometrici, cinematici e d'inventario. Conserva le azioni originali di presa e rilascio. La quota del raccordo dipende dalla scena e dall'ingombro del pezzo in presa.
+
+Nel candidato a H 567,5 mm la prova con vassoi altrimenti vuoti completa deposito e ritorno della donna fra d4 e ciascuna delle sedi C0 e C2, partendo dal parcheggio. I quattro piani di prova usano colonne a 165 mm e contengono da 1.062 a 2.012 segmenti e azioni. La campagna precedente da d4 nelle stesse sedi respingeva tutte le direzioni nelle tre occupazioni. La nuova prova a vassoio vuoto copre quattro direzioni. Uno screening separato trova una posa di contatto verticale compatibile con entrambi gli stati della pinza in ciascuna sede, anche con 14 o 29 altri pezzi. In C2 la campagna del pianificatore ordinario completa anche le traiettorie con 14 o 29 altri pezzi, per sei direzioni riuscite su sei. Per C0 la prima conferma del pianificatore copre il vassoio vuoto. [Esiti del confronto](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_contact_columns.json)
