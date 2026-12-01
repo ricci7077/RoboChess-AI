@@ -113,6 +113,12 @@ Il rigioco di un deposito calcolato dal parcheggio completa i due recuperi manca
 
 La ripetizione sulle quattro sedi esterne C10, C14, C25 e C29 conferma tutti gli esiti precedenti, per un totale di 16/24. Il recupero a vassoio occupato resta da risolvere in queste quattro sedi. [Confronto delle due esecuzioni](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/outer_deposit_campaign.json)
 
+Le campagne di deposito possono essere riprese con `--checkpoints`. La cartella memorizza ogni sede completata con un'impronta di profilo, parametri, sorgenti e runtime. Una nuova esecuzione con gli stessi parametri riusa i risultati compatibili e calcola le sedi mancanti. La sequenza finale segue l'ordine richiesto in `--slot`, oppure quello di tutte le sedi.
+
+```powershell
+python -m scripts.printed_overhead deposits --config hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/source/parameters.json --piece queen --anchor d4 --from-parking --alternatives 4 --workers 2 --checkpoints .local/checkpoints-donna --out .local/depositi-donna.json
+```
+
 ### Recupero ordinario dopo l'integrazione
 
 Con il rigioco integrato, la campagna a H 567,5 mm prova tutte le 30 sedi verso d4 con la donna, due direzioni e tre stati di occupazione. Dalla posa sopra l'origine, 36 direzioni su 180 riescono. Le sei sedi bidirezionali sono C10, C12, C14, C25, C27 e C29. La campagna precedente accettava il solo deposito nelle stesse sei sedi. [Risultati con partenza sopra l'origine](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/reports/deposit_runtime_hover.json.gz)

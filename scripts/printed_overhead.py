@@ -1,13 +1,16 @@
 """Esportazione e analisi riproducibili del telaio Overhead stampato."""
 import argparse
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, replace
+from hashlib import sha256
 import json
 from itertools import product
 from math import ceil, dist, pi, radians
 from pathlib import Path
+import sys
 
 import chess
+import numpy as np
 
 from robochess.articulated import INTERPOLATION_INCREMENT, JointRun, obstacle_check, plan_route
 from robochess.game import write_json
@@ -39,6 +42,44 @@ def deposit_from(task):
     return check_deposit(profile, ArmModel.from_profile(profile), slot,
                          max_alternatives=alternatives, board_site=anchor, from_parking=from_parking,
                          piece_type=piece_type)
+
+
+def deposit_campaign(frame, sites, anchor, alternatives, from_parking, piece, workers, checkpoints=None):
+    kind = chess.PIECE_NAMES.index(piece)
+    scope = {"geometry":asdict(frame),"anchor":anchor,"alternatives":alternatives,
+             "from_parking":from_parking,"piece":piece}
+    tasks = {site:(frame,site,anchor,alternatives,from_parking,kind) for site in sites}
+    if checkpoints is None:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            results = pool.map(deposit_from,(tasks[site] for site in sites))
+            return {**scope,"slots":[asdict(result) for result in results]}
+
+    root = Path(__file__).resolve().parents[1]
+    digest = sha256(json.dumps(scope,sort_keys=True).encode("utf-8"))
+    digest.update(repr((sys.platform,sys.version,chess.__version__,np.__version__)).encode("utf-8"))
+    for path in (Path(__file__).resolve(),*sorted((root/"robochess").rglob("*.py"))):
+        digest.update(path.relative_to(root).as_posix().encode("utf-8")+b"\0"+sha256(path.read_bytes()).digest())
+    fingerprint = digest.hexdigest()
+    checkpoints.mkdir(parents=True,exist_ok=True)
+    results = {}
+    for site in tasks:
+        marker = checkpoints/f"{site}.json"
+        if marker.exists():
+            saved = json.loads(marker.read_text(encoding="utf-8"))
+            result = saved.get("result") if isinstance(saved,dict) else None
+            if not isinstance(result,dict) or result.get("site")!=site or saved.get("fingerprint")!=fingerprint:
+                raise ValueError(f"Risultato non compatibile con la campagna: {marker}.")
+            results[site] = result
+    pending = tasks.keys()-results.keys()
+    if pending:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            jobs = {pool.submit(deposit_from,tasks[site]):site for site in tasks if site in pending}
+            for job in as_completed(jobs):
+                site = jobs[job]
+                result = asdict(job.result())
+                write_json(checkpoints/f"{site}.json",{"fingerprint":fingerprint,"result":result})
+                results[site] = result
+    return {**scope,"slots":[results[site] for site in sites]}
 
 
 def empty_deposit_contacts(frame, kind=chess.QUEEN):
@@ -229,7 +270,10 @@ def main():
     cli.add_argument("--slot",choices=tuple(f"C{i}" for i in range(30)),action="append")
     cli.add_argument("--from-parking",action="store_true")
     cli.add_argument("--piece",choices=chess.PIECE_NAMES[1:6],default="queen")
+    cli.add_argument("--checkpoints",type=Path,help="Riprendi la campagna deposits dai risultati per sede.")
     args=cli.parse_args()
+    if args.checkpoints is not None and args.operation!="deposits":
+        cli.error("--checkpoints richiede l'operazione deposits")
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
     if args.operation=="export":
         print(json.dumps(export_project(frame,args.out),ensure_ascii=False,indent=2))
@@ -249,12 +293,8 @@ def main():
         write_json(args.out,elevated_deposit_screen(frame))
     elif args.operation=="deposits":
         sites = args.slot or printed_profile(frame).deposit_sites
-        kind = chess.PIECE_NAMES.index(args.piece)
-        with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            results = pool.map(deposit_from,((frame,site,args.anchor,args.alternatives,args.from_parking,kind) for site in sites))
-            write_json(args.out,{"geometry":asdict(frame),"anchor":args.anchor,"alternatives":args.alternatives,
-                                 "from_parking":args.from_parking,"piece":args.piece,
-                                 "slots":[asdict(result) for result in results]})
+        write_json(args.out,deposit_campaign(frame,sites,args.anchor,args.alternatives,args.from_parking,
+                                             args.piece,args.workers,args.checkpoints))
     elif args.operation=="deposit-retrace":
         profile = printed_profile(frame)
         results = []

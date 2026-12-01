@@ -242,6 +242,35 @@ def test_stepped_trays_share_site_geometry_and_collision_surfaces():
         assert all(slot["pick_solutions"] and slot["place_solutions"] for slot in contacts)
 
 
+@pytest.mark.parametrize(("history","notation"),[
+    (("e2e4","d7d5"),"e4d5"),
+    (("e2e4","a7a6","e4e5","d7d5"),"e5d6"),
+])
+def test_stepped_trays_complete_capture_across_two_joint_branches(history,notation):
+    from robochess.game import Game
+
+    board = chess.Board()
+    for previous in history:
+        board.push_uci(previous)
+    move = board.parse_uci(notation)
+    session = Session(Game(board),printed_profile(Frame.stepped_tray_candidate()),human_color=None)
+    identities = {record.identity for record in session.confirmed.records}
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    actions = [step for step in route.steps if step.kind!="move"]
+    assert [step.identity for step in actions] == ["d7","d7","e2","e2"]
+    assert any(step.label=="Raccordo a pinza vuota dopo la cattura" for step in route.steps)
+    for _ in range(5*len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek()==move
+    assert session.confirmed.at(actions[1].site).identity == "d7"
+    assert session.confirmed.at(chess.square_name(move.to_square)).identity == "e2"
+    assert {record.identity for record in session.confirmed.records} == identities
+
+
 def test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates():
     from robochess.game import Game
     from robochess.inventory import PhysicalInventory, PieceState

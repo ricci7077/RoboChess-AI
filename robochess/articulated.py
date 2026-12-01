@@ -243,7 +243,8 @@ class ArticulatedRun:
     def __init__(self, profile: MotionProfile, plan: MotionPlan, initial: ArmPose,
                  cancelled: Event | None = None, *,
                  _search_steps: Mapping[int, float | None] | None = None,
-                 _guided_moves: Mapping[int, tuple[JointPose, ...]] | None = None):
+                 _guided_moves: Mapping[int, tuple[JointPose, ...]] | None = None,
+                 _refine_tray_departure: bool = False):
         _check_cancelled(cancelled)
         if plan.configuration != profile.configuration:
             raise MotionError("Traiettoria di una configurazione robotica diversa.")
@@ -277,8 +278,16 @@ class ArticulatedRun:
                         samples = self._validate_guide(profile,step,position,pose,clear,held,cancelled,
                                                        guided_moves[id(step)])
                     else:
-                        samples = self._move(profile, step, position, pose, clear, held, cancelled,
-                                             search=index in search_steps, roll_hint=search_steps.get(index))
+                        try:
+                            samples = self._move(profile, step, position, pose, clear, held, cancelled,
+                                                 search=index in search_steps, roll_hint=search_steps.get(index))
+                        except TrajectoryError:
+                            if (not _refine_tray_departure or held is not None or not index
+                                    or plan.steps[index-1].kind!="place" or step.site not in profile.deposit_sites
+                                    or step.target[2]<=position[2]):
+                                raise
+                            samples = self._move(profile,step,position,pose,clear,held,cancelled,
+                                                 search=True,roll_hint=None,sampling_mm=SAMPLE_MM/2)
                     self.samples[id(step)] = samples
                     pose = self.model.forward(samples[-1])
                     position = step.target
@@ -322,11 +331,11 @@ class ArticulatedRun:
 
     def _move(self, profile: MotionProfile, step: Step, start: Point, initial: ArmPose, clear: PoseCheck,
               held: chess.Piece | None, cancelled: Event | None, *, search: bool,
-              roll_hint: float | None) -> tuple[JointPose, ...]:
+              roll_hint: float | None, sampling_mm: float = SAMPLE_MM) -> tuple[JointPose, ...]:
         length = dist(start, step.target)
         if length <= 1e-9 and not search:
             return (initial.joints,)
-        count = max(1, ceil(length / SAMPLE_MM))
+        count = max(1, ceil(length / sampling_mm))
         overhead = profile.configuration == "OVERHEAD"
         beam = [(0., initial, (initial.joints,))]
         pitch_window = self._pitch_window(profile,step,start)
@@ -545,12 +554,12 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
 
 
 def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cancelled: Event | None = None,
-               *, max_alternatives: int = 24, _retrace: bool = True) -> ArticulatedRun:
+               *, max_alternatives: int = 24, _retrace: bool = True, _refine_tray_departure: bool = False) -> ArticulatedRun:
     """Try the standard budget, then a bounded set of checked scene-dependent heights."""
     if type(max_alternatives) is not int or max_alternatives < 0:
         raise MotionError("Numero di alternative non valido.")
     try:
-        return ArticulatedRun(profile, plan, initial, cancelled)
+        return ArticulatedRun(profile,plan,initial,cancelled,_refine_tray_departure=_refine_tray_departure)
     except TrajectoryError as direct:
         if max_alternatives == 0 or direct.step_index is None:
             raise
@@ -590,7 +599,8 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
         tried.add(key)
         visited += 1
         try:
-            run = ArticulatedRun(profile, candidate, initial, cancelled, _search_steps=branch_steps)
+            run = ArticulatedRun(profile,candidate,initial,cancelled,_search_steps=branch_steps,
+                                 _refine_tray_departure=_refine_tray_departure)
         except TrajectoryError as exc:
             last_failure = exc
             if exc.step_index is not None and exc.step_index > solved_index:

@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
 from itertools import islice
+from math import dist
 from pathlib import Path
 from threading import Event
 
@@ -44,6 +45,26 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
         failures.append(exc)
     if cancelled is not None and cancelled.is_set():
         raise MotionError("Pianificazione annullata.")
+    profile = request.profile
+    frame = profile.printed_frame
+    if (direct and frame is not None and frame.outer_tray_z is not None
+            and not request.move.promotion and request.board.is_capture(request.move)):
+        from .robotics.compound_route import capture_route
+
+        source_xy = profile.square_xyz(request.move.from_square)[:2]
+
+        def capture_order(candidate):
+            deposit = next(step for step in candidate[1].steps if step.kind=="place")
+            x,y,z = profile.site_xyz(deposit.site)
+            return -z, abs(y-profile.arm_origin[1]), dist((x,y),source_xy)
+
+        for _,plan in sorted(direct,key=capture_order)[:4]:
+            if cancelled is not None and cancelled.is_set():
+                raise MotionError("Pianificazione annullata.")
+            try:
+                return capture_route(profile,plan,pose,cancelled)
+            except MotionError as exc:
+                failures.append(exc)
     retries = [(plan,16) for _,plan in direct[:5]]
     if request.move.promotion and raised_tray_profile(request.profile):
         # Give the retry budget to plans that have already verified more of the compound move.
