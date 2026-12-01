@@ -142,8 +142,12 @@ def capture_route(profile, plan, initial, cancelled):
         raise MotionError("La quota delle piastre interne non è inferiore al transito ordinario.")
     first = transfer_plan(profile,plan.start_xyz,dict(plan.start_inventory),
                           [(actions[0].site,actions[1].site)],cruise_z=altitude)
-    deposit = plan_route(profile,first,initial,cancelled,max_alternatives=4,_retrace=False,
-                         _refine_tray_departure=True)
+    try:
+        deposit = plan_route(profile,first,initial,cancelled,max_alternatives=4,_retrace=False,
+                             _refine_tray_departure=True)
+    except MotionError:
+        _check_cancelled(cancelled)
+        deposit = deposit_transfer_route(profile,first,initial,cancelled)
     model = deposit.model
     start = model.forward(deposit.samples[id(deposit.plan.steps[-1])][-1])
     scene = dict(deposit.plan.final_inventory)

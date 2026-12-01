@@ -290,6 +290,42 @@ def test_stepped_trays_complete_capture_across_two_joint_branches(history,notati
     assert {record.identity for record in session.confirmed.records} == identities
 
 
+def test_stepped_trays_use_contact_columns_for_captured_piece(monkeypatch):
+    from robochess.game import Game
+    from robochess.motion import MoveRequest
+
+    board = chess.Board()
+    for previous in ("e2e4","d7d5"):
+        board.push_uci(previous)
+    move = board.parse_uci("e4d5")
+    session = Session(Game(board),printed_profile(Frame.stepped_tray_candidate()),human_color=None)
+    identities = {record.identity for record in session.confirmed.records}
+    original_plans = MoveRequest.plans
+
+    def plans_for_c0(request):
+        for plan in original_plans(request):
+            deposit = next(step for step in plan.steps if step.kind=="place")
+            if deposit.site=="C0":
+                yield plan
+
+    # Exercise the normal command with a single selected deposit candidate.
+    monkeypatch.setattr(MoveRequest,"plans",plans_for_c0)
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert any(step.label=="Trasferimento articolare del deposito" for step in route.steps)
+    assert [(step.site,step.identity) for step in route.steps if step.kind!="move"]==[
+        ("d5","d7"),("C0","d7"),("e4","e2"),("d5","e2"),
+    ]
+    for _ in range(5*len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek()==move
+    assert session.confirmed.at("C0").identity=="d7"
+    assert session.confirmed.at("d5").identity=="e2"
+    assert {record.identity for record in session.confirmed.records}==identities
+
+
 @pytest.mark.parametrize(("history","notation","rook_source","rook_target"),[
     (("g1f3","g8f6","e2e4","e7e5","f1c4","f8c5"),"e1g1","h1","f1"),
     (("g1f3","g8f6","e2e4","e7e5","f1c4","f8c5","a2a3"),"e8g8","h8","f8"),
