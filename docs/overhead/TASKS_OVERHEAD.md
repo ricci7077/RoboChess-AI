@@ -19,4 +19,4 @@
 - A due quote, il rigioco dal parcheggio porta la donna in C12 a 6/6 da e verso d4. Estendere il confronto alle altre sedi, alle partenze da una posizione diversa dal parcheggio e agli altri pezzi. [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
 - Dopo la promozione g7g8q verificata, coprire altre posizioni, promozioni con cattura e altri tipi. Ridurre il tempo del preflight composto mantenendo la verifica di collisione e la riproduzione delle identità.
 - Il raccordo articolare completa e4d5 ed e5d6 tramite il comando di partita. Estendere la prova delle catture ad altre posizioni e ridurre la quantità di segmenti del raccordo verificato. [Catture e sedi provate](OVERHEAD_MOTION_PLANNING.md)
-- Nell'arrocco e1g1 riprodotto dal prefisso di sei semimosse, la discesa al re in e1 resta da risolvere. [Mosse composte](OVERHEAD_MOTION_PLANNING.md)
+- L'arrocco e1g1 passa la simulazione sperimentale con presa sintetica a 58 mm e raccordi guidati. Integrare la ricerca nel comando di partita, ridurre i segmenti e verificare altre posizioni d'arrocco. La geometria della presa reale richiede misure. [Mosse composte](OVERHEAD_MOTION_PLANNING.md)

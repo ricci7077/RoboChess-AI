@@ -22,7 +22,13 @@ Per una cattura senza promozione con vassoi a due quote, se i piani diretti fall
 
 `Session.start_robot` ha completato e4d5 ed e5d6 nelle due posizioni sintetiche documentate. In entrambe il pedone d7 è depositato in C27 e l'identità e2 raggiunge la casella finale. I raccordi accettati contengono rispettivamente 688 e 660 campioni di movimento. [Mosse completate dal comando normale](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/compound_capture_campaign.json)
 
+In una prova sperimentale, il collegamento diretto fra punti articolari non adiacenti riduce i segmenti a 543 per e4d5 e a 537 per e5d6. Entrambe le mosse superano ancora il preflight e completano la simulazione con le identità conservate. La semplificazione è stata provata separatamente dal ramo utilizzato per le campagne di deposito. [Prova di semplificazione](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/compound_capture_compaction_probe.json)
+
 Nella prova ordinaria di arrocco corto e1g1 il preflight si arresta durante la discesa su e1. L'arresto conserva le 32 identità confermate. [Posizione e causa di arresto](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/capture_e4d5_probe.json)
+
+Una scansione separata del re sintetico da 95 mm verifica le pose verticali sulle 64 caselle con la pinza aperta e con il pezzo in presa. A quota di presa 45 o 55 mm nessuna casella soddisfa entrambi i criteri. A 58, 60 e 65 mm ogni casella ha almeno una posa valida, anche con sagome adiacenti. La quota di volo è 250 mm per tutte le geometrie della scansione. Il risultato riguarda i contatti statici nel modello e va verificato con le dimensioni della presa reale prima di usare quei parametri sul banco. [Scansione delle pose del re](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/king_contact_height_screen.json)
+
+Nel comando di partita, l'arrocco di prova continua ad arrestarsi nella discesa su e1 anche con presa a 58 o 60 mm. Una composizione sperimentale completa la stessa mossa con presa a 58 mm, raccordi alle colonne del re a 170 mm e volo della torre a 230 mm. Il percorso di ingresso è stato costruito da sopra e1 e ricontrollato con i normali controlli dell'inventario, della quota, delle collisioni e dell'interpolazione. La sessione ha completato il piano di 2.197 segmenti e azioni conservando le identità del re in g1 e della torre in f1. L'integrazione nel pianificatore ordinario e la riduzione del numero dei segmenti restano aperte. [Arrocco nel profilo sintetico](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/castling_model_probe.json)
 
 ## Quote di transito legate all'inventario
 
