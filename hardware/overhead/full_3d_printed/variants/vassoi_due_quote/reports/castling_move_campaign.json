@@ -190,5 +190,25 @@
       "inventory_preserved": true,
       "elapsed_seconds": 207.557
     }
+  ],
+  "default_profile_check": [
+    {
+      "move": "e1g1",
+      "grip_mm": 45.0,
+      "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+      "history": [
+        "g1f3",
+        "g8f6",
+        "e2e4",
+        "e7e5",
+        "f1c4",
+        "f8c5"
+      ],
+      "transit_mm": 240.0,
+      "complete": false,
+      "cause": "Sequenza non eseguibile per e1g1. Discesa su e1: Nessun assetto articolare continuo e libero per (277.5, 57.5, 45.0). Ricerca terminata dopo 20 alternative. Ultimo impedimento: Discesa su e1: Nessun assetto articolare continuo e libero per (277.5, 57.5, 45.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su e1: Nessun assetto articolare continuo e libero per (277.5, 57.5, 45.0).",
+      "inventory_preserved": true,
+      "elapsed_seconds": 215.179
+    }
   ]
 }

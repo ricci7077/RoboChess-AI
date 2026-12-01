@@ -52,7 +52,7 @@ La suite Windows x64 con Python 3.13 e Qt offscreen sul commit delle catture, pr
 
 Con il secondo tentativo per il raccordo del re in presa, **6 test mirati** passano in 209,49 s. I quattro arrocchi, la cattura e l'en passant passano dal comando di partita. La regressione Desktop e della sessione comune completa **11 test** in 18,13 s. Le prove degli arrocchi Overhead usano un unico scenario sintetico per lato e colore con presa a 58 mm e transito a 250 mm. [Campagna arrocchi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/castling_move_campaign.json)
 
-La suite estesa con 287 casi è stata avviata. Il test di avvio del ciclo ottico virtuale incontra il limite di attesa di sette secondi prima di raggiungere lo stato di attesa del giocatore. La verifica isolata riproduce lo stesso esito sia con il codice corrente sia con il riferimento ab1f519 nelle condizioni del momento. La prova ottica deve essere ripetuta a campagne concluse.
+La suite da 283 casi del filtro completa 282 test e incontra un timeout nel collegamento HTTP locale fra Qt e web. La prima esecuzione dei 287 casi del nuovo raccordo incontra due scadenze nei test dell'avvio del ciclo ottico virtuale e dello scacco matto con Stockfish. Il timeout ottico isolato si ripete anche nel riferimento ab1f519 in ambiente ristretto. I tre casi rieseguiti in Windows nativo con Qt offscreen e Stockfish locale passano insieme in **15,50 s**. La suite da 287 casi è riavviata in Windows nativo.
 
 ## Campagna di partita a 575 mm
 
