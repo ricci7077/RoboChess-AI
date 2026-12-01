@@ -65,6 +65,23 @@ def _touches_box(start: Point, end: Point, low: Point, high: Point, padding: flo
     return True
 
 
+def _support_collision_checker(boxes: tuple[tuple[Point, Point], ...]):
+    coordinates = np.asarray(boxes,dtype=float).reshape(-1,2,3)
+
+    @cache
+    def expanded(radius: float):
+        return coordinates[:,0]-radius,coordinates[:,1]+radius
+
+    def collides(start: Point, end: Point, radius: float) -> bool:
+        low,high = expanded(radius)
+        # A disjoint axis rules out the segment. Boundary contacts still use the exact test.
+        candidates = np.flatnonzero(np.all(np.maximum(start,end)>=low,axis=1)
+                                     & np.all(np.minimum(start,end)<=high,axis=1))
+        return any(_touches_box(start,end,*boxes[index],radius) for index in candidates)
+
+    return collides
+
+
 def _capsules_overlap(a: Point, b: Point, c: Point, d: Point, clearance: float) -> bool:
     """Minimo analitico della distanza dei segmenti, inclusi i quattro bordi."""
     u = tuple(y - x for x, y in zip(a, b))
@@ -122,7 +139,7 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
 
         support = support_boxes(profile,include_raised_trays=False)
         stands = raised_tray_support_boxes(profile)
-    fixed_boxes = support + stands
+    touches_support = _support_collision_checker(support + stands)
     occupied_top = float(np.max(centers[:, 2] + heights)) if len(sites) else -float("inf")
 
     def in_base_frame(xyz: Point) -> Point:
@@ -169,9 +186,6 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
         closest = np.clip(nearest, left, right)[..., None] * delta[:2]
         squared_radii = np.square(radius + radii[spans_z])
         return bool((np.square(center-closest).sum(axis=1) < squared_radii).any())
-
-    def touches_support(start: Point, end: Point, radius: float) -> bool:
-        return any(_touches_box(start, end, lo, hi, radius) for lo, hi in fixed_boxes)
 
     def clear(pose: ArmPose, contact: str = "", held: chess.Piece | None = None) -> bool:
         tool = profile.tool_radius_mm

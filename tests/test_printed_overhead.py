@@ -1,6 +1,7 @@
 from dataclasses import asdict, replace
 from itertools import islice
 from math import isclose
+from random import Random
 import json
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -216,6 +217,24 @@ def test_raised_trays_add_clearance_without_overlapping_the_frame(tmp_path):
     assert report["parts"] == 128 and not report["raised_tray_assembly_interference_mm3"]
     trays = cq.importers.importStep(str(tmp_path/"assembly/SPERIMENTALE_vassoi_posizionati.step")).solids().vals()
     assert len(trays) == 18
+
+
+def test_support_filter_keeps_exact_collisions_and_boundary_contacts():
+    from robochess.articulated import _support_collision_checker, _touches_box
+
+    boxes = (((0.,0.,0.),(10.,10.,10.)),((26.,-8.,3.),(41.,8.,12.)))
+    filtered = _support_collision_checker(boxes)
+    segments = [((-5.,5.,12.),(15.,5.,12.)),((-5.,5.,12.00000001),(15.,5.,12.00000001)),
+                ((-2.,5.,5.),(-2.+1e-10,5.,5.)),((12.,8.,0.),(8.,12.,0.))]
+    rng = Random(661)
+    segments.extend((tuple(rng.uniform(-15.,50.) for _ in range(3)),
+                     tuple(rng.uniform(-15.,50.) for _ in range(3))) for _ in range(500))
+    for radius in (0.,2.,6.,14.):
+        for start,end in segments:
+            assert filtered(start,end,radius) == any(_touches_box(start,end,low,high,radius)
+                                                     for low,high in boxes)
+    assert filtered(*segments[0],2.) and not filtered(*segments[1],2.)
+    assert not _support_collision_checker(())(*segments[0],2.)
 
 
 def test_stepped_trays_share_site_geometry_and_collision_surfaces():
