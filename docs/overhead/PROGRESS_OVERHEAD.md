@@ -47,3 +47,5 @@ La suite nativa raggiunge 302/302. Il comando standard completa anche la promozi
 La matrice di trasferimento della donna si chiude con 180/180 e una sola impronta, con partenza dal parcheggio, d4 sulla tavola e tre occupazioni sintetiche. Restano le matrici di cavallo, alfiere e torre e la campagna affollata delle 64 caselle. [Dati e riproduzione](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Quattro trasferimenti del re in scene affollate riescono con la presa sintetica a 58 mm e il transito a 250 mm. La campagna estesa rilegge i quattro casi già verificati. La geometria reale della presa rimane da misurare. [Trasferimenti simulati del re](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/crowded_king_transfers.json)
+
+Verificata l’apertura di tutti i 217 modelli 3MF con il lettore del consorzio. Il verificatore espone il controllo opzionale e rifiuta anche un 3MF con mesh valida e lista di produzione vuota. [Guida](OVERHEAD_PRINTING_GUIDE.md)

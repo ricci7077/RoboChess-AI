@@ -21,3 +21,14 @@ Per tutti i progetti importare in millimetri e verificare almeno una quota nota 
 La distinta usa la base del modello esportato sul piano XY. Il campo `plate_rotation_deg` indica la rotazione richiesta attorno a Z per rispettare l'ingombro della macchina assegnata. Un valore di 0 conserva l'orientamento del file. Il valore 90 scambia larghezza e profondità. Il file `slicer_profiles/geometric_only.json` raggruppa tipi, quantità e rotazioni per tutte e quattro le macchine. I parametri della macchina selezionata provengono dal profilo effettivamente impostato nel configuratore. Le altre macchine usano i valori del progetto.
 
 Nella distinta, `material_status` confronta il materiale candidato con i materiali dichiarati per la macchina. `mass_reference_material` identifica il materiale usato per stimare il peso. Quando i due materiali differiscono, come per i vassoi in PETG nello scenario di massa ASA, i grammi restano quelli dello scenario di riferimento. Slicing, pareti portanti e supporti devono ancora essere verificati sulla macchina effettiva.
+
+
+## Verifica indipendente dei file 3MF
+
+Il lettore ufficiale Lib3MF 2.5.0 apre in modalità rigorosa tutti i 217 file. Ogni file dichiara i millimetri, contiene un solo oggetto da fabbricare e una mesh chiusa e orientata. Per 209 tipi delle sette distinte, il verificatore confronta dimensioni e triangoli con gli export e reimporta anche gli STEP. Gli altri otto file sono i provini separati di giunzione e webcam. Un file di prova con mesh valida e sezione di produzione vuota viene rifiutato. [Verifica per file](../../hardware/overhead/full_3d_printed/reports/three_mf_strict_validation.json) · [Lettore del consorzio](https://github.com/3MFConsortium/lib3mf)
+
+Con Lib3MF disponibile nell'ambiente Python, aggiungere `--reference-3mf` al verificatore. La verifica riguarda l'importazione della geometria. Le prove nei singoli slicer e il processo FDM restano da eseguire.
+
+```powershell
+.\.venv\Scripts\python -m scripts.check_printed_exports hardware/overhead/full_3d_printed --reference-3mf --out .local/cad-verifica-lib3mf.json
+```

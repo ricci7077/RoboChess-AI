@@ -41,9 +41,34 @@ def same_size(label, measured, expected, tolerance=.025):
         raise ValueError(f"Scala o quote discordanti in {label}: {measured} / {expected}")
 
 
-def verify(folder, verify_steps=True):
+def verify_reference_3mf(path, expected, wrapper, millimeters):
+    model = wrapper.CreateModel()
+    reader = model.QueryReader("3mf")
+    reader.SetStrictModeActive(True)
+    reader.ReadFromFile(str(path.resolve()))
+    if reader.GetWarningCount() or model.GetUnit() != millimeters:
+        raise ValueError(f"Importazione 3MF rigorosa con avvisi o unità errate: {path}")
+    items = model.GetBuildItems()
+    if not items.MoveNext():
+        raise ValueError(f"Il 3MF non contiene un oggetto da fabbricare: {path}")
+    item = items.GetCurrent()
+    if items.MoveNext():
+        raise ValueError(f"Il 3MF per un singolo componente contiene più oggetti da fabbricare: {path}")
+    mesh = model.GetMeshObjectByID(item.GetObjectResourceID())
+    if not mesh.IsManifoldAndOriented():
+        raise ValueError(f"La mesh fabbricabile del 3MF non è chiusa e orientata: {path}")
+    box = model.GetOutbox()
+    same_size(path,tuple(hi-lo for lo,hi in zip(box.MinCoordinate,box.MaxCoordinate)),expected)
+    return mesh.GetTriangleCount()
+
+
+def verify(folder, verify_steps=True, *, reference_3mf=False):
     entries = json.loads((folder/"bill_of_materials/parts.json").read_text(encoding="utf-8"))
     cq = cad_backend() if verify_steps else None
+    if reference_3mf:
+        from lib3mf import ModelUnit, get_wrapper
+
+        wrapper = get_wrapper()
     result = []
     for entry in entries:
         stem = f"SPERIMENTALE_{entry['component']}"
@@ -66,6 +91,10 @@ def verify(folder, verify_steps=True):
             if not closed_mesh(faces):
                 raise ValueError(f"3MF non chiuso o non orientato: {three}")
             same_size(three,extent(points),expected)
+        if reference_3mf:
+            imported_triangles = verify_reference_3mf(three,expected,wrapper,ModelUnit.MilliMeter)
+            if imported_triangles != len(faces):
+                raise ValueError(f"Numero di triangoli 3MF diverso dopo l'importazione: {three}")
         if cq is not None:
             shape = cq.importers.importStep(str(step)).val()
             if not shape.isValid():
@@ -81,16 +110,22 @@ def verify(folder, verify_steps=True):
         box = assembly.val().BoundingBox()
         production = json.loads((folder/"reports/production.json").read_text(encoding="utf-8"))
         same_size("assieme STEP",(box.xlen,box.ylen,box.zlen),production["assembly_bbox_mm"])
-    return {"all_step_reimported":verify_steps,"unique_parts":len(result),"parts":result}
+    report = {"all_step_reimported":verify_steps,"unique_parts":len(result),"parts":result}
+    if reference_3mf:
+        report["reference_3mf"] = {"library":"Lib3MF","version":list(wrapper.GetLibraryVersion()),
+                                   "strict":True,"imported_parts":len(result)}
+    return report
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder",type=Path)
     parser.add_argument("--skip-step",action="store_true")
+    parser.add_argument("--reference-3mf",action="store_true",
+                        help="Controlla i 3MF anche con il lettore rigoroso Lib3MF, se installato.")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
-    result=verify(args.folder,not args.skip_step)
+    result=verify(args.folder,not args.skip_step,reference_3mf=args.reference_3mf)
     args.out.write_text(json.dumps(result,indent=2)+chr(10),encoding="utf-8")
     print(result["unique_parts"],"tipi CAD verificati")
 

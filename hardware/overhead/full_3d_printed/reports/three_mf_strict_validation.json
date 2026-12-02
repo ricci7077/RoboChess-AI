@@ -1,0 +1,2407 @@
+{
+  "library": "Lib3MF",
+  "version": "2.5.0",
+  "core_reader": "strict",
+  "wheel_sha256": "e378470855d634708c6ae7f2f2c6fcd89e4996350de86020849e7b2d51ffe6ac",
+  "wheel_source": "https://pypi.org/project/lib3mf/2.5.0/",
+  "part_build_items": 1,
+  "unit": "millimeter",
+  "warnings": 0,
+  "closed_oriented_parts": 217,
+  "bom_parts_cross_checked": 209,
+  "standalone_coupons": 8,
+  "confirmed_invalid_case": "A valid mesh with an empty build is rejected.",
+  "native_regression": {
+    "tests": 1,
+    "elapsed_seconds": 27.85
+  },
+  "files": [
+    {
+      "file": "cad/3mf/SPERIMENTALE_centratore.3mf",
+      "sha256": "ff5f6aa8c2d631cb3fa3a7d34374668363e3fa61649dce9b72b2ed12a8ab4ac7",
+      "triangles": 24,
+      "bounds_mm": [
+        40.0,
+        40.0,
+        12.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_chiavetta_prototipo.3mf",
+      "sha256": "fb2b82110c5e14c8519372ac16675f65952ac77616e9837a999799ee7b346795",
+      "triangles": 28,
+      "bounds_mm": [
+        86.0,
+        16.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_dima_fori_STEP_solo_banco.3mf",
+      "sha256": "6ab3fe80f12fa83a79eac64658eabb83fc35083d99c3f0caef07ad90d8793aeb",
+      "triangles": 3404,
+      "bounds_mm": [
+        92.0,
+        81.6,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_dima_ingombro_base.3mf",
+      "sha256": "63a5179644a54d6cbf70c24ad1f99234b42821d55254aaef7499ff8f0d04e17c",
+      "triangles": 48,
+      "bounds_mm": [
+        118.0,
+        102.0,
+        3.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_femmina_tolleranza_20.3mf",
+      "sha256": "54e2472e027bed665619d5d8b7b53ea1f17a5453d40c6db14207e8a3d574591b",
+      "triangles": 112,
+      "bounds_mm": [
+        55.0,
+        76.0,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_femmina_tolleranza_35.3mf",
+      "sha256": "a6e5538a8ecde2f4280845fbf10c0c4d11415ec1558381bc565f89e6cae205bb",
+      "triangles": 112,
+      "bounds_mm": [
+        55.0,
+        76.0,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_femmina_tolleranza_50.3mf",
+      "sha256": "323bb6b42ba6d6d28f4d5eaf82b767070eb778586446b74b7897f16e6823b6f3",
+      "triangles": 112,
+      "bounds_mm": [
+        55.0,
+        76.0,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_guida_cavo.3mf",
+      "sha256": "88160167d345e724589528f57ac466d4c2e8984d7977f556e1e3c731094107e6",
+      "triangles": 28,
+      "bounds_mm": [
+        24.0,
+        20.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_manicotto_stampa.3mf",
+      "sha256": "e11a32201d9ece47d3e0f31a03d453b74e8d00c8fa0449d24a01f7312be073e9",
+      "triangles": 112,
+      "bounds_mm": [
+        72.0,
+        61.5,
+        61.5
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_maschio_tolleranza_20.3mf",
+      "sha256": "92cf87cf108275c6b777dd972d65d2dad69a9aea630c6e31e26ea3efdecc5b99",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        61.6,
+        61.6
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_maschio_tolleranza_35.3mf",
+      "sha256": "74bddc81e3993bff2d55f26816c94d1fb2a016d05d56af83436bd50f331b54bf",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        61.3,
+        61.3
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_maschio_tolleranza_50.3mf",
+      "sha256": "8f5e72e99b794342e8055e0e59af164afef8598898dc1fb1d1a41ca116861e31",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        61.0,
+        61.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_mensola_webcam_provino.3mf",
+      "sha256": "c4bab517c4f34e3d67c24e150cf1dc1e8a1e2e83003c190d8b9aebd24807615d",
+      "triangles": 20,
+      "bounds_mm": [
+        72.0,
+        44.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_montante-1.3mf",
+      "sha256": "79da95edbf2f2ecf07921a8f036dabe61c7e3851c7f48a648ba07833636dca09",
+      "triangles": 112,
+      "bounds_mm": [
+        197.66667,
+        76.0,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_nodo-1.3mf",
+      "sha256": "b2cec9c9e0ebf9d322372f0846a926ba7b1bdf9f2ca2870a407fc4e74feee5c2",
+      "triangles": 228,
+      "bounds_mm": [
+        111.98,
+        111.98,
+        111.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_nodo-2.3mf",
+      "sha256": "d4ec7f3fcf2e51f16f6f300548e988af2513a55d10da2ecb3979b1b0c3c64079",
+      "triangles": 228,
+      "bounds_mm": [
+        111.98,
+        111.98,
+        111.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_nodo-3.3mf",
+      "sha256": "b91643369b955cc210427afc67c038af1952b83563ec7d4d2a22b410194379e5",
+      "triangles": 228,
+      "bounds_mm": [
+        111.98,
+        147.96001,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_nodo-4.3mf",
+      "sha256": "3d3da50e81314c8cf0797e5cad8d2dc03f172980a522ea45366daee9e27fc372",
+      "triangles": 228,
+      "bounds_mm": [
+        111.98,
+        111.98,
+        111.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_nodo-5.3mf",
+      "sha256": "999bc1702e8915a46e52ff64ebb6b772dfd31e7ce20b42c991c5edec03ab9339",
+      "triangles": 228,
+      "bounds_mm": [
+        111.98,
+        111.98,
+        111.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_nodo-6.3mf",
+      "sha256": "b5fa44df725ab8e4a21031115c1d12b62d96aa471e9a6ce21583b254ddd468b1",
+      "triangles": 228,
+      "bounds_mm": [
+        111.98,
+        147.96001,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_piedino.3mf",
+      "sha256": "b06d5d1bb2ea85127a09fee1ae476097f1deeaf26bfbfe171436cbeac68628e3",
+      "triangles": 84,
+      "bounds_mm": [
+        84.0,
+        84.0,
+        41.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_riferimento_calibrazione.3mf",
+      "sha256": "7cf6d7e9ced21ed6d14cad4c93e434431e56e4d8bb04fa3fddeb0e35ec2e901f",
+      "triangles": 64,
+      "bounds_mm": [
+        35.0,
+        35.0,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_traversa_centrale-4.3mf",
+      "sha256": "4e55bdec0b8629f8feba920951fb464ab9c227a14bab562b910440f1995393e9",
+      "triangles": 112,
+      "bounds_mm": [
+        202.66667,
+        76.0,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_traversa_laterale-2.3mf",
+      "sha256": "77ac5ca23e0aa752e6275bd8b968cc4b3f7d4d952d2ab083524184161ecd9d4f",
+      "triangles": 112,
+      "bounds_mm": [
+        123.0,
+        76.0,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_traversa_periferica-3.3mf",
+      "sha256": "52a7f75f6d93d6be5acbd948c072389cc5675797a782f940ece6931c6b7f8f5d",
+      "triangles": 112,
+      "bounds_mm": [
+        202.66667,
+        76.0,
+        76.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "cad/3mf/SPERIMENTALE_vassoio_5_posizioni.3mf",
+      "sha256": "45f332adf0e76c6a857fa2e7b1cd5dbba0e6975bd4d0ce7f8e15afb21a49bd40",
+      "triangles": 2112,
+      "bounds_mm": [
+        195.0,
+        39.0,
+        7.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_centratore.3mf",
+      "sha256": "f06aeb43ec09d5408383afde10ea9e6cbd390b81f27e25952bee6b64ffdaa4c3",
+      "triangles": 24,
+      "bounds_mm": [
+        40.0,
+        40.0,
+        12.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_chiavetta_prototipo.3mf",
+      "sha256": "077183c4be40b2312579529502b7afff6bedfd1481c9427935b670c5ccecd24e",
+      "triangles": 28,
+      "bounds_mm": [
+        104.0,
+        16.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_dima_fori_STEP_solo_banco.3mf",
+      "sha256": "3a6673806f56a86eaf75a06b2da62e0ba1ab5fdefee4b6b3008b933f1a085e7e",
+      "triangles": 3404,
+      "bounds_mm": [
+        92.0,
+        81.6,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_dima_ingombro_base.3mf",
+      "sha256": "0bd072604943d5618d4c4db3a219a65e1df96b873882ff83e1409f843f1c41b6",
+      "triangles": 48,
+      "bounds_mm": [
+        118.0,
+        102.0,
+        3.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_femmina_tolleranza_20.3mf",
+      "sha256": "468ebcb52cc8e16def062c99dfc9c791682446fabc2430acee4959f86c3349be",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_femmina_tolleranza_35.3mf",
+      "sha256": "cdfd4211369159f3f08073c96e7fcaddf931f8f7e3289c37ccfcda95845666f3",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_femmina_tolleranza_50.3mf",
+      "sha256": "9b476f624a821174e3db532bfdebf896a0ce20d061a47a523d448a70090ac546",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_guida_cavo.3mf",
+      "sha256": "cf11f4f65b359741b8df3c61b78a4796d0ffb05758adf89ddcbc98e286a1cea6",
+      "triangles": 28,
+      "bounds_mm": [
+        24.0,
+        20.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_manicotto_stampa.3mf",
+      "sha256": "b3f7f945649d7e91853a5b58ecbe1d1035a1c82c4f2c5148ffbf89e312c33b43",
+      "triangles": 112,
+      "bounds_mm": [
+        72.0,
+        79.5,
+        79.5
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_maschio_tolleranza_20.3mf",
+      "sha256": "7a43453e239966b6fb57a018641e082f99bfd197ccd42147e97ccfb16d86deb8",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.6,
+        79.6
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_maschio_tolleranza_35.3mf",
+      "sha256": "2dc84d66cc40c18c3d44bedf5b4d561344ac068849d44b2cb4de11c678f62dd6",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.3,
+        79.3
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_maschio_tolleranza_50.3mf",
+      "sha256": "68fdb76bc19c36deed9090ee0eaccfe3fb36b77ba2f8381ae41147a1d0915e15",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.0,
+        79.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_mensola_webcam_provino.3mf",
+      "sha256": "e49e3f0e36c56f9f07dfbb792aa3f3730c59dbe8682a900273c024f68c92816d",
+      "triangles": 20,
+      "bounds_mm": [
+        72.0,
+        44.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_montante-1.3mf",
+      "sha256": "b4f058eaf915d72746cac3552693d9df25c0408db84698996adcab00847456f8",
+      "triangles": 384,
+      "bounds_mm": [
+        200.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_montante-2.3mf",
+      "sha256": "108cbe341ef3c4476852e8d1c80630eb46a1c0c5d9e92f6ed630f5139daabf56",
+      "triangles": 384,
+      "bounds_mm": [
+        185.5,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_nodo-1.3mf",
+      "sha256": "59144ed2b11a7c13c15bcde038809f7cee1aef66e5cc6dc99ef6efe68fca09a1",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_nodo-2.3mf",
+      "sha256": "e3340e4211a74e219d1274988eae09fb0beda00a9c31dd09f9b5542320c9db00",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_nodo-3.3mf",
+      "sha256": "41e2b85658fd77f59593a28e67705dc5d12df6d8be902b799082be0ad459a6d1",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_nodo-4.3mf",
+      "sha256": "1c479d6c11a966688b40c47941d512ee674f996572a97c983a472ce5a0ddc9a2",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_nodo-5.3mf",
+      "sha256": "47fef085e3f3b8539b3602e6cdc7ea51033920915e6acb417f5039596a2cce68",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_nodo-6.3mf",
+      "sha256": "0a3ba7611e50575935e568575739094d43455bd885c8b023a1ee7fb532d69d4c",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_piedino.3mf",
+      "sha256": "98d66f7bedc0402220e926735ba1a56954f2574d263f68fd16e52f4eadf3d4cc",
+      "triangles": 84,
+      "bounds_mm": [
+        102.0,
+        102.0,
+        41.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_riferimento_calibrazione.3mf",
+      "sha256": "02719cff28895b562a49cda7f72ad11a4d5f5c66e5640aaffd5b57dd95eb3934",
+      "triangles": 64,
+      "bounds_mm": [
+        35.0,
+        35.0,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_traversa_centrale-5.3mf",
+      "sha256": "a8c87257bed9b32cf7f6ddb7e34703ddd351216bb64a67357121a9a2924e6a6e",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_traversa_laterale-3.3mf",
+      "sha256": "de97ee2cbf7d03c0c004ca04603c59e4f511695a88ec33790912db6a050598b5",
+      "triangles": 384,
+      "bounds_mm": [
+        219.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_traversa_periferica-4.3mf",
+      "sha256": "40b8bfc1304d006b0725c3060ca055a6264d7cdeb49d6945571dea293f1abba8",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/cad/3mf/SPERIMENTALE_vassoio_5_posizioni.3mf",
+      "sha256": "d713fdbb7fa8d629d7301501358ef711155f8c390db5d17a5bf6760f92d9cb06",
+      "triangles": 2112,
+      "bounds_mm": [
+        195.0,
+        39.0,
+        7.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato/test_samples/giunzione/PROVINO_chiavetta_forata.3mf",
+      "sha256": "96e3a2c97de3be17f1b59d8727045daa5f7eca06d85a5c4fba47d5957dbd30c4",
+      "triangles": 48,
+      "bounds_mm": [
+        112.0,
+        16.0,
+        16.0
+      ],
+      "in_component_bom": false
+    },
+    {
+      "file": "variants/nervato/test_samples/giunzione/PROVINO_fermo_trasversale.3mf",
+      "sha256": "accdaa36f536b1acf4db9fce43ef414b106b3e9f097bdf79f1d1970ec114e6c4",
+      "triangles": 28,
+      "bounds_mm": [
+        3.0,
+        10.0,
+        17.5
+      ],
+      "in_component_bom": false
+    },
+    {
+      "file": "variants/nervato/test_samples/giunzione/PROVINO_manicotto.3mf",
+      "sha256": "08333e67923735df1b2d37582acf0f0a7790c88b75c1740abb72e9d3f101e741",
+      "triangles": 112,
+      "bounds_mm": [
+        72.0,
+        79.5,
+        79.5
+      ],
+      "in_component_bom": false
+    },
+    {
+      "file": "variants/nervato/test_samples/giunzione/PROVINO_tubo.3mf",
+      "sha256": "e4fc28453a016795b9162ee9c639e3b3e7553796cbfa77aab51e144c08d44b81",
+      "triangles": 384,
+      "bounds_mm": [
+        110.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": false
+    },
+    {
+      "file": "variants/nervato/test_samples/webcam/PROVINO_webcam_base.3mf",
+      "sha256": "0e43469bedd45e2d02df4a3a1647e1aa2e0f8e64b9f0fb0b8ec9d9041250ea04",
+      "triangles": 3436,
+      "bounds_mm": [
+        40.0,
+        54.0,
+        55.0
+      ],
+      "in_component_bom": false
+    },
+    {
+      "file": "variants/nervato/test_samples/webcam/PROVINO_webcam_culla.3mf",
+      "sha256": "f29099d24f708b2ebce81cf255085a5783d5397c7fde2bd4536d059e8da3a9f8",
+      "triangles": 1668,
+      "bounds_mm": [
+        34.0,
+        42.99426,
+        56.5
+      ],
+      "in_component_bom": false
+    },
+    {
+      "file": "variants/nervato/test_samples/webcam/PROVINO_webcam_indice.3mf",
+      "sha256": "f85cd6d82c6e982851b77d50b8db49765b8f6bff0f4dff17a155017bef4b03cf",
+      "triangles": 836,
+      "bounds_mm": [
+        30.5,
+        7.99821,
+        7.9991
+      ],
+      "in_component_bom": false
+    },
+    {
+      "file": "variants/nervato/test_samples/webcam/PROVINO_webcam_perno.3mf",
+      "sha256": "673e680553e82f5a632d43663532e98eb1491e0f820632c8ae3e029a9259981f",
+      "triangles": 836,
+      "bounds_mm": [
+        30.5,
+        10.99754,
+        10.99877
+      ],
+      "in_component_bom": false
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_centratore.3mf",
+      "sha256": "5d70548eac0220fbc41cd7e2bdad9cee611e8d4ac283d32f8a69f54e7d04ed19",
+      "triangles": 24,
+      "bounds_mm": [
+        40.0,
+        40.0,
+        12.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_chiavetta_forata.3mf",
+      "sha256": "dfbe9367e8761aacebcac4c196fa5e890bcfb2e5bd7ebc58eb243a1deb88bd07",
+      "triangles": 48,
+      "bounds_mm": [
+        112.0,
+        16.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_dima_fori_STEP_solo_banco.3mf",
+      "sha256": "63cd74dcfa62922ee9793fded811286e47bbe282e3cb6a9af2ec3a34b70d93e0",
+      "triangles": 3404,
+      "bounds_mm": [
+        92.0,
+        81.6,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_dima_ingombro_base.3mf",
+      "sha256": "fe589dedcc3b83743484bfa288c933071756c7f2253ce6566229807300d260ac",
+      "triangles": 48,
+      "bounds_mm": [
+        118.0,
+        102.0,
+        3.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_femmina_tolleranza_20.3mf",
+      "sha256": "ae82df0254d157daa88b09352bbdd14010211adaf3715e66fb85ecc35e11151b",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_femmina_tolleranza_35.3mf",
+      "sha256": "cb36573915be7e8c6318148763f0794b57eb8f1bcdf7d1bb7f7a3a361bb61f8b",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_femmina_tolleranza_50.3mf",
+      "sha256": "de103e40cba5b1e7c696e962d56e8dd49706f4da3fc476a11cb43738c24b16ab",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_fermo_trasversale.3mf",
+      "sha256": "8ee8ffcc36f80a9b6527ab7db798d062854a999df2e29a06155e179b024e6d11",
+      "triangles": 28,
+      "bounds_mm": [
+        17.5,
+        10.0,
+        3.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_guida_cavo.3mf",
+      "sha256": "0c0e338356f89ca5f9d2d4e9940f889f0be815416eadb14708f6281777277bbc",
+      "triangles": 28,
+      "bounds_mm": [
+        24.0,
+        20.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_manicotto_stampa.3mf",
+      "sha256": "507769f1b217948ec30bab9ef4fd3eb252b207e9a95b56b95647e07f99c82e49",
+      "triangles": 112,
+      "bounds_mm": [
+        72.0,
+        79.5,
+        79.5
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_maschio_tolleranza_20.3mf",
+      "sha256": "30b16da7af7f63c51f58bff806fe8d86f534454cbe8acc0245aab0c987d53685",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.6,
+        79.6
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_maschio_tolleranza_35.3mf",
+      "sha256": "8817a355c55c7b8df6dda1aedccc750219a3089d28ec5a849f54c89632892557",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.3,
+        79.3
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_maschio_tolleranza_50.3mf",
+      "sha256": "66cfd0e3c0c0b6a39949377a5c7640384f06787438787eeb3581753f10c14c58",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.0,
+        79.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_mensola_webcam_provino.3mf",
+      "sha256": "b14464a720ff7e7b08e8b2cffbbd5605140b428bcbf8fda85dff3ca074198f22",
+      "triangles": 20,
+      "bounds_mm": [
+        72.0,
+        44.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_montante-1.3mf",
+      "sha256": "60daa8944ea02f94231b276318c4d38c93c74d3e9b93cc5aaa02a785624b7ef7",
+      "triangles": 384,
+      "bounds_mm": [
+        200.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_montante-2.3mf",
+      "sha256": "acaab21bb13acb1f351746aca6419461b2c8ec3136982eb9acd23b5fa42788ae",
+      "triangles": 384,
+      "bounds_mm": [
+        185.5,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_nodo-1.3mf",
+      "sha256": "16253876c389db7be74b42329385a166a79990d9ef76ba81d508c66e54a40a16",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_nodo-2.3mf",
+      "sha256": "995df36c50d92bb664b40c2adb879382f13537fa80e20aa0c1896e0f48f9e081",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_nodo-3.3mf",
+      "sha256": "0f0d457a0cf510d09cacac4a5f9558569fda3263e9b508bdcbb01e0b8407366f",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_nodo-4.3mf",
+      "sha256": "94900be9ced133bb7c2af5f59ab134515f5807de5c98986596381702c9a18b3e",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_nodo-5.3mf",
+      "sha256": "e44366ba7f6ee7685aa565695dc981d6654c28a700b876643907c43b5555abb3",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_nodo-6.3mf",
+      "sha256": "7273515f0e938f65f6faa40fc3a682fce3cc703d09f458cc68b458452a9a4b4e",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_piedino.3mf",
+      "sha256": "e0cea83dc0f517870997a46e4e0ad4f8572bbc8ced8dfafae8d0b128213a61ab",
+      "triangles": 84,
+      "bounds_mm": [
+        102.0,
+        102.0,
+        41.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_riferimento_calibrazione.3mf",
+      "sha256": "5cc8048a79a6aa5c2310a159f5be510edc63e3f12d823efaf9e894b7967cf56a",
+      "triangles": 64,
+      "bounds_mm": [
+        35.0,
+        35.0,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_traversa_centrale-5.3mf",
+      "sha256": "28a3f05f03048cc9daaae93a7588b2c81f99b8d09e9e0e00bb2b5e57fc56aaf7",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_traversa_laterale-3.3mf",
+      "sha256": "18bb278781b9faa7b43046263b62c38415bd0cb2e9dcd8f5fee39159e044317f",
+      "triangles": 384,
+      "bounds_mm": [
+        219.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_traversa_periferica-4.3mf",
+      "sha256": "acd9b2686898078758f5460529ff64d889a1af0d9f9ba494f45936630ac3df4f",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/nervato_con_fermi/cad/3mf/SPERIMENTALE_vassoio_5_posizioni.3mf",
+      "sha256": "9af6fb3cad5a705c0bea2cd06f65a258a276c762e7f852ebed9dde387533e555",
+      "triangles": 2112,
+      "bounds_mm": [
+        195.0,
+        39.0,
+        7.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_centratore.3mf",
+      "sha256": "78cc28a1a8a436ca0b163db4c8d0e3bdd1808de002d330160ce6ff151a76a58e",
+      "triangles": 24,
+      "bounds_mm": [
+        40.0,
+        40.0,
+        12.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_chiavetta_prototipo.3mf",
+      "sha256": "6ec81dbaa130e528977b493c114d8513462197c569388492f3bc99d121ea2c7e",
+      "triangles": 28,
+      "bounds_mm": [
+        104.0,
+        16.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_dima_fori_STEP_solo_banco.3mf",
+      "sha256": "eb9b24ae8f0f258d9f9be5a124f7a720a052d96c0d92bb734075190ee6337c8b",
+      "triangles": 3404,
+      "bounds_mm": [
+        92.0,
+        81.6,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_dima_ingombro_base.3mf",
+      "sha256": "580886452a725d258de875855a2df7dbd914f1508decfbcb7e433ccc09db1bb9",
+      "triangles": 48,
+      "bounds_mm": [
+        118.0,
+        102.0,
+        3.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_femmina_tolleranza_20.3mf",
+      "sha256": "4a3dc2572881437d00ae8fcd28b59194cc26fbf43427d0420bdf95107de71787",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_femmina_tolleranza_35.3mf",
+      "sha256": "c7c005863b25d4bd5a4c6d790d9d03fd33a1fc48143f394c70da00e3c553689d",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_femmina_tolleranza_50.3mf",
+      "sha256": "8a1d4f084b5455621178a5fd3482b9d96f1c7b34c1870ff95042a179dd7f3924",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_guida_cavo.3mf",
+      "sha256": "e3eb49a4a233e349138ade6dede7bd4cbae9386e7968bf6056917e1e12002848",
+      "triangles": 28,
+      "bounds_mm": [
+        24.0,
+        20.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_manicotto_stampa.3mf",
+      "sha256": "4fe46409982342a428aaf8fbe72ef5fdda453f4ddf6af88593841928e55501fb",
+      "triangles": 112,
+      "bounds_mm": [
+        72.0,
+        79.5,
+        79.5
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_maschio_tolleranza_20.3mf",
+      "sha256": "9277cf7b7afd1de7f84ebb5d9a38bfb703e75be135d804bb3c900747210de71b",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.6,
+        79.6
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_maschio_tolleranza_35.3mf",
+      "sha256": "9e0dbc2d24aa5145c3f51bacb1c82e73c30c0add33c0091214c491e863ac1145",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.3,
+        79.3
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_maschio_tolleranza_50.3mf",
+      "sha256": "e99437ac66a02bd72791104f16c31f13615b44e066f1ec44e9f3dbcf4a0262ac",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.0,
+        79.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_mensola_webcam_provino.3mf",
+      "sha256": "6d5a0b1d3a6329b03378d833f1aa8462a9619359e7a0bce1567995139411a9ad",
+      "triangles": 20,
+      "bounds_mm": [
+        72.0,
+        44.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_montante-1.3mf",
+      "sha256": "024e50288c586933b1dab73bbfbe6bba596c7808b1373ea56152f384a631c722",
+      "triangles": 384,
+      "bounds_mm": [
+        200.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_montante-2.3mf",
+      "sha256": "49ef0883a0de440dcadbccd519312047806f2bca165a28ed006d0121b6f55aeb",
+      "triangles": 384,
+      "bounds_mm": [
+        185.5,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_nodo-1.3mf",
+      "sha256": "d30fa533226d441c47a756b243220b568271dba264b6843eb0ab621da7acbd01",
+      "triangles": 220,
+      "bounds_mm": [
+        129.98,
+        94.0,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_nodo-2.3mf",
+      "sha256": "175372a3f58e449e51ca14823062f0914c223c586ac9bc2365088849493a5e2f",
+      "triangles": 220,
+      "bounds_mm": [
+        129.98,
+        94.0,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_piedino.3mf",
+      "sha256": "d8b29a1f836fa1ecad380a86d8411e6ad59a1c96f968e35b1c519750ecb9f9a9",
+      "triangles": 84,
+      "bounds_mm": [
+        102.0,
+        102.0,
+        41.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_riferimento_calibrazione.3mf",
+      "sha256": "978e63382696ee6108d7e3723ebbf74393348b47c5b80cc430ea186de4575dc5",
+      "triangles": 64,
+      "bounds_mm": [
+        35.0,
+        35.0,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_traversa_centrale-3.3mf",
+      "sha256": "5c6febb1514f854622ae81391eba35ae3e82b48206643c016474c7f155b707cc",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/portale/cad/3mf/SPERIMENTALE_vassoio_5_posizioni.3mf",
+      "sha256": "f58394d095a0b8b4a37cc9321c388fc0d1a182c0671f3652db217a32df561fe2",
+      "triangles": 2112,
+      "bounds_mm": [
+        195.0,
+        39.0,
+        7.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_centratore.3mf",
+      "sha256": "2b07ea36cfdc0525a2ad54e5eb9b266ab0bf26c5166c17960aae996fccdded39",
+      "triangles": 24,
+      "bounds_mm": [
+        40.0,
+        40.0,
+        12.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_chiavetta_prototipo.3mf",
+      "sha256": "121c808f4e677940abb57ab31159b5e52a860a08b48adbb6e46f929daf833091",
+      "triangles": 28,
+      "bounds_mm": [
+        104.0,
+        16.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-1-1.3mf",
+      "sha256": "01bd504ae4d54fee3d961ef01a43312f855a0148f541e072996e34142d7c49b7",
+      "triangles": 876,
+      "bounds_mm": [
+        211.2952,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-1-2.3mf",
+      "sha256": "6399a394ae9640f2cf40bf1a2591b1ee5fe434dcffda7e2b327004d0714ab277",
+      "triangles": 876,
+      "bounds_mm": [
+        211.2952,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-1-3.3mf",
+      "sha256": "4eb2a4b0227a36d356b407d0e61539c2bf3a206c52ea0959334991dee18a2e9f",
+      "triangles": 876,
+      "bounds_mm": [
+        211.2952,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-1-4.3mf",
+      "sha256": "97dce449441a255adb5162b8fad5a9a9e87e8397312a71b03cc6a9fd384b1945",
+      "triangles": 876,
+      "bounds_mm": [
+        211.2952,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-2-1.3mf",
+      "sha256": "881e7e514ea15b196cec977843879786c9e870c1b68149d0cb10e9e89f652ca8",
+      "triangles": 876,
+      "bounds_mm": [
+        211.2952,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-2-2.3mf",
+      "sha256": "e0735d241a7a19cf0035664cba12d6737bf91734e921d7d6f1f8132a06501b4b",
+      "triangles": 876,
+      "bounds_mm": [
+        211.2952,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-2-3.3mf",
+      "sha256": "883c228f0ac76937e98cdaeda9b56ee7685f12b7118229353d2796f299dacaa3",
+      "triangles": 876,
+      "bounds_mm": [
+        211.2952,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-2-4.3mf",
+      "sha256": "726fecef4dddb7acdfbc31f5c300dbab50ace13a507d63fb085a6782249b7d64",
+      "triangles": 876,
+      "bounds_mm": [
+        211.2952,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-3-1.3mf",
+      "sha256": "78797b390381c4936591a79c284f9b4679a51f6ebe3d4b7f296fbedb5bc3d615",
+      "triangles": 876,
+      "bounds_mm": [
+        202.75128,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-3-2.3mf",
+      "sha256": "cfdd1be668d7bbd2a6ea5cc51c5cc9f988c991e01044dcda4525c4c19154bd58",
+      "triangles": 876,
+      "bounds_mm": [
+        202.75128,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-3-3.3mf",
+      "sha256": "51069e672680e8ae18cacf58efdc0a8bc448563e037f918443e3c4f733b2b8ac",
+      "triangles": 876,
+      "bounds_mm": [
+        202.75128,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-3-4.3mf",
+      "sha256": "7ac727f52b6b4eb16e377637448d8edbc27bdf266b16c30f6d1ebc55513145cf",
+      "triangles": 876,
+      "bounds_mm": [
+        202.75128,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-4-1.3mf",
+      "sha256": "9c4fd0e18a3d79bbae1120614607aad30c7c6492823547745b2be2cfd07005c0",
+      "triangles": 876,
+      "bounds_mm": [
+        202.75128,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-4-2.3mf",
+      "sha256": "328f08c84ebe3a1dcde66a6b7c644b8b6293a0d7063ffd04017fb14476c1df3c",
+      "triangles": 876,
+      "bounds_mm": [
+        202.75128,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-4-3.3mf",
+      "sha256": "ad5e42fde00bede70bc532a93b53fd6b123ed2cc8e6e43f94db4cebbc718738a",
+      "triangles": 876,
+      "bounds_mm": [
+        202.75128,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_controvento-4-4.3mf",
+      "sha256": "f755cdf7158fda34e38b54edd739944619c45d1be9335f0863470647e57ff003",
+      "triangles": 876,
+      "bounds_mm": [
+        202.75128,
+        28.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_dima_fori_STEP_solo_banco.3mf",
+      "sha256": "9fd9ba6457456889eefb4396aaaca16ee47fe3e97a5b78188ebe78e013fb9714",
+      "triangles": 3404,
+      "bounds_mm": [
+        92.0,
+        81.6,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_dima_ingombro_base.3mf",
+      "sha256": "a880c46baf4b03216b3f2a3b203082fe4a3935ca884ab34810186d580cfab4b3",
+      "triangles": 48,
+      "bounds_mm": [
+        118.0,
+        102.0,
+        3.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_femmina_tolleranza_20.3mf",
+      "sha256": "1a114e943dbf8e24ac24af701bef27110e27c40d9b20296f94f6b4ed1dd21fc4",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_femmina_tolleranza_35.3mf",
+      "sha256": "8addf15bc12633d718e02b78792c1357c47118dc148e476275758f3949f4f37a",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_femmina_tolleranza_50.3mf",
+      "sha256": "2fd3a749033e6c5503c137694e9073453cad089dc79bf43f198ba12e50b43972",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_guida_cavo.3mf",
+      "sha256": "5ee2a940382931b49917da1317e8b25eca69731ec0a9f8cfc91fd77fa4e45024",
+      "triangles": 28,
+      "bounds_mm": [
+        24.0,
+        20.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_manicotto_stampa.3mf",
+      "sha256": "d3f905cb03edccc0fd03637c5ddd797135203602270b7177ef01132787489cbb",
+      "triangles": 112,
+      "bounds_mm": [
+        72.0,
+        79.5,
+        79.5
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_maschio_tolleranza_20.3mf",
+      "sha256": "d9fca52147ad7f5a7b091856eb926d4dbe403d25679ed47437e349cb8edae2ff",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.6,
+        79.6
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_maschio_tolleranza_35.3mf",
+      "sha256": "9576dbf1c8104f8c20f68422779bb89296abc9febeda361ffbfe38067bd9520e",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.3,
+        79.3
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_maschio_tolleranza_50.3mf",
+      "sha256": "26f243e16fb47a3ae10759f7decf1a66994ec9d992d6093db33c434e24b7eecb",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.0,
+        79.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_mensola_webcam_provino.3mf",
+      "sha256": "7b2894af3a142e6948a9da8f9410c0d58805371233fed61d7b8bd631210e29eb",
+      "triangles": 20,
+      "bounds_mm": [
+        72.0,
+        44.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_montante-1.3mf",
+      "sha256": "ec187f331d645f29b292c0ae4c7b87929f490a500faf402b134e0200911925d6",
+      "triangles": 384,
+      "bounds_mm": [
+        200.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_montante-2.3mf",
+      "sha256": "eeeb0c5f8a1286330d98d30be4f6cf5f88f9ce0e31bbbc00e9cd28f8f192ee24",
+      "triangles": 384,
+      "bounds_mm": [
+        185.5,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_montante_con_attacco-1.3mf",
+      "sha256": "f9b7e6bc6cb30d9c5fe22f8123e040053953f1a1b1347d0f292476716823e1bf",
+      "triangles": 1256,
+      "bounds_mm": [
+        200.0,
+        106.0,
+        106.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_montante_con_attacco-2.3mf",
+      "sha256": "303f1b531c2d194866fa383c79b3d48c48a75d18bbeac7ef44f2573a44eafa1e",
+      "triangles": 820,
+      "bounds_mm": [
+        200.0,
+        106.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_montante_con_attacco-3.3mf",
+      "sha256": "6e06f58cca9150cd4afa851fc019906c1a84499d5bbeb8dbc8697ca6fd27cff4",
+      "triangles": 820,
+      "bounds_mm": [
+        185.5,
+        94.0,
+        106.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_montante_con_attacco-4.3mf",
+      "sha256": "17bbf59f05fd9ab6c79522fabb03305682df96af737456c9b767acee6c1a0cc5",
+      "triangles": 820,
+      "bounds_mm": [
+        200.0,
+        94.0,
+        106.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_montante_con_attacco-5.3mf",
+      "sha256": "dbb2a5a01a8543cee20ac218e0727ebb4efa7302f592d02aa3dafc6972d259b7",
+      "triangles": 820,
+      "bounds_mm": [
+        185.5,
+        106.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_montante_con_attacco-6.3mf",
+      "sha256": "ad02e2d7fb820802c9d06ea9bbd79c52c97abb775445c477085cdf667137fe17",
+      "triangles": 1256,
+      "bounds_mm": [
+        185.5,
+        106.0,
+        106.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_nodo-1.3mf",
+      "sha256": "754bdaee600dc4a85bee5f4bec728aa7d0f9003df638aea6489367999f0ca3dc",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_nodo-2.3mf",
+      "sha256": "ac869a270a4b1b950d541da1d418a1c2ebb947b0ab5af74472920ea374642d8b",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_nodo-3.3mf",
+      "sha256": "7795e3d0951c8f5de5317ac9a1beb1d34cd157f243b908200825eda566987d86",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_nodo-4.3mf",
+      "sha256": "fdde8d8cabcbca34e7d98052bff30f862094b0ed46a1f7d517ab704f3492747b",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_nodo-5.3mf",
+      "sha256": "7d11b65907dff91b4dff279320acc69663d9cbc9774638bb00bea809cc5955b3",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_nodo-6.3mf",
+      "sha256": "cd989cfaa4470e330ff9c18a203d38c3c9fdeb1f3149277d53efbdc942eabcf0",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_perno_controvento.3mf",
+      "sha256": "0c4d63f36ee24fedb4e1ab44d4524f37ad4f0e8f045f67c30298d92f11888dc4",
+      "triangles": 836,
+      "bounds_mm": [
+        23.0,
+        9.99888,
+        9.99776
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_piedino.3mf",
+      "sha256": "c7efe09d59104f7b03f75f2a3097813af91d65dfd31f1ca3f019d14730cfa286",
+      "triangles": 84,
+      "bounds_mm": [
+        102.0,
+        102.0,
+        41.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_riferimento_calibrazione.3mf",
+      "sha256": "6020d8fd4e51252a4a8277172634e4344ab48c3d170630a80429e6c974da91c2",
+      "triangles": 64,
+      "bounds_mm": [
+        35.0,
+        35.0,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_traversa_centrale-5.3mf",
+      "sha256": "cf845d2b545e4aa162e363ba70fcf7690fcdc9d0dc44858f19ac3a03b53c105a",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_traversa_laterale-3.3mf",
+      "sha256": "7aa155912aa91c20435246616ccf2527d4445d0938c406b39e95a7ca25f3948d",
+      "triangles": 384,
+      "bounds_mm": [
+        219.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_traversa_periferica-4.3mf",
+      "sha256": "40d0b3404191ab239891326da90a42c160f88c01bbb38f1feb3c956a1ab96e8d",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/reticolare/cad/3mf/SPERIMENTALE_vassoio_5_posizioni.3mf",
+      "sha256": "bb4f9a4b167f401468dbb26b179c07bc57f495735b0644a19e32cd53178db77b",
+      "triangles": 2112,
+      "bounds_mm": [
+        195.0,
+        39.0,
+        7.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_centratore.3mf",
+      "sha256": "e12ea39b8ce5d3edc47cd488cc16202ef6fd2b1cbed1d361e1e87c943f471b23",
+      "triangles": 24,
+      "bounds_mm": [
+        40.0,
+        40.0,
+        12.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_chiavetta_prototipo.3mf",
+      "sha256": "a417c35026898950372325ff4d2044358e4675f9e9ced7e12cc76e4f5a634220",
+      "triangles": 28,
+      "bounds_mm": [
+        104.0,
+        16.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_dima_fori_STEP_solo_banco.3mf",
+      "sha256": "23f4da290b2b21f1ec3e1437c9507515477479610ce171548cc5c3ed717eba6b",
+      "triangles": 3404,
+      "bounds_mm": [
+        92.0,
+        81.6,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_dima_ingombro_base.3mf",
+      "sha256": "1fbb5d8544539c0e8509c932567c000010938b9f766b4795dfc51929eaecab68",
+      "triangles": 48,
+      "bounds_mm": [
+        118.0,
+        102.0,
+        3.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_femmina_tolleranza_20.3mf",
+      "sha256": "3e462dcd1ad7b067a6bb9875a3d637d3c600f2f65a9cf7da3d2f21731685ca9e",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_femmina_tolleranza_35.3mf",
+      "sha256": "9e8141d7494fb2f801f62a7167a398f723b76e2ae803fd613d2d06c1e74aa47a",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_femmina_tolleranza_50.3mf",
+      "sha256": "ef153920231fa92cfc247962baff85f456e5570482506bc18cf83b7bff529676",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_guida_cavo.3mf",
+      "sha256": "214f404d2b5eace9502b3076bb1267400f9bc1fe5fad92f93579098120034a07",
+      "triangles": 28,
+      "bounds_mm": [
+        24.0,
+        20.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_manicotto_stampa.3mf",
+      "sha256": "519e516da06ece3ce0181f58ac3e063359bce28eaa4a297ca452f5bb0dbbed0e",
+      "triangles": 112,
+      "bounds_mm": [
+        72.0,
+        79.5,
+        79.5
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_maschio_tolleranza_20.3mf",
+      "sha256": "eeaa20bd2b205a7c21f1ca21c8a1f6810591dcf11cef8ae1113f3f2bdd264eda",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.6,
+        79.6
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_maschio_tolleranza_35.3mf",
+      "sha256": "5f16c96d972e240a58576bc9523975a2100f0d100bab844b7a9ee333182fba85",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.3,
+        79.3
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_maschio_tolleranza_50.3mf",
+      "sha256": "29a12efbc64180cc2afd96b0ba16d68121e4afda82312902a012b7363267facf",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.0,
+        79.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_mensola_webcam_provino.3mf",
+      "sha256": "9b8019a3dce1814a6b3d6983ff6f1305f2f6397316e22c5527e52f68cfdcdd5c",
+      "triangles": 20,
+      "bounds_mm": [
+        72.0,
+        44.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_montante-1.3mf",
+      "sha256": "afcd99315e7853b3a5ddf94d0636c8e9b97be9d61a332ca26823c549ce462af4",
+      "triangles": 384,
+      "bounds_mm": [
+        200.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_montante-2.3mf",
+      "sha256": "a904701fa01e9b349c380c46a145b4621fde555ee7aacbdc3c99182a38266279",
+      "triangles": 384,
+      "bounds_mm": [
+        185.5,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_nodo-1.3mf",
+      "sha256": "52e1f81cea3aeac0cb536918a325b4d73d4cf7de46711c074698037b90d7381f",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_nodo-2.3mf",
+      "sha256": "7ac074aea603a5f9ff646fa3d0165af85ca675cd0dd7ef0e3427d9cc0fb339c0",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_nodo-3.3mf",
+      "sha256": "ce03d16c30e68a61cb5ba41efb3ddb4f36c4aabe16dbb824e47496f02d750ab8",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_nodo-4.3mf",
+      "sha256": "5c548864612ca86160a24f66b912f4721c7e61b8c381d59b94c0b447cd57f413",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_nodo-5.3mf",
+      "sha256": "edfd353fb14302064220ebd6e9be0a20d00fb3f4d0e66eb7e32848f6c3ef0917",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_nodo-6.3mf",
+      "sha256": "ec28e4e89999aa4253d49fe87ba1d4aad97a88621c824a841e31c015b130df0e",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_piedino.3mf",
+      "sha256": "646fc5c5acf70892aa385d956c629e2d02b95d917c5e466c60e056c11a7f5aaa",
+      "triangles": 84,
+      "bounds_mm": [
+        102.0,
+        102.0,
+        41.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_riferimento_calibrazione.3mf",
+      "sha256": "4fb70233bab09c8c51e8bb58c00af79d0731b99dd827705c91a5eda04eeaa841",
+      "triangles": 64,
+      "bounds_mm": [
+        35.0,
+        35.0,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_supporto_vassoio_rialzato_88_mm.3mf",
+      "sha256": "2c71e728a881e6c2bd35f37f6b7d2d6acf89875705147e5e4e0e6dcc197924a1",
+      "triangles": 448,
+      "bounds_mm": [
+        32.0,
+        26.0,
+        91.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_supporto_vassoio_rialzato_98_mm.3mf",
+      "sha256": "7d5538562042883511579ecc934fa0c2db45707ba7b1c3beb8dd96dcedaf27df",
+      "triangles": 448,
+      "bounds_mm": [
+        32.0,
+        26.0,
+        101.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_traversa_centrale-5.3mf",
+      "sha256": "64cbf4beada11de3d2f96973b56cfb10e27c7b2e40b28bf995601ff399461954",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_traversa_laterale-3.3mf",
+      "sha256": "116bc37e83b64c55dd59fb8f8ec9aa5f5f172b5c90f6fc41633ca4d564f38f82",
+      "triangles": 384,
+      "bounds_mm": [
+        219.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_traversa_periferica-4.3mf",
+      "sha256": "5c877a1c497043410cc217d46af924fe18269fa66c2ff5527782b645bcb294c2",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_due_quote/cad/3mf/SPERIMENTALE_vassoio_5_posizioni.3mf",
+      "sha256": "9768b365a201cc980feef8b62349ef50952e1d0f092761e87f71069cde1823f1",
+      "triangles": 2952,
+      "bounds_mm": [
+        195.0,
+        39.0,
+        7.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_centratore.3mf",
+      "sha256": "137525afa8b6bf5fa4866edb127d45f74029a15e69b06b37902b469487f6c2bf",
+      "triangles": 24,
+      "bounds_mm": [
+        40.0,
+        40.0,
+        12.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_chiavetta_prototipo.3mf",
+      "sha256": "4770ddd1a64edd8330e485e499cfcc7003d27d5cd0b10103844312edc26848cd",
+      "triangles": 28,
+      "bounds_mm": [
+        104.0,
+        16.0,
+        16.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_dima_fori_STEP_solo_banco.3mf",
+      "sha256": "4ea464fd6bd47c81f6e4994cf53705b646491db0f14640f6e66b2530596c9677",
+      "triangles": 3404,
+      "bounds_mm": [
+        92.0,
+        81.6,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_dima_ingombro_base.3mf",
+      "sha256": "7346150e936042ea68fda21d9b5f61946b0799b87b9a8da17405706f6c43b2d2",
+      "triangles": 48,
+      "bounds_mm": [
+        118.0,
+        102.0,
+        3.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_femmina_tolleranza_20.3mf",
+      "sha256": "5565f749a8c919216387463a97efb9a7f1d1eeccd0254d0a2d07d283e944c515",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_femmina_tolleranza_35.3mf",
+      "sha256": "3f11ace86e30aae9305813f0337cf586170e27e9a60beaffb25bf1a75253baf0",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_femmina_tolleranza_50.3mf",
+      "sha256": "0ee28e8055897f252f3c0ed9ef3b9a1756b92e7d6d8857cc4459c78732d29b93",
+      "triangles": 176,
+      "bounds_mm": [
+        55.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_guida_cavo.3mf",
+      "sha256": "3bbd485eb7c60827ba4394398b7e5e244d446c1564b3b85ad24d062b42e3c13c",
+      "triangles": 28,
+      "bounds_mm": [
+        24.0,
+        20.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_manicotto_stampa.3mf",
+      "sha256": "200e2b829fb2f4507c877058da1f10184f9cfae63411e378cd0b95cc13504cfc",
+      "triangles": 112,
+      "bounds_mm": [
+        72.0,
+        79.5,
+        79.5
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_maschio_tolleranza_20.3mf",
+      "sha256": "1bb15ce772983277a36499dd67f496b62ebf42df72a6b5d9a3de11f621fd918e",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.6,
+        79.6
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_maschio_tolleranza_35.3mf",
+      "sha256": "d1a569e97ba61610198439b16cc04e4675147f1c7d797fbb8bc0a30c335edfa9",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.3,
+        79.3
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_maschio_tolleranza_50.3mf",
+      "sha256": "418abbeb893ec416fbd545a18da28e79d36adf7d8662c9f5ff3e2891afdc0e5d",
+      "triangles": 72,
+      "bounds_mm": [
+        36.0,
+        79.0,
+        79.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_mensola_webcam_provino.3mf",
+      "sha256": "7a3c1443415ca46e85e9a0b81e7d72d61b1a203695b28590f1dffc8e70d66b6c",
+      "triangles": 20,
+      "bounds_mm": [
+        72.0,
+        44.0,
+        17.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_montante-1.3mf",
+      "sha256": "993b5b0658839acf65cd257d10b5751fe720541ef34a628f5c04b6142c4029b8",
+      "triangles": 384,
+      "bounds_mm": [
+        200.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_montante-2.3mf",
+      "sha256": "db42eca10d4ec7077ccf5e1ed8c07a02cf526302c6b599740cc4b5528632b043",
+      "triangles": 384,
+      "bounds_mm": [
+        185.5,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_nodo-1.3mf",
+      "sha256": "048d86c850c01c9ddd3bf718a7550021ae6c05d951bcbaa20b813386e9d58ffa",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_nodo-2.3mf",
+      "sha256": "d6e32c5aee1cebb4dfb1c320c14277788770385473a5fc1115e1fe3d8f59a35b",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_nodo-3.3mf",
+      "sha256": "5c96c38926f77e9f6ad402e7e118f7f0e4fdfe01d39ed4a72a961f13345d06c1",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_nodo-4.3mf",
+      "sha256": "52ce15ab32539b6d0341d5708dbd33efa51911baa1fb42ab6b00eb77791d673e",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_nodo-5.3mf",
+      "sha256": "986f9876cd240933bb45e3a05f6e08b885afb372b23ac9e2d6df0e300522e9e0",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        129.98,
+        129.98
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_nodo-6.3mf",
+      "sha256": "032acd89f123bee351064bd66bf7de19e74938dbbe11a071f90e62a4300ca714",
+      "triangles": 292,
+      "bounds_mm": [
+        129.98,
+        165.96001,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_piedino.3mf",
+      "sha256": "ed2b77983ed8851f2617eb1f70b04c88b686104adbb609d7aef45b705dc82180",
+      "triangles": 84,
+      "bounds_mm": [
+        102.0,
+        102.0,
+        41.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_riferimento_calibrazione.3mf",
+      "sha256": "ab7b5ef6755024575e7bcf57f8eb5689f398c6101932767bb8a131892338b05b",
+      "triangles": 64,
+      "bounds_mm": [
+        35.0,
+        35.0,
+        2.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_supporto_vassoio_rialzato.3mf",
+      "sha256": "a39f3358b7d771104829e63e6b1caa2bafa17112624aae110b43c7201215eff5",
+      "triangles": 448,
+      "bounds_mm": [
+        32.0,
+        26.0,
+        91.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_traversa_centrale-5.3mf",
+      "sha256": "f0aa28883b424b3f055ec8b099fc9df94369bd42af37881629bfabdb49d1eb9e",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_traversa_laterale-3.3mf",
+      "sha256": "92a7b5ad181bf01f59a59307094e7d604f519dce5ff6d17cd65ddd250ae6d159",
+      "triangles": 384,
+      "bounds_mm": [
+        219.0,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_traversa_periferica-4.3mf",
+      "sha256": "bc143a7e06e1d09029bb91960cba75692fc7bfd14e97b08924f78b1a009156ce",
+      "triangles": 384,
+      "bounds_mm": [
+        190.66667,
+        94.0,
+        94.0
+      ],
+      "in_component_bom": true
+    },
+    {
+      "file": "variants/vassoi_rialzati/cad/3mf/SPERIMENTALE_vassoio_5_posizioni.3mf",
+      "sha256": "1bb96c81b3acb02cdca7fbceddc5bc023b2eaf0f562391f71f2df256f6fa1e6b",
+      "triangles": 2952,
+      "bounds_mm": [
+        195.0,
+        39.0,
+        7.0
+      ],
+      "in_component_bom": true
+    }
+  ]
+}
