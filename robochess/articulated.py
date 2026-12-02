@@ -676,9 +676,11 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
         actions = [step for step in plan.steps if step.kind!="move"]
         sites = {step.site for step in actions}
         one_deposit = sum(step.site in profile.deposit_sites for step in actions)==1
-        board_column = (sites.issubset(chess.SQUARE_NAMES) and first_failure.step is not None
-                        and first_failure.step.kind=="move" and first_failure.step.site in sites)
-        if [step.kind for step in actions]==["pick","place"] and (one_deposit or board_column):
+        # A Cartesian transit can fail before the first tagged contact column.
+        # The articulated recovery also plans that approach from the confirmed pose.
+        board_transfer = (sites.issubset(chess.SQUARE_NAMES) and first_failure.step is not None
+                          and first_failure.step.kind=="move")
+        if [step.kind for step in actions]==["pick","place"] and (one_deposit or board_transfer):
             from .robotics.compound_route import contact_column_route
 
             try:

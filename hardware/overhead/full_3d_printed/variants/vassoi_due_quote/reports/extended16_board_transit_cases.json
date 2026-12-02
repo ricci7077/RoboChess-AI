@@ -1,0 +1,727 @@
+{
+  "profile_source_commit": "482381e",
+  "cases": [
+    {
+      "id": "01-iniziale",
+      "move": "f1c4",
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "before": {
+        "fen": "rnbqkb1r/ppp2ppp/3p4/2nQP3/8/5N2/PPP2PPP/RNB1KB1R w KQkq - 2 6",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "a2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "a7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "b1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b2",
+            "site": "b2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b7",
+            "site": "b7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b8",
+            "site": "b8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c1",
+            "site": "c1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c2",
+            "site": "c2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c7",
+            "site": "c7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c8",
+            "site": "c8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d1",
+            "site": "d5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "e5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d7",
+            "site": "d6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d8",
+            "site": "d8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e1",
+            "site": "e1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "C20",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e7",
+            "site": "C12",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e8",
+            "site": "e8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "f1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f2",
+            "site": "f2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f7",
+            "site": "f7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f8",
+            "site": "f8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g1",
+            "site": "f3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g2",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g7",
+            "site": "g7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g8",
+            "site": "c5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h1",
+            "site": "h1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "h2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h7",
+            "site": "h7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          0.3217505543966422,
+          -1.5462589026328664,
+          2.7301426431605,
+          -1.1838837405276335,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          167.5,
+          277.5,
+          185.0
+        ]
+      },
+      "original_failure": {
+        "phase": "Salita in sicurezza",
+        "target": [
+          167.5,
+          277.5,
+          206.66666666666666
+        ],
+        "constraints": [
+          "continuità articolare"
+        ]
+      }
+    },
+    {
+      "id": "02-italiana",
+      "move": "c6d4",
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "before": {
+        "fen": "r1bqk2r/ppp1nppp/2n5/2bpp1N1/4P3/1B1P4/PPP2PPP/RNBQK2R b KQkq - 1 6",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "a2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "a7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "b1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b2",
+            "site": "b2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b7",
+            "site": "b7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b8",
+            "site": "c6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c1",
+            "site": "c1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c2",
+            "site": "c2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c7",
+            "site": "c7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c8",
+            "site": "c8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d1",
+            "site": "d1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "d3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d7",
+            "site": "d5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d8",
+            "site": "d8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e1",
+            "site": "e1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "e4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e7",
+            "site": "e5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e8",
+            "site": "e8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "b3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f2",
+            "site": "f2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f7",
+            "site": "f7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f8",
+            "site": "c5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g1",
+            "site": "g5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g2",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g7",
+            "site": "g7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g8",
+            "site": "e7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h1",
+            "site": "h1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "h2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h7",
+            "site": "h7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          2.601173153319209,
+          -0.5870613479866735,
+          2.836535769895585,
+          -1.202276870712314,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          112.5,
+          167.5,
+          250.0
+        ]
+      },
+      "original_failure": {
+        "phase": "Trasferimento sopra c6",
+        "target": [
+          141.83333333333334,
+          255.5,
+          250.0
+        ],
+        "constraints": [
+          "continuità articolare"
+        ]
+      }
+    }
+  ]
+}

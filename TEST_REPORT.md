@@ -18,6 +18,8 @@ La suite nativa Windows con salvataggio per direzione e raccordi più corti supe
 
 La suite nativa Windows Overhead con analisi strutturale web in background supera **294 test** in 738,02 s, inclusa la prova del configuratore HTTP locale. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
+Nella campagna Stockfish fino a 16 semimosse, la regressione di due nuovi arresti di avvicinamento passa dalla posa salvata. Superati anche 46 test di regressione su pianificazione, movimento e affidabilità robotica. [Prove dalla sessione simulata](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
 ## Telaio sperimentale Overhead stampato
 
 La suite nativa Windows del raccordo per catture composte supera **282 test** in 37 min 44 s, senza errori o casi saltati. Dopo il filtro sono passati cinque test mirati. L'integrazione successiva completa sei test mirati di cattura, en passant e quattro arrocchi Overhead con presa sintetica configurata. Passano anche 11 test Desktop e della sessione comune. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)

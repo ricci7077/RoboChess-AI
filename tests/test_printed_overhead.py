@@ -518,6 +518,45 @@ def test_stepped_trays_king_corridor_from_confirmed_game_pose(scenario, notation
             if record.site not in targets} == original
 
 
+@pytest.mark.parametrize(("scenario", "notation", "identity"), [
+    ("01-iniziale", "f1c4", "f1"),
+    ("02-italiana", "c6d4", "b8"),
+])
+def test_stepped_trays_recovers_failed_approach_to_quiet_board_move(scenario, notation, identity):
+    from pathlib import Path
+
+    from robochess.game import Game
+    from robochess.inventory import PhysicalInventory
+
+    report_dir = (Path(__file__).resolve().parents[1]
+                  / "hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports")
+    report = json.loads((report_dir / "extended16_board_transit_cases.json").read_text(encoding="utf-8"))
+    case = next(row for row in report["cases"] if row["id"] == scenario)
+    state = case["before"]
+    board = chess.Board(state["fen"])
+    move = board.parse_uci(notation)
+    assert case["move"] == notation and not board.is_capture(move)
+    profile = MotionProfile.from_mapping(case["profile"])
+    stock = PhysicalInventory.load(state["inventory"], board, profile)
+    session = Session(Game(board), profile, human_color=None, stock=stock)
+    session.sim.record_manual_pose(tuple(state["tcp"]))
+    session.arm_pose = session.arm_model.forward(tuple(state["joints"]))
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert any(step.label == "Trasferimento articolare sulla scacchiera" for step in route.steps)
+    assert session.confirmed == stock
+    for _ in range(5 * len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek() == move
+    assert session.confirmed.at(notation[2:]).identity == identity
+    assert session.confirmed.at(notation[:2]) is None
+    original = {record.identity: record for record in stock.records if record.identity != identity}
+    assert {record.identity: record for record in session.confirmed.records if record.identity != identity} == original
+
+
 def test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates():
     from robochess.game import Game
     from robochess.inventory import PhysicalInventory, PieceState

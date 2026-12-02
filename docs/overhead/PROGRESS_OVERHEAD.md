@@ -83,3 +83,5 @@ La suite Windows con i due recuperi conclude con 314 test superati. Nei due fina
 La ricerca ha isolato il cambio di ramo della base nelle due mosse del re. Il nuovo raccordo cerca colonne compatibili e usa una quota vincolata al corridoio realmente percorso. Nelle prove mirate supera i due finali h8g7 e h8h7 e i due arrocchi lunghi e1c1 dalla posa salvata. [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
 
 Il rigioco dall'inizio riproduce le dieci sequenze già registrate. Completa 45 semimosse e 57 trasferimenti e supera tutti e sei i punti in cui la campagna originale si era fermata. [Verifica delle sequenze](OVERHEAD_TEST_REPORT.md)
+
+La nuova campagna Stockfish fino a 16 semimosse individua due avvicinamenti sulla tavola che terminavano prima della presa. Il simulatore riproduce e completa dalla posa confermata f1c4 e c6d4. Passano 48 verifiche mirate, comprese le regressioni di movimento. [Evidenze](OVERHEAD_TEST_REPORT.md)
