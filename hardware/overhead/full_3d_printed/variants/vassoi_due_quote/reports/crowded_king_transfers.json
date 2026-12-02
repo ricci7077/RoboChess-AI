@@ -1,0 +1,55 @@
+{
+  "candidate": "stepped trays, default frame at 567.5 mm",
+  "scenario": "synthetic neighbors at source and destination, inverse-kinematic start above source",
+  "grip_mm": 58,
+  "transit_mm": 250,
+  "alternative_budget": 1,
+  "source_code_commit": "d7a23cd",
+  "raw_sha256": "3defd09577748485b70d95e43199f87c68d1b05f82d5145e1b43ab9f76b5e4cf",
+  "completed_cases": [
+    {
+      "source": "a1",
+      "target": "h8",
+      "synthetic_neighbor_count": 6,
+      "king_grip_mm": 58.0,
+      "transit_mm": 250.0,
+      "complete": true,
+      "steps": 16,
+      "used_alternative": true,
+      "seconds": 7.965
+    },
+    {
+      "source": "d4",
+      "target": "h8",
+      "synthetic_neighbor_count": 11,
+      "king_grip_mm": 58.0,
+      "transit_mm": 250.0,
+      "complete": true,
+      "steps": 17,
+      "used_alternative": true,
+      "seconds": 5.912
+    },
+    {
+      "source": "e4",
+      "target": "a8",
+      "synthetic_neighbor_count": 11,
+      "king_grip_mm": 58.0,
+      "transit_mm": 250.0,
+      "complete": true,
+      "steps": 17,
+      "used_alternative": true,
+      "seconds": 6.405
+    },
+    {
+      "source": "h8",
+      "target": "a1",
+      "synthetic_neighbor_count": 6,
+      "king_grip_mm": 58.0,
+      "transit_mm": 250.0,
+      "complete": true,
+      "steps": 16,
+      "used_alternative": true,
+      "seconds": 4.486
+    }
+  ]
+}

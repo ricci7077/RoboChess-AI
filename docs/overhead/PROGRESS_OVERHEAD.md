@@ -45,3 +45,5 @@ La campagna del pedone chiude 180/180 sul pianificatore precedente. Quella con r
 La suite nativa raggiunge 302/302. Il comando standard completa anche la promozione del Nero g2g1q e la promozione a cavallo g7g8n. La campagna delle 64 caselle salva l'esito per casella e ha ripreso da a1 senza ricalcolarla. [Test](OVERHEAD_TEST_REPORT.md) · [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 La matrice di trasferimento della donna si chiude con 180/180 e una sola impronta, con partenza dal parcheggio, d4 sulla tavola e tre occupazioni sintetiche. Restano le matrici di cavallo, alfiere e torre e la campagna affollata delle 64 caselle. [Dati e riproduzione](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Quattro trasferimenti del re in scene affollate riescono con la presa sintetica a 58 mm e il transito a 250 mm. La campagna estesa rilegge i quattro casi già verificati. La geometria reale della presa rimane da misurare. [Trasferimenti simulati del re](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/crowded_king_transfers.json)
