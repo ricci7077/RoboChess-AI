@@ -37,3 +37,5 @@ I sette set di produzione riportano la rotazione sul piatto, lo stato del materi
 Il raccordo trova percorsi più corti mantenendo i controlli articolari e cartesiani. Passano cinque regressioni. Il cavallo in C2 e C4 completa 12/12 direzioni dal parcheggio. [Rapporto test](OVERHEAD_TEST_REPORT.md)
 
 Conclusa la suite nativa da 296 casi. Il comando `deposit-matrix` salva per direzione e riprende un caso senza riscriverlo. La donna torna da C8 a vassoio vuoto e il pedone completa 36/36 direzioni nelle prime sei sedi. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Il pannello Desktop usa il lavoro in background per analisi ed esportazioni. La donna completa 6/6 direzioni in C8 dalla stessa impronta del pianificatore. Avviata la campagna per C9–C29. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)

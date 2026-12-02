@@ -472,6 +472,111 @@
     ],
     "empty_retrieval_verified_separately": true,
     "focused_tests": 5,
-    "focused_seconds": 120.593
+    "focused_seconds": 120.593,
+    "complete_campaign": {
+      "fingerprint": "ca1264ec0c5394b0e5c7f56a344494d2fc77d87681ca7b8bc6815552a39ecc82",
+      "alternatives": 1,
+      "from_parking": true,
+      "piece": "queen",
+      "anchor": "d4",
+      "transfers": [
+        {
+          "site": "C8",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C8",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1423,
+          "end_xyz": [
+            -58.99999999999999,
+            289.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C8",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2228,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C8",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1293,
+          "end_xyz": [
+            -58.99999999999999,
+            289.0,
+            179.92849839314596
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C8",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1925,
+          "end_xyz": [
+            222.5,
+            222.5,
+            179.92849839314596
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C8",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1293,
+          "end_xyz": [
+            -58.99999999999999,
+            289.0,
+            179.92849839314596
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C8",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1925,
+          "end_xyz": [
+            222.5,
+            222.5,
+            179.92849839314596
+          ]
+        }
+      ]
+    }
   }
 }
