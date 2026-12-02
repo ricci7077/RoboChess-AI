@@ -65,3 +65,5 @@ Il recupero inverso dal parcheggio entra nel pianificatore per alfiere e torre a
 Il recupero del cavallo a vassoio occupato dal parcheggio usa ora la ricerca centrata già verificata. Passano quattro regressioni, incluso C14 con 29 altri pezzi. [Rapporto delle prove](OVERHEAD_TEST_REPORT.md)
 
 Completata la matrice dei sei tipi con un solo profilo sperimentale. Sono riusciti 384/384 trasferimenti affollati verso l'angolo opposto. Restano aperte altre posizioni, le matrici dei depositi per cavallo e alfiere e il collaudo meccanico. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La matrice dell'alfiere mantiene 105 prove concluse e il recupero C14 a vassoio vuoto verificato dal comando corrente. Le 74 prove mancanti proseguono dalla copia del pianificatore 3c01e3e con checkpoint separati. La suite da 309 test è conclusa. [Dati e limiti](OVERHEAD_TEST_REPORT.md)
