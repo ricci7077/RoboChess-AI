@@ -124,4 +124,4 @@ Il comando della campagna accetta con `--profile` il JSON del profilo robotico. 
 
 La campagna con presa sperimentale del re a 58 mm e transito a 250 mm supera 384/384 trasferimenti affollati. Tutti e sei i tipi completano il caso previsto da ciascuna delle 64 caselle. [Dati e impronta](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)
 
-La suite Windows successiva raccoglie 311 casi e comprende il recupero del cavallo a vassoio occupato e la campagna con profilo CAD salvato.
+La suite Windows supera 311 test in 646,51 s senza errori o casi saltati. Comprende il recupero del cavallo a vassoio occupato e la campagna con profilo CAD salvato.

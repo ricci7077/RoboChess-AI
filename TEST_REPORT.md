@@ -1,5 +1,7 @@
 # Rapporto prove
 
+La suite Windows con il recupero del cavallo a vassoio occupato e la campagna con profilo CAD salvato supera **311 test** in 646,51 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
 La suite Windows dei recuperi a vassoio vuoto supera **309 test** in 901,49 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 La suite Windows del raccordo inverso per le caselle supera **306 test** in 1.017,77 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)

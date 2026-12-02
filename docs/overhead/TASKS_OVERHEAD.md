@@ -21,4 +21,4 @@
 - Il raccordo articolare completa e4d5 ed e5d6 tramite il comando di partita. Estendere la prova delle catture ad altre posizioni e ridurre la quantità di segmenti del raccordo verificato. [Catture e sedi provate](OVERHEAD_MOTION_PLANNING.md)
 - L'arrocco e1g1 passa la simulazione sperimentale con presa sintetica a 58 mm e raccordi guidati. Integrare la ricerca nel comando di partita, ridurre i segmenti e verificare altre posizioni d'arrocco. La geometria della presa reale richiede misure. [Mosse composte](OVERHEAD_MOTION_PLANNING.md)
 
-- Completare le matrici uniformi con la ricerca a partire dalla destinazione per cavallo e alfiere. Donna e torre hanno completato 180/180 direzioni con questo pianificatore, il pedone 180/180 con la versione precedente. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+- Campagne dei cinque tipi completate con 900/900 direzioni fra d4 e i trenta depositi. Restano da provare altri ancoraggi sulla scacchiera e ulteriori scene di partita. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
