@@ -26,7 +26,10 @@ from robochess.robotics.printed_spaceframe import study
 
 def full_site(task):
     frame, site, alternatives = task
-    p = printed_profile(frame)
+    return _reach_site(printed_profile(frame),site,alternatives)
+
+
+def _reach_site(p, site, alternatives):
     model = ArmModel.from_profile(p)
     if site in chess.SQUARE_NAMES:
         sq = chess.parse_square(site)
@@ -37,13 +40,19 @@ def full_site(task):
 
 
 def _board_matrix_result(task):
-    return asdict(full_site(task))
+    return asdict(_reach_site(*task))
 
 
-def board_matrix(frame, sites, alternatives, workers, checkpoints=None):
+def board_matrix(frame, sites, alternatives, workers, checkpoints=None, *, king_grip_mm=None, transit_mm=None):
+    profile = printed_profile(frame)
+    if king_grip_mm is not None or transit_mm is not None:
+        grip = profile.grip_heights[-1] if king_grip_mm is None else king_grip_mm
+        transit = profile.safe_z if transit_mm is None else transit_mm
+        profile = replace(profile,grip_heights=(*profile.grip_heights[:-1],grip),safe_z=transit)
     scope = {"geometry":asdict(frame), "alternatives":alternatives,
-             "scenario":"crowded, opposite corner", "granularity":"board square"}
-    tasks = {site:(frame,site,alternatives) for site in sites}
+             "scenario":"crowded, opposite corner", "granularity":"board square",
+             "king_grip_mm":profile.grip_heights[-1], "transit_mm":profile.safe_z}
+    tasks = {site:(profile,site,alternatives) for site in sites}
     results = _campaign_results(scope,tasks,_board_matrix_result,lambda row:row.get("site"),workers,checkpoints)
     cells = [results[site] for site in tasks]
     return {**scope, "cells":cells, "all_grasps_static":sum(cell["static"]==6 for cell in cells),
@@ -320,6 +329,8 @@ def main():
     cli.add_argument("--anchor",choices=chess.SQUARE_NAMES,default="d4")
     cli.add_argument("--slot",choices=tuple(f"C{i}" for i in range(30)),action="append")
     cli.add_argument("--square",choices=chess.SQUARE_NAMES,action="append")
+    cli.add_argument("--king-grip-mm",type=float,help="Quota sintetica di presa del re per board-matrix.")
+    cli.add_argument("--transit-mm",type=float,help="Quota nominale di transito per board-matrix.")
     cli.add_argument("--from-parking",action="store_true")
     cli.add_argument("--piece",choices=chess.PIECE_NAMES[1:6],default="queen")
     cli.add_argument("--checkpoints",type=Path,help="Salva e riprendi i risultati per sede o per direzione.")
@@ -333,8 +344,8 @@ def main():
         cli.error("--occupancy e --direction richiedono deposit-direction o deposit-matrix")
     if args.checkpoints is not None and args.operation not in ("deposits","deposit-matrix","board-matrix"):
         cli.error("--checkpoints richiede deposits, deposit-matrix o board-matrix")
-    if args.square is not None and args.operation!="board-matrix":
-        cli.error("--square richiede board-matrix")
+    if args.operation!="board-matrix" and any(value is not None for value in (args.square,args.king_grip_mm,args.transit_mm)):
+        cli.error("--square, --king-grip-mm e --transit-mm richiedono board-matrix")
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
     if args.operation=="export":
         print(json.dumps(export_project(frame,args.out),ensure_ascii=False,indent=2))
@@ -353,8 +364,13 @@ def main():
     elif args.operation=="deposit-elevations":
         write_json(args.out,elevated_deposit_screen(frame))
     elif args.operation=="board-matrix":
-        write_json(args.out,board_matrix(frame,args.square or chess.SQUARE_NAMES,args.alternatives,
-                                         args.workers,args.checkpoints))
+        try:
+            result = board_matrix(frame,args.square or chess.SQUARE_NAMES,args.alternatives,
+                                  args.workers,args.checkpoints,king_grip_mm=args.king_grip_mm,
+                                  transit_mm=args.transit_mm)
+        except MotionError as exc:
+            cli.error(str(exc))
+        write_json(args.out,result)
     elif args.operation=="deposits":
         sites = args.slot or printed_profile(frame).deposit_sites
         write_json(args.out,deposit_campaign(frame,sites,args.anchor,args.alternatives,args.from_parking,

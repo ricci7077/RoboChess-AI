@@ -614,6 +614,34 @@ def test_single_deposit_probe_reuses_the_selected_campaign_scene(monkeypatch):
     assert (result["source"],result["target"])==("C5","d4")
 
 
+def test_board_matrix_uses_one_validated_profile_and_separates_checkpoints(tmp_path,monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from scripts import printed_overhead
+
+    calls = []
+
+    def result(task):
+        profile,site,alternatives = task
+        calls.append((site,profile.grip_heights[-1],profile.safe_z,alternatives))
+        return {"site":site,"static":6,"transfer":True}
+
+    monkeypatch.setattr(printed_overhead,"ProcessPoolExecutor",ThreadPoolExecutor)
+    monkeypatch.setattr(printed_overhead,"_board_matrix_result",result)
+    frame = Frame.stepped_tray_candidate()
+    args = (frame,("a6",),1,1,tmp_path)
+    experiment = printed_overhead.board_matrix(*args,king_grip_mm=58.,transit_mm=250.)
+    replay = printed_overhead.board_matrix(*args,king_grip_mm=58.,transit_mm=250.)
+    assert experiment==replay
+    assert (experiment["king_grip_mm"],experiment["transit_mm"])==(58.,250.)
+    assert experiment["all_transfers_complete"]==1
+    assert calls==[("a6",58.,250.,1)]
+    with pytest.raises(ValueError,match="non compatibile"):
+        printed_overhead.board_matrix(*args)
+    with pytest.raises(MotionError,match="Quota di sicurezza"):
+        printed_overhead.board_matrix(*args,king_grip_mm=58.,transit_mm=240.)
+
+
 def test_direction_matrix_reuses_only_matching_saved_transfers(tmp_path,monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     from scripts import printed_overhead

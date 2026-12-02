@@ -106,3 +106,5 @@ L'estensione del raccordo a tutti i tipi di pezzo supera cinque test mirati in 1
 Con il profilo predefinito, il controllo affollato delle 64 caselle verifica 384 prese statiche e 320 trasferimenti completi. Sono salvati due gruppi separati di checkpoint. [Dati per casella](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)
 
 La campagna separata del re verifica 64/64 origini con presa a 58 mm e transito a 250 mm. La torre completa 180/180 direzioni in un'unica matrice. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Due test del comando di campagna passano in 1,95 s. Verificano che tutte le caselle ricevano lo stesso profilo, che il rigioco riusi i risultati compatibili e che la combinazione 58/240 mm venga rifiutata.

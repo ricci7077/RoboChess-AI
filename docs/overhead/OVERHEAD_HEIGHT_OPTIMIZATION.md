@@ -193,3 +193,12 @@ La campagna del profilo predefinito salva le 49 caselle da a1 ad a7. Tutte hanno
 Il profilo predefinito conclude la matrice sulle 64 caselle. Sono verificate 384/384 prese statiche e 320/384 sequenze complete verso l'angolo opposto, sempre cinque tipi su sei per casella. I 64 casi del re si arrestano con la geometria predefinita. Il rapporto separa i 49 checkpoint precedenti e i 15 successivi. La presa sperimentale del re a 58 mm richiede un transito nominale di almeno 241 mm per il controllo geometrico del profilo. La prova del re usa 250 mm e resta distinta. [Matrice predefinita](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)
 
 La campagna del re da 58 mm con transito a 250 mm completa **64/64** origini affollate verso l'angolo opposto. Conserva cinque casi confermati dal pianificatore precedente, con l'impronta indicata per ogni riga. I risultati restano distinti dai 320 trasferimenti del profilo predefinito. Anche la torre chiude **180/180** direzioni per 30 depositi e tre occupazioni, partendo dal parcheggio e collegando d4 con un'unica impronta. [Trasferimenti del re](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/crowded_king_transfers.json) · [Dati dei depositi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_matrix_progress.json)
+
+
+## Verifica dei sei tipi con un solo profilo sperimentale
+
+La nuova matrice applica la presa sintetica del re a 58 mm e la quota nominale di transito a 250 mm a tutte le 64 caselle. Prova gli altri cinque tipi con la stessa geometria di transito. Il rapporto salva le due quote e rifiuta il riutilizzo di un checkpoint appartenente a un profilo diverso. La validazione geometrica del profilo si applica prima dell'avvio dei processi.
+
+```powershell
+.\.venv\Scripts\python -m scripts.printed_overhead board-matrix --config hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/source/parameters.json --king-grip-mm 58 --transit-mm 250 --alternatives 1 --workers 3 --checkpoints .local/stepped-board-combined-profile-checkpoints --out .local/stepped-board-combined-profile.json
+```
