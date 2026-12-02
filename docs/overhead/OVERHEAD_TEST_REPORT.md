@@ -121,3 +121,5 @@ Il comando della campagna accetta con `--profile` il JSON del profilo robotico. 
 ```powershell
 .\.venv\Scripts\python -m scripts.verify_robotics --profile hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json --games 2 --max-plies 6 --workers 2 --out .local/stepped-stockfish-games
 ```
+
+La campagna con presa sperimentale del re a 58 mm e transito a 250 mm supera 384/384 trasferimenti affollati. Tutti e sei i tipi completano il caso previsto da ciascuna delle 64 caselle. [Dati e impronta](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)

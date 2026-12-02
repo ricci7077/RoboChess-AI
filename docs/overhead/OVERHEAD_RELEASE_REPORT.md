@@ -43,3 +43,5 @@ Nel pacchetto, `cad/step`, `cad/stl`, `cad/3mf` e `assembly` sono relativi alla 
 ## Condizioni per il collaudo successivo
 
 Restano necessari l'accertamento del montaggio invertito con il produttore, la funzione e le quote dei fissaggi reali, gli ingombri dei connettori, la caratterizzazione dei carichi con il braccio in movimento, una ritenuta indipendente, le prove di giunzione, fatica e creep e le misure della webcam effettiva. Il candidato è destinato alla simulazione e ai provini separati. Il montaggio sospeso rimane escluso. [Sicurezza](OVERHEAD_SAFETY_REPORT.md) · [Verifica del perimetro](OVERHEAD_COMPLETION_AUDIT.md)
+
+La matrice recente con i vassoi a due quote, la presa sintetica del re a 58 mm e il transito a 250 mm completa tutti i 384 trasferimenti verso gli angoli opposti. Le altezze di presa e transito appartengono al profilo sperimentale della prova. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)

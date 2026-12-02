@@ -202,3 +202,5 @@ La nuova matrice applica la presa sintetica del re a 58 mm e la quota nominale d
 ```powershell
 .\.venv\Scripts\python -m scripts.printed_overhead board-matrix --config hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/source/parameters.json --king-grip-mm 58 --transit-mm 250 --alternatives 1 --workers 3 --checkpoints .local/stepped-board-combined-profile-checkpoints --out .local/stepped-board-combined-profile.json
 ```
+
+La matrice sperimentale con un solo profilo verifica **384/384 prese statiche e 384/384 trasferimenti**. Ogni tipo parte sopra una delle 64 caselle e raggiunge l'angolo opposto con vicini sintetici a entrambe le estremità. I checkpoint e il rapporto finale coincidono caso per caso con la stessa impronta. La prova usa H 567,5 mm, presa del re a 58 mm e transito a 250 mm. Restano da verificare altre coppie origine–destinazione, altre occupazioni, pose di partenza e quote reali di presa. [Matrice con i sei tipi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)

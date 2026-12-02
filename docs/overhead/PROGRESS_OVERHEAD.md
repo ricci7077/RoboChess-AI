@@ -63,3 +63,5 @@ Completati tutti i 64 trasferimenti mirati del re con presa sperimentale e tutte
 Il recupero inverso dal parcheggio entra nel pianificatore per alfiere e torre a vassoio vuoto. La regressione della donna C5 conserva 175 mm. Il cavallo in C14 a vassoio pieno ha un percorso verificato in un prototipo separato. Avviata la matrice delle 64 caselle con la stessa presa e lo stesso transito per i sei tipi. [Test](OVERHEAD_TEST_REPORT.md) · [Quote](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Il recupero del cavallo a vassoio occupato dal parcheggio usa ora la ricerca centrata già verificata. Passano quattro regressioni, incluso C14 con 29 altri pezzi. [Rapporto delle prove](OVERHEAD_TEST_REPORT.md)
+
+Completata la matrice dei sei tipi con un solo profilo sperimentale. Sono riusciti 384/384 trasferimenti affollati verso l'angolo opposto. Restano aperte altre posizioni, le matrici dei depositi per cavallo e alfiere e il collaudo meccanico. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
