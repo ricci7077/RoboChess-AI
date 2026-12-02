@@ -1,0 +1,88 @@
+{
+  "scenario": "synthetic, stepped tray",
+  "start": "parking",
+  "anchor": "d4",
+  "targeted_alternatives": 1,
+  "cases": [
+    {
+      "piece": "queen",
+      "prior_empty_retrieval": false,
+      "verified": {
+        "site": "C5",
+        "occupancy": "empty",
+        "direction": "retrieve",
+        "source": "C5",
+        "target": "d4",
+        "other_pieces": 0,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 2052,
+        "end_xyz": [
+          222.5,
+          222.5,
+          175.0
+        ]
+      }
+    },
+    {
+      "piece": "knight",
+      "prior_empty_retrieval": false,
+      "verified": {
+        "site": "C0",
+        "occupancy": "empty",
+        "direction": "retrieve",
+        "source": "C0",
+        "target": "d4",
+        "other_pieces": 0,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1729,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ]
+      }
+    },
+    {
+      "piece": "bishop",
+      "prior_empty_retrieval": false,
+      "verified": {
+        "site": "C0",
+        "occupancy": "empty",
+        "direction": "retrieve",
+        "source": "C0",
+        "target": "d4",
+        "other_pieces": 0,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1341,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ]
+      }
+    },
+    {
+      "piece": "rook",
+      "prior_empty_retrieval": false,
+      "verified": {
+        "site": "C0",
+        "occupancy": "empty",
+        "direction": "retrieve",
+        "source": "C0",
+        "target": "d4",
+        "other_pieces": 0,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1597,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ]
+      }
+    }
+  ]
+}

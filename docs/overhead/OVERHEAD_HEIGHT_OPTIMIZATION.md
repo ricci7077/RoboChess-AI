@@ -148,3 +148,14 @@ Il riferimento a due quote precedente al raccordo completa anche la campagna del
 La campagna estesa raggiunge 47/48 direzioni sulle prime otto sedi, con l'unico arresto in recupero da C5 a vassoio vuoto. La verifica successiva del pianificatore con una quota aggiuntiva a 175 mm completa C5 → d4 dal parcheggio. I due esiti appartengono a versioni diverse del pianificatore. [Dati e verifica mirata](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_contact_columns.json)
 
 Il confronto sulle stesse sedi e occupazioni registra 0→47/48 direzioni per la donna in C0–C7 e 0→18/18 per il pedone in C0–C2, dal parcheggio e con d4 come collegamento. Il riferimento usa quattro alternative e il raccordo ne usa una, secondo i parametri delle rispettive campagne. Il recupero C5 a 175 mm è verificato separatamente nella versione successiva. [Confronto per sede](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_contact_columns.json)
+
+
+## Verifica di un solo trasferimento
+
+L'operazione `deposit-direction` esegue un caso della stessa campagna e registra sede, pezzo, occupazione, direzione, esito e coordinate finali o causa di arresto. Per riprodurre il recupero a vassoio vuoto con il profilo a due quote, dalla radice del progetto:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.printed_overhead deposit-direction --config hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/source/parameters.json --piece queen --slot C5 --occupancy empty --direction retrieve --anchor d4 --from-parking --alternatives 1 --out .local/stepped-c5-direction-cli.json
+```
+
+La prova ripete con esito positivo il recupero della donna da C5 a 175 mm. Nella stessa campagna mirata, i recuperi a vassoio vuoto di cavallo, alfiere e torre da C0 verso d4 riescono dal parcheggio. I salvataggi dei pianificatori precedenti registravano un arresto per ciascuna di queste tre direzioni. [Risultati delle quattro verifiche](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/directed_deposit_followup.json)

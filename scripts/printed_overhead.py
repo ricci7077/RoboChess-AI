@@ -17,7 +17,7 @@ from robochess.game import write_json
 from robochess.geometry import MotionError
 from robochess.kinematics import ArmModel
 from robochess.motion import _clear_segment, _grip, transfer_plan
-from robochess.reachability import check_cell, check_deposit, survey
+from robochess.reachability import DEPOSIT_OCCUPANCY, check_cell, check_deposit, check_deposit_direction, survey
 from robochess.robotics.overhead import camera_visibility, printed_profile
 from robochess.robotics.printed_cad import export_project, layout_summary
 from robochess.robotics.printed_frame import Frame
@@ -260,7 +260,7 @@ def measure(task, full_results=None):
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays","anchors",
-                                         "deposit-contacts","deposit-elevations","deposits","deposit-retrace"))
+                                         "deposit-contacts","deposit-elevations","deposits","deposit-direction","deposit-retrace"))
     cli.add_argument("--config",type=Path)
     cli.add_argument("--out",type=Path,required=True)
     cli.add_argument("--height",type=float,action="append")
@@ -271,7 +271,14 @@ def main():
     cli.add_argument("--from-parking",action="store_true")
     cli.add_argument("--piece",choices=chess.PIECE_NAMES[1:6],default="queen")
     cli.add_argument("--checkpoints",type=Path,help="Riprendi la campagna deposits dai risultati per sede.")
+    cli.add_argument("--occupancy",choices=tuple(DEPOSIT_OCCUPANCY))
+    cli.add_argument("--direction",choices=("store","retrieve"))
     args=cli.parse_args()
+    if args.operation=="deposit-direction":
+        if len(args.slot or ())!=1 or args.occupancy is None or args.direction is None:
+            cli.error("deposit-direction richiede una sola --slot, --occupancy e --direction")
+    elif args.occupancy is not None or args.direction is not None:
+        cli.error("--occupancy e --direction richiedono l'operazione deposit-direction")
     if args.checkpoints is not None and args.operation!="deposits":
         cli.error("--checkpoints richiede l'operazione deposits")
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
@@ -295,6 +302,14 @@ def main():
         sites = args.slot or printed_profile(frame).deposit_sites
         write_json(args.out,deposit_campaign(frame,sites,args.anchor,args.alternatives,args.from_parking,
                                              args.piece,args.workers,args.checkpoints))
+    elif args.operation=="deposit-direction":
+        profile = printed_profile(frame)
+        result = check_deposit_direction(profile,ArmModel.from_profile(profile),args.slot[0],
+                           occupancy=args.occupancy,direction=args.direction,board_site=args.anchor,
+                           from_parking=args.from_parking,piece_type=chess.PIECE_NAMES.index(args.piece),
+                           max_alternatives=args.alternatives)
+        write_json(args.out,{"geometry":asdict(frame),"piece":args.piece,"anchor":args.anchor,
+                             "from_parking":args.from_parking,"alternatives":args.alternatives,"result":result})
     elif args.operation=="deposit-retrace":
         profile = printed_profile(frame)
         results = []

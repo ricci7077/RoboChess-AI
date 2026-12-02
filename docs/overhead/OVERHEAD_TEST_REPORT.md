@@ -78,3 +78,5 @@ Il filtro dei supporti con il pezzo in presa supera tre test mirati in 19,23 s. 
 La distinta geometrica supera tre test in 23,72 s, inclusi la rotazione su piatto rettangolare, gli export STEP, STL e 3MF del riferimento e il portale. Il confronto delle sette distinte verifica 209 righe tra CSV, JSON e raggruppamento per stampante. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md)
 
 La suite nativa del configuratore strutturale e dei trasferimenti sulla tavola termina con **294 test passati**, senza errori o casi saltati, in 738,02 s. Passa anche la prova HTTP del configuratore condiviso con Qt. Avviata una suite distinta da 296 casi dopo gli aggiornamenti di C5 e delle distinte di produzione.
+
+Il comando mirato supera due test in 4,01 s. La verifica della scena confronta l'inventario inviato al pianificatore dalla campagna completa e dal comando per una sola direzione. I quattro casi eseguiti con il comando completano il recupero da C5 per la donna e da C0 per cavallo, alfiere e torre, con vassoio vuoto e partenza dal parcheggio. [Dati e riproduzione](OVERHEAD_HEIGHT_OPTIMIZATION.md)

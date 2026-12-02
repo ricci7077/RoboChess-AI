@@ -192,11 +192,10 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
                       rerouted=rerouted)
 
 
-def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
-                  cancelled: Event | None = None, max_alternatives: int = 4,
-                  board_site: str = "d4", from_parking: bool = False,
-                  piece_type: int = chess.QUEEN) -> CellResult:
-    """Prova bidirezionale tra una casella e un deposito con un pezzo originale."""
+DEPOSIT_OCCUPANCY = {"empty":"Vuoto","partial":"Parziale","full":"Pieno"}
+
+
+def _deposit_scenes(profile, site, piece_type):
     if piece_type not in chess.PIECE_TYPES[:-1]:
         raise MotionError("Tipo di pezzo non valido per un deposito.")
     piece = chess.Piece(piece_type,chess.WHITE)
@@ -207,22 +206,58 @@ def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
     others.sort(key=lambda item:profile.radii[item.piece_type-1],reverse=True)
     available = sorted((item for item in profile.deposit_sites if item != site),
                        key=lambda item:dist(profile.site_xyz(item),profile.site_xyz(site)))
+    capacities = (0,len(available)//2,len(available))
+    return piece, {label:dict(zip(available[:count],others))
+                   for label,count in zip(DEPOSIT_OCCUPANCY.values(),capacities)}
+
+
+def _deposit_transfer(profile, model, world, source, target, from_parking, cancelled, alternatives):
+    start = profile.home_xyz if from_parking else (*profile.site_xyz(source)[:2],profile.safe_z)
+    above = model.inverse(start,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,world))
+    plan = transfer_plan(profile,start,world,[(source,target)])
+    return plan_route(profile,plan,above,cancelled,max_alternatives=alternatives)
+
+
+def check_deposit_direction(profile, model, site, *, occupancy, direction,
+                            board_site="d4", from_parking=False, piece_type=chess.QUEEN,
+                            max_alternatives=4):
+    """Run one case of the same bidirectional deposit campaign."""
+    if site not in profile.deposit_sites or board_site not in chess.SQUARE_NAMES:
+        raise MotionError("Casella di collegamento o sede di deposito non valida.")
+    if occupancy not in DEPOSIT_OCCUPANCY or direction not in ("store","retrieve"):
+        raise MotionError("Occupazione o direzione del deposito non valida.")
+    piece, scenes = _deposit_scenes(profile,site,piece_type)
+    occupied = scenes[DEPOSIT_OCCUPANCY[occupancy]]
+    source,target = (board_site,site) if direction=="store" else (site,board_site)
+    evidence = {"site":site,"occupancy":occupancy,"direction":direction,"source":source,
+                "target":target,"other_pieces":len(occupied)}
+    try:
+        run = _deposit_transfer(profile,model,occupied|{source:piece},source,target,
+                                from_parking,None,max_alternatives)
+    except MotionError as exc:
+        return {**evidence,"complete":False,"cause":str(exc)}
+    return {**evidence,"complete":True,"used_alternative":run.used_alternative,
+            "steps":len(run.plan.steps),"end_xyz":run.plan.steps[-1].target}
+
+
+def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
+                  cancelled: Event | None = None, max_alternatives: int = 4,
+                  board_site: str = "d4", from_parking: bool = False,
+                  piece_type: int = chess.QUEEN) -> CellResult:
+    """Prova bidirezionale tra una casella e un deposito con un pezzo originale."""
+    piece, scenes = _deposit_scenes(profile,site,piece_type)
     static = check_cell(profile,model,site,"",move_check=False)
     notes = []
     results, path, rerouted = [], (), 0
-    for label,count in (("Vuoto",0),("Parziale",len(available)//2),("Pieno",len(available))):
+    for label,occupied in scenes.items():
         if cancelled and cancelled.is_set():
             raise MotionError("Analisi di raggiungibilità annullata.")
-        occupied = dict(zip(available[:count],others))
         directions = []
         for source,target in ((board_site,site),(site,board_site)):
             world = occupied|{source:piece}
             try:
-                start = profile.home_xyz if from_parking else (*profile.site_xyz(source)[:2],profile.safe_z)
-                above = model.inverse(start,grip=profile.arm.limits[5][0],
-                                      is_clear=obstacle_check(profile,world))
-                plan = transfer_plan(profile,start,world,[(source,target)])
-                run = plan_route(profile,plan,above,cancelled,max_alternatives=max_alternatives)
+                run = _deposit_transfer(profile,model,world,source,target,from_parking,
+                                        cancelled,max_alternatives)
             except MotionError as exc:
                 directions.append(False)
                 notes.append(f"{label} · {source} → {target} · {exc}")

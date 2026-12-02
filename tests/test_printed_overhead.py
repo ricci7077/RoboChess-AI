@@ -527,6 +527,33 @@ def test_stepped_tray_executes_legal_king_move_with_contact_columns():
     assert {record.identity for record in session.confirmed.records}==identities
 
 
+def test_single_deposit_probe_reuses_the_selected_campaign_scene(monkeypatch):
+    from types import SimpleNamespace
+    from robochess import reachability
+    from robochess.kinematics import ArmModel
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    model = ArmModel.from_profile(profile)
+    trials = []
+
+    def record(profile, model, world, source, target, from_parking, cancelled, alternatives):
+        trials.append((world,source,target,from_parking,alternatives))
+        step = SimpleNamespace(target=(0.,0.,175.))
+        return SimpleNamespace(used_alternative=True,
+                               plan=SimpleNamespace(waypoints=(step.target,),steps=(step,)))
+
+    monkeypatch.setattr(reachability,"_deposit_transfer",record)
+    reachability.check_deposit(profile,model,"C5",from_parking=True,board_site="d4",
+                               piece_type=chess.BISHOP,max_alternatives=1)
+    assert len(trials)==6
+    expected = trials[3]
+    result = reachability.check_deposit_direction(profile,model,"C5",occupancy="partial",
+        direction="retrieve",from_parking=True,board_site="d4",piece_type=chess.BISHOP,max_alternatives=1)
+    assert trials[6:]==[expected]
+    assert result["complete"] and result["other_pieces"]==14
+    assert (result["source"],result["target"])==("C5","d4")
+
+
 def test_stepped_tray_replays_a_parking_witness_with_neighbors():
     from robochess.articulated import obstacle_check
     from robochess.kinematics import ArmModel
