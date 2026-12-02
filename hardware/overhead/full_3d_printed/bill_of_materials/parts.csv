@@ -1,27 +1,27 @@
-﻿component,quantity,x_mm,y_mm,z_mm,mass_each_g,quantity_grams,printer_geometric,material_candidate,orientation,nozzle_mm,layer_coupon_mm,walls_coupon,infill_coupon_percent,supports,joint_fit_mm_side,sample,triangles,estimated_hours
-montante-1,12,197.67,76.0,76.0,405.63,4867.54,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,112,191.35
-traversa_laterale-2,8,123.0,76.0,76.0,251.27,2010.2,Creality K2,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,112,79.48
-traversa_periferica-3,6,202.67,76.0,76.0,415.96,2495.79,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,112,98.09
-traversa_centrale-4,3,202.67,76.0,76.0,415.96,1247.89,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,112,49.04
-manicotto_stampa,18,72.0,61.5,61.5,84.92,1528.47,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,112,62.22
-nodo-1,1,111.98,111.98,111.98,597.0,597.0,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,228,23.4
-nodo-2,1,111.98,111.98,111.98,597.0,597.0,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,228,23.4
-nodo-3,1,111.98,147.96,76.0,597.0,597.0,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,228,23.4
-nodo-4,1,111.98,111.98,111.98,597.0,597.0,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,228,23.4
-nodo-5,1,111.98,111.98,111.98,597.0,597.0,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,228,23.4
-nodo-6,1,111.98,147.96,76.0,597.0,597.0,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,228,23.4
-chiavetta_prototipo,54,86.0,16.0,16.0,9.21,497.19,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,28,27.46
-piedino,4,84.0,84.0,41.0,80.21,320.83,Voron 350,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,84,13.09
-vassoio_5_posizioni,6,195.0,39.0,7.0,48.36,290.14,Flashforge AD5X,ASA per prove,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,2112,12.2
-mensola_webcam_provino,1,72.0,44.0,17.0,17.57,17.57,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,20,0.83
-guida_cavo,8,24.0,20.0,17.0,4.01,32.05,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,28,2.45
-centratore,4,40.0,40.0,12.0,10.06,40.23,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,24,2.17
-riferimento_calibrazione,3,35.0,35.0,2.0,2.46,7.38,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,,,,da verificare nello slicer,0.25,False,64,0.74
-dima_ingombro_base,1,118.0,102.0,3.0,12.6,12.6,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,48,0.64
-dima_fori_STEP_solo_banco,1,92.0,81.6,2.0,15.88,15.88,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,3404,0.77
-femmina_tolleranza_20,1,55.0,76.0,76.0,110.7,110.7,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,112,4.46
-maschio_tolleranza_20,1,36.0,61.6,61.6,42.53,42.53,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,72,1.81
-femmina_tolleranza_35,1,55.0,76.0,76.0,110.7,110.7,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,112,4.46
-maschio_tolleranza_35,1,36.0,61.3,61.3,42.3,42.3,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,72,1.8
-femmina_tolleranza_50,1,55.0,76.0,76.0,110.7,110.7,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,112,4.46
-maschio_tolleranza_50,1,36.0,61.0,61.0,42.07,42.07,Bambu Lab A1 Mini,PETG per provino o accessorio,"XY sul piatto, asse lungo in X",0.4,0.2,4,25,da verificare nello slicer,0.25,True,72,1.79
+﻿component,quantity,x_mm,y_mm,z_mm,mass_each_g,quantity_grams,printer_geometric,plate_rotation_deg,material_candidate,material_status,mass_reference_material,orientation,nozzle_mm,layer_coupon_mm,walls_coupon,infill_coupon_percent,supports,joint_fit_mm_side,sample,triangles,estimated_hours
+montante-1,12,197.67,76.0,76.0,405.63,4867.54,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,112,191.35
+traversa_laterale-2,8,123.0,76.0,76.0,251.27,2010.2,Creality K2,0,ASA per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,112,79.48
+traversa_periferica-3,6,202.67,76.0,76.0,415.96,2495.79,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,112,98.09
+traversa_centrale-4,3,202.67,76.0,76.0,415.96,1247.89,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,112,49.04
+manicotto_stampa,18,72.0,61.5,61.5,84.92,1528.47,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,112,62.22
+nodo-1,1,111.98,111.98,111.98,597.0,597.0,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,228,23.4
+nodo-2,1,111.98,111.98,111.98,597.0,597.0,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,228,23.4
+nodo-3,1,111.98,147.96,76.0,597.0,597.0,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,228,23.4
+nodo-4,1,111.98,111.98,111.98,597.0,597.0,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,228,23.4
+nodo-5,1,111.98,111.98,111.98,597.0,597.0,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,228,23.4
+nodo-6,1,111.98,147.96,76.0,597.0,597.0,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,228,23.4
+chiavetta_prototipo,54,86.0,16.0,16.0,9.21,497.19,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,28,27.46
+piedino,4,84.0,84.0,41.0,80.21,320.83,Voron 350,0,ASA per prove,materiali della macchina da verificare,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,84,13.09
+vassoio_5_posizioni,6,195.0,39.0,7.0,48.36,290.14,Flashforge AD5X,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,2112,12.2
+mensola_webcam_provino,1,72.0,44.0,17.0,17.57,17.57,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,20,0.83
+guida_cavo,8,24.0,20.0,17.0,4.01,32.05,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,28,2.45
+centratore,4,40.0,40.0,12.0,10.06,40.23,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,24,2.17
+riferimento_calibrazione,3,35.0,35.0,2.0,2.46,7.38,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,,,,da verificare nello slicer,0.25,False,64,0.74
+dima_ingombro_base,1,118.0,102.0,3.0,12.6,12.6,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,48,0.64
+dima_fori_STEP_solo_banco,1,92.0,81.6,2.0,15.88,15.88,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,3404,0.77
+femmina_tolleranza_20,1,55.0,76.0,76.0,110.7,110.7,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,112,4.46
+maschio_tolleranza_20,1,36.0,61.6,61.6,42.53,42.53,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,72,1.81
+femmina_tolleranza_35,1,55.0,76.0,76.0,110.7,110.7,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,112,4.46
+maschio_tolleranza_35,1,36.0,61.3,61.3,42.3,42.3,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,72,1.8
+femmina_tolleranza_50,1,55.0,76.0,76.0,110.7,110.7,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,112,4.46
+maschio_tolleranza_50,1,36.0,61.0,61.0,42.07,42.07,Bambu Lab A1 Mini,0,PETG per prove,presente nei materiali dichiarati,ASA,Base del modello esportato sul piatto XY,0.4,0.2,4,25,da verificare nello slicer,0.25,True,72,1.79

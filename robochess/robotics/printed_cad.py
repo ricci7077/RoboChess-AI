@@ -463,6 +463,51 @@ def plate_bound(rows,frame):
     return counts
 
 
+def part_print_guidance(frame, component, sample, printer, rotation):
+    accessory = sample or component in (
+        "guida_cavo","centratore","riferimento_calibrazione","vassoio_5_posizioni")
+    material = "PETG" if accessory else frame.material
+    if printer is None:
+        compatibility = "nessuna macchina assegnata"
+    elif not printer.materials:
+        compatibility = "materiali della macchina da verificare"
+    elif material in printer.materials:
+        compatibility = "presente nei materiali dichiarati"
+    else:
+        compatibility = "assente dai materiali dichiarati"
+    return {
+        "plate_rotation_deg":rotation,
+        "material_candidate":f"{material} per prove",
+        "material_status":compatibility,
+        "mass_reference_material":frame.material,
+        "orientation":"Base del modello esportato sul piatto XY",
+        "nozzle_mm":printer.nozzle if printer else "",
+    }
+
+
+def slicer_guidance(frame, rows):
+    printers = {**PRINTERS,frame.printer:frame.printer_settings}
+    return {
+        "warning":WARNING,
+        "review":["nozzle","enclosure","effective build volume","filament datasheet","layer orientation"],
+        "printer":asdict(frame.printer_settings),"candidate_material":frame.material,
+        "coupon_layer_mm":.2,"coupon_walls":4,"coupon_infill_percent":25,
+        "selected_printer":frame.printer,
+        "printers":{
+            name:{
+                **asdict(printer),
+                "settings_source":"configuration" if name==frame.printer else "nominal scenario",
+                "assigned_parts":[
+                    {"component":row["component"],"quantity":row["quantity"],
+                     "rotation_about_z_deg":row["plate_rotation_deg"],"sample":row["sample"]}
+                    for row in rows if row["printer_geometric"]==name
+                ],
+            }
+            for name,printer in printers.items()
+        },
+    }
+
+
 def export_project(frame, folder: Path, formats=("stl","step","3mf")):
     from .overhead import printed_profile, tray_plate_centers, tray_support_conflicts
 
@@ -475,6 +520,7 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
     stands = tray_stand_parts(cq,frame)
     parts = frame_parts(cq,frame)+accessory_parts(cq,frame)+[part for part,_ in stands]
     profile = printed_profile(frame)
+    printers = {**PRINTERS,frame.printer:frame.printer_settings}
     rows, stages = [], []
     trays = [part.shape.translate(center).val() for part,centers in stands for center in centers]
     for part in parts:
@@ -488,17 +534,17 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
         bb = shape.val().BoundingBox()
         shape = shape.translate((0,0,-bb.zmin))
         sizes = (bb.xlen, bb.ylen, bb.zlen)
-        suitable = [name for name,printer in PRINTERS.items() if printer.fits_flat(sizes)]
+        nominal_fit = [name for name,printer in PRINTERS.items() if printer.fits_flat(sizes)]
+        rotations = {name:printer.flat_rotation(sizes) for name,printer in printers.items()}
+        suitable = [name for name,rotation in rotations.items() if rotation is not None]
         small = part.sample or part.name in ("guida_cavo","centratore","riferimento_calibrazione")
         if part.name.startswith("traversa_laterale") and "Creality K2" in suitable:
             printer = "Creality K2"
         elif small or part.name == "vassoio_5_posizioni":
             printer = suitable[-1] if suitable else ""
         else:
-            printer = frame.printer if frame.printer_settings.fits_flat(sizes) else (
+            printer = frame.printer if frame.printer in suitable else (
                 "Creality K2" if "Creality K2" in suitable else (suitable[0] if suitable else ""))
-        if printer == frame.printer and not frame.printer_settings.fits_flat(sizes):
-            printer = next((name for name in reversed(suitable) if name != frame.printer),"")
         volume = shape.val().Volume()
         grams = volume*MATERIAL_DENSITY[frame.material]/1000.
         points, faces = mesh(shape)
@@ -514,10 +560,8 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
         rows.append({"component":part.name,"quantity":part.quantity,
                      "x_mm":round(sizes[0],2),"y_mm":round(sizes[1],2),"z_mm":round(sizes[2],2),
                      "mass_each_g":round(grams,2),"quantity_grams":round(grams*part.quantity,2),
-                     "printer_geometric":printer,"fit_nominal":suitable,
-                     "material_candidate":("PETG per provino o accessorio" if small else f"{frame.material} per prove"),
-                     "orientation":"XY sul piatto, asse lungo in X",
-                     "nozzle_mm":frame.nozzle if printer==frame.printer else (PRINTERS[printer].nozzle if printer else ""),
+                     "printer_geometric":printer,"fit_nominal":nominal_fit,
+                     **part_print_guidance(frame,part.name,part.sample,printers.get(printer),rotations.get(printer)),
                      "layer_coupon_mm":.2 if part.sample else "",
                      "walls_coupon":4 if part.sample else "",
                      "infill_coupon_percent":25 if part.sample else "",
@@ -553,11 +597,8 @@ def export_project(frame, folder: Path, formats=("stl","step","3mf")):
     for file, data in (("cad/source/parameters.json",asdict(frame)),("reports/production.json",summary),
                        ("bill_of_materials/parts.json",rows),("structural_analysis/beam_screen.json",layout_summary(frame))):
         (folder/file).write_text(json.dumps(data,ensure_ascii=False,indent=2)+chr(10),encoding="utf-8")
-    (folder/"slicer_profiles"/"geometric_only.json").write_text(json.dumps({
-        "warning":WARNING,"review":["nozzle","enclosure","effective build volume","filament datasheet","layer orientation"],
-        "printer":asdict(frame.printer_settings),"candidate_material":frame.material,
-        "coupon_layer_mm":.2,"coupon_walls":4,"coupon_infill_percent":25,
-    },ensure_ascii=False,indent=2),encoding="utf-8")
+    (folder/"slicer_profiles"/"geometric_only.json").write_text(
+        json.dumps(slicer_guidance(frame,rows),ensure_ascii=False,indent=2)+chr(10),encoding="utf-8")
     cols=[col for col in rows[0] if col!="fit_nominal"]
     with (folder/"bill_of_materials"/"parts.csv").open("w",encoding="utf-8-sig",newline="") as stream:
         csv_writer = csv.DictWriter(stream,fieldnames=cols,extrasaction="ignore")

@@ -14,3 +14,10 @@ Le tolleranze di prova sono 0,20, 0,35 e 0,50 mm per lato. Registrare filamento,
 | Flashforge AD5X | Usare il profilo AD5X effettivamente installato nello slicer indicato per la macchina. Controllare la planarità dei vassoi e l'ingombro con eventuale brim. |
 
 Per tutti i progetti importare in millimetri e verificare almeno una quota nota prima di salvare. Se l'importazione 3MF non offre una corrispondenza delle impostazioni, importare STL e applicare il profilo locale. Nessun file 3MF del progetto trasferisce impostazioni validate. Se l'AD5X non è disponibile nella configurazione di FlashPrint, usare il software previsto dal produttore per quella configurazione. Limitare i valori di strato, pareti e riempimento indicati alla prova dimensionale. Nella distinta le impostazioni portanti e i supporti restano da definire, in attesa di un processo verificabile.
+
+
+## Rotazione e materiale nella distinta esportata
+
+La distinta usa la base del modello esportato sul piano XY. Il campo `plate_rotation_deg` indica la rotazione richiesta attorno a Z per rispettare l'ingombro della macchina assegnata. Un valore di 0 conserva l'orientamento del file. Il valore 90 scambia larghezza e profondità. Il file `slicer_profiles/geometric_only.json` raggruppa tipi, quantità e rotazioni per tutte e quattro le macchine. I parametri della macchina selezionata provengono dal profilo effettivamente impostato nel configuratore. Le altre macchine usano i valori del progetto.
+
+Nella distinta, `material_status` confronta il materiale candidato con i materiali dichiarati per la macchina. `mass_reference_material` identifica il materiale usato per stimare il peso. Quando i due materiali differiscono, come per i vassoi in PETG nello scenario di massa ASA, i grammi restano quelli dello scenario di riferimento. Slicing, pareti portanti e supporti devono ancora essere verificati sulla macchina effettiva.

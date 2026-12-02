@@ -14,10 +14,19 @@ class Printer:
     enclosure: str = "da verificare"
     materials: tuple[str, ...] = ()
 
+    def flat_rotation(self, sizes):
+        x,y,z = sizes
+        width,depth,height = (n - 2*self.margin for n in self.volume)
+        if not z<=height:
+            return None
+        if x<=width and y<=depth:
+            return 0
+        if y<=width and x<=depth:
+            return 90
+        return None
+
     def fits_flat(self, sizes):
-        x, y, z = sizes
-        a, b, c = (n - 2*self.margin for n in self.volume)
-        return z <= c and ((x <= a and y <= b) or (x <= b and y <= a))
+        return self.flat_rotation(sizes) is not None
 
 
 PRINTERS = {

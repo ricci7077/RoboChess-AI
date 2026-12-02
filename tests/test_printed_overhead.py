@@ -56,11 +56,37 @@ def test_frame_validates_a_simulation_move():
     assert s.game.board.peek().uci()=="e2e4"
 
 
+def test_rectangular_bed_selects_only_geometrically_valid_rotations():
+    from robochess.robotics.printed_frame import Printer
+
+    printer = Printer((155,250,250),margin=6.)
+    assert printer.flat_rotation((190.,60.,20.))==90
+    assert printer.flat_rotation((60.,190.,20.))==0
+    assert printer.flat_rotation((155.,190.,20.)) is None
+    assert printer.flat_rotation((60.,190.,239.)) is None
+
+
 def test_cad_step_stl_3mf_are_real_and_sized(tmp_path):
     cq = pytest.importorskip("cadquery")
     report = export_project(Frame(),tmp_path)
     assert report["parts"] > 100
     assert report["assembly_bbox_mm"] == [768.,728.,674.]
+    import json
+    from robochess.robotics.printed_frame import PRINTERS
+
+    guidance = json.loads((tmp_path/"slicer_profiles"/"geometric_only.json").read_bytes())
+    rows = json.loads((tmp_path/"bill_of_materials"/"parts.json").read_bytes())
+    assert set(guidance["printers"])==set(PRINTERS)
+    assert sum(len(printer["assigned_parts"]) for printer in guidance["printers"].values())==len(rows)
+    for row in rows:
+        printer = PRINTERS[row["printer_geometric"]]
+        dimensions = tuple(row[f"{axis}_mm"] for axis in "xyz")
+        assert printer.flat_rotation(dimensions)==row["plate_rotation_deg"]
+    tray = next(row for row in rows if row["component"]=="vassoio_5_posizioni")
+    assert tray["material_candidate"]=="PETG per prove"
+    assert tray["mass_reference_material"]=="ASA"
+    assert tray["material_status"]=="presente nei materiali dichiarati"
+
     step = next((tmp_path/"cad/step").glob("*vassoio*.step"))
     b = cq.importers.importStep(str(step)).val().BoundingBox()
     assert b.xlen == pytest.approx(195.)

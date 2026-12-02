@@ -74,3 +74,5 @@ Il raccordo fra caselle supera tre regressioni mirate in 206,09 s e una prova se
 La verifica nativa del modello e del ciclo locale Qt/web supera tre test in 4,68 s. Il test HTTP legge lo stato mentre il lavoro è trattenuto in modo controllato, poi verifica il rapporto con giunti rigidi e momenti unitari. Avviata una suite nativa da 294 casi.
 
 Il filtro dei supporti con il pezzo in presa supera tre test mirati in 19,23 s. La prova separata del recupero da C5 con vassoio vuoto passa in 39,91 s. Il piano finale arriva sopra d4 a 175 mm e mantiene le azioni originali di presa e rilascio. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La distinta geometrica supera tre test in 23,72 s, inclusi la rotazione su piatto rettangolare, gli export STEP, STL e 3MF del riferimento e il portale. Il confronto delle sette distinte verifica 209 righe tra CSV, JSON e raggruppamento per stampante. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md)
