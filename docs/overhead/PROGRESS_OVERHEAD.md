@@ -41,3 +41,5 @@ Conclusa la suite nativa da 296 casi. Il comando `deposit-matrix` salva per dire
 Il pannello Desktop usa il lavoro in background per analisi ed esportazioni. La donna completa 6/6 direzioni in C8 dalla stessa impronta del pianificatore. Avviata la campagna per C9–C29. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 La campagna del pedone chiude 180/180 sul pianificatore precedente. Quella con ricerca a partire dalla destinazione conclude C8–C29 per la donna e C8/C23 per cavallo, alfiere e torre. Il comando standard completa b7b8q, g7g8q e g7f8q attraverso trasferimenti ricontrollati. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Test](OVERHEAD_TEST_REPORT.md)
+
+La suite nativa raggiunge 302/302. Il comando standard completa anche la promozione del Nero g2g1q e la promozione a cavallo g7g8n. La campagna delle 64 caselle salva l'esito per casella e ha ripreso da a1 senza ricalcolarla. [Test](OVERHEAD_TEST_REPORT.md) · [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
