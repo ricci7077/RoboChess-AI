@@ -65,6 +65,15 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
                 return capture_route(profile,plan,pose,cancelled)
             except MotionError as exc:
                 failures.append(exc)
+    if (direct and frame is not None and frame.outer_tray_z is not None
+            and request.board.piece_type_at(request.move.from_square) == chess.KING
+            and not request.board.is_capture(request.move) and not request.board.is_castling(request.move)):
+        from .robotics.compound_route import board_king_corridor_route
+
+        try:
+            return board_king_corridor_route(profile, direct[0][1], pose, cancelled)
+        except MotionError as exc:
+            failures.append(exc)
     if direct and frame is not None and frame.outer_tray_z is not None and request.board.is_castling(request.move):
         from .robotics.compound_route import castling_route
 

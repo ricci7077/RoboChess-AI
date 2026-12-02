@@ -1,6 +1,8 @@
 # Rapporto prove
 
-La suite Windows successiva ai recuperi dell’arrocco lungo nero e della cattura d5c4 supera **314 test** in 750,64 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows di riferimento successiva ai recuperi dell’arrocco lungo nero e della cattura d5c4 supera **314 test** in 750,64 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
+Nel successivo recupero dei corridoi del re, la regressione mirata supera **7 test**, inclusi i due finali e i due arrocchi del Bianco salvati. [Prove dalla sessione simulata](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 La suite Windows con il recupero del cavallo a vassoio occupato e la campagna con profilo CAD salvato supera **311 test** in 646,51 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 

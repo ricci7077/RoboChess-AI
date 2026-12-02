@@ -79,3 +79,7 @@ La suite Windows completa da 312 test è conclusa. Conservati scenari, pose, FEN
 Completati due rigioghi già interrotti nella campagna estesa, l'arrocco lungo del Nero e la cattura d5c4. Restano aperti due arrocchi lunghi del Bianco e le due mosse del re nei finali. La validazione meccanica rimane separata. [Test](OVERHEAD_TEST_REPORT.md)
 
 La suite Windows con i due recuperi conclude con 314 test superati. Nei due finali del re sono state individuate le quote a cui risultano accessibili presa e arrivo separatamente. Le prove con corridoi locali non hanno prodotto una traiettoria completa. La diagnosi e i limiti delle ricerche sono conservati nel fascicolo. [Rapporto di test](OVERHEAD_TEST_REPORT.md)
+
+La ricerca ha isolato il cambio di ramo della base nelle due mosse del re. Il nuovo raccordo cerca colonne compatibili e usa una quota vincolata al corridoio realmente percorso. Nelle prove mirate supera i due finali h8g7 e h8h7 e i due arrocchi lunghi e1c1 dalla posa salvata. [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
+
+Il rigioco dall'inizio riproduce le dieci sequenze già registrate. Completa 45 semimosse e 57 trasferimenti e supera tutti e sei i punti in cui la campagna originale si era fermata. [Verifica delle sequenze](OVERHEAD_TEST_REPORT.md)

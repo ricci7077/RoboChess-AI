@@ -448,6 +448,76 @@ def test_stepped_trays_castle_long_with_an_occupied_tray_from_the_game():
     assert {record.identity for record in session.confirmed.records}==identities
 
 
+def test_stepped_trays_segment_floor_keeps_nearby_pieces_and_the_global_default():
+    from robochess.motion import Step, _clear_segment
+
+    default = printed_profile(Frame.stepped_tray_candidate())
+    profile = replace(default, grip_heights=(*default.grip_heights[:-1], 58.), safe_z=250.)
+    start = (*profile.site_xyz("h8")[:2], 175.)
+    end = (*profile.site_xyz("g7")[:2], 175.)
+    held = chess.Piece(chess.KING, chess.BLACK)
+    remote = {"C19": chess.Piece(chess.QUEEN, chess.WHITE)}
+    default_step = Step("move", end, "Transito", inventory_clearance=True)
+    with pytest.raises(MotionError, match="quota di sicurezza"):
+        _clear_segment(profile, start, default_step, remote, held)
+
+    scoped_step = replace(default_step, segment_clearance=True)
+    _clear_segment(profile, start, scoped_step, remote, held)
+    lower_step = replace(scoped_step, target=(*end[:2], 130.))
+    nearby = remote | {"g7": chess.Piece(chess.QUEEN, chess.WHITE)}
+    with pytest.raises(MotionError, match="quota di sicurezza"):
+        _clear_segment(profile, (*start[:2], 130.), lower_step, nearby, held)
+
+
+@pytest.mark.parametrize(("scenario", "notation", "rook"), [
+    ("08-en-passant", "h8g7", None),
+    ("10-finale", "h8h7", None),
+    ("03-siciliana", "e1c1", ("a1", "d1")),
+    ("07-arrocco-bianco", "e1c1", ("a1", "d1")),
+])
+def test_stepped_trays_king_corridor_from_confirmed_game_pose(scenario, notation, rook):
+    from pathlib import Path
+
+    from robochess.game import Game
+    from robochess.inventory import PhysicalInventory
+
+    report_dir = (Path(__file__).resolve().parents[1]
+                  / "hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports")
+    campaign = json.loads((report_dir / "synthetic_games_extended_campaign.json").read_text(encoding="utf-8"))
+    case = next(row for row in campaign["cases"] if row["id"] == scenario)
+    failure = case["failures"][0]
+    state = failure["before"]
+    board = chess.Board(state["fen"])
+    move = board.parse_uci(notation)
+    assert failure["move"] == notation
+    profile = MotionProfile.from_mapping(case["profile"])
+    stock = PhysicalInventory.load(state["inventory"], board, profile)
+    session = Session(Game(board), profile, human_color=None, stock=stock)
+    session.sim.record_manual_pose(tuple(state["tcp"]))
+    session.arm_pose = session.arm_model.forward(tuple(state["joints"]))
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert any(step.segment_clearance for step in route.steps)
+    assert session.confirmed == stock
+    for _ in range(5 * len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek() == move
+    transfers = [(notation[:2], notation[2:])]
+    if rook is not None:
+        transfers.append(rook)
+    for source, target in transfers:
+        assert session.confirmed.at(target).identity == stock.at(source).identity
+        assert session.confirmed.at(source) is None
+    sources = {source for source, _ in transfers}
+    targets = {target for _, target in transfers}
+    original = {record.identity: record for record in stock.records if record.site not in sources}
+    assert {record.identity: record for record in session.confirmed.records
+            if record.site not in targets} == original
+
+
 def test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates():
     from robochess.game import Game
     from robochess.inventory import PhysicalInventory, PieceState

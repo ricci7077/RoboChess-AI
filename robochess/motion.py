@@ -26,6 +26,7 @@ class Step:
     piece: chess.Piece | None = None
     identity: str = ""
     inventory_clearance: bool = False
+    segment_clearance: bool = False
 
 
 @dataclass(frozen=True)
@@ -72,12 +73,34 @@ def _inventory_cruise_floor(profile: MotionProfile, inventory: Inventory, held: 
     tops.extend(origin[2] for origin in profile.deposit_origins)
     if profile.table_z is not None:
         tops.append(profile.table_z)
-    extent = profile.tool_radius_mm
-    if held:
-        kind = held.piece_type-1
-        grip = profile.grip_heights[kind]
-        extent = max(extent,hypot(profile.radii[kind],max(grip,profile.heights[kind]-grip)))
-    return max(tops)+extent+profile.clearance_mm
+    return max(tops) + _tool_extent(profile, held) + profile.clearance_mm
+
+
+def _tool_extent(profile: MotionProfile, held: chess.Piece | None) -> float:
+    if held is None:
+        return profile.tool_radius_mm
+    index = held.piece_type - 1
+    grip = profile.grip_heights[index]
+    reach = hypot(profile.radii[index], max(grip, profile.heights[index] - grip))
+    return max(profile.tool_radius_mm, reach)
+
+
+def _planar_segment_distance(position: Point, start: Point, end: Point) -> float:
+    dx, dy = (b - a for a, b in zip(start[:2], end[:2]))
+    x, y = (b - a for a, b in zip(start[:2], position[:2]))
+    length_sq = dx * dx + dy * dy
+    t = min(1., max(0., (x * dx + y * dy) / length_sq)) if length_sq else 0.
+    return hypot(x - t * dx, y - t * dy)
+
+
+def _segment_inventory(profile: MotionProfile, inventory: Inventory, held: chess.Piece | None,
+                       start: Point, end: Point, margin: float = 0.) -> Inventory:
+    # Bound the radial reach of the payload at any pitch. Pose and link checks
+    # still use the full inventory, including obstacles outside this envelope.
+    reach = _tool_extent(profile, held) + profile.clearance_mm + margin + 1e-6
+    return {site: piece for site, piece in inventory.items()
+            if _planar_segment_distance(profile.site_xyz(site), start, end)
+            <= reach + profile.radii[piece.piece_type - 1]}
 
 
 def _clear_segment(profile: MotionProfile, start: Point, step: Step, inventory: Inventory,
@@ -102,7 +125,9 @@ def _clear_segment(profile: MotionProfile, start: Point, step: Step, inventory: 
     dx, dy, dz = (b - a for a, b in zip(start, target))
     if abs(dx) + abs(dy) > 1e-8:
         local = step.inventory_clearance and raised_tray_profile(profile)
-        floor = _inventory_cruise_floor(profile,inventory,held)-1e-8 if local else profile.safe_z
+        nearby = (_segment_inventory(profile, inventory, held, start, target)
+                  if local and step.segment_clearance else inventory)
+        floor = _inventory_cruise_floor(profile, nearby, held) - 1e-8 if local else profile.safe_z
         if min(start[2],target[2]) < floor or step.site:
             raise MotionError("Traslazione laterale sotto la quota di sicurezza.")
     if step.site and dist(profile.site_xyz(step.site)[:2], target[:2]) > 1e-8:

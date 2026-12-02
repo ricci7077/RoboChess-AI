@@ -10,7 +10,10 @@ import chess
 
 from ..articulated import ArticulatedRun, _check_cancelled, obstacle_check, plan_route
 from ..geometry import MotionError
-from ..motion import Step, _clear_segment, _inventory_cruise_floor, transfer_plan
+from ..motion import (
+    Step, _clear_segment, _inventory_cruise_floor, _planar_segment_distance,
+    _segment_inventory, raised_tray_profile, transfer_plan,
+)
 
 
 def _interpolate(start, end, fraction):
@@ -22,7 +25,7 @@ def _subdivisions(start, end, increment):
 
 
 def _joint_path(profile, start, end, clear, floor, cancelled, model, *,
-                focus_near_ends=False, can_shortcut=None):
+                focus_near_ends=False, can_shortcut=None, direct_first=False):
     rng = Random(601)
     roots = (start.joints[:5],end.joints[:5])
     trees = [([root],[None]) for root in roots]
@@ -64,6 +67,11 @@ def _joint_path(profile, start, end, clear, floor, cancelled, model, *,
 
     if not all(valid(root) for root in roots):
         raise MotionError("Gli estremi del raccordo non rispettano la quota o la scena del transito.")
+    if direct_first:
+        first, last = roots
+        if (edge(first, last, 2 * _subdivisions(first, last, radians(.375)))
+                and (can_shortcut is None or can_shortcut(first, last))):
+            return [first, last]
     budget = 16000 if focus_near_ends else 4096
     for i in range(budget):
         _check_cancelled(cancelled)
@@ -116,10 +124,14 @@ def _joint_path(profile, start, end, clear, floor, cancelled, model, *,
 
 def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
             minimum_height=158., label="Raccordo a pinza vuota dopo la cattura",
-            reverse_search=False, focus_near_ends=False):
-    floor = max(profile.a1[2]+minimum_height,_inventory_cruise_floor(profile,scene,held)+1.)
+            reverse_search=False, focus_near_ends=False, corridor=None):
+    nearby = _segment_inventory(profile, scene, held, *corridor) if corridor else scene
+    floor = max(profile.a1[2]+minimum_height,_inventory_cruise_floor(profile,nearby,held)+1.)
     clear = obstacle_check(profile,scene)
+
     def clear_grip(pose):
+        if corridor and _planar_segment_distance(pose.tcp, *corridor[:2]) > corridor[2]:
+            return False
         return clear(pose,"",held)
 
     def poses(begin,finish):
@@ -134,7 +146,7 @@ def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
             for pose in poses(begin,finish):
                 if dist(pose.tcp,previous.tcp)<=1e-8:
                     return False
-                step = Step("move",pose.tcp,label,inventory_clearance=True)
+                step = Step("move", pose.tcp, label, inventory_clearance=True, segment_clearance=corridor is not None)
                 _clear_segment(profile,previous.tcp,step,scene,held)
                 previous = pose
         except MotionError:
@@ -145,7 +157,8 @@ def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
     search_from,search_to = (end,start) if reverse_search else (start,end)
     try:
         path = _joint_path(profile,search_from,search_to,clear_grip,floor,cancelled,model,
-                           focus_near_ends=focus_near_ends,can_shortcut=can_shortcut)
+                           focus_near_ends=focus_near_ends,can_shortcut=can_shortcut,
+                           direct_first=corridor is not None)
     except MotionError:
         _check_cancelled(cancelled)
         if held is None or focus_near_ends:
@@ -160,7 +173,7 @@ def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
         for pose in poses(begin,finish):
             if dist(pose.tcp,previous.tcp)<=1e-8:
                 raise MotionError("Il raccordo richiede una rotazione senza traslazione.")
-            step = Step("move",pose.tcp,label,inventory_clearance=True)
+            step = Step("move", pose.tcp, label, inventory_clearance=True, segment_clearance=corridor is not None)
             steps.append(step)
             guides[id(step)] = (previous.joints,pose.joints)
             previous = pose
@@ -227,7 +240,8 @@ def _checked_actions(profile, plan, initial, cancelled, steps, guides):
     return ArticulatedRun(profile,assembled,initial,cancelled,_guided_moves=guides)
 
 
-def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene, piece, cancelled, *, beam_width=4):
+def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene, piece, cancelled, *,
+                      beam_width=4, contact_bearings=None):
     model = reference.model
     opened = profile.arm.limits[5][0]
     grip = model.grip_angle(2*profile.radii[piece.piece_type-1])
@@ -236,6 +250,8 @@ def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene,
     for roll in (0,-45,45,-90,90,-135,135,-180,180):
         for joints in sorted(set(model.solutions(down.target,grip=opened,roll=radians(roll),pitch_window=0.))):
             _check_cancelled(cancelled)
+            if contact_bearings and all(abs(joints[0] - bearing) >= .65 for bearing in contact_bearings):
+                continue
             open_pose = model.forward(joints)
             held_pose = model.forward((*joints[:5],grip))
             if not empty_clear(open_pose,up.site) or not carrying_clear(held_pose,up.site,piece):
@@ -249,6 +265,41 @@ def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene,
                 _check_cancelled(cancelled)
                 continue
             yield empty,loaded
+
+
+def _castling_rook_tail(profile, model, inventory, source, target, altitude, cancelled):
+    home = model.inverse(profile.home_xyz, grip=profile.arm.limits[5][0],
+                         is_clear=obstacle_check(profile, inventory))
+    plan = transfer_plan(profile, profile.home_xyz, inventory, [(source, target)], cruise_z=altitude)
+    rook = plan_route(profile, plan, home, cancelled, max_alternatives=4)
+    descent = next(i for i, step in enumerate(rook.plan.steps)
+                   if step.kind == "move" and step.site == source)
+    tail = rook.plan.steps[descent:]
+    start = model.forward(rook.samples[id(tail[0])][0])
+    return rook, tail, start
+
+
+def _castling_corridor_route(profile, plan, initial, cancelled, sites, altitude):
+    king_source, king_target, rook_source, rook_target = sites
+    king_plan = transfer_plan(profile, plan.start_xyz, dict(plan.start_inventory), [(king_source, king_target)])
+    king = board_king_corridor_route(profile, king_plan, initial, cancelled)
+    model = king.model
+    king_end = model.forward(king.samples[id(king.plan.steps[-1])][-1])
+    arrived = dict(king.plan.final_inventory)
+    rook, tail, rook_start = _castling_rook_tail(
+        profile, model, arrived, rook_source, rook_target, altitude, cancelled,
+    )
+    exit_steps, guides = _bridge(
+        profile, model, king_end, rook_start, arrived, cancelled,
+        minimum_height=135., label="Raccordo d'arrocco verso la torre",
+    )
+    guides.update({id(step): run.samples[id(step)] for run, steps in ((king, king.plan.steps), (rook, tail))
+                   for step in steps if step.kind == "move"})
+    result = _checked_actions(profile, plan, initial, cancelled, (*king.plan.steps, *exit_steps, *tail), guides)
+    result.used_alternative = True
+    result.alternatives_tested = king.alternatives_tested + rook.alternatives_tested + 1
+    result.original_waypoints = plan.waypoints
+    return result
 
 
 def castling_route(profile, plan, initial, cancelled):
@@ -284,15 +335,19 @@ def castling_route(profile, plan, initial, cancelled):
     targets = tuple(islice(_transfer_columns(profile,lead,target_down,target_up,arrived,
                                           carrying_scene,king,cancelled,beam_width=beam_width),2))
     if not sources or not targets:
-        raise MotionError("La presa configurata non offre colonne verificate per l'arrocco.",
-                          target=source_down.target if not sources else target_down.target)
+        try:
+            return _castling_corridor_route(
+                profile, plan, initial, cancelled,
+                (king_source, king_target, rook_source, rook_target), flight_z,
+            )
+        except MotionError as exc:
+            _check_cancelled(cancelled)
+            raise MotionError(f"La presa configurata non offre colonne verificate per l'arrocco. {exc}",
+                              target=source_down.target if not sources else target_down.target) from exc
 
-    home = model.inverse(profile.home_xyz,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,arrived))
-    rook_plan = transfer_plan(profile,profile.home_xyz,arrived,[(rook_source,rook_target)],cruise_z=flight_z)
-    rook = plan_route(profile,rook_plan,home,cancelled,max_alternatives=4)
-    descent = next(i for i,s in enumerate(rook.plan.steps) if s.kind=="move" and s.site==rook_source)
-    tail = rook.plan.steps[descent:]
-    rook_start = model.forward(rook.samples[id(tail[0])][0])
+    rook, tail, rook_start = _castling_rook_tail(
+        profile, model, arrived, rook_source, rook_target, flight_z, cancelled,
+    )
     fixed_guides = {id(s): run.samples[id(s)] for run, steps in
                     ((lead,lead.plan.steps),(rook,tail)) for s in steps if s.kind=="move"}
     options = 0
@@ -327,6 +382,80 @@ def castling_route(profile, plan, initial, cancelled):
             result.original_waypoints = plan.waypoints
             return result
     raise MotionError(f"Nessun raccordo d'arrocco verificato. {failure}",target=failure.target) from failure
+
+
+def board_king_corridor_route(profile, plan, initial, cancelled):
+    """Connect nearby king columns without a change of base branch in flight."""
+    pick, place = (step for step in plan.steps if step.kind != "move")
+    stock = dict(plan.start_inventory)
+    king = stock[pick.site]
+    carrying = {site: piece for site, piece in stock.items() if site != pick.site}
+    arrived = carrying | {place.site: king}
+    corridor = (pick.target, place.target, 20.)
+    local = _segment_inventory(profile, carrying, king, *corridor)
+    local_floor = _inventory_cruise_floor(profile, local, king) + 2.
+    global_floor = _inventory_cruise_floor(profile, carrying, king) + 2.
+    if not raised_tray_profile(profile) or global_floor <= max(local_floor, profile.a1[2] + 175.):
+        raise MotionError("Il trasferimento del re non richiede un corridoio locale.")
+
+    reference = ArticulatedRun(profile, replace(
+        plan, steps=(Step("move", plan.start_xyz, "Posa iniziale del trasferimento"),),
+        final_inventory=plan.start_inventory, final_records=plan.start_records,
+    ), initial, cancelled)
+    model = reference.model
+    bearings = {q[0] for q in model.solutions(place.target, pitch_window=0.)}
+    if not bearings:
+        raise MotionError("Nessuna posa di contatto trovata per l'arrivo del re.")
+
+    source_down = Step("move", pick.target, "Discesa del re", pick.site)
+    target_down = Step("move", place.target, "Discesa del re", place.site)
+    attempts = 0
+    last_failure = MotionError("Nessuna coppia di colonne compatibili trovata per il re.")
+    for altitude in dict.fromkeys(max(local_floor, profile.a1[2] + z) for z in (175., 165.)):
+        if altitude >= min(profile.safe_z, global_floor):
+            continue
+        source_up = Step("move", (*pick.target[:2], altitude), "Risalita del re", pick.site)
+        target_up = Step("move", (*place.target[:2], altitude), "Risalita del re", place.site)
+        sources = tuple(islice(_transfer_columns(
+            profile, reference, source_down, source_up, stock, carrying, king, cancelled,
+            beam_width=20, contact_bearings=bearings,
+        ), 2))
+        if not sources:
+            continue
+        targets = tuple(islice(_transfer_columns(
+            profile, reference, target_down, target_up, arrived, carrying, king, cancelled,
+            beam_width=20,
+        ), 2))
+        pairs = sorted(product(sources, targets), key=lambda pair: dist(pair[0][1][-1], pair[1][1][-1]))
+        for (empty_source, loaded_source), (empty_target, loaded_target) in pairs:
+            start, end = model.forward(loaded_source[-1]), model.forward(loaded_target[-1])
+            if abs(start.joints[0] - end.joints[0]) >= .65:
+                continue
+            attempts += 1
+            try:
+                carry, carry_guides = _bridge(
+                    profile, model, start, end, carrying, cancelled, held=king,
+                    label="Trasferimento del re nel corridoio", corridor=corridor,
+                )
+                entry, entry_guides = _bridge(
+                    profile, model, model.forward(initial.joints), model.forward(empty_source[-1]),
+                    stock, cancelled, minimum_height=135., label="Raccordo verso la colonna di presa",
+                )
+                guides = entry_guides | carry_guides | {
+                    id(source_down): empty_source[::-1], id(source_up): loaded_source,
+                    id(target_down): loaded_target[::-1], id(target_up): empty_target,
+                }
+                steps = (*entry, source_down, pick, source_up, *carry, target_down, place, target_up)
+                result = _checked_actions(profile, plan, initial, cancelled, steps, guides)
+            except MotionError as exc:
+                _check_cancelled(cancelled)
+                last_failure = exc
+                continue
+            result.used_alternative = True
+            result.alternatives_tested = attempts
+            result.original_waypoints = plan.waypoints
+            return result
+    raise last_failure
 
 
 def contact_column_route(profile, plan, initial, cancelled):
