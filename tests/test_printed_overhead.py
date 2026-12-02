@@ -404,7 +404,7 @@ def test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates():
     plan = session.articulated.plan
     retired_site = next(step.site for step in plan.steps if step.kind == "place")
     assert retired_site not in first_deposits
-    for _ in range(100):
+    for _ in range(5*len(plan.steps)):
         if not session.active:
             break
         session.tick(3.)
@@ -414,6 +414,32 @@ def test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates():
     pawn = session.confirmed.at(retired_site)
     assert queen.identity == "d1" and queen.state is PieceState.BOARD
     assert pawn.identity == "g2" and pawn.state is PieceState.RETIRED
+
+
+def test_stepped_trays_promote_b7_with_two_checked_transfers():
+    from robochess.game import Game
+    from robochess.inventory import PhysicalInventory,PieceState
+
+    board = chess.Board("r1bqkbnr/pPpppppp/2n5/3p4/8/8/P1PPPPPP/RNB1KBNR w KQkq - 0 1")
+    move = board.parse_uci("b7b8q")
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    initial = PhysicalInventory.initial(board,profile)
+    stock = PhysicalInventory(tuple(replace(r,site="C27") if r.identity=="d1" else r for r in initial.records))
+    session = Session(Game(board),profile,human_color=None,stock=stock)
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert [(s.site,s.identity) for s in route.steps if s.kind!="move"]==[
+        ("b7","b2"),("C12","b2"),("C27","d1"),("b8","d1"),
+    ]
+    for _ in range(5*len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek()==move
+    assert session.confirmed.at("C12").state is PieceState.RETIRED
+    assert session.confirmed.at("b8").identity=="d1"
+    assert {r.identity for r in session.confirmed.records}=={r.identity for r in stock.records}
 
 
 @pytest.mark.parametrize("from_parking",[False,True])

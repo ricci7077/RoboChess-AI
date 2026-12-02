@@ -76,6 +76,26 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
                 return castling_route(profile,king_first,pose,cancelled)
             except MotionError as exc:
                 failures.append(exc)
+    if direct and frame is not None and frame.outer_tray_z is not None and request.move.promotion:
+        from .robotics.compound_route import promotion_route
+
+        source_xy = profile.square_xyz(request.move.from_square)[:2]
+        capture = request.board.is_capture(request.move)
+
+        def promotion_order(candidate):
+            deposits = [step for step in candidate[1].steps if step.kind=="place"]
+            x,y,_ = profile.site_xyz(deposits[-2].site)
+            # Quiet promotions can prefer the lateral plates with verified two-way paths.
+            outside = 0. if capture else -abs(x-profile.arm_origin[0])
+            return abs(y-profile.arm_origin[1]),outside,dist((x,y),source_xy)
+
+        for _,plan in sorted(direct,key=promotion_order)[:4]:
+            if cancelled is not None and cancelled.is_set():
+                raise MotionError("Pianificazione annullata.")
+            try:
+                return promotion_route(profile,plan,pose,cancelled)
+            except MotionError as exc:
+                failures.append(exc)
     retries = [(plan,16) for _,plan in direct[:5]]
     if request.move.promotion and raised_tray_profile(request.profile):
         # Give the retry budget to plans that have already verified more of the compound move.

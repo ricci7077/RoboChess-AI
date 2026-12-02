@@ -389,5 +389,35 @@ def contact_column_route(profile, plan, initial, cancelled):
                       target=last_failure.target) from last_failure
 
 
+def promotion_route(profile, plan, initial, cancelled):
+    """Build the promotion as complete transfers, then verify the original move."""
+    actions = [step for step in plan.steps if step.kind!="move"]
+    count = len(actions)//2
+    if count not in (2,3) or [step.kind for step in actions]!=["pick","place"]*count:
+        raise MotionError("La promozione richiede una sequenza completa di prese e depositi.")
+    scene = dict(plan.start_inventory)
+    position,pose = plan.start_xyz,initial
+    steps,guides = [],{}
+    alternatives = 0
+    for pick,place in zip(actions[::2],actions[1::2]):
+        _check_cancelled(cancelled)
+        if sum(step.site in profile.deposit_sites for step in (pick,place))!=1:
+            raise MotionError("Ogni trasferimento della promozione deve collegare tavola e vassoio.")
+        transfer = transfer_plan(profile,position,scene,[(pick.site,place.site)])
+        part = contact_column_route(profile,transfer,pose,cancelled)
+        steps.extend(part.plan.steps)
+        guides.update(part.samples)
+        last = part.plan.steps[-1]
+        position = last.target
+        pose = part.model.forward(part.samples[id(last)][-1])
+        scene = dict(part.plan.final_inventory)
+        alternatives += part.alternatives_tested
+    result = _checked_actions(profile,plan,initial,cancelled,steps,guides)
+    result.used_alternative = True
+    result.alternatives_tested = alternatives
+    result.original_waypoints = plan.waypoints
+    return result
+
+
 # Keep the existing entry point used by deposit campaign scripts.
 deposit_transfer_route = contact_column_route

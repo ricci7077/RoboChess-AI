@@ -39,3 +39,5 @@ Il raccordo trova percorsi più corti mantenendo i controlli articolari e cartes
 Conclusa la suite nativa da 296 casi. Il comando `deposit-matrix` salva per direzione e riprende un caso senza riscriverlo. La donna torna da C8 a vassoio vuoto e il pedone completa 36/36 direzioni nelle prime sei sedi. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Il pannello Desktop usa il lavoro in background per analisi ed esportazioni. La donna completa 6/6 direzioni in C8 dalla stessa impronta del pianificatore. Avviata la campagna per C9–C29. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La campagna del pedone chiude 180/180 sul pianificatore precedente. Quella con ricerca a partire dalla destinazione conclude C8–C29 per la donna e C8/C23 per cavallo, alfiere e torre. Il comando standard completa b7b8q, g7g8q e g7f8q attraverso trasferimenti ricontrollati. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Test](OVERHEAD_TEST_REPORT.md)

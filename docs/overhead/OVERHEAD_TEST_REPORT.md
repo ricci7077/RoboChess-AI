@@ -90,3 +90,5 @@ Quattro test nativi passano in 8,81 s per la configurazione Desktop e web. I due
 La ricerca del raccordo a partire dalla destinazione supera cinque regressioni in 120,78 s. I casi includono cattura ordinaria, en passant, deposito del catturato e trasferimenti in C0 e C8. [Risultati C8](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 La suite nativa del salvataggio per direzione e dei raccordi più corti passa **298 test** in 1.009,22 s, senza errori o casi saltati.
+
+Il comando standard completa due promozioni senza cattura nelle regressioni, con **2 test passati in 166,77 s**. Nella prova separata g7f8q completa anche la cattura e la promozione, con tre trasferimenti. In tutte le prove rimangono le 32 identità originali. La suite Windows aggiornata raccoglie 302 casi. [Dati delle promozioni](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/promotion_contact_columns.json)
