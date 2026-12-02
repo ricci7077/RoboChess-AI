@@ -1,0 +1,133 @@
+{
+  "scope": "synthetic transfer to d4 from parking",
+  "code_before_probe": "d5e661e",
+  "entry_direction_modified_in_probe": true,
+  "time_limit_s": 150,
+  "cases": [
+    {
+      "type": "rook",
+      "deposit": "C14",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "anchor": "d4",
+      "start": "parking",
+      "entry_search": "from contact-column endpoint",
+      "complete": true,
+      "steps": 1734,
+      "used_alternative": true,
+      "seconds": 38.175,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -97.99999999999994,
+            328.00000000000006,
+            164.9999999999999
+          ],
+          "complete": true,
+          "steps": 997,
+          "seconds": 7.235
+        },
+        {
+          "label": "Trasferimento articolare del deposito",
+          "start_xyz": [
+            -97.99999999999994,
+            328.00000000000006,
+            164.9999999999999
+          ],
+          "finish_xyz": [
+            222.49999999999997,
+            222.49999999999997,
+            165.0
+          ],
+          "complete": true,
+          "steps": 731,
+          "seconds": 7.532
+        }
+      ]
+    },
+    {
+      "type": "bishop",
+      "deposit": "C10",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "anchor": "d4",
+      "start": "parking",
+      "entry_search": "from contact-column endpoint",
+      "complete": true,
+      "steps": 1971,
+      "used_alternative": true,
+      "seconds": 50.227,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            171.99999999999994,
+            165.00000000000023
+          ],
+          "complete": true,
+          "steps": 959,
+          "seconds": 9.568
+        },
+        {
+          "label": "Trasferimento articolare del deposito",
+          "start_xyz": [
+            -98.0,
+            171.99999999999994,
+            165.00000000000023
+          ],
+          "finish_xyz": [
+            222.49999999999997,
+            222.49999999999997,
+            165.0
+          ],
+          "complete": true,
+          "steps": 1006,
+          "seconds": 9.803
+        }
+      ]
+    },
+    {
+      "type": "knight",
+      "deposit": "C14",
+      "occupancy": "full",
+      "direction": "retrieve",
+      "anchor": "d4",
+      "start": "parking",
+      "entry_search": "from contact-column endpoint",
+      "complete": false,
+      "cancelled": true,
+      "cause": "Pianificazione annullata.",
+      "seconds": 150.027,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            328.00000000000006,
+            183.06888370749715
+          ],
+          "complete": false,
+          "cause": "Pianificazione annullata.",
+          "seconds": 128.028
+        }
+      ]
+    }
+  ]
+}

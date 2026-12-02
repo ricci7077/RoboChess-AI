@@ -55,3 +55,5 @@ Il filtro delle capsule riduce il calcolo esatto nella pianificazione mantenendo
 Il raccordo inverso a pinza vuota risolve c1–h8 nelle prove con la presa sintetica a 58 mm. Passano tre regressioni. Il controllo completo conserva le verifiche di margini, collisioni, presa e inventario. [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
 
 Il raccordo inverso sblocca il trasferimento affollato a6–h1 per pedone, cavallo e torre con la geometria predefinita. Il rapporto conserva l'esito delle 49 caselle del pianificatore precedente. La campagna rimanente usa il nuovo pianificatore. [Pianificazione](OVERHEAD_MOTION_PLANNING.md) · [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Completata la matrice di 64 caselle con il profilo predefinito e 320 sequenze riuscite. Le prove del re a 58 mm proseguono con il profilo a 250 mm. Due recuperi sperimentali a vassoio vuoto completano C14 per la torre e C10 per l'alfiere. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Pianificazione](OVERHEAD_MOTION_PLANNING.md)

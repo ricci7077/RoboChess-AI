@@ -102,3 +102,5 @@ Il filtro delle capsule supera 21 regressioni native in 11,61 s, incluso il cont
 Il raccordo a partire dalla posa di presa del re supera tre test nativi in 88,81 s, inclusi c1–h8 con vicini sintetici e una mossa legale del re avviata dalla sessione.
 
 L'estensione del raccordo a tutti i tipi di pezzo supera cinque test mirati in 163,29 s. Includono c1–h8 per il re, a6–h1 per pedone e cavallo, trasferimento fra caselle affollate e mossa legale del re. Avviata la suite Windows aggiornata da 306 casi.
+
+Con il profilo predefinito, il controllo affollato delle 64 caselle verifica 384 prese statiche e 320 trasferimenti completi. Sono salvati due gruppi separati di checkpoint. [Dati per casella](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)
