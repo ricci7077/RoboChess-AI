@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, replace
+from datetime import datetime
 import json
 from pathlib import Path
 
@@ -32,6 +33,17 @@ def structural_report(frame):
     return json.dumps(result,ensure_ascii=False,indent=2)
 
 
+EXPORT_FORMATS = {"genera":("stl","step","3mf"),"stl":("stl",),"step":("step",),
+                  "3mf":("3mf",),"distinta":()}
+
+
+def export_report(operation, frame, output=None):
+    if output is None:
+        output = Path(".local")/"printed-overhead"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    result = export_project(frame,output,EXPORT_FORMATS[operation])
+    return f"Esportati in {output.resolve()}. Componenti stimati {result['parts']}."
+
+
 def control(window, operation, frame, output=None):
     if window.session.sim.profile.configuration != "OVERHEAD":
         raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
@@ -60,14 +72,8 @@ def control(window, operation, frame, output=None):
         if clashes:
             message += f" Interferenze fra telaio e {len(clashes)} piastre. Verifica tray_y e tray_distance."
         return message
-    if operation in ("genera","stl","step","3mf","distinta"):
-        if output is None:
-            from datetime import datetime
-
-            output = Path(".local")/"printed-overhead"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-        formats = ("stl","step","3mf") if operation=="genera" else (() if operation=="distinta" else (operation,))
-        result = export_project(frame,output,formats)
-        return f"Esportati in {output.resolve()}. Componenti stimati {result['parts']}."
+    if operation in EXPORT_FORMATS:
+        return export_report(operation,frame,output)
     if operation == "apri":
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
@@ -91,6 +97,7 @@ OPERATIONS = {
 
 
 def show_panel(window):
+    from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import (QComboBox,QDialog,QFileDialog,QGridLayout,QLabel,QPlainTextEdit,
                                    QPushButton,QVBoxLayout)
 
@@ -120,21 +127,54 @@ def show_panel(window):
     result.setMaximumHeight(140)
     layout.addWidget(result)
 
-    def invoke(name):
+    job = None
+    timer = QTimer(dialog)
+    timer.setInterval(50)
+
+    def update_status():
+        nonlocal job
+        if job is None or not job.done():
+            return
+        timer.stop()
         try:
-            output = None
-            if name in ("genera","stl","step","3mf","distinta"):
-                target = QFileDialog.getExistingDirectory(dialog,"Cartella per il progetto stampato")
-                if not target:
-                    return
-                output = Path(target)
-            msg = control(window,name,decode_frame(params.toPlainText()),output)
+            message = job.result()
         except (ValueError,OSError,RuntimeError) as error:
-            msg = str(error)
-        result.setPlainText(msg)
+            message = str(error)
+        job = None
+        result.setPlainText(message)
+
+    timer.timeout.connect(update_status)
+
+    def invoke(name):
+        nonlocal job
+        if job is not None:
+            return
+        try:
+            frame = decode_frame(params.toPlainText())
+            if name=="struttura" or name in EXPORT_FORMATS:
+                if window.session.sim.profile.configuration!="OVERHEAD":
+                    raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
+                if name=="struttura":
+                    job = window.executor.submit(structural_report,frame)
+                    message = "Analisi strutturale in corso."
+                else:
+                    target = QFileDialog.getExistingDirectory(dialog,"Cartella per il progetto stampato")
+                    if not target:
+                        return
+                    job = window.executor.submit(export_report,name,frame,Path(target))
+                    message = "Esportazione in corso."
+                timer.start()
+            else:
+                message = control(window,name,frame)
+        except (ValueError,OSError,RuntimeError) as error:
+            message = str(error)
+        result.setPlainText(message)
 
     for i,(action,label) in enumerate(OPERATIONS.items()):
         button = QPushButton(label)
         button.clicked.connect(lambda _,name=action:invoke(name))
         buttons.addWidget(button,i//3,i%3)
     dialog.exec()
+    timer.stop()
+    if job is not None:
+        job.cancel()

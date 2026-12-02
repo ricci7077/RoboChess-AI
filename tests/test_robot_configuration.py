@@ -56,6 +56,70 @@ def test_independent_profiles_persist_and_protect_switch(tmp_path):
         reopened.close()
 
 
+@pytest.mark.parametrize(("button_name","pending"),[
+    ("Analizza struttura","Analisi strutturale in corso."),
+    ("Esporta STL","Esportazione in corso."),
+])
+def test_printed_desktop_reports_work_while_the_dialog_is_live(tmp_path,monkeypatch,button_name,pending):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QDialog,QFileDialog,QPlainTextEdit,QPushButton
+    from robochess.robotics import printed_controls
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(preferences=tmp_path/"settings.json",verify_engine=False)
+    window.switch_robot_configuration("OVERHEAD")
+    release = Event()
+    states = []
+    exports = []
+
+    def structure(frame):
+        if not release.wait(5):
+            raise RuntimeError("Il pannello non ha elaborato gli eventi.")
+        return "Rapporto strutturale pronto"
+
+    def export(frame,output,formats):
+        if not release.wait(5):
+            raise RuntimeError("Il pannello non ha elaborato gli eventi.")
+        exports.append((output,formats))
+        return {"parts":1}
+
+    monkeypatch.setattr(printed_controls,"structural_report",structure)
+    monkeypatch.setattr(printed_controls,"export_project",export)
+    monkeypatch.setattr(QFileDialog,"getExistingDirectory",lambda *args:str(tmp_path))
+
+    def exercise():
+        dialog = window.findChild(QDialog)
+        button = next(b for b in dialog.findChildren(QPushButton) if b.text()==button_name)
+        result = next(e for e in dialog.findChildren(QPlainTextEdit) if e.isReadOnly())
+        button.click()
+        states.append(result.toPlainText())
+        deadline = monotonic()+5
+
+        def collect():
+            message = result.toPlainText()
+            if message!=pending or monotonic()>=deadline:
+                states.append(message)
+                dialog.accept()
+            else:
+                QTimer.singleShot(50,collect)
+
+        QTimer.singleShot(0,release.set)
+        QTimer.singleShot(50,collect)
+
+    try:
+        QTimer.singleShot(0,exercise)
+        window.show_printed_frame()
+        assert states[0]==pending
+        if button_name=="Analizza struttura":
+            assert states[1]=="Rapporto strutturale pronto"
+        else:
+            assert "Componenti stimati 1." in states[1]
+            assert exports==[(tmp_path,("stl",))]
+    finally:
+        release.set()
+        window.close()
+
+
 def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
     app = QApplication.instance() or QApplication([])
     window = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False)

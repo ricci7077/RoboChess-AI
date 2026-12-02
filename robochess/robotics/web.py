@@ -6,7 +6,7 @@ from html import escape
 from dataclasses import asdict, replace
 import json
 
-from .printed_controls import OPERATIONS, control, current_frame, decode_frame, structural_report
+from .printed_controls import EXPORT_FORMATS, OPERATIONS, control, current_frame, decode_frame, export_report, structural_report
 from .printed_frame import KEY_RETAINED, KEY_STANDARD
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from secrets import compare_digest, token_urlsafe
@@ -137,7 +137,7 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
                     operation, parameters, architecture, joint = mode
                     frame = decode_frame(parameters)
                     frame = replace(frame, architecture=architecture or frame.architecture, joint=joint or frame.joint)
-                    if operation in ("struttura","genera","stl","step","3mf","distinta"):
+                    if operation=="struttura" or operation in EXPORT_FORMATS:
                         if self.window.session.sim.profile.configuration != "OVERHEAD":
                             raise ValueError("Seleziona Overhead prima di eseguire l'operazione.")
                         if self.printed_job is not None and not self.printed_job.done():
@@ -146,7 +146,7 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
                             self.printed_job = self.window.executor.submit(structural_report,frame)
                             self.printed_pending = "Analisi strutturale in corso."
                         else:
-                            self.printed_job = self.window.executor.submit(control,self.window,operation,frame)
+                            self.printed_job = self.window.executor.submit(export_report,operation,frame)
                             self.printed_pending = "Esportazione in corso."
                         message = self.printed_pending + " Aggiorna stato per vedere il risultato."
                     else:
