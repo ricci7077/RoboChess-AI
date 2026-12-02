@@ -133,3 +133,5 @@ Dieci scenari Stockfish sul profilo CAD completano 39 semimosse per 47 trasferim
 Ripetuti due arresti a partire dalla posa esatta salvata. Nel caso siciliano il pianificatore conclude la ricerca in 53,26 s e rifiuta l'arrocco lungo. La prova a quota di accesso rialzata resta senza colonna verificata. La cattura d5c4 conserva il punto di partenza e viene interrotta dopo 150 s. Questi esiti sono verifiche di simulazione, con geometrie e carichi sintetici.
 
 La suite Windows aggiornata termina con **312 test superati** in 474,10 s, senza errori o casi saltati. Comprende la cancellazione della pianificazione con posizione e inventario preservati.
+
+Risolti due dei sei arresti salvati. Il comando di campagna riproduce e8c8 con vassoi occupati e conserva le 32 identità. Il test della sessione riproduce d5c4 dalla posa e dall'inventario registrati e completa i due trasferimenti. Passano cinque regressioni mirate in 131,79 s. La suite Windows aggiornata raccoglie 314 casi. [Prove nei due scenari](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/occupied_game_recoveries.json)

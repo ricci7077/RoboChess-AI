@@ -361,13 +361,15 @@ class ArticulatedRun:
 
     def _move(self, profile: MotionProfile, step: Step, start: Point, initial: ArmPose, clear: PoseCheck,
               held: chess.Piece | None, cancelled: Event | None, *, search: bool,
-              roll_hint: float | None, sampling_mm: float = SAMPLE_MM) -> tuple[JointPose, ...]:
+              roll_hint: float | None, sampling_mm: float = SAMPLE_MM,
+              beam_width: int = 4) -> tuple[JointPose, ...]:
         length = dist(start, step.target)
         if length <= 1e-9 and not search:
             return (initial.joints,)
         count = max(1, ceil(length / sampling_mm))
         overhead = profile.configuration == "OVERHEAD"
         beam = [(0., initial, (initial.joints,))]
+        candidate_limit = max(4,beam_width//2) if search else 2 if overhead else 1
         pitch_window = self._pitch_window(profile,step,start)
 
         for tick in range(1, count + 1):
@@ -411,14 +413,14 @@ class ArticulatedRun:
                         continue
                     next_beam[joints] = (cost + score, candidate, (*path, joints))
                     accepted += 1
-                    if accepted >= (4 if search else 2 if overhead else 1):
+                    if accepted >= candidate_limit:
                         break
             if not next_beam:
                 reason = ("Nessun assetto articolare continuo e libero" if candidate_exists
                           else "Utensile fuori dalla portata del modello articolato")
                 raise TrajectoryError(f"{reason} per {target}.", target,
                                       constraints=tuple(sorted(constraints)) or ("cinematica inversa",))
-            beam = sorted(next_beam.values(), key=lambda entry: entry[0])[:4]
+            beam = sorted(next_beam.values(), key=lambda entry: entry[0])[:beam_width]
         return beam[0][2]
 
     @staticmethod

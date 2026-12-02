@@ -190,14 +190,22 @@ def capture_route(profile, plan, initial, cancelled):
     model = deposit.model
     start = model.forward(deposit.samples[id(deposit.plan.steps[-1])][-1])
     scene = dict(deposit.plan.final_inventory)
-    home = model.inverse(profile.home_xyz,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,scene))
-    second = transfer_plan(profile,profile.home_xyz,scene,[(actions[2].site,actions[3].site)],cruise_z=altitude)
-    finish = plan_route(profile,second,home,cancelled,max_alternatives=8,_retrace=False)
-    descent = next(i for i,step in enumerate(finish.plan.steps)
-                   if step.kind=="move" and step.site==actions[2].site)
-    tail = finish.plan.steps[descent:]
-    end = model.forward(finish.samples[id(tail[0])][0])
-    bridge,guides = _bridge(profile,model,start,end,scene,cancelled)
+    transfer = [(actions[2].site,actions[3].site)]
+    try:
+        home = model.inverse(profile.home_xyz,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,scene))
+        second = transfer_plan(profile,profile.home_xyz,scene,transfer,cruise_z=altitude)
+        finish = plan_route(profile,second,home,cancelled,max_alternatives=8,_retrace=False)
+        descent = next(i for i,step in enumerate(finish.plan.steps)
+                       if step.kind=="move" and step.site==actions[2].site)
+        tail = finish.plan.steps[descent:]
+        end = model.forward(finish.samples[id(tail[0])][0])
+        bridge,guides = _bridge(profile,model,start,end,scene,cancelled)
+    except MotionError:
+        _check_cancelled(cancelled)
+        second = transfer_plan(profile,start.tcp,scene,transfer,cruise_z=altitude)
+        finish = contact_column_route(profile,second,start,cancelled)
+        tail = finish.plan.steps
+        bridge,guides = (),{}
     guides.update({id(step): run.samples[id(step)] for run, steps in
                    ((deposit,deposit.plan.steps),(finish,tail)) for step in steps if step.kind=="move"})
     accepted = _checked_actions(profile,plan,initial,cancelled,
@@ -219,7 +227,7 @@ def _checked_actions(profile, plan, initial, cancelled, steps, guides):
     return ArticulatedRun(profile,assembled,initial,cancelled,_guided_moves=guides)
 
 
-def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene, piece, cancelled):
+def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene, piece, cancelled, *, beam_width=4):
     model = reference.model
     opened = profile.arm.limits[5][0]
     grip = model.grip_angle(2*profile.radii[piece.piece_type-1])
@@ -234,9 +242,9 @@ def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene,
                 continue
             try:
                 empty = reference._move(profile,up,down.target,open_pose,empty_clear,None,cancelled,
-                                   search=True,roll_hint=None)
+                                   search=True,roll_hint=None,beam_width=beam_width)
                 loaded = reference._move(profile,up,down.target,held_pose,carrying_clear,piece,cancelled,
-                                    search=True,roll_hint=None)
+                                    search=True,roll_hint=None,beam_width=beam_width)
             except MotionError:
                 _check_cancelled(cancelled)
                 continue
@@ -250,12 +258,16 @@ def castling_route(profile, plan, initial, cancelled):
             or actions[2].piece.piece_type!=chess.ROOK):
         raise MotionError("Il raccordo d'arrocco richiede prima il trasferimento del re.")
     king_source, king_target, rook_source, rook_target = (s.site for s in actions)
-    approach_z = profile.a1[2]+170.
+    nominal_approach = profile.a1[2]+170.
     flight_z = min(profile.safe_z, profile.a1[2]+230.)
     scene = dict(plan.start_inventory)
     king = scene[king_source]
     carrying_scene = {site:piece for site,piece in scene.items() if site!=king_source}
     arrived = carrying_scene | {king_target:king}
+    approach_z = min(profile.safe_z,max(nominal_approach,
+                                        _inventory_cruise_floor(profile,carrying_scene,king)+2.))
+    # A higher column needs more pitch branches before it reaches the transit.
+    beam_width = 20 if approach_z>nominal_approach else 4
 
     # Plan the safe approach independently of the narrow king columns. Each
     # column is evaluated in both gripper states and then replayed end-to-end.
@@ -268,9 +280,9 @@ def castling_route(profile, plan, initial, cancelled):
     start = model.forward(lead.samples[id(lead.plan.steps[-1])][-1])
 
     sources = tuple(islice(_transfer_columns(profile,lead,source_down,source_up,scene,
-                                          carrying_scene,king,cancelled),2))
+                                          carrying_scene,king,cancelled,beam_width=beam_width),2))
     targets = tuple(islice(_transfer_columns(profile,lead,target_down,target_up,arrived,
-                                          carrying_scene,king,cancelled),2))
+                                          carrying_scene,king,cancelled,beam_width=beam_width),2))
     if not sources or not targets:
         raise MotionError("La presa configurata non offre colonne verificate per l'arrocco.",
                           target=source_down.target if not sources else target_down.target)

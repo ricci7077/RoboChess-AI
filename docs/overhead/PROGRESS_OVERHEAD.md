@@ -75,3 +75,5 @@ Con il profilo CAD sperimentale, Stockfish locale completa due sequenze di sei s
 La campagna Stockfish estesa verifica 39 semimosse e 47 trasferimenti con il profilo CAD. Gli arresti conservano la posizione confermata. L'analisi dei tre arrocchi lunghi identifica la salita utile al transito come passo da verificare. [Test](OVERHEAD_TEST_REPORT.md) · [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
 
 La suite Windows completa da 312 test è conclusa. Conservati scenari, pose, FEN e inventari della campagna estesa. [Rapporto](OVERHEAD_TEST_REPORT.md)
+
+Completati due rigioghi già interrotti nella campagna estesa, l'arrocco lungo del Nero e la cattura d5c4. Restano aperti due arrocchi lunghi del Bianco e le due mosse del re nei finali. La validazione meccanica rimane separata. [Test](OVERHEAD_TEST_REPORT.md)

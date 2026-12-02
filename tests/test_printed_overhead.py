@@ -317,6 +317,40 @@ def test_stepped_trays_complete_capture_across_two_joint_branches(history,notati
     assert {record.identity for record in session.confirmed.records} == identities
 
 
+def test_stepped_trays_capture_from_the_confirmed_game_pose():
+    from pathlib import Path
+    from robochess.game import Game
+    from robochess.inventory import PhysicalInventory
+
+    report_dir = (Path(__file__).resolve().parents[1]
+                  /"hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports")
+    campaign = json.loads((report_dir/"synthetic_games_extended_campaign.json").read_text(encoding="utf-8"))
+    case = next(row for row in campaign["cases"] if row["id"]=="04-gambetto-donna")
+    failure = case["failures"][0]
+    state = failure["before"]
+    board = chess.Board(state["fen"])
+    move = board.parse_uci(failure["move"])
+    profile = MotionProfile.from_mapping(case["profile"])
+    stock = PhysicalInventory.load(state["inventory"],board,profile)
+    session = Session(Game(board),profile,human_color=None,stock=stock)
+    session.sim.record_manual_pose(tuple(state["tcp"]))
+    session.arm_pose = session.arm_model.forward(tuple(state["joints"]))
+    captured = stock.at("c4").identity
+    advancing = stock.at("d5").identity
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert any(step.label=="Trasferimento articolare sulla scacchiera" for step in route.steps)
+    for _ in range(5*len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek()==move
+    assert session.confirmed.at("c4").identity==advancing
+    assert next(r.site for r in session.confirmed.records if r.identity==captured) in profile.deposit_sites
+    assert {r.identity for r in session.confirmed.records}=={r.identity for r in stock.records}
+
+
 def test_stepped_trays_use_contact_columns_for_captured_piece(monkeypatch):
     from robochess.game import Game
     from robochess.motion import MoveRequest
@@ -384,6 +418,33 @@ def test_stepped_trays_complete_castling_with_configured_king_contact(history,no
     assert not session.active and not session.fault and session.game.board.peek()==move
     assert session.confirmed.at(notation[2:]).identity==king_source
     assert session.confirmed.at(rook_target).identity==rook_source
+    assert {record.identity for record in session.confirmed.records}==identities
+
+
+def test_stepped_trays_castle_long_with_an_occupied_tray_from_the_game():
+    from dataclasses import replace
+    from robochess.game import Game
+    from scripts.verify_robotics import initial_board
+
+    board = initial_board("e4 e5 Nf3 Nc6 Nc3 Nf6 d3 d5 exd5 Nxd5 Nxd5 Qxd5 Be3 f5 Be2 Bd7 O-O")
+    assert board.fen()=="r3kb1r/pppb2pp/2n5/3qpp2/8/3PBN2/PPP1BPPP/R2Q1RK1 b kq - 3 9"
+    move = board.parse_uci("e8c8")
+    default = printed_profile(Frame.stepped_tray_candidate())
+    profile = replace(default,grip_heights=(*default.grip_heights[:-1],58.),safe_z=250.)
+    session = Session(Game(board),profile,human_color=None)
+    identities = {record.identity for record in session.confirmed.records}
+    assert len(identities)==32 and any(r.site in profile.deposit_sites for r in session.confirmed.records)
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert any(step.label=="Trasferimento articolare del re" for step in route.steps)
+    for _ in range(5*len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek()==move
+    assert session.confirmed.at("c8").identity=="e8"
+    assert session.confirmed.at("d8").identity=="a8"
     assert {record.identity for record in session.confirmed.records}==identities
 
 
