@@ -98,3 +98,5 @@ Due prove aggiuntive tramite il comando di partita completano g2g1q in 158,56 s 
 Lib3MF 2.5.0 importa in modalità rigorosa 217 file 3MF senza avvisi. Sono verificati anche 209 componenti delle sette distinte con il controllo dimensionale e il reimport STEP dello script. La regressione nativa degli export CAD passa in 27,83 s. [Guida e risultati](OVERHEAD_PRINTING_GUIDE.md)
 
 Il filtro delle capsule supera 21 regressioni native in 11,61 s, incluso il contatto attorno alla soglia e i profili Overhead e Desktop. Avviata la suite Windows da 303 casi. [Confronto delle pose](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/capsule_collision_filter_benchmark.json)
+
+Il raccordo a partire dalla posa di presa del re supera tre test nativi in 88,81 s, inclusi c1–h8 con vicini sintetici e una mossa legale del re avviata dalla sessione.

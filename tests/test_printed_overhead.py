@@ -529,6 +529,33 @@ def test_stepped_tray_uses_contact_columns_between_crowded_board_squares():
     assert dict(run.plan.final_inventory)=={site:piece for site,piece in inventory.items() if site!="c1"}|{"h8":pawn}
 
 
+def test_stepped_tray_reaches_the_king_contact_column_from_above_c1():
+    from dataclasses import replace
+
+    from robochess.articulated import obstacle_check, plan_route
+    from robochess.kinematics import ArmModel
+    from robochess.motion import transfer_plan
+    from robochess.reachability import _neighbors
+
+    default = printed_profile(Frame.stepped_tray_candidate())
+    profile = replace(default,grip_heights=(*default.grip_heights[:-1],58.),safe_z=250.)
+    model = ArmModel.from_profile(profile)
+    neighbors = _neighbors("c1",profile)
+    king = chess.Piece(chess.KING,chess.WHITE)
+    inventory = {**neighbors,**_neighbors("h8",profile),"c1":king}
+    x,y,z = profile.site_xyz("c1")
+    start = x,y,profile.safe_z
+    initial = model.inverse(start,grip=profile.arm.limits[5][0],
+                            is_clear=obstacle_check(profile,neighbors))
+    plan = transfer_plan(profile,start,inventory,[("c1","h8")])
+    run = plan_route(profile,plan,initial,max_alternatives=1)
+    pick = next(step for step in run.plan.steps if step.kind=="pick")
+    assert run.used_alternative
+    assert run.at(pick,(x,y,z+58.)).tilt<=1e-8
+    assert run.plan.final_inventory==plan.final_inventory
+    assert dict(run.plan.final_inventory)["h8"]==king
+
+
 def test_stepped_tray_executes_legal_king_move_with_contact_columns():
     from dataclasses import replace
     from robochess.game import Game

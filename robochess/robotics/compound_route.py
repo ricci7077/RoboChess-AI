@@ -358,33 +358,39 @@ def contact_column_route(profile, plan, initial, cancelled):
         if not targets:
             continue
         for empty_source,loaded_source in sources:
-            try:
-                entry,guides = _bridge(profile,model,start,model.forward(empty_source[-1]),stock,cancelled,
-                                       minimum_height=135.,label="Raccordo verso la colonna di presa")
-            except MotionError as exc:
-                _check_cancelled(cancelled)
-                last_failure = exc
-                continue
-            for reverse,(empty_target,loaded_target) in product(searches,targets):
-                attempts += 1
+            entry_target = model.forward(empty_source[-1])
+            above_source = (dist(start.tcp[:2],entry_target.tcp[:2])<=1e-6
+                            and start.tcp[2]>entry_target.tcp[2]+1e-6)
+            entry_searches = (True,False) if not deposit and piece.piece_type==chess.KING and above_source else (False,)
+            for reverse_entry in entry_searches:
                 try:
-                    carry,carry_guides = _bridge(profile,model,model.forward(loaded_source[-1]),
-                                                 model.forward(loaded_target[-1]),carrying_scene,cancelled,
-                                                 held=piece,label=label,reverse_search=reverse)
-                    movement_guides = guides | carry_guides | {
-                        id(source_down):empty_source[::-1], id(source_up):loaded_source,
-                        id(target_down):loaded_target[::-1], id(target_up):empty_target,
-                    }
-                    steps = (*entry,source_down,pick,source_up,*carry,target_down,place,target_up)
-                    result = _checked_actions(profile,plan,initial,cancelled,steps,movement_guides)
+                    entry,guides = _bridge(profile,model,start,entry_target,stock,cancelled,
+                                           minimum_height=135.,label="Raccordo verso la colonna di presa",
+                                           reverse_search=reverse_entry)
                 except MotionError as exc:
                     _check_cancelled(cancelled)
                     last_failure = exc
                     continue
-                result.used_alternative = True
-                result.alternatives_tested = attempts
-                result.original_waypoints = plan.waypoints
-                return result
+                for reverse,(empty_target,loaded_target) in product(searches,targets):
+                    attempts += 1
+                    try:
+                        carry,carry_guides = _bridge(profile,model,model.forward(loaded_source[-1]),
+                                                     model.forward(loaded_target[-1]),carrying_scene,cancelled,
+                                                     held=piece,label=label,reverse_search=reverse)
+                        movement_guides = guides | carry_guides | {
+                            id(source_down):empty_source[::-1], id(source_up):loaded_source,
+                            id(target_down):loaded_target[::-1], id(target_up):empty_target,
+                        }
+                        steps = (*entry,source_down,pick,source_up,*carry,target_down,place,target_up)
+                        result = _checked_actions(profile,plan,initial,cancelled,steps,movement_guides)
+                    except MotionError as exc:
+                        _check_cancelled(cancelled)
+                        last_failure = exc
+                        continue
+                    result.used_alternative = True
+                    result.alternatives_tested = attempts
+                    result.original_waypoints = plan.waypoints
+                    return result
     raise MotionError(f"Colonne del trasferimento non raccordate. {last_failure}",
                       target=last_failure.target) from last_failure
 

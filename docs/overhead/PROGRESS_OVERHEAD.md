@@ -51,3 +51,5 @@ Quattro trasferimenti del re in scene affollate riescono con la presa sintetica 
 Verificata l’apertura di tutti i 217 modelli 3MF con il lettore del consorzio. Il verificatore espone il controllo opzionale e rifiuta anche un 3MF con mesh valida e lista di produzione vuota. [Guida](OVERHEAD_PRINTING_GUIDE.md)
 
 Il filtro delle capsule riduce il calcolo esatto nella pianificazione mantenendo gli esiti delle 34.845 verifiche di posa e delle 21 regressioni mirate. [Dati e tempi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/capsule_collision_filter_benchmark.json)
+
+Il raccordo inverso a pinza vuota risolve c1–h8 nelle prove con la presa sintetica a 58 mm. Passano tre regressioni. Il controllo completo conserva le verifiche di margini, collisioni, presa e inventario. [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
