@@ -152,7 +152,7 @@ Il confronto sulle stesse sedi e occupazioni registra 0→47/48 direzioni per la
 
 ## Verifica di un solo trasferimento
 
-L'operazione `deposit-direction` esegue un caso della stessa campagna e registra sede, pezzo, occupazione, direzione, esito e coordinate finali o causa di arresto. Per riprodurre il recupero a vassoio vuoto con il profilo a due quote, dalla radice del progetto:
+L'operazione `deposit-direction` esegue un caso della stessa campagna e registra sede, pezzo, occupazione, direzione, esito e coordinate finali o causa di arresto. Il comando seguente riproduce il recupero a vassoio vuoto dalla radice del progetto.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.printed_overhead deposit-direction --config hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/source/parameters.json --piece queen --slot C5 --occupancy empty --direction retrieve --anchor d4 --from-parking --alternatives 1 --out .local/stepped-c5-direction-cli.json
