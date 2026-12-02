@@ -68,13 +68,15 @@ def error_detail(error: Exception) -> dict:
 
 def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Path,
              recorded: tuple[str, ...] | None = None, configuration: str = "DESKTOP",
-             height: float = 575.) -> dict:
+             height: float = 575., motion_profile: MotionProfile | None = None) -> dict:
     name, setup, forced = SCENARIOS[index % len(SCENARIOS)]
     skill = 5 if index % 2 else 20
     case_id = f"{index+1:02d}-{name}"
     game = Game(initial_board(setup))
-    robot_profile = None
-    if configuration == "OVERHEAD":
+    robot_profile = motion_profile
+    if robot_profile is not None and robot_profile.configuration!=configuration:
+        raise ValueError("Il profilo e la configurazione della campagna non coincidono.")
+    if robot_profile is None and configuration == "OVERHEAD":
         from robochess.robotics.overhead import profile as overhead_profile
 
         robot_profile = overhead_profile(height)
@@ -191,8 +193,9 @@ def main() -> int:
     parser.add_argument("--games", default=20, type=int)
     parser.add_argument("--max-plies", default=24, type=int)
     parser.add_argument("--workers", default=2, type=int)
-    parser.add_argument("--configuration", choices=("DESKTOP", "OVERHEAD"), default="DESKTOP")
-    parser.add_argument("--height", default=575., type=float)
+    parser.add_argument("--configuration", choices=("DESKTOP", "OVERHEAD"))
+    parser.add_argument("--height", type=float)
+    parser.add_argument("--profile", type=Path, help="Usa un profilo robotico JSON già salvato.")
     parser.add_argument("--out", type=Path, default=Path(".local/robotics-campaign"))
     parser.add_argument("--replay", type=Path)
     parser.add_argument("--repeat", type=Path, help="Rigioca tutte le scelte già registrate, senza ricalcolare Stockfish")
@@ -202,12 +205,24 @@ def main() -> int:
         return 0
     if (not args.repeat and not args.engine) or min(args.games, args.nodes, args.max_plies, args.workers) < 1:
         parser.error("Servono Stockfish locale e budget positivi.")
+    motion_profile = None
+    if args.profile is not None:
+        if args.height is not None:
+            parser.error("--profile usa l'altezza del file ed esclude --height")
+        try:
+            motion_profile = MotionProfile.load(args.profile)
+        except MotionError as exc:
+            parser.error(str(exc))
+        if args.configuration is not None and motion_profile.configuration!=args.configuration:
+            parser.error("Il profilo e la configurazione della campagna non coincidono.")
+    configuration = args.configuration or (motion_profile.configuration if motion_profile else "DESKTOP")
+    height = 575. if args.height is None else args.height
     args.out.mkdir(parents=True, exist_ok=True)
     reports = []
     cases = (recorded_cases(args.repeat) if args.repeat else
              ((index, args.nodes, args.max_plies, None) for index in range(args.games)))
     with ProcessPoolExecutor(max_workers=args.workers) as workers:
-        jobs = [workers.submit(run_case, index, args.engine, nodes, max_plies, args.out, recorded, args.configuration, args.height)
+        jobs = [workers.submit(run_case,index,args.engine,nodes,max_plies,args.out,recorded,configuration,height,motion_profile)
                 for index, nodes, max_plies, recorded in cases]
         for job in as_completed(jobs):
             result = job.result()

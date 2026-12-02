@@ -15,7 +15,7 @@ def deliver(output: Path) -> int:
     paths = [path for path in (REPOSITORY / CAD).rglob("*") if path.is_file() and path.name != ".gitattributes"]
     paths.extend((REPOSITORY / "docs/overhead").glob("*.md"))
     scripts = ("printed_overhead.py", "check_printed_exports.py", "compare_printed_frames.py",
-               "printed_joint_coupon.py", "printed_camera_coupon.py", "package_printed.py")
+               "printed_joint_coupon.py", "printed_camera_coupon.py", "package_printed.py", "verify_robotics.py")
     paths.extend(REPOSITORY / "scripts" / script for script in scripts)
     paths.extend((REPOSITORY / "robochess/robotics").glob("printed_*.py"))
     paths.append(REPOSITORY / "robochess/robotics/raised_recovery.py")

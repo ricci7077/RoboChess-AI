@@ -86,6 +86,31 @@ def test_side_mounts_consider_all_cardinal_directions_with_clear_footprints():
     assert all(candidate.tray_yaw_deg == reference.tray_yaw_deg + 90. for candidate in moved_trays)
 
 
+def test_campaign_reuses_saved_printed_profile_and_rejects_mismatched_configuration(tmp_path,monkeypatch):
+    from dataclasses import replace
+    import sys
+
+    from scripts.verify_robotics import main, run_case
+    from robochess.robotics.overhead import printed_profile
+    from robochess.robotics.printed_frame import Frame
+
+    default = printed_profile(Frame.stepped_tray_candidate())
+    profile = replace(default,grip_heights=(*default.grip_heights[:-1],58.),safe_z=250.)
+    path = tmp_path/"printed-profile.json"
+    profile.save(path)
+    loaded = MotionProfile.load(path)
+    result = run_case(0,"",500,1,tmp_path,recorded=(),configuration="OVERHEAD",motion_profile=loaded)
+    assert result["configuration"]=="OVERHEAD" and result["outcome"]=="recording_end"
+    assert MotionProfile.from_mapping(result["profile"])==profile
+    output = tmp_path/"mismatched"
+    monkeypatch.setattr(sys,"argv",["verify_robotics","--engine","unused","--configuration","DESKTOP",
+                                  "--profile",str(path),"--out",str(output)])
+    with pytest.raises(SystemExit) as failure:
+        main()
+    assert failure.value.code==2
+    assert not output.exists()
+
+
 def test_interrupted_archive_preserves_picked_piece_and_confirmed_board(tmp_path):
     from scripts.verify_robotics import replay
 

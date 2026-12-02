@@ -112,3 +112,12 @@ Due test del comando di campagna passano in 1,95 s. Verificano che tutte le case
 Tre regressioni native passano in 111,59 s dopo la modifica ai recuperi a vassoio vuoto. Comprendono torre in C14, alfiere in C10 e il recupero della donna C5 alla quota verificata di 175 mm. Avviata la suite Windows aggiornata da 309 test.
 
 Quattro test mirati passano in 183,51 s con la ricerca centrata applicata alla pinza vuota. Coprono cavallo in C14 con 29 altri pezzi, torre da C14 vuoto, alfiere da C10 vuoto e il recupero a 175 mm della donna da C5.
+
+
+## Partite sintetiche sul profilo CAD stampato
+
+Il comando della campagna accetta con `--profile` il JSON del profilo robotico. Il file conserva struttura CAD, vassoi, quote e configurazione. Il comando usa la configurazione dichiarata dal profilo e interrompe la preparazione se viene richiesta esplicitamente una configurazione diversa. Passano due test in 8,84 s, incluso il replay di un archivio interrotto. Il profilo seguente è quello sperimentale usato per la campagna con presa del re a 58 mm.
+
+```powershell
+.\.venv\Scripts\python -m scripts.verify_robotics --profile hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json --games 2 --max-plies 6 --workers 2 --out .local/stepped-stockfish-games
+```
