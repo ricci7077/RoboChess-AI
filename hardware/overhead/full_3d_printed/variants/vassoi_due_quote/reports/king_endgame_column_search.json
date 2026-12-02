@@ -1,0 +1,759 @@
+{
+  "source_code_commit": "b695b16",
+  "game_scenes": "synthetic_games_extended_campaign.json",
+  "kind": "synthetic motion planning diagnosis",
+  "units": "millimetres and seconds",
+  "profile": {
+    "mount_height": 567.5,
+    "king_grip": 58,
+    "safe_z": 250
+  },
+  "scope": "Columns validate vertical travel in isolation. Corridor runs explore connecting paths; the experimental constraints are not shipped. Failure to find a path within each search does not prove that none exists.",
+  "static_contact_poses": [
+    {
+      "case": "08-en-passant",
+      "site": "h8",
+      "king_grip_mm": 45.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 0
+    },
+    {
+      "case": "08-en-passant",
+      "site": "g7",
+      "king_grip_mm": 45.0,
+      "joint_candidates": 25,
+      "collision_free_in_both_states": 0
+    },
+    {
+      "case": "08-en-passant",
+      "site": "h8",
+      "king_grip_mm": 55.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 0
+    },
+    {
+      "case": "08-en-passant",
+      "site": "g7",
+      "king_grip_mm": 55.0,
+      "joint_candidates": 25,
+      "collision_free_in_both_states": 0
+    },
+    {
+      "case": "08-en-passant",
+      "site": "h8",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 100
+    },
+    {
+      "case": "08-en-passant",
+      "site": "g7",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 25,
+      "collision_free_in_both_states": 25
+    },
+    {
+      "case": "08-en-passant",
+      "site": "h8",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 100
+    },
+    {
+      "case": "08-en-passant",
+      "site": "g7",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 25,
+      "collision_free_in_both_states": 25
+    },
+    {
+      "case": "08-en-passant",
+      "site": "h8",
+      "king_grip_mm": 62.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 100
+    },
+    {
+      "case": "08-en-passant",
+      "site": "g7",
+      "king_grip_mm": 62.0,
+      "joint_candidates": 25,
+      "collision_free_in_both_states": 25
+    },
+    {
+      "case": "08-en-passant",
+      "site": "h8",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 75,
+      "collision_free_in_both_states": 75
+    },
+    {
+      "case": "08-en-passant",
+      "site": "g7",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 25,
+      "collision_free_in_both_states": 25
+    },
+    {
+      "case": "10-finale",
+      "site": "h8",
+      "king_grip_mm": 45.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 0
+    },
+    {
+      "case": "10-finale",
+      "site": "h7",
+      "king_grip_mm": 45.0,
+      "joint_candidates": 75,
+      "collision_free_in_both_states": 0
+    },
+    {
+      "case": "10-finale",
+      "site": "h8",
+      "king_grip_mm": 55.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 0
+    },
+    {
+      "case": "10-finale",
+      "site": "h7",
+      "king_grip_mm": 55.0,
+      "joint_candidates": 50,
+      "collision_free_in_both_states": 0
+    },
+    {
+      "case": "10-finale",
+      "site": "h8",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 100
+    },
+    {
+      "case": "10-finale",
+      "site": "h7",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 50,
+      "collision_free_in_both_states": 50
+    },
+    {
+      "case": "10-finale",
+      "site": "h8",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 100
+    },
+    {
+      "case": "10-finale",
+      "site": "h7",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 50,
+      "collision_free_in_both_states": 50
+    },
+    {
+      "case": "10-finale",
+      "site": "h8",
+      "king_grip_mm": 62.0,
+      "joint_candidates": 100,
+      "collision_free_in_both_states": 100
+    },
+    {
+      "case": "10-finale",
+      "site": "h7",
+      "king_grip_mm": 62.0,
+      "joint_candidates": 50,
+      "collision_free_in_both_states": 50
+    },
+    {
+      "case": "10-finale",
+      "site": "h8",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 75,
+      "collision_free_in_both_states": 75
+    },
+    {
+      "case": "10-finale",
+      "site": "h7",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 25,
+      "collision_free_in_both_states": 25
+    }
+  ],
+  "lower_vertical_columns": [
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 145.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 9.555
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 155.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 8.008
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 165.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 6.715
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 170.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 7.091
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 175.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 6.464
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 185.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 5.855
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 195.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 7.331
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 145.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 4.166
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 155.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 8.887
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 165.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 9.025
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 170.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 11.392
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 175.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 7.912
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 185.0,
+      "source_columns": 2,
+      "target_columns": 2,
+      "seconds": 6.86
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 195.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 11.342
+    }
+  ],
+  "columns_at_or_above_inventory_floor": [
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 204.90826320300064,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 6.114
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 205.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 6.362
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 215.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 6.401
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 230.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 15.215
+    },
+    {
+      "case": "08-en-passant",
+      "uci": "h8g7",
+      "minimum": 204.90826320300064,
+      "altitude": 250.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 16.119
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 204.90826320300064,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 12.23
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 205.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 12.186
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 215.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 11.233
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 230.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 12.384
+    },
+    {
+      "case": "10-finale",
+      "uci": "h8h7",
+      "minimum": 204.90826320300064,
+      "altitude": 250.0,
+      "source_columns": 2,
+      "target_columns": 0,
+      "seconds": 12.679
+    }
+  ],
+  "descending_columns_at_inventory_floor": [
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 204.90826320300064,
+      "destination_column": false,
+      "samples": null,
+      "seconds": 44.612
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 204.90826320300064,
+      "destination_column": false,
+      "samples": null,
+      "seconds": 38.584
+    }
+  ],
+  "direct_corridor_search": [
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 145.0,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Traslazione laterale sotto la quota di sicurezza.",
+      "seconds": 0.007,
+      "filtered_checks": 2
+    },
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 155.0,
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 58.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 58.0).",
+      "seconds": 7.408,
+      "filtered_checks": 13
+    },
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 165.0,
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 58.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 58.0).",
+      "seconds": 7.729,
+      "filtered_checks": 13
+    },
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 175.0,
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 58.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 58.0).",
+      "seconds": 8.828,
+      "filtered_checks": 13
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 145.0,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Traslazione laterale sotto la quota di sicurezza.",
+      "seconds": 0.011,
+      "filtered_checks": 2
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 155.0,
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Discesa su h7: Nessun assetto articolare continuo e libero per (442.5, 387.5, 58.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su h7: Nessun assetto articolare continuo e libero per (442.5, 387.5, 58.0).",
+      "seconds": 7.827,
+      "filtered_checks": 13
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 165.0,
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Discesa su h7: Nessun assetto articolare continuo e libero per (442.5, 387.5, 58.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su h7: Nessun assetto articolare continuo e libero per (442.5, 387.5, 58.0).",
+      "seconds": 5.833,
+      "filtered_checks": 13
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 175.0,
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Discesa su h7: Nessun assetto articolare continuo e libero per (442.5, 387.5, 58.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su h7: Nessun assetto articolare continuo e libero per (442.5, 387.5, 58.0).",
+      "seconds": 5.506,
+      "filtered_checks": 13
+    }
+  ],
+  "rectangular_corridor_search": [
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 188.90826320300064,
+      "margin": 15.0,
+      "scope": [
+        [
+          372.5,
+          372.5
+        ],
+        [
+          457.5,
+          457.5
+        ]
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito.",
+      "seconds": 9.236,
+      "filtered_checks": 6
+    },
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 188.90826320300064,
+      "margin": 25.0,
+      "scope": [
+        [
+          362.5,
+          362.5
+        ],
+        [
+          467.5,
+          467.5
+        ]
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito.",
+      "seconds": 11.644,
+      "filtered_checks": 6
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 194.90826320300064,
+      "margin": 15.0,
+      "scope": [
+        [
+          427.5,
+          372.5
+        ],
+        [
+          457.5,
+          457.5
+        ]
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito.",
+      "seconds": 10.41,
+      "filtered_checks": 6
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 194.90826320300064,
+      "margin": 25.0,
+      "scope": [
+        [
+          417.5,
+          362.5
+        ],
+        [
+          467.5,
+          467.5
+        ]
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito.",
+      "seconds": 10.395,
+      "filtered_checks": 6
+    }
+  ],
+  "segment_corridor_search": [
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 165.0,
+      "margin": 20.0,
+      "scope": [
+        [
+          442.5,
+          442.5,
+          0.0
+        ],
+        [
+          387.5,
+          387.5,
+          0.0
+        ],
+        20.0
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+      "seconds": 34.184,
+      "filtered_checks": 8
+    },
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 165.0,
+      "margin": 12.0,
+      "scope": [
+        [
+          442.5,
+          442.5,
+          0.0
+        ],
+        [
+          387.5,
+          387.5,
+          0.0
+        ],
+        12.0
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+      "seconds": 24.422,
+      "filtered_checks": 8
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 165.0,
+      "margin": 20.0,
+      "scope": [
+        [
+          442.5,
+          442.5,
+          0.0
+        ],
+        [
+          442.5,
+          387.5,
+          0.0
+        ],
+        20.0
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+      "seconds": 67.683,
+      "filtered_checks": 8
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 165.0,
+      "margin": 12.0,
+      "scope": [
+        [
+          442.5,
+          442.5,
+          0.0
+        ],
+        [
+          442.5,
+          387.5,
+          0.0
+        ],
+        12.0
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+      "seconds": 48.275,
+      "filtered_checks": 8
+    }
+  ],
+  "segment_corridor_search_with_ik_midpoints": [
+    {
+      "case": "08-en-passant",
+      "move": "h8g7",
+      "altitude": 165.0,
+      "margin": 20.0,
+      "scope": [
+        [
+          442.5,
+          442.5,
+          0.0
+        ],
+        [
+          387.5,
+          387.5,
+          0.0
+        ],
+        20.0
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+      "seconds": 55.079,
+      "filtered_checks": 8
+    },
+    {
+      "case": "10-finale",
+      "move": "h8h7",
+      "altitude": 165.0,
+      "margin": 20.0,
+      "scope": [
+        [
+          442.5,
+          442.5,
+          0.0
+        ],
+        [
+          442.5,
+          387.5,
+          0.0
+        ],
+        20.0
+      ],
+      "cartesian_plan": true,
+      "complete": false,
+      "cancelled": false,
+      "reason": "Colonne del trasferimento non raccordate. Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+      "seconds": 62.523,
+      "filtered_checks": 8
+    }
+  ],
+  "windows_regression": {
+    "tests": 314,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 750.64
+  }
+}
