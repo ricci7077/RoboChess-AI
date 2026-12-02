@@ -68,3 +68,10 @@ Con 3 N lungo ±X e ±Y e lo stesso carico verticale, il modulo dello spostament
 Per ciascuna architettura, la maglia da otto elementi per asta riusa la stessa matrice vincolata per il carico di esercizio e i tre momenti unitari. Le maglie da due e quattro elementi conservano il carico di esercizio e il calcolo modale. Le costruzioni della matrice nello studio passano da 18 a 9. Il confronto integrale fra i due programmi copre i profili di riferimento e a due quote. Le differenze assolute misurate nelle grandezze esportate sono inferiori a 8×10⁻⁹ nelle rispettive unità. I tempi variano con il carico della macchina. [Confronto](../../hardware/overhead/full_3d_printed/reports/spaceframe_batched_loads.json)
 
 Nel configuratore web, **Analizza struttura** avvia il lavoro in background e mostra lo stato. **Aggiorna stato** rende disponibile il rapporto quando termina il calcolo. Il test locale verifica una risposta HTTP con il lavoro ancora in corso e poi la presenza dei risultati sullo stesso configuratore.
+
+
+## Studio dell'ingombro del candidato a due quote
+
+Il confronto mantiene H 567,5 mm e varia larghezza e profondità in otto combinazioni. Il riferimento nominale è 760 × 720 mm. La combinazione 744 × 704 mm riduce la massa CAD da 15,411 a 15,283 kg. Nel modello a giunti rigidi la freccia verticale di esercizio passa da 0,0651 a 0,0605 mm in valore assoluto. Conserva quattro riferimenti visibili dal parcheggio e zero interferenze fra piastre e supporti. Il controllo CAD del telaio trova zero compenetrazioni anche nelle altre configurazioni esaminate per il sollevamento del piede.
+
+La stessa combinazione riduce il carico orizzontale ipotetico al primo sollevamento del piede da 96,425 a 93,620 N lungo X e da 91,403 a 88,640 N lungo Y. Il confronto assume piano rigido e braccio nominale centrato. Il riferimento resta 760 × 720 mm. Le varianti compatte sono documentate come confronto numerico. [Massa, FEM e confronto del sollevamento](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/footprint_mass_screen.json)

@@ -499,5 +499,434 @@
       "seconds": 20.53
     },
     "planner_test_seconds": 39.726
+  },
+  "same_site_comparison": {
+    "start": "parking",
+    "anchor": "d4",
+    "reference_alternatives": 4,
+    "columns_alternatives": 1,
+    "results": {
+      "queen": {
+        "sites": [
+          {
+            "site": "C0",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C1",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C2",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C3",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C4",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C5",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                false
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C6",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C7",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          }
+        ],
+        "previous_successes": 0,
+        "columns_successes": 47,
+        "trials": 48
+      },
+      "pawn": {
+        "sites": [
+          {
+            "site": "C0",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C1",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          },
+          {
+            "site": "C2",
+            "previous": [
+              [
+                "Vuoto",
+                false,
+                false
+              ],
+              [
+                "Parziale",
+                false,
+                false
+              ],
+              [
+                "Pieno",
+                false,
+                false
+              ]
+            ],
+            "columns": [
+              [
+                "Vuoto",
+                true,
+                true
+              ],
+              [
+                "Parziale",
+                true,
+                true
+              ],
+              [
+                "Pieno",
+                true,
+                true
+              ]
+            ]
+          }
+        ],
+        "previous_successes": 0,
+        "columns_successes": 18,
+        "trials": 18
+      }
+    }
   }
 }

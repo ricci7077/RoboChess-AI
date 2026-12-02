@@ -1,0 +1,331 @@
+{
+  "profile": "stepped-tray ribbed candidate",
+  "reference_dimensions_mm": [
+    760,
+    720
+  ],
+  "mass_model": "CAD volumes of frame, trays and accessories, excluding samples, nominal ASA",
+  "structural_model": "ideal rigid-joint Euler-Bernoulli frame, mesh at eight elements per member",
+  "tipping_model": "rigid frame with nominal centered robot, flat floor, no anchorage",
+  "preferred_reference_dimensions_mm": [
+    760,
+    720
+  ],
+  "decision": "Keep the reference because compact alternatives reduce the modeled resistance to foot lift-off.",
+  "variants": [
+    {
+      "width_mm": 760.0,
+      "depth_mm": 720.0,
+      "height_mm": 567.5,
+      "mass_kg": 15.410727228249769,
+      "mount_displacement": [
+        -2.2721827372541745e-16,
+        0.01720587988532083,
+        -0.06506850913898309
+      ],
+      "unit_moment_axis_rotation": [
+        0.00018925544017594614,
+        3.8657147669337905e-05,
+        5.548634025463661e-05
+      ],
+      "first_frequency_loaded_hz": 29.346330306979837,
+      "camera_corners": 4,
+      "tray_conflicts": 0,
+      "seconds": 9.265
+    },
+    {
+      "width_mm": 752.0,
+      "depth_mm": 720.0,
+      "height_mm": 567.5,
+      "mass_kg": 15.372446517998947,
+      "mount_displacement": [
+        2.4114388701790318e-15,
+        0.017082820998877615,
+        -0.06363923305486771
+      ],
+      "unit_moment_axis_rotation": [
+        0.00018717392310077323,
+        3.849216710657811e-05,
+        5.542559015666789e-05
+      ],
+      "first_frequency_loaded_hz": 29.42874477430164,
+      "camera_corners": 4,
+      "tray_conflicts": 0,
+      "seconds": 9.379
+    },
+    {
+      "width_mm": 744.0,
+      "depth_mm": 720.0,
+      "height_mm": 567.5,
+      "mass_kg": 15.334165807748125,
+      "mount_displacement": [
+        -3.5077007503304484e-15,
+        0.016962440618047574,
+        -0.06224379093811785
+      ],
+      "unit_moment_axis_rotation": [
+        0.00018509240602559922,
+        3.833267704905114e-05,
+        5.536566450894059e-05
+      ],
+      "first_frequency_loaded_hz": 29.51154422359502,
+      "camera_corners": 4,
+      "tray_conflicts": 0,
+      "seconds": 9.219
+    },
+    {
+      "width_mm": 760.0,
+      "depth_mm": 712.0,
+      "height_mm": 567.5,
+      "mass_kg": 15.385206786649768,
+      "mount_displacement": [
+        2.2029550416343166e-15,
+        0.017159777388886407,
+        -0.06415399941998662
+      ],
+      "unit_moment_axis_rotation": [
+        0.00018911056174555115,
+        3.8409973931429324e-05,
+        5.5509681675876316e-05
+      ],
+      "first_frequency_loaded_hz": 29.429668092534566,
+      "camera_corners": 4,
+      "tray_conflicts": 0,
+      "seconds": 10.37
+    },
+    {
+      "width_mm": 760.0,
+      "depth_mm": 704.0,
+      "height_mm": 567.5,
+      "mass_kg": 15.359686345049768,
+      "mount_displacement": [
+        6.147029767063834e-16,
+        0.01711386776924802,
+        -0.06325929800478869
+      ],
+      "unit_moment_axis_rotation": [
+        0.0001889668793838336,
+        3.8166656462326196e-05,
+        5.5533606287407525e-05
+      ],
+      "first_frequency_loaded_hz": 29.51324369564526,
+      "camera_corners": 4,
+      "tray_conflicts": 0,
+      "seconds": 9.936
+    },
+    {
+      "width_mm": 760.0,
+      "depth_mm": 696.0,
+      "height_mm": 567.5,
+      "mass_kg": 15.334165903449767,
+      "mount_displacement": [
+        1.5054578660354206e-15,
+        0.017068170791568825,
+        -0.06238406663110612
+      ],
+      "unit_moment_axis_rotation": [
+        0.00018882446066714165,
+        3.792717279229338e-05,
+        5.555811689189824e-05
+      ],
+      "first_frequency_loaded_hz": 29.597038830885268,
+      "camera_corners": 4,
+      "tray_conflicts": 0,
+      "seconds": 11.925
+    },
+    {
+      "width_mm": 752.0,
+      "depth_mm": 712.0,
+      "height_mm": 567.5,
+      "mass_kg": 15.346926076398946,
+      "mount_displacement": [
+        2.5946100151256614e-15,
+        0.017036962742764512,
+        -0.06273121903586867
+      ],
+      "unit_moment_axis_rotation": [
+        0.00018702904467037755,
+        3.824072104711763e-05,
+        5.5452665751911774e-05
+      ],
+      "first_frequency_loaded_hz": 29.512615092702998,
+      "camera_corners": 4,
+      "tray_conflicts": 0,
+      "seconds": 10.753
+    },
+    {
+      "width_mm": 744.0,
+      "depth_mm": 704.0,
+      "height_mm": 567.5,
+      "mass_kg": 15.283124924548122,
+      "mount_displacement": [
+        -1.6102402124568523e-14,
+        0.016871397226358185,
+        -0.060460307575932605
+      ],
+      "unit_moment_axis_rotation": [
+        0.00018480384523348548,
+        3.7824982227900634e-05,
+        5.5428234621179254e-05
+      ],
+      "first_frequency_loaded_hz": 29.680604597443036,
+      "camera_corners": 4,
+      "tray_conflicts": 0,
+      "seconds": 11.738
+    }
+  ],
+  "tipping_and_cad_checks": [
+    {
+      "width_mm": 760.0,
+      "depth_mm": 720.0,
+      "body_intersections": [],
+      "tipping": {
+        "assembled_model_mass_with_centered_arm_kg": 15.12,
+        "gravity_projection_mm": [
+          250.0,
+          250.0
+        ],
+        "horizontal_load_lever_mm": 590.5,
+        "axes": [
+          {
+            "axis": "x",
+            "support_edges_mm": [
+              -134.0,
+              634.0
+            ],
+            "hypothetical_edge_liftoff_n": [
+              96.425,
+              96.425
+            ]
+          },
+          {
+            "axis": "y",
+            "support_edges_mm": [
+              -114.0,
+              614.0
+            ],
+            "hypothetical_edge_liftoff_n": [
+              91.403,
+              91.403
+            ]
+          }
+        ],
+        "scope": "Ideal rigid support, CAD bodies and nominal arm, no sliding, dynamics or safety rating"
+      }
+    },
+    {
+      "width_mm": 752.0,
+      "depth_mm": 720.0,
+      "body_intersections": [],
+      "tipping": {
+        "assembled_model_mass_with_centered_arm_kg": 15.082,
+        "gravity_projection_mm": [
+          250.0,
+          250.0
+        ],
+        "horizontal_load_lever_mm": 590.5,
+        "axes": [
+          {
+            "axis": "x",
+            "support_edges_mm": [
+              -130.0,
+              630.0
+            ],
+            "hypothetical_edge_liftoff_n": [
+              95.179,
+              95.179
+            ]
+          },
+          {
+            "axis": "y",
+            "support_edges_mm": [
+              -114.0,
+              614.0
+            ],
+            "hypothetical_edge_liftoff_n": [
+              91.172,
+              91.172
+            ]
+          }
+        ],
+        "scope": "Ideal rigid support, CAD bodies and nominal arm, no sliding, dynamics or safety rating"
+      }
+    },
+    {
+      "width_mm": 744.0,
+      "depth_mm": 720.0,
+      "body_intersections": [],
+      "tipping": {
+        "assembled_model_mass_with_centered_arm_kg": 15.044,
+        "gravity_projection_mm": [
+          250.0,
+          250.0
+        ],
+        "horizontal_load_lever_mm": 590.5,
+        "axes": [
+          {
+            "axis": "x",
+            "support_edges_mm": [
+              -126.0,
+              626.0
+            ],
+            "hypothetical_edge_liftoff_n": [
+              93.939,
+              93.939
+            ]
+          },
+          {
+            "axis": "y",
+            "support_edges_mm": [
+              -114.0,
+              614.0
+            ],
+            "hypothetical_edge_liftoff_n": [
+              90.94,
+              90.94
+            ]
+          }
+        ],
+        "scope": "Ideal rigid support, CAD bodies and nominal arm, no sliding, dynamics or safety rating"
+      }
+    },
+    {
+      "width_mm": 744.0,
+      "depth_mm": 704.0,
+      "body_intersections": [],
+      "tipping": {
+        "assembled_model_mass_with_centered_arm_kg": 14.993,
+        "gravity_projection_mm": [
+          250.0,
+          250.0
+        ],
+        "horizontal_load_lever_mm": 590.5,
+        "axes": [
+          {
+            "axis": "x",
+            "support_edges_mm": [
+              -126.0,
+              626.0
+            ],
+            "hypothetical_edge_liftoff_n": [
+              93.62,
+              93.62
+            ]
+          },
+          {
+            "axis": "y",
+            "support_edges_mm": [
+              -106.0,
+              606.0
+            ],
+            "hypothetical_edge_liftoff_n": [
+              88.64,
+              88.64
+            ]
+          }
+        ],
+        "scope": "Ideal rigid support, CAD bodies and nominal arm, no sliding, dynamics or safety rating"
+      }
+    }
+  ]
+}

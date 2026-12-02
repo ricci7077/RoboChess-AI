@@ -76,3 +76,5 @@ La verifica nativa del modello e del ciclo locale Qt/web supera tre test in 4,68
 Il filtro dei supporti con il pezzo in presa supera tre test mirati in 19,23 s. La prova separata del recupero da C5 con vassoio vuoto passa in 39,91 s. Il piano finale arriva sopra d4 a 175 mm e mantiene le azioni originali di presa e rilascio. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 La distinta geometrica supera tre test in 23,72 s, inclusi la rotazione su piatto rettangolare, gli export STEP, STL e 3MF del riferimento e il portale. Il confronto delle sette distinte verifica 209 righe tra CSV, JSON e raggruppamento per stampante. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md)
+
+La suite nativa del configuratore strutturale e dei trasferimenti sulla tavola termina con **294 test passati**, senza errori o casi saltati, in 738,02 s. Passa anche la prova HTTP del configuratore condiviso con Qt. Avviata una suite distinta da 296 casi dopo gli aggiornamenti di C5 e delle distinte di produzione.
