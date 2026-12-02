@@ -1,0 +1,48 @@
+{
+  "baseline_git": "0c20afd",
+  "seed": 601,
+  "board_scene": "standard piece layout with every third deposit occupied",
+  "collision_worlds": [
+    "empty",
+    "board and tray pieces",
+    "board and tray pieces while holding a queen"
+  ],
+  "profiles": [
+    "stepped tray candidate 567.5 mm",
+    "Desktop reference 36 mm"
+  ],
+  "pose_sources": [
+    "uniform joint limits",
+    "inverse-kinematic samples from board and tray positions"
+  ],
+  "timing_unit": "seconds",
+  "identical_collision_decisions": true,
+  "measurements": {
+    "overhead": {
+      "poses": 6009,
+      "checks": 18027,
+      "timings": {
+        "original": 16.732,
+        "broad": 13.907,
+        "original_repeat": 16.015
+      }
+    },
+    "desktop": {
+      "poses": 5606,
+      "checks": 16818,
+      "timings": {
+        "original": 3.598,
+        "broad": 2.599,
+        "original_repeat": 3.475
+      }
+    },
+    "exact_calls_avoided": {
+      "calls": 81660,
+      "rejected": 78659
+    }
+  },
+  "regressions": {
+    "passed": 21,
+    "time_s": 11.62
+  }
+}

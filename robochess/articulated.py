@@ -91,6 +91,13 @@ def _support_collision_checker(boxes: tuple[tuple[Point, Point], ...]):
 
 def _capsules_overlap(a: Point, b: Point, c: Point, d: Point, clearance: float) -> bool:
     """Minimo analitico della distanza dei segmenti, inclusi i quattro bordi."""
+    # An axis gap lower-bounds the distance between segments. Keep near-boundary
+    # pairs in the analytical test to avoid changing floating-point decisions.
+    separation = abs(clearance) + 1e-9
+    for first_a, last_a, first_b, last_b in zip(a,b,c,d):
+        gap = max(min(first_a,last_a)-max(first_b,last_b),min(first_b,last_b)-max(first_a,last_a))
+        if gap > separation:
+            return False
     u = tuple(y - x for x, y in zip(a, b))
     v = tuple(y - x for x, y in zip(c, d))
     w = tuple(x - y for x, y in zip(a, c))

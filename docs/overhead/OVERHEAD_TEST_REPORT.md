@@ -96,3 +96,5 @@ Il comando standard completa due promozioni senza cattura nelle regressioni, con
 Due prove aggiuntive tramite il comando di partita completano g2g1q in 158,56 s e g7g8n in 147,22 s, con quattro azioni di presa e rilascio ciascuna e 32 identità finali. I tempi riguardano il preflight e il rigioco sul PC con altre campagne in corso. [Azioni e inventari](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/promotion_contact_columns.json)
 
 Lib3MF 2.5.0 importa in modalità rigorosa 217 file 3MF senza avvisi. Sono verificati anche 209 componenti delle sette distinte con il controllo dimensionale e il reimport STEP dello script. La regressione nativa degli export CAD passa in 27,83 s. [Guida e risultati](OVERHEAD_PRINTING_GUIDE.md)
+
+Il filtro delle capsule supera 21 regressioni native in 11,61 s, incluso il contatto attorno alla soglia e i profili Overhead e Desktop. Avviata la suite Windows da 303 casi. [Confronto delle pose](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/capsule_collision_filter_benchmark.json)

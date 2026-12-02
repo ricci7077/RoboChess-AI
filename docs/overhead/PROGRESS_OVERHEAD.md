@@ -49,3 +49,5 @@ La matrice di trasferimento della donna si chiude con 180/180 e una sola impront
 Quattro trasferimenti del re in scene affollate riescono con la presa sintetica a 58 mm e il transito a 250 mm. La campagna estesa rilegge i quattro casi già verificati. La geometria reale della presa rimane da misurare. [Trasferimenti simulati del re](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/crowded_king_transfers.json)
 
 Verificata l’apertura di tutti i 217 modelli 3MF con il lettore del consorzio. Il verificatore espone il controllo opzionale e rifiuta anche un 3MF con mesh valida e lista di produzione vuota. [Guida](OVERHEAD_PRINTING_GUIDE.md)
+
+Il filtro delle capsule riduce il calcolo esatto nella pianificazione mantenendo gli esiti delle 34.845 verifiche di posa e delle 21 regressioni mirate. [Dati e tempi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/capsule_collision_filter_benchmark.json)
