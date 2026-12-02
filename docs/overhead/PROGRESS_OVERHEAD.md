@@ -57,3 +57,5 @@ Il raccordo inverso a pinza vuota risolve c1–h8 nelle prove con la presa sinte
 Il raccordo inverso sblocca il trasferimento affollato a6–h1 per pedone, cavallo e torre con la geometria predefinita. Il rapporto conserva l'esito delle 49 caselle del pianificatore precedente. La campagna rimanente usa il nuovo pianificatore. [Pianificazione](OVERHEAD_MOTION_PLANNING.md) · [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Completata la matrice di 64 caselle con il profilo predefinito e 320 sequenze riuscite. Le prove del re a 58 mm proseguono con il profilo a 250 mm. Due recuperi sperimentali a vassoio vuoto completano C14 per la torre e C10 per l'alfiere. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
+
+Completati tutti i 64 trasferimenti mirati del re con presa sperimentale e tutte le 180 direzioni della torre nei depositi. Restano le matrici di cavallo e alfiere e la verifica comparabile dei sei tipi con un solo profilo. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)

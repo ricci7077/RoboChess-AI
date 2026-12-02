@@ -104,3 +104,5 @@ Il raccordo a partire dalla posa di presa del re supera tre test nativi in 88,81
 L'estensione del raccordo a tutti i tipi di pezzo supera cinque test mirati in 163,29 s. Includono c1–h8 per il re, a6–h1 per pedone e cavallo, trasferimento fra caselle affollate e mossa legale del re. Avviata la suite Windows aggiornata da 306 casi.
 
 Con il profilo predefinito, il controllo affollato delle 64 caselle verifica 384 prese statiche e 320 trasferimenti completi. Sono salvati due gruppi separati di checkpoint. [Dati per casella](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)
+
+La campagna separata del re verifica 64/64 origini con presa a 58 mm e transito a 250 mm. La torre completa 180/180 direzioni in un'unica matrice. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)

@@ -4507,23 +4507,776 @@
     },
     "rook": {
       "fingerprint": "546cc0a8122e83d4dd7b99fa26458ae1a74c0ef04caac0797da5e0d7f13edb8a",
-      "complete": 12,
-      "attempts": 12,
+      "raw_report_sha256": "9f8826e6ba1f5fbe281d3bb3ea639867a0882cb9a1b87a8151f216bc48ef4350",
+      "complete": 180,
+      "attempts": 180,
       "transfers": [
         {
-          "site": "C8",
+          "site": "C0",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C0",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 961,
+          "end_xyz": [
+            -20.0,
+            172.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C0",
           "occupancy": "empty",
           "direction": "retrieve",
-          "source": "C8",
+          "source": "C0",
           "target": "d4",
           "other_pieces": 0,
           "complete": true,
           "used_alternative": true,
-          "steps": 1985,
+          "steps": 1251,
           "end_xyz": [
             222.5,
             222.5,
             165.0
+          ]
+        },
+        {
+          "site": "C0",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C0",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1012,
+          "end_xyz": [
+            -20.0,
+            172.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C0",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C0",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1336,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C0",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C0",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1012,
+          "end_xyz": [
+            -20.0,
+            172.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C0",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C0",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1336,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C1",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C1",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1325,
+          "end_xyz": [
+            -19.999999999999996,
+            211.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C1",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C1",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1616,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C1",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C1",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 924,
+          "end_xyz": [
+            -19.999999999999996,
+            211.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C1",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C1",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1332,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C1",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C1",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 924,
+          "end_xyz": [
+            -19.999999999999996,
+            211.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C1",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C1",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1332,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C2",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C2",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1353,
+          "end_xyz": [
+            -19.999999999999996,
+            250.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C2",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C2",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1644,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C2",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C2",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 970,
+          "end_xyz": [
+            -19.999999999999996,
+            250.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C2",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C2",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1315,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C2",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C2",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 970,
+          "end_xyz": [
+            -19.999999999999996,
+            250.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C2",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C2",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1315,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C3",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C3",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1248,
+          "end_xyz": [
+            -19.999999999999993,
+            289.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C3",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C3",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1554,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C3",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C3",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 910,
+          "end_xyz": [
+            -19.999999999999993,
+            289.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C3",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C3",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1335,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C3",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C3",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 910,
+          "end_xyz": [
+            -19.999999999999993,
+            289.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C3",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C3",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1335,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C4",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 912,
+          "end_xyz": [
+            -19.99999999999999,
+            328.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C4",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C4",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1219,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C4",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1025,
+          "end_xyz": [
+            -19.99999999999999,
+            328.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C4",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C4",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1357,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C4",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1025,
+          "end_xyz": [
+            -19.99999999999999,
+            328.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C4",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C4",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1357,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C5",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C5",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            -59.0,
+            172.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C5",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C5",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C5",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C5",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1003,
+          "end_xyz": [
+            -59.0,
+            172.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C5",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C5",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1627,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C5",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C5",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1003,
+          "end_xyz": [
+            -59.0,
+            172.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C5",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C5",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1627,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C6",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C6",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 929,
+          "end_xyz": [
+            -59.0,
+            211.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C6",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C6",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1371,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C6",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C6",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1049,
+          "end_xyz": [
+            -59.0,
+            211.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C6",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C6",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1508,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C6",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C6",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1049,
+          "end_xyz": [
+            -59.0,
+            211.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C6",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C6",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1508,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C7",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C7",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 947,
+          "end_xyz": [
+            -59.0,
+            250.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C7",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C7",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1401,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C7",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C7",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1014,
+          "end_xyz": [
+            -59.0,
+            250.0,
+            171.29468812791237
+          ]
+        },
+        {
+          "site": "C7",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C7",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1650,
+          "end_xyz": [
+            222.5,
+            222.5,
+            171.29468812791237
+          ]
+        },
+        {
+          "site": "C7",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C7",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1014,
+          "end_xyz": [
+            -59.0,
+            250.0,
+            171.29468812791237
+          ]
+        },
+        {
+          "site": "C7",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C7",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1650,
+          "end_xyz": [
+            222.5,
+            222.5,
+            171.29468812791237
           ]
         },
         {
@@ -4544,82 +5297,1426 @@
         },
         {
           "site": "C8",
-          "occupancy": "full",
-          "direction": "retrieve",
-          "source": "C8",
-          "target": "d4",
-          "other_pieces": 29,
-          "complete": true,
-          "used_alternative": true,
-          "steps": 2025,
-          "end_xyz": [
-            222.5,
-            222.5,
-            172.29468812791237
-          ]
-        },
-        {
-          "site": "C8",
-          "occupancy": "full",
-          "direction": "store",
-          "source": "d4",
-          "target": "C8",
-          "other_pieces": 29,
-          "complete": true,
-          "used_alternative": true,
-          "steps": 1282,
-          "end_xyz": [
-            -58.99999999999999,
-            289.0,
-            172.29468812791237
-          ]
-        },
-        {
-          "site": "C8",
-          "occupancy": "partial",
-          "direction": "retrieve",
-          "source": "C8",
-          "target": "d4",
-          "other_pieces": 14,
-          "complete": true,
-          "used_alternative": true,
-          "steps": 2025,
-          "end_xyz": [
-            222.5,
-            222.5,
-            172.29468812791237
-          ]
-        },
-        {
-          "site": "C8",
-          "occupancy": "partial",
-          "direction": "store",
-          "source": "d4",
-          "target": "C8",
-          "other_pieces": 14,
-          "complete": true,
-          "used_alternative": true,
-          "steps": 1282,
-          "end_xyz": [
-            -58.99999999999999,
-            289.0,
-            172.29468812791237
-          ]
-        },
-        {
-          "site": "C23",
           "occupancy": "empty",
           "direction": "retrieve",
-          "source": "C23",
+          "source": "C8",
           "target": "d4",
           "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1985,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C8",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1282,
+          "end_xyz": [
+            -58.99999999999999,
+            289.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C8",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2025,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C8",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1282,
+          "end_xyz": [
+            -58.99999999999999,
+            289.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C8",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C8",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2025,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C9",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C9",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 22,
+          "end_xyz": [
+            -58.999999999999986,
+            328.0,
+            215.0
+          ]
+        },
+        {
+          "site": "C9",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C9",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1162,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C9",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C9",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1279,
+          "end_xyz": [
+            -58.999999999999986,
+            328.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C9",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C9",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2202,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C9",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C9",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1279,
+          "end_xyz": [
+            -58.999999999999986,
+            328.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C9",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C9",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2202,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C10",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C10",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            -98.0,
+            172.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C10",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C10",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 10,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C10",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C10",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            -98.0,
+            172.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C10",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C10",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1816,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C10",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C10",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            -98.0,
+            172.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C10",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C10",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1816,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C11",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C11",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 8,
+          "end_xyz": [
+            -98.0,
+            211.0,
+            215.0
+          ]
+        },
+        {
+          "site": "C11",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C11",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1313,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C11",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C11",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1558,
+          "end_xyz": [
+            -98.0,
+            211.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C11",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C11",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2269,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C11",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C11",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1558,
+          "end_xyz": [
+            -98.0,
+            211.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C11",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C11",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2269,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C12",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C12",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            -98.0,
+            250.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C12",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C12",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 10,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C12",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C12",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1289,
+          "end_xyz": [
+            -98.0,
+            250.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C12",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C12",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1644,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C12",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C12",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1289,
+          "end_xyz": [
+            -98.0,
+            250.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C12",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C12",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1644,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C13",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C13",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 22,
+          "end_xyz": [
+            -98.0,
+            289.0,
+            215.0
+          ]
+        },
+        {
+          "site": "C13",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C13",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2013,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C13",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C13",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1175,
+          "end_xyz": [
+            -98.0,
+            289.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C13",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C13",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2020,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C13",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C13",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1175,
+          "end_xyz": [
+            -98.0,
+            289.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C13",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C13",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2020,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C14",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C14",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 22,
+          "end_xyz": [
+            -97.99999999999999,
+            328.0,
+            215.0
+          ]
+        },
+        {
+          "site": "C14",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C14",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1855,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C14",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C14",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 22,
+          "end_xyz": [
+            -97.99999999999999,
+            328.0,
+            215.0
+          ]
+        },
+        {
+          "site": "C14",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C14",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2031,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C14",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C14",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 22,
+          "end_xyz": [
+            -97.99999999999999,
+            328.0,
+            215.0
+          ]
+        },
+        {
+          "site": "C14",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C14",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 2031,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C15",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C15",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 883,
+          "end_xyz": [
+            520.0,
+            172.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C15",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C15",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1232,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C15",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C15",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 993,
+          "end_xyz": [
+            520.0,
+            172.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C15",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C15",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1436,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C15",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C15",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 993,
+          "end_xyz": [
+            520.0,
+            172.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C15",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C15",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1436,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C16",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C16",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 882,
+          "end_xyz": [
+            520.0,
+            211.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C16",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C16",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1330,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C16",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C16",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 976,
+          "end_xyz": [
+            520.0,
+            211.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C16",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C16",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1602,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C16",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C16",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 976,
+          "end_xyz": [
+            520.0,
+            211.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C16",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C16",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1602,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C17",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C17",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1693,
+          "end_xyz": [
+            520.0,
+            250.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C17",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C17",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1903,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C17",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C17",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1041,
+          "end_xyz": [
+            520.0,
+            250.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C17",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C17",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1277,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C17",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C17",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1041,
+          "end_xyz": [
+            520.0,
+            250.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C17",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C17",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1277,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C18",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C18",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1675,
+          "end_xyz": [
+            520.0,
+            289.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C18",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C18",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1869,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C18",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C18",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1073,
+          "end_xyz": [
+            520.0,
+            289.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C18",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C18",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1280,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C18",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C18",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1073,
+          "end_xyz": [
+            520.0,
+            289.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C18",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C18",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1280,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C19",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C19",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1213,
+          "end_xyz": [
+            520.0,
+            328.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C19",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C19",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1360,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C19",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C19",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1183,
+          "end_xyz": [
+            520.0,
+            328.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C19",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C19",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1363,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C19",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C19",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1183,
+          "end_xyz": [
+            520.0,
+            328.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C19",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C19",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1363,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C20",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C20",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            559.0,
+            172.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C20",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C20",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C20",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C20",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1101,
+          "end_xyz": [
+            559.0,
+            172.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C20",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C20",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1390,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C20",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C20",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1101,
+          "end_xyz": [
+            559.0,
+            172.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C20",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C20",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1390,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C21",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C21",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1096,
+          "end_xyz": [
+            559.0,
+            211.0,
+            165.0
+          ]
+        },
+        {
+          "site": "C21",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C21",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1514,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C21",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C21",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1010,
+          "end_xyz": [
+            559.0,
+            211.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C21",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C21",
+          "target": "d4",
+          "other_pieces": 14,
           "complete": true,
           "used_alternative": true,
           "steps": 1484,
           "end_xyz": [
             222.5,
             222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C21",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C21",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1010,
+          "end_xyz": [
+            559.0,
+            211.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C21",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C21",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1484,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C22",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C22",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1129,
+          "end_xyz": [
+            559.0,
+            250.0,
             165.0
+          ]
+        },
+        {
+          "site": "C22",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C22",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1374,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C22",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C22",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1221,
+          "end_xyz": [
+            559.0,
+            250.0,
+            171.29468812791237
+          ]
+        },
+        {
+          "site": "C22",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C22",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1444,
+          "end_xyz": [
+            222.5,
+            222.5,
+            171.29468812791237
+          ]
+        },
+        {
+          "site": "C22",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C22",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1221,
+          "end_xyz": [
+            559.0,
+            250.0,
+            171.29468812791237
+          ]
+        },
+        {
+          "site": "C22",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C22",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1444,
+          "end_xyz": [
+            222.5,
+            222.5,
+            171.29468812791237
           ]
         },
         {
@@ -4640,27 +6737,27 @@
         },
         {
           "site": "C23",
-          "occupancy": "full",
+          "occupancy": "empty",
           "direction": "retrieve",
           "source": "C23",
           "target": "d4",
-          "other_pieces": 29,
+          "other_pieces": 0,
           "complete": true,
           "used_alternative": true,
-          "steps": 1459,
+          "steps": 1484,
           "end_xyz": [
             222.5,
             222.5,
-            172.29468812791237
+            165.0
           ]
         },
         {
           "site": "C23",
-          "occupancy": "full",
+          "occupancy": "partial",
           "direction": "store",
           "source": "d4",
           "target": "C23",
-          "other_pieces": 29,
+          "other_pieces": 14,
           "complete": true,
           "used_alternative": true,
           "steps": 1089,
@@ -4688,11 +6785,11 @@
         },
         {
           "site": "C23",
-          "occupancy": "partial",
+          "occupancy": "full",
           "direction": "store",
           "source": "d4",
           "target": "C23",
-          "other_pieces": 14,
+          "other_pieces": 29,
           "complete": true,
           "used_alternative": true,
           "steps": 1089,
@@ -4700,6 +6797,598 @@
             559.0,
             289.0,
             172.29468812791237
+          ]
+        },
+        {
+          "site": "C23",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C23",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1459,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C24",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C24",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 16,
+          "end_xyz": [
+            559.0,
+            328.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C24",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C24",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 17,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C24",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C24",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1438,
+          "end_xyz": [
+            559.0,
+            328.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C24",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C24",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1828,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C24",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C24",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1438,
+          "end_xyz": [
+            559.0,
+            328.0,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C24",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C24",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1828,
+          "end_xyz": [
+            222.5,
+            222.5,
+            172.29468812791237
+          ]
+        },
+        {
+          "site": "C25",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C25",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            598.0,
+            172.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C25",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C25",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 10,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C25",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C25",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            598.0,
+            172.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C25",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C25",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1170,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C25",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C25",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            598.0,
+            172.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C25",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C25",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1170,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C26",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C26",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 8,
+          "end_xyz": [
+            598.0,
+            211.0,
+            215.0
+          ]
+        },
+        {
+          "site": "C26",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C26",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1040,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C26",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C26",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1164,
+          "end_xyz": [
+            598.0,
+            211.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C26",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C26",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1392,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C26",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C26",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1164,
+          "end_xyz": [
+            598.0,
+            211.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C26",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C26",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1392,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C27",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C27",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            598.0,
+            250.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C27",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C27",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 10,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C27",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C27",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            598.0,
+            250.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C27",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C27",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 10,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C27",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C27",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": false,
+          "steps": 8,
+          "end_xyz": [
+            598.0,
+            250.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C27",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C27",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 10,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C28",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C28",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 8,
+          "end_xyz": [
+            598.0,
+            289.0,
+            215.0
+          ]
+        },
+        {
+          "site": "C28",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C28",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 883,
+          "end_xyz": [
+            222.5,
+            222.5,
+            165.0
+          ]
+        },
+        {
+          "site": "C28",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C28",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1129,
+          "end_xyz": [
+            598.0,
+            289.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C28",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C28",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1650,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C28",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C28",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1129,
+          "end_xyz": [
+            598.0,
+            289.0,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C28",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C28",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1650,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C29",
+          "occupancy": "empty",
+          "direction": "store",
+          "source": "d4",
+          "target": "C29",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 16,
+          "end_xyz": [
+            598.0,
+            328.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C29",
+          "occupancy": "empty",
+          "direction": "retrieve",
+          "source": "C29",
+          "target": "d4",
+          "other_pieces": 0,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 26,
+          "end_xyz": [
+            222.5,
+            222.5,
+            240.0
+          ]
+        },
+        {
+          "site": "C29",
+          "occupancy": "partial",
+          "direction": "store",
+          "source": "d4",
+          "target": "C29",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 16,
+          "end_xyz": [
+            598.0,
+            328.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C29",
+          "occupancy": "partial",
+          "direction": "retrieve",
+          "source": "C29",
+          "target": "d4",
+          "other_pieces": 14,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1097,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
+          ]
+        },
+        {
+          "site": "C29",
+          "occupancy": "full",
+          "direction": "store",
+          "source": "d4",
+          "target": "C29",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 16,
+          "end_xyz": [
+            598.0,
+            328.0,
+            240.0
+          ]
+        },
+        {
+          "site": "C29",
+          "occupancy": "full",
+          "direction": "retrieve",
+          "source": "C29",
+          "target": "d4",
+          "other_pieces": 29,
+          "complete": true,
+          "used_alternative": true,
+          "steps": 1097,
+          "end_xyz": [
+            222.5,
+            222.5,
+            181.29468812791237
           ]
         }
       ]
