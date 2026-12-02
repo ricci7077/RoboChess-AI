@@ -69,3 +69,5 @@ Completata la matrice dei sei tipi con un solo profilo sperimentale. Sono riusci
 La matrice dell'alfiere mantiene 105 prove concluse e il recupero C14 a vassoio vuoto verificato dal comando corrente. Le 74 prove mancanti proseguono dalla copia del pianificatore 3c01e3e con checkpoint separati. La suite da 309 test è conclusa. [Dati e limiti](OVERHEAD_TEST_REPORT.md)
 
 Completati 900 controlli sui depositi dei cinque tipi e 384 trasferimenti sulla scacchiera con il profilo sperimentale unico. La suite Windows aggiornata termina con 311 test superati. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Test](OVERHEAD_TEST_REPORT.md)
+
+Con il profilo CAD sperimentale, Stockfish locale completa due sequenze di sei semimosse, incluso un arrocco. La campagna registra i progressi e distingue l'esaurimento del limite di pianificazione dalle altre interruzioni. Avviati dieci scenari estesi e la suite da 312 test. [Risultati](OVERHEAD_TEST_REPORT.md)

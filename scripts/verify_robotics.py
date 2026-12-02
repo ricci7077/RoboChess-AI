@@ -6,7 +6,9 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict
 import gzip
 import json
+from math import isfinite
 from pathlib import Path
+from threading import Event, Timer
 from time import perf_counter
 
 import chess
@@ -68,7 +70,8 @@ def error_detail(error: Exception) -> dict:
 
 def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Path,
              recorded: tuple[str, ...] | None = None, configuration: str = "DESKTOP",
-             height: float = 575., motion_profile: MotionProfile | None = None) -> dict:
+             height: float = 575., motion_profile: MotionProfile | None = None,
+             planning_timeout: float | None = None) -> dict:
     name, setup, forced = SCENARIOS[index % len(SCENARIOS)]
     skill = 5 if index % 2 else 20
     case_id = f"{index+1:02d}-{name}"
@@ -83,6 +86,7 @@ def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Pa
     session = Session(game, profile=robot_profile, human_color=None)
     profile = asdict(session.sim.profile)
     steps, failures = [], []
+    progress = output / f"{case_id}.progress.json"
     outcome = "ply_limit"
     for ply in range(max_plies):
         if game.finished:
@@ -91,6 +95,7 @@ def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Pa
             outcome = "recording_end"
             break
         move = run = None
+        expired = Event() if planning_timeout is not None else None
         before = checkpoint(session)
         planned_seconds = execution_seconds = None
         start = perf_counter()
@@ -101,9 +106,23 @@ def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Pa
                 move = game.board.parse_uci(forced)
             else:
                 move = best_move(game.board, executable, nodes=nodes, skill=skill)
+            if expired is not None:
+                write_json(progress, {"id":case_id,"ply":ply+1,"pending":move.uci(),
+                                      "moves":steps,"before":before})
+                print(case_id, f"mossa {ply+1}", move.uci(), "in pianificazione", flush=True)
             start = perf_counter()
             request = session.prepare_robot(move)
-            run = resolve_move(request, session.arm_pose)
+            timer = Timer(planning_timeout,expired.set) if expired is not None else None
+            if timer is not None:
+                timer.start()
+            try:
+                run = resolve_move(request,session.arm_pose,expired)
+            finally:
+                if timer is not None:
+                    timer.cancel()
+                    timer.join()
+            if expired is not None and expired.is_set():
+                raise MotionError("Tempo di pianificazione esaurito.")
             planned_seconds = perf_counter() - start
             session.accept_robot(move, request, run)
             start = perf_counter()
@@ -115,7 +134,9 @@ def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Pa
             if session.fault:
                 raise MotionError(session.fault, target=session.collision_point)
         except (ValueError, RuntimeError) as error:
-            if isinstance(error, PromotionUnavailable):
+            if expired is not None and expired.is_set() and planned_seconds is None:
+                outcome = "planning_timeout"
+            elif isinstance(error, PromotionUnavailable):
                 outcome = "promotion_unavailable"
             elif isinstance(error, EngineError):
                 outcome = "engine_error"
@@ -141,8 +162,12 @@ def run_case(index: int, executable: str, nodes: int, max_plies: int, output: Pa
     result = {"configuration": configuration, "id": case_id, "setup": name, "nodes": nodes, "skill": skill, "ply_limit": max_plies,
               "initial_fen": initial_board(setup).fen(), "result": game.result, "outcome": outcome,
               "moves": steps, "failures": failures, "final": checkpoint(session), "profile": profile}
+    if planning_timeout is not None:
+        result["planning_timeout_s"] = planning_timeout
     game.export_pgn(output / f"{case_id}.pgn", "Stockfish", "Stockfish")
     write_json(output / f"{case_id}.json", result)
+    if planning_timeout is not None:
+        progress.unlink(missing_ok=True)
     return result
 
 
@@ -196,6 +221,8 @@ def main() -> int:
     parser.add_argument("--configuration", choices=("DESKTOP", "OVERHEAD"))
     parser.add_argument("--height", type=float)
     parser.add_argument("--profile", type=Path, help="Usa un profilo robotico JSON già salvato.")
+    parser.add_argument("--planning-timeout", type=float, metavar="SECONDS",
+                        help="Limita la pianificazione per mossa e registra il punto di interruzione.")
     parser.add_argument("--out", type=Path, default=Path(".local/robotics-campaign"))
     parser.add_argument("--replay", type=Path)
     parser.add_argument("--repeat", type=Path, help="Rigioca tutte le scelte già registrate, senza ricalcolare Stockfish")
@@ -205,6 +232,8 @@ def main() -> int:
         return 0
     if (not args.repeat and not args.engine) or min(args.games, args.nodes, args.max_plies, args.workers) < 1:
         parser.error("Servono Stockfish locale e budget positivi.")
+    if args.planning_timeout is not None and (not isfinite(args.planning_timeout) or args.planning_timeout<=0):
+        parser.error("--planning-timeout deve essere un numero finito e positivo")
     motion_profile = None
     if args.profile is not None:
         if args.height is not None:
@@ -222,7 +251,8 @@ def main() -> int:
     cases = (recorded_cases(args.repeat) if args.repeat else
              ((index, args.nodes, args.max_plies, None) for index in range(args.games)))
     with ProcessPoolExecutor(max_workers=args.workers) as workers:
-        jobs = [workers.submit(run_case,index,args.engine,nodes,max_plies,args.out,recorded,configuration,height,motion_profile)
+        jobs = [workers.submit(run_case,index,args.engine,nodes,max_plies,args.out,recorded,configuration,height,
+                               motion_profile,args.planning_timeout)
                 for index, nodes, max_plies, recorded in cases]
         for job in as_completed(jobs):
             result = job.result()

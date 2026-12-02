@@ -111,6 +111,28 @@ def test_campaign_reuses_saved_printed_profile_and_rejects_mismatched_configurat
     assert not output.exists()
 
 
+def test_campaign_preflight_timeout_keeps_the_confirmed_position(tmp_path,monkeypatch):
+    from robochess.geometry import MotionError
+    from scripts import verify_robotics
+
+    progress = tmp_path/"01-iniziale.progress.json"
+
+    def resolve(request,pose,cancelled):
+        snapshot = json.loads(progress.read_text(encoding="utf-8"))
+        assert snapshot["pending"]=="e2e4" and snapshot["ply"]==1
+        assert cancelled.wait(2)
+        raise MotionError("Pianificazione di prova annullata.")
+
+    monkeypatch.setattr(verify_robotics,"resolve_move",resolve)
+    report = verify_robotics.run_case(0,"",500,1,tmp_path,recorded=("e2e4",),planning_timeout=.02)
+    assert report["outcome"]=="planning_timeout" and report["moves"]==[]
+    failure, = report["failures"]
+    assert failure["before"]==failure["partial"]==report["final"]
+    assert report["planning_timeout_s"]==.02
+    assert not progress.exists()
+    assert (tmp_path/"01-iniziale.json").is_file()
+
+
 def test_interrupted_archive_preserves_picked_piece_and_confirmed_board(tmp_path):
     from scripts.verify_robotics import replay
 

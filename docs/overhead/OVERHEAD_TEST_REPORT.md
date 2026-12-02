@@ -119,9 +119,11 @@ Quattro test mirati passano in 183,51 s con la ricerca centrata applicata alla p
 Il comando della campagna accetta con `--profile` il JSON del profilo robotico. Il file conserva struttura CAD, vassoi, quote e configurazione. Il comando usa la configurazione dichiarata dal profilo e interrompe la preparazione se viene richiesta esplicitamente una configurazione diversa. Passano due test in 8,84 s, incluso il replay di un archivio interrotto. Il profilo seguente è quello sperimentale usato per la campagna con presa del re a 58 mm.
 
 ```powershell
-.\.venv\Scripts\python -m scripts.verify_robotics --profile hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json --games 2 --max-plies 6 --workers 2 --out .local/stepped-stockfish-games
+.\.venv\Scripts\python -m scripts.verify_robotics --profile hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json --planning-timeout 35 --games 2 --max-plies 6 --workers 2 --out .local/stepped-stockfish-games
 ```
 
 La campagna con presa sperimentale del re a 58 mm e transito a 250 mm supera 384/384 trasferimenti affollati. Tutti e sei i tipi completano il caso previsto da ciascuna delle 64 caselle. [Dati e impronta](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)
 
 La suite Windows supera 311 test in 646,51 s senza errori o casi saltati. Comprende il recupero del cavallo a vassoio occupato e la campagna con profilo CAD salvato.
+
+Su Windows, Stockfish locale completa 12 semimosse nelle due simulazioni e il pianificatore conserva tutte le 32 identità. Il secondo scenario include l'arrocco e8g8. L'esecuzione isolata si fermava prima della risposta del motore. Un avvio autorizzato nel processo locale ha ripristinato il flusso. Il limite di preflight e il registro per semimossa permettono di diagnosticare le interruzioni mantenendo la posizione confermata. Tre test mirati passano in 2,83 s. [Risultati delle due partite](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_games_opening_campaign.json)
