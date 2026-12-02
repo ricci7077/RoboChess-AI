@@ -67,17 +67,24 @@ def _touches_box(start: Point, end: Point, low: Point, high: Point, padding: flo
 
 def _support_collision_checker(boxes: tuple[tuple[Point, Point], ...]):
     coordinates = np.asarray(boxes,dtype=float).reshape(-1,2,3)
+    bottom = min((low[2] for low,_ in boxes),default=float("inf"))
+    top = max((high[2] for _,high in boxes),default=-float("inf"))
 
     @cache
     def expanded(radius: float):
         return coordinates[:,0]-radius,coordinates[:,1]+radius
 
-    def collides(start: Point, end: Point, radius: float) -> bool:
-        low,high = expanded(radius)
+    def collides(start: Point, end: Point, padding: float | Point) -> bool:
+        z_pad = padding[2] if isinstance(padding,tuple) else padding
+        if min(start[2],end[2])>top+z_pad or max(start[2],end[2])<bottom-z_pad:
+            return False
+        # The carried piece's projected padding changes with pose. Cache only the fixed radii.
+        low,high = ((coordinates[:,0]-padding,coordinates[:,1]+padding)
+                    if isinstance(padding,tuple) else expanded(padding))
         # A disjoint axis rules out the segment. Boundary contacts still use the exact test.
         candidates = np.flatnonzero(np.all(np.maximum(start,end)>=low,axis=1)
                                      & np.all(np.minimum(start,end)<=high,axis=1))
-        return any(_touches_box(start,end,*boxes[index],radius) for index in candidates)
+        return any(_touches_box(start,end,*boxes[index],padding) for index in candidates)
 
     return collides
 
@@ -140,6 +147,8 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
         support = support_boxes(profile,include_raised_trays=False)
         stands = raised_tray_support_boxes(profile)
     touches_support = _support_collision_checker(support + stands)
+    touches_frame = _support_collision_checker(support)
+    touches_stands = _support_collision_checker(stands)
     occupied_top = float(np.max(centers[:, 2] + heights)) if len(sites) else -float("inf")
 
     def in_base_frame(xyz: Point) -> Point:
@@ -230,12 +239,12 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
             vertical_radius = radius * min(1., hypot(*axis[:2]))
             if near_surface(bottom, crown, radius, under=vertical_radius) or touches_base(bottom, crown, radius):
                 return False
-            if overhead and any(_touches_box(bottom,crown,lo,hi,radius) for lo,hi in support):
+            if overhead and touches_frame(bottom,crown,radius):
                 return False
             if stands:
                 # A finite cylinder has no radial thickness along its own axis.
                 pad = tuple(radius * sqrt(max(0.,1.-value*value)) for value in axis)
-                if any(_touches_box(bottom,crown,lo,hi,pad) for lo,hi in stands):
+                if touches_stands(bottom,crown,pad):
                     return False
             if any(min(a, b) - radius < lo or max(a, b) + radius > hi
                    for a, b, lo, hi in zip(bottom[:2], crown[:2], profile.low[:2], profile.high[:2])):

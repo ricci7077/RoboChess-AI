@@ -295,7 +295,9 @@ def contact_column_route(profile, plan, initial, cancelled):
     model = reference.model
     start = model.forward(initial.joints)
     floor = _inventory_cruise_floor(profile,carrying_scene,piece)+2.
-    heights = dict.fromkeys((max(floor,profile.a1[2]+165.),max(floor,profile.a1[2]+195.),profile.safe_z))
+    plane = profile.a1[2]
+    heights = dict.fromkeys((max(floor,plane+165.),max(floor,plane+195.),
+                             profile.safe_z,max(floor,plane+175.)))
     attempts = 0
     last_failure = MotionError("La scena non offre due colonne libere alla quota di transito.",target=pick.target)
     for altitude in heights:

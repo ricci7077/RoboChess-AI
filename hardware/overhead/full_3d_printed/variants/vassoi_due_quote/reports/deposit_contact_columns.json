@@ -108,6 +108,66 @@
             false
           ]
         ]
+      },
+      {
+        "site": "C5",
+        "deposit_checks": [
+          [
+            "Vuoto",
+            false,
+            false
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "site": "C6",
+        "deposit_checks": [
+          [
+            "Vuoto",
+            false,
+            false
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "site": "C7",
+        "deposit_checks": [
+          [
+            "Vuoto",
+            false,
+            false
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ]
       }
     ]
   },
@@ -329,11 +389,115 @@
         "notes": [
           "Pezzo originale movimentato · donna"
         ]
+      },
+      {
+        "site": "C5",
+        "xyz": [
+          -59.0,
+          172.0,
+          75.0
+        ],
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            false
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ],
+        "rerouted": 5,
+        "status": "red",
+        "notes": [
+          "Vuoto · C5 → d4 · Discesa su C5: Nessun assetto articolare continuo e libero per (-59.0, 172.0, 118.08333333333333). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Trasferimento del deposito non raccordato. Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+          "Pezzo originale movimentato · donna"
+        ]
+      },
+      {
+        "site": "C6",
+        "xyz": [
+          -59.0,
+          211.0,
+          75.0
+        ],
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ],
+        "rerouted": 6,
+        "status": "yellow",
+        "notes": [
+          "Pezzo originale movimentato · donna"
+        ]
+      },
+      {
+        "site": "C7",
+        "xyz": [
+          -59.0,
+          250.0,
+          75.0
+        ],
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ],
+        "rerouted": 6,
+        "status": "yellow",
+        "notes": [
+          "Pezzo originale movimentato · donna"
+        ]
       }
     ]
   },
   "focused_verification": {
     "tests": 8,
     "seconds": 345.692
+  },
+  "c5_empty_recovery_followup": {
+    "piece": "queen",
+    "source": "C5",
+    "target": "d4",
+    "start_pose": "parking",
+    "probe": {
+      "height_mm": 175.0,
+      "success": true,
+      "steps": 2052,
+      "seconds": 20.53
+    },
+    "planner_test_seconds": 39.726
   }
 }

@@ -29,3 +29,5 @@ Baseline `baseline-overhead-0.4.3.dev1` al commit `e5428a0`. Le modifiche introd
 - [Verifica dei 28 punti](OVERHEAD_COMPLETION_AUDIT.md), [campagna sulle altezze](OVERHEAD_HEIGHT_OPTIMIZATION.md) e [stato del candidato](OVERHEAD_RELEASE_REPORT.md) documentano i risultati. Entrambe le generazioni e il portale a due montanti sono inclusi nella distribuzione CAD verificata. Il portale e la verifica degli appoggi sono conservati in `892faaa`.
 
 Il raccordo delle colonne copre anche singoli trasferimenti sulla scacchiera. Il configuratore web risponde durante l'analisi strutturale e mostra il rapporto quando è disponibile. La campagna di riferimento della donna è completa su 30 sedi. [Test](OVERHEAD_TEST_REPORT.md) · [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La campagna della donna riutilizza i salvataggi del riferimento 799732b. Un'ulteriore quota a 175 mm risolve il recupero a vassoio vuoto da C5 in una prova mirata del pianificatore. Il filtro dei solidi in presa coincide con il controllo precedente su 14.140 pose di prova. [Movimento](OVERHEAD_MOTION_PLANNING.md)

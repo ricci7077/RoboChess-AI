@@ -229,11 +229,12 @@ def test_support_filter_keeps_exact_collisions_and_boundary_contacts():
     rng = Random(661)
     segments.extend((tuple(rng.uniform(-15.,50.) for _ in range(3)),
                      tuple(rng.uniform(-15.,50.) for _ in range(3))) for _ in range(500))
-    for radius in (0.,2.,6.,14.):
+    for radius in (0.,2.,6.,14.,(0.,2.,6.),(3.,0.,5.),(2.,2.,0.)):
         for start,end in segments:
             assert filtered(start,end,radius) == any(_touches_box(start,end,low,high,radius)
                                                      for low,high in boxes)
     assert filtered(*segments[0],2.) and not filtered(*segments[1],2.)
+    assert filtered(*segments[0],(0.,0.,2.)) and not filtered(*segments[1],(0.,0.,2.))
     assert not _support_collision_checker(())(*segments[0],2.)
 
 
@@ -423,10 +424,10 @@ def test_raised_recovery_reuses_checked_samples_and_original_identity(from_parki
         ArticulatedRun(profile,run.plan,initial,_guided_moves={id(moving):(first,wrong)})
 
 
-@pytest.mark.parametrize(("source","target"),[
-    ("d4","C0"),("C0","d4"),("d4","C2"),("C2","d4"),
+@pytest.mark.parametrize(("source","target","height"),[
+    ("d4","C0",165.),("C0","d4",165.),("d4","C2",165.),("C2","d4",165.),("C5","d4",175.),
 ])
-def test_stepped_tray_connects_verified_contact_columns(source,target):
+def test_stepped_tray_connects_verified_contact_columns(source,target,height):
     from robochess.articulated import obstacle_check, plan_route
     from robochess.kinematics import ArmModel
     from robochess.motion import transfer_plan
@@ -447,7 +448,7 @@ def test_stepped_tray_connects_verified_contact_columns(source,target):
         step for step in plan.steps if step.kind!="move"]
     assert dict(run.plan.final_inventory)=={target:queen}
     end = run.plan.steps[-1]
-    assert end.site==target and end.target[2]==pytest.approx(165.)
+    assert end.site==target and end.target[2]==pytest.approx(height)
     assert all(step_id in run.samples for step_id in map(id,run.plan.steps))
 
 
