@@ -554,6 +554,31 @@ def test_single_deposit_probe_reuses_the_selected_campaign_scene(monkeypatch):
     assert (result["source"],result["target"])==("C5","d4")
 
 
+def test_direction_matrix_reuses_only_matching_saved_transfers(tmp_path,monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from scripts import printed_overhead
+
+    calls = []
+
+    def result(task):
+        _,site,_,_,_,_,occupancy,direction = task
+        calls.append((site,occupancy,direction))
+        return {"site":site,"occupancy":occupancy,"direction":direction,"complete":True}
+
+    monkeypatch.setattr(printed_overhead,"ProcessPoolExecutor",ThreadPoolExecutor)
+    monkeypatch.setattr(printed_overhead,"_deposit_direction_result",result)
+    frame = Frame.stepped_tray_candidate()
+    arguments = (frame,("C8",),"d4",1,True,"queen",1,tmp_path)
+    single = printed_overhead.deposit_direction_campaign(*arguments,occupancy="empty",direction="retrieve")
+    assert len(single["transfers"])==1
+    assert (tmp_path/"C8-empty-retrieve.json").exists()
+    all_states = printed_overhead.deposit_direction_campaign(*arguments)
+    assert len(all_states["transfers"])==6 and len(calls)==6
+    assert calls.count(("C8","empty","retrieve"))==1
+    with pytest.raises(ValueError,match="non compatibile"):
+        printed_overhead.deposit_direction_campaign(frame,("C8",),"e4",1,True,"queen",1,tmp_path)
+
+
 def test_stepped_tray_replays_a_parking_witness_with_neighbors():
     from robochess.articulated import obstacle_check
     from robochess.kinematics import ArmModel

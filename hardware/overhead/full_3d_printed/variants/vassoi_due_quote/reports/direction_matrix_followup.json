@@ -1,0 +1,292 @@
+{
+  "scenario": "synthetic, stepped tray",
+  "start": "parking",
+  "anchor": "d4",
+  "alternatives": 1,
+  "c8_empty_queen_retrieval": {
+    "site": "C8",
+    "occupancy": "empty",
+    "direction": "retrieve",
+    "source": "C8",
+    "target": "d4",
+    "other_pieces": 0,
+    "complete": true,
+    "used_alternative": true,
+    "steps": 2228,
+    "end_xyz": [
+      222.5,
+      222.5,
+      165.0
+    ]
+  },
+  "c8_empty_column_screen": [
+    {
+      "height_mm": 155.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 1.542
+    },
+    {
+      "height_mm": 165.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 1.768
+    },
+    {
+      "height_mm": 175.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 1.718
+    },
+    {
+      "height_mm": 185.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 1.866
+    },
+    {
+      "height_mm": 195.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 2.212
+    },
+    {
+      "height_mm": 205.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 2.371
+    },
+    {
+      "height_mm": 215.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 2.278
+    },
+    {
+      "height_mm": 225.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 3.139
+    },
+    {
+      "height_mm": 235.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 3.263
+    },
+    {
+      "height_mm": 240.0,
+      "tray_columns": 2,
+      "board_columns": 2,
+      "seconds": 3.552
+    }
+  ],
+  "checkpoint_resume": {
+    "test": {
+      "site": "C0",
+      "occupancy": "empty",
+      "direction": "store",
+      "source": "d4",
+      "target": "C0",
+      "other_pieces": 0,
+      "complete": true,
+      "used_alternative": true,
+      "steps": 928,
+      "end_xyz": [
+        -20.0,
+        172.0,
+        165.0
+      ]
+    },
+    "reports_sha256": "649a65f9eacb621eedc54f2d43e4738677759bca4bb9e32359ef3d1b5a53d9bd",
+    "marker_unchanged": true
+  },
+  "completed_groups": {
+    "bishop": [
+      {
+        "site": "C2",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "site": "C4",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      }
+    ],
+    "rook": [
+      {
+        "site": "C2",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      }
+    ],
+    "pawn": [
+      {
+        "site": "C0",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "site": "C1",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "site": "C2",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "site": "C3",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "site": "C4",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "site": "C5",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      }
+    ]
+  }
+}

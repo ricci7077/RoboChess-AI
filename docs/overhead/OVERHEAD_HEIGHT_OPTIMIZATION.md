@@ -161,3 +161,12 @@ L'operazione `deposit-direction` esegue un caso della stessa campagna e registra
 La prova ripete con esito positivo il recupero della donna da C5 a 175 mm. Nella stessa campagna mirata, i recuperi a vassoio vuoto di cavallo, alfiere e torre da C0 verso d4 riescono dal parcheggio. I salvataggi dei pianificatori precedenti registravano un arresto per ciascuna di queste tre direzioni. [Risultati delle quattro verifiche](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/directed_deposit_followup.json)
 
 Il cavallo completa anche 12/12 direzioni da d4 nelle sedi C2 e C4. Riescono deposito e recupero nei tre stati di occupazione, partendo dal parcheggio. Il riferimento precedente si arrestava in tutte le direzioni nelle stesse sedi. [Campagna del cavallo](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/directed_deposit_followup.json)
+
+
+## Salvataggio per direzione
+
+Il comando `deposit-matrix` raggruppa i trasferimenti richiesti e usa lo stesso modello di `deposit-direction`. Con `--checkpoints` salva ogni direzione appena termina e la ricarica al riavvio. I filtri facoltativi `--slot`, `--occupancy` e `--direction` possono estendere una campagna esistente. Geometria, pezzo, casella di collegamento, partenza, budget di ricerca e versione del codice devono coincidere. Scegliere una cartella per i checkpoint per direzione distinta da quella dei checkpoint per sede. Senza filtri il comando prova entrambe le direzioni nelle tre occupazioni per ogni sede.
+
+La prova nativa salva il deposito dell'alfiere in C0 a vassoio vuoto. Il secondo avvio produce lo stesso rapporto e lascia intatto il checkpoint. Nelle campagne affiancate il pedone completa 36/36 direzioni in C0–C5, l'alfiere 12/12 in C2 e C4 e la torre 6/6 in C2.
+
+Il recupero della donna da C8 a vassoio vuoto termina sopra d4 a 165 mm. Lo screening con vassoio vuoto individua due colonne a ciascuna estremità nelle dieci quote provate fra 155 e 240 mm. Lo screening riguarda sezioni locali del percorso. Le altre cinque direzioni di C8 sono oggetto di una campagna separata. [Risultati e ripresa](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/direction_matrix_followup.json)

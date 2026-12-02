@@ -35,3 +35,5 @@ La campagna della donna riutilizza i salvataggi del riferimento 799732b. Un'ulte
 I sette set di produzione riportano la rotazione sul piatto, lo stato del materiale e il riferimento di massa per ciascun tipo. Le distinte e gli elenchi per macchina coprono 209 righe. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md)
 
 Il raccordo trova percorsi più corti mantenendo i controlli articolari e cartesiani. Passano cinque regressioni. Il cavallo in C2 e C4 completa 12/12 direzioni dal parcheggio. [Rapporto test](OVERHEAD_TEST_REPORT.md)
+
+Conclusa la suite nativa da 296 casi. Il comando `deposit-matrix` salva per direzione e riprende un caso senza riscriverlo. La donna torna da C8 a vassoio vuoto e il pedone completa 36/36 direzioni nelle prime sei sedi. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)

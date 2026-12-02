@@ -44,42 +44,78 @@ def deposit_from(task):
                          piece_type=piece_type)
 
 
-def deposit_campaign(frame, sites, anchor, alternatives, from_parking, piece, workers, checkpoints=None):
-    kind = chess.PIECE_NAMES.index(piece)
-    scope = {"geometry":asdict(frame),"anchor":anchor,"alternatives":alternatives,
-             "from_parking":from_parking,"piece":piece}
-    tasks = {site:(frame,site,anchor,alternatives,from_parking,kind) for site in sites}
+def _deposit_slot_result(task):
+    return asdict(deposit_from(task))
+
+
+def _deposit_direction_result(task):
+    frame,site,anchor,alternatives,parking,kind,occupancy,direction = task
+    profile = printed_profile(frame)
+    return check_deposit_direction(profile,ArmModel.from_profile(profile),site,
+                                   occupancy=occupancy,direction=direction,board_site=anchor,
+                                   from_parking=parking,piece_type=kind,max_alternatives=alternatives)
+
+
+def _direction_key(result):
+    return "-".join(str(result.get(key,"")) for key in ("site","occupancy","direction"))
+
+
+def _campaign_results(scope, tasks, worker, result_key, workers, checkpoints):
     if checkpoints is None:
         with ProcessPoolExecutor(max_workers=workers) as pool:
-            results = pool.map(deposit_from,(tasks[site] for site in sites))
-            return {**scope,"slots":[asdict(result) for result in results]}
+            return dict(zip(tasks,pool.map(worker,tasks.values())))
 
     root = Path(__file__).resolve().parents[1]
     digest = sha256(json.dumps(scope,sort_keys=True).encode("utf-8"))
     digest.update(repr((sys.platform,sys.version,chess.__version__,np.__version__)).encode("utf-8"))
     for path in (Path(__file__).resolve(),*sorted((root/"robochess").rglob("*.py"))):
-        digest.update(path.relative_to(root).as_posix().encode("utf-8")+b"\0"+sha256(path.read_bytes()).digest())
+        digest.update(path.relative_to(root).as_posix().encode("utf-8")+bytes(1)+sha256(path.read_bytes()).digest())
     fingerprint = digest.hexdigest()
     checkpoints.mkdir(parents=True,exist_ok=True)
     results = {}
-    for site in tasks:
-        marker = checkpoints/f"{site}.json"
+    for key in tasks:
+        marker = checkpoints/f"{key}.json"
         if marker.exists():
             saved = json.loads(marker.read_text(encoding="utf-8"))
             result = saved.get("result") if isinstance(saved,dict) else None
-            if not isinstance(result,dict) or result.get("site")!=site or saved.get("fingerprint")!=fingerprint:
+            if not isinstance(result,dict) or result_key(result)!=key or saved.get("fingerprint")!=fingerprint:
                 raise ValueError(f"Risultato non compatibile con la campagna: {marker}.")
-            results[site] = result
+            results[key] = result
     pending = tasks.keys()-results.keys()
     if pending:
         with ProcessPoolExecutor(max_workers=workers) as pool:
-            jobs = {pool.submit(deposit_from,tasks[site]):site for site in tasks if site in pending}
+            jobs = {pool.submit(worker,tasks[key]):key for key in tasks if key in pending}
             for job in as_completed(jobs):
-                site = jobs[job]
-                result = asdict(job.result())
-                write_json(checkpoints/f"{site}.json",{"fingerprint":fingerprint,"result":result})
-                results[site] = result
+                key = jobs[job]
+                result = job.result()
+                write_json(checkpoints/f"{key}.json",{"fingerprint":fingerprint,"result":result})
+                results[key] = result
+    return results
+
+
+def _deposit_scope(frame, anchor, alternatives, from_parking, piece):
+    return {"geometry":asdict(frame),"anchor":anchor,"alternatives":alternatives,
+            "from_parking":from_parking,"piece":piece}
+
+
+def deposit_campaign(frame, sites, anchor, alternatives, from_parking, piece, workers, checkpoints=None):
+    kind = chess.PIECE_NAMES.index(piece)
+    scope = _deposit_scope(frame,anchor,alternatives,from_parking,piece)
+    tasks = {site:(frame,site,anchor,alternatives,from_parking,kind) for site in sites}
+    results = _campaign_results(scope,tasks,_deposit_slot_result,lambda row:row.get("site"),workers,checkpoints)
     return {**scope,"slots":[results[site] for site in sites]}
+
+
+def deposit_direction_campaign(frame, sites, anchor, alternatives, from_parking, piece, workers,
+                               checkpoints=None, *, occupancy=None, direction=None):
+    kind = chess.PIECE_NAMES.index(piece)
+    scope = {**_deposit_scope(frame,anchor,alternatives,from_parking,piece),"granularity":"direction"}
+    occupancies = (occupancy,) if occupancy else tuple(DEPOSIT_OCCUPANCY)
+    directions = (direction,) if direction else ("store","retrieve")
+    tasks = {f"{site}-{state}-{way}":(frame,site,anchor,alternatives,from_parking,kind,state,way)
+             for site,state,way in product(sites,occupancies,directions)}
+    results = _campaign_results(scope,tasks,_deposit_direction_result,_direction_key,workers,checkpoints)
+    return {**scope,"transfers":[results[key] for key in tasks]}
 
 
 def empty_deposit_contacts(frame, kind=chess.QUEEN):
@@ -260,7 +296,7 @@ def measure(task, full_results=None):
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays","anchors",
-                                         "deposit-contacts","deposit-elevations","deposits","deposit-direction","deposit-retrace"))
+                                         "deposit-contacts","deposit-elevations","deposits","deposit-direction","deposit-matrix","deposit-retrace"))
     cli.add_argument("--config",type=Path)
     cli.add_argument("--out",type=Path,required=True)
     cli.add_argument("--height",type=float,action="append")
@@ -270,17 +306,17 @@ def main():
     cli.add_argument("--slot",choices=tuple(f"C{i}" for i in range(30)),action="append")
     cli.add_argument("--from-parking",action="store_true")
     cli.add_argument("--piece",choices=chess.PIECE_NAMES[1:6],default="queen")
-    cli.add_argument("--checkpoints",type=Path,help="Riprendi la campagna deposits dai risultati per sede.")
+    cli.add_argument("--checkpoints",type=Path,help="Salva e riprendi i risultati per sede o per direzione.")
     cli.add_argument("--occupancy",choices=tuple(DEPOSIT_OCCUPANCY))
     cli.add_argument("--direction",choices=("store","retrieve"))
     args=cli.parse_args()
     if args.operation=="deposit-direction":
         if len(args.slot or ())!=1 or args.occupancy is None or args.direction is None:
             cli.error("deposit-direction richiede una sola --slot, --occupancy e --direction")
-    elif args.occupancy is not None or args.direction is not None:
-        cli.error("--occupancy e --direction richiedono l'operazione deposit-direction")
-    if args.checkpoints is not None and args.operation!="deposits":
-        cli.error("--checkpoints richiede l'operazione deposits")
+    elif args.operation!="deposit-matrix" and (args.occupancy is not None or args.direction is not None):
+        cli.error("--occupancy e --direction richiedono deposit-direction o deposit-matrix")
+    if args.checkpoints is not None and args.operation not in ("deposits","deposit-matrix"):
+        cli.error("--checkpoints richiede deposits o deposit-matrix")
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
     if args.operation=="export":
         print(json.dumps(export_project(frame,args.out),ensure_ascii=False,indent=2))
@@ -302,6 +338,10 @@ def main():
         sites = args.slot or printed_profile(frame).deposit_sites
         write_json(args.out,deposit_campaign(frame,sites,args.anchor,args.alternatives,args.from_parking,
                                              args.piece,args.workers,args.checkpoints))
+    elif args.operation=="deposit-matrix":
+        sites = args.slot or printed_profile(frame).deposit_sites
+        write_json(args.out,deposit_direction_campaign(frame,sites,args.anchor,args.alternatives,args.from_parking,
+                           args.piece,args.workers,args.checkpoints,occupancy=args.occupancy,direction=args.direction))
     elif args.operation=="deposit-direction":
         profile = printed_profile(frame)
         result = check_deposit_direction(profile,ArmModel.from_profile(profile),args.slot[0],
