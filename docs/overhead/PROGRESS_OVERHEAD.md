@@ -73,3 +73,5 @@ Completati 900 controlli sui depositi dei cinque tipi e 384 trasferimenti sulla 
 Con il profilo CAD sperimentale, Stockfish locale completa due sequenze di sei semimosse, incluso un arrocco. La campagna registra i progressi e distingue l'esaurimento del limite di pianificazione dalle altre interruzioni. Avviati dieci scenari estesi e la suite da 312 test. [Risultati](OVERHEAD_TEST_REPORT.md)
 
 La campagna Stockfish estesa verifica 39 semimosse e 47 trasferimenti con il profilo CAD. Gli arresti conservano la posizione confermata. L'analisi dei tre arrocchi lunghi identifica la salita utile al transito come passo da verificare. [Test](OVERHEAD_TEST_REPORT.md) · [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
+
+La suite Windows completa da 312 test è conclusa. Conservati scenari, pose, FEN e inventari della campagna estesa. [Rapporto](OVERHEAD_TEST_REPORT.md)
