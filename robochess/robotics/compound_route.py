@@ -361,7 +361,7 @@ def contact_column_route(profile, plan, initial, cancelled):
             entry_target = model.forward(empty_source[-1])
             above_source = (dist(start.tcp[:2],entry_target.tcp[:2])<=1e-6
                             and start.tcp[2]>entry_target.tcp[2]+1e-6)
-            entry_searches = (True,False) if not deposit and piece.piece_type==chess.KING and above_source else (False,)
+            entry_searches = (True,False) if not deposit and above_source else (False,)
             for reverse_entry in entry_searches:
                 try:
                     entry,guides = _bridge(profile,model,start,entry_target,stock,cancelled,

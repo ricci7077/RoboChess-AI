@@ -1,5 +1,7 @@
 # Rapporto prove
 
+La suite Windows che include il filtro conservativo delle capsule supera **303 test** in 1.141,47 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
 La suite nativa Windows con i trasferimenti di promozione verificati supera **302 test** in 1.057,34 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 La suite nativa Windows con salvataggio per direzione e raccordi più corti supera **298 test** in 1.009,22 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)

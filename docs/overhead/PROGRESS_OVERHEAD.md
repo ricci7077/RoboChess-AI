@@ -53,3 +53,5 @@ Verificata l’apertura di tutti i 217 modelli 3MF con il lettore del consorzio.
 Il filtro delle capsule riduce il calcolo esatto nella pianificazione mantenendo gli esiti delle 34.845 verifiche di posa e delle 21 regressioni mirate. [Dati e tempi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/capsule_collision_filter_benchmark.json)
 
 Il raccordo inverso a pinza vuota risolve c1–h8 nelle prove con la presa sintetica a 58 mm. Passano tre regressioni. Il controllo completo conserva le verifiche di margini, collisioni, presa e inventario. [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
+
+Il raccordo inverso sblocca il trasferimento affollato a6–h1 per pedone, cavallo e torre con la geometria predefinita. Il rapporto conserva l'esito delle 49 caselle del pianificatore precedente. La campagna rimanente usa il nuovo pianificatore. [Pianificazione](OVERHEAD_MOTION_PLANNING.md) · [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)

@@ -529,7 +529,12 @@ def test_stepped_tray_uses_contact_columns_between_crowded_board_squares():
     assert dict(run.plan.final_inventory)=={site:piece for site,piece in inventory.items() if site!="c1"}|{"h8":pawn}
 
 
-def test_stepped_tray_reaches_the_king_contact_column_from_above_c1():
+@pytest.mark.parametrize(("source","target","kind"),[
+    ("c1","h8",chess.KING),
+    ("a6","h1",chess.PAWN),
+    ("a6","h1",chess.KNIGHT),
+])
+def test_stepped_tray_reaches_the_contact_column_from_above(source,target,kind):
     from dataclasses import replace
 
     from robochess.articulated import obstacle_check, plan_route
@@ -537,23 +542,24 @@ def test_stepped_tray_reaches_the_king_contact_column_from_above_c1():
     from robochess.motion import transfer_plan
     from robochess.reachability import _neighbors
 
-    default = printed_profile(Frame.stepped_tray_candidate())
-    profile = replace(default,grip_heights=(*default.grip_heights[:-1],58.),safe_z=250.)
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    if kind==chess.KING:
+        profile = replace(profile,grip_heights=(*profile.grip_heights[:-1],58.),safe_z=250.)
     model = ArmModel.from_profile(profile)
-    neighbors = _neighbors("c1",profile)
-    king = chess.Piece(chess.KING,chess.WHITE)
-    inventory = {**neighbors,**_neighbors("h8",profile),"c1":king}
-    x,y,z = profile.site_xyz("c1")
+    neighbors = _neighbors(source,profile)
+    piece = chess.Piece(kind,chess.WHITE)
+    inventory = {**neighbors,**_neighbors(target,profile),source:piece}
+    x,y,z = profile.site_xyz(source)
     start = x,y,profile.safe_z
     initial = model.inverse(start,grip=profile.arm.limits[5][0],
                             is_clear=obstacle_check(profile,neighbors))
-    plan = transfer_plan(profile,start,inventory,[("c1","h8")])
+    plan = transfer_plan(profile,start,inventory,[(source,target)])
     run = plan_route(profile,plan,initial,max_alternatives=1)
     pick = next(step for step in run.plan.steps if step.kind=="pick")
     assert run.used_alternative
-    assert run.at(pick,(x,y,z+58.)).tilt<=1e-8
+    assert run.at(pick,(x,y,z+profile.grip_heights[kind-1])).tilt<=1e-8
     assert run.plan.final_inventory==plan.final_inventory
-    assert dict(run.plan.final_inventory)["h8"]==king
+    assert dict(run.plan.final_inventory)[target]==piece
 
 
 def test_stepped_tray_executes_legal_king_move_with_contact_columns():
