@@ -24,6 +24,14 @@ def decode_frame(value):
         raise ValueError(f"Parametri della struttura non validi: {error}") from error
 
 
+def structural_report(frame):
+    from .printed_spaceframe import study
+
+    result = layout_summary(frame)
+    result["spaceframe"] = study(frame)
+    return json.dumps(result,ensure_ascii=False,indent=2)
+
+
 def control(window, operation, frame, output=None):
     if window.session.sim.profile.configuration != "OVERHEAD":
         raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
@@ -38,11 +46,7 @@ def control(window, operation, frame, output=None):
                 f"Piastre dei vassoi a contatto con il telaio {len(clashes)}/6. "
                 f"Centri agli angoli visibili {sum(visibility.values())}/4. {summary['status']}.")
     if operation == "struttura":
-        from .printed_spaceframe import study
-
-        result = layout_summary(frame)
-        result["spaceframe"] = study(frame)
-        return json.dumps(result,ensure_ascii=False,indent=2)
+        return structural_report(frame)
     if operation in ("applica","altezza","raggiungibilita","collisioni"):
         if window.hardware.future is not None or window.calibrating_robot or window.physical or window.autonomy:
             raise ValueError("Termina l'analisi, la calibrazione o la partita assistita prima di applicare.")

@@ -6,7 +6,7 @@ from html import escape
 from dataclasses import asdict, replace
 import json
 
-from .printed_controls import OPERATIONS, control, current_frame, decode_frame
+from .printed_controls import OPERATIONS, control, current_frame, decode_frame, structural_report
 from .printed_frame import KEY_RETAINED, KEY_STANDARD
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from secrets import compare_digest, token_urlsafe
@@ -24,6 +24,7 @@ class RobotWebView(QObject):
         self.window = window
         self.switch = switch
         self.printed_job = None
+        self.printed_pending = ""
         self.dispatch.connect(self.process, Qt.ConnectionType.QueuedConnection)
         token = token_urlsafe(32)
         bridge = self
@@ -136,13 +137,18 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
                     operation, parameters, architecture, joint = mode
                     frame = decode_frame(parameters)
                     frame = replace(frame, architecture=architecture or frame.architecture, joint=joint or frame.joint)
-                    if operation in ("genera","stl","step","3mf","distinta"):
+                    if operation in ("struttura","genera","stl","step","3mf","distinta"):
                         if self.window.session.sim.profile.configuration != "OVERHEAD":
-                            raise ValueError("Seleziona Overhead prima di esportare.")
+                            raise ValueError("Seleziona Overhead prima di eseguire l'operazione.")
                         if self.printed_job is not None and not self.printed_job.done():
-                            raise ValueError("Un'esportazione è già in corso.")
-                        self.printed_job = self.window.executor.submit(control,self.window,operation,frame)
-                        message = "Esportazione avviata. Aggiorna lo stato a operazione completata."
+                            raise ValueError("Un'operazione sul telaio è già in corso.")
+                        if operation == "struttura":
+                            self.printed_job = self.window.executor.submit(structural_report,frame)
+                            self.printed_pending = "Analisi strutturale in corso."
+                        else:
+                            self.printed_job = self.window.executor.submit(control,self.window,operation,frame)
+                            self.printed_pending = "Esportazione in corso."
+                        message = self.printed_pending + " Aggiorna stato per vedere il risultato."
                     else:
                         message = control(self.window,operation,frame)
                 else:
@@ -151,11 +157,14 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
                     self.switch(mode)
             except (ValueError, OSError, RuntimeError) as error:
                 message = (str(error),)
-        elif self.printed_job is not None and self.printed_job.done():
-            try:
-                message = self.printed_job.result()
-            except (ValueError,OSError,RuntimeError) as error:
-                message = (str(error),)
+        elif self.printed_job is not None:
+            if self.printed_job.done():
+                try:
+                    message = self.printed_job.result()
+                except (ValueError,OSError,RuntimeError) as error:
+                    message = (str(error),)
+            else:
+                message = self.printed_pending
         active = self.window.session.sim.profile.configuration
         form_frame = current_frame(self.window)
         analysis = ""

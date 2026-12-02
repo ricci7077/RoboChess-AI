@@ -70,3 +70,5 @@ Stockfish livello 5 o 20, 500 nodi, fino a 12 semimosse per caso, 20 scenari. Il
 [Dati della campagna](../../reports/overhead-043-campaign.json.gz) · [Compatibilità Overhead](OVERHEAD_HARDWARE_COMPATIBILITY.md)
 
 Il raccordo fra caselle supera tre regressioni mirate in 206,09 s e una prova separata della mossa legale e1e2 in 50,73 s. La suite da 287 casi si chiude con 286 successi e un timeout del configuratore web durante l'analisi strutturale. [Prove sulla tavola](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_contact_columns.json)
+
+La verifica nativa del modello e del ciclo locale Qt/web supera tre test in 4,68 s. Il test HTTP legge lo stato mentre il lavoro è trattenuto in modo controllato, poi verifica il rapporto con giunti rigidi e momenti unitari. Avviata una suite nativa da 294 casi.

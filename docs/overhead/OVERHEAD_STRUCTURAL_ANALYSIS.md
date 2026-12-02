@@ -61,3 +61,10 @@ Il calcolo include i corpi dell'assieme STEP ed esclude vassoi, accessori sciolt
 ## Sensibilità alla direzione della forza laterale
 
 Con 3 N lungo ±X e ±Y e lo stesso carico verticale, il modulo dello spostamento orizzontale ideale varia fra 0,0069 e 0,0122 mm nel reticolare, fra 0,0154 e 0,0172 mm nel quattro montanti e fra 0,0273 e 0,0819 mm nel portale. Il reticolare risponde in modo diverso al verso della forza perché l'orientamento delle diagonali accoppia il carico verticale e gli spostamenti laterali nel modello. Le risultanti ai piedi equilibrano le forze applicate in tutti i dodici casi. [Dati per direzione](../../hardware/overhead/full_3d_printed/variants/reticolare/structural_analysis/lateral_directions.json)
+
+
+### Calcolo dei carichi e risposta del configuratore
+
+Per ciascuna architettura, la maglia da otto elementi per asta riusa la stessa matrice vincolata per il carico di esercizio e i tre momenti unitari. Le maglie da due e quattro elementi conservano il carico di esercizio e il calcolo modale. Le costruzioni della matrice nello studio passano da 18 a 9. Il confronto integrale fra i due programmi copre i profili di riferimento e a due quote. Le differenze assolute misurate nelle grandezze esportate sono inferiori a 8×10⁻⁹ nelle rispettive unità. I tempi variano con il carico della macchina. [Confronto](../../hardware/overhead/full_3d_printed/reports/spaceframe_batched_loads.json)
+
+Nel configuratore web, **Analizza struttura** avvia il lavoro in background e mostra lo stato. **Aggiorna stato** rende disponibile il rapporto quando termina il calcolo. Il test locale verifica una risposta HTTP con il lavoro ancora in corso e poi la presenza dei risultati sullo stesso configuratore.

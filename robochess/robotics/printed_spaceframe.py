@@ -89,6 +89,10 @@ def lowest_modes(matrix, free, nodal_mass, mount_node):
 
 def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *,
           self_weight=True, modal=False, point_moment=(0.,0.,0.)):
+    return _solve_cases(frame,elements_per_member,((point_force,point_moment,self_weight),),modal=modal)[0]
+
+
+def _solve_cases(frame, elements_per_member, cases, *, modal):
     if elements_per_member < 2 or elements_per_member % 2:
         raise ValueError("Usa almeno due elementi per asta e un numero pari.")
     points = {}
@@ -112,7 +116,7 @@ def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *,
     e,nu = 1000.,.35
     g = e/(2*(1+nu))
     n = len(points)*6
-    matrix, force = np.zeros((n,n)), np.zeros(n)
+    matrix = np.zeros((n,n))
     nodal_mass = np.zeros(len(points))
     for a,b,diagonal in segments:
         a_section,i_section,j_section = brace_section if diagonal else (area,inertia,torsion)
@@ -122,43 +126,53 @@ def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *,
         matrix[np.ix_(dofs,dofs)] += local
         half_mass = a_section*length*density/2
         nodal_mass[[points[a],points[b]]] += half_mass
-        if self_weight:
-            force[[i+2,j+2]] -= half_mass*GRAVITY
     mount = (250.,250.,round(axes(frame)[-1],8))
     base_axis = points[mount]*6
-    force[base_axis:base_axis+3] += point_force
-    force[base_axis+3:base_axis+6] += point_moment
+    loads = np.zeros((n,len(cases)))
+    for column,(force,moment,self_weight) in enumerate(cases):
+        if self_weight:
+            loads[2::6,column] = -nodal_mass*GRAVITY
+        loads[base_axis:base_axis+3,column] += force
+        loads[base_axis+3:base_axis+6,column] += moment
     floor = {index*6+dof for xyz,index in points.items() if xyz[2] == -frame.board_thickness for dof in range(6)}
     free = [i for i in range(n) if i not in floor]
-    result = np.zeros(n)
-    result[free] = np.linalg.solve(matrix[np.ix_(free,free)],force[free])
-    reaction = matrix@result-force
+    displacements = np.zeros_like(loads)
+    # LAPACK factors the constrained matrix once for all load vectors.
+    displacements[free] = np.linalg.solve(matrix[np.ix_(free,free)],loads[free])
+    reactions = matrix@displacements-loads
     arms = np.asarray(list(points)) - mount
+    total_length = sum(dist(a,b) for a,b in lines)
 
     def resultant_moment(load):
         nodal = load.reshape((-1,6))
         return (nodal[:,3:] + np.cross(arms,nodal[:,:3])).sum(axis=0).tolist()
 
-    report = {"elements":len(segments),"rigid_nodes":len(points),"total_member_mm":sum(dist(a,b) for a,b in lines),
-            "mount_delta_mm":result[base_axis:base_axis+3].tolist(),
-            "mount_rotation_rad":result[base_axis+3:base_axis+6].tolist(),
+    reports = []
+    for displacement,reaction,load in zip(displacements.T,reactions.T,loads.T):
+        reports.append({
+            "elements":len(segments),"rigid_nodes":len(points),"total_member_mm":total_length,
+            "mount_delta_mm":displacement[base_axis:base_axis+3].tolist(),
+            "mount_rotation_rad":displacement[base_axis+3:base_axis+6].tolist(),
             "support_force_n":reaction.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
-            "loaded_force_n":force.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
+            "loaded_force_n":load.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
             "support_moment_about_mount_nmm":resultant_moment(reaction),
-            "loaded_moment_about_mount_nmm":resultant_moment(force)}
+            "loaded_moment_about_mount_nmm":resultant_moment(load),
+        })
     if modal:
-        report["modal"] = lowest_modes(matrix,free,nodal_mass,base_axis//6)
-    return report
+        reports[0]["modal"] = lowest_modes(matrix,free,nodal_mass,base_axis//6)
+    return reports
 
 
 def study(frame):
     alt = []
     for kind in ("Portale","Quattro montanti","Reticolare"):
         candidate = replace(frame,architecture=kind)
-        samples = [solve(candidate,n,(0.,3.,-9.5468),modal=True) for n in (2,4,8)]
-        moments = [(1000.,0.,0.),(0.,1000.,0.),(0.,0.,1000.)]
-        torque = [solve(candidate,8,(0.,0.,0.),self_weight=False,point_moment=moment)
-                  for moment in moments]
+        service_load = (0.,3.,-9.5468)
+        samples = [solve(candidate,n,service_load,modal=True) for n in (2,4)]
+        moments = ((1000.,0.,0.),(0.,1000.,0.),(0.,0.,1000.))
+        cases = ((service_load,(0.,0.,0.),True),*(((0.,0.,0.),moment,False) for moment in moments))
+        service, *torque = _solve_cases(candidate,8,cases,modal=True)
+        samples.append(service)
         alt.append({"architecture":kind,"samples":samples,"unit_moments":torque})
     return {"height_mm":frame.height,"material_scenario":"E=1000 MPa, nu=.35, homogeneous shell",
             "diagonals":"Solid rectangular weak-axis screen, reduced laps and eccentric anchors not modeled",

@@ -90,10 +90,30 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
             assert code == 200 and "Profilo del telaio stampato applicato" in page
             assert window.session.sim.profile.printed_frame.height == 562.5
+            from robochess.robotics.printed_controls import structural_report
+
+            release_analysis = Event()
+
+            def gated_report(frame):
+                if not release_analysis.wait(12):
+                    raise RuntimeError("Il server locale non risponde durante l'analisi.")
+                return structural_report(frame)
+
+            monkeypatch.setattr("robochess.robotics.web.structural_report",gated_report)
             form = urlencode({"operation": "struttura", "frame": "{}", "token": token}).encode()
-            code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
-            assert code == 200 and "rigid_joints" in page
-            assert "unit_moment_scenario" in page
+            try:
+                code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
+                assert code == 200 and "Analisi strutturale in corso" in page
+                code, page = fetch(web.url)
+                assert code == 200 and "Analisi strutturale in corso" in page
+            finally:
+                release_analysis.set()
+            until = monotonic() + 30
+            while "rigid_joints" not in page and monotonic() < until:
+                sleep(.05)
+                code, page = fetch(web.url)
+                assert code == 200
+            assert "rigid_joints" in page and "unit_moment_scenario" in page
             form = urlencode({"operation": "applica", "frame": "{}", "architecture": "Portale",
                               "token": token}).encode()
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
