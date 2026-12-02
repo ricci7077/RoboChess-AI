@@ -43,3 +43,5 @@ Il pannello Desktop usa il lavoro in background per analisi ed esportazioni. La 
 La campagna del pedone chiude 180/180 sul pianificatore precedente. Quella con ricerca a partire dalla destinazione conclude C8–C29 per la donna e C8/C23 per cavallo, alfiere e torre. Il comando standard completa b7b8q, g7g8q e g7f8q attraverso trasferimenti ricontrollati. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Test](OVERHEAD_TEST_REPORT.md)
 
 La suite nativa raggiunge 302/302. Il comando standard completa anche la promozione del Nero g2g1q e la promozione a cavallo g7g8n. La campagna delle 64 caselle salva l'esito per casella e ha ripreso da a1 senza ricalcolarla. [Test](OVERHEAD_TEST_REPORT.md) · [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La matrice di trasferimento della donna si chiude con 180/180 e una sola impronta, con partenza dal parcheggio, d4 sulla tavola e tre occupazioni sintetiche. Restano le matrici di cavallo, alfiere e torre e la campagna affollata delle 64 caselle. [Dati e riproduzione](OVERHEAD_HEIGHT_OPTIMIZATION.md)
