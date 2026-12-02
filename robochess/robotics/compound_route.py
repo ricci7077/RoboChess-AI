@@ -115,7 +115,8 @@ def _joint_path(profile, start, end, clear, floor, cancelled, model, *,
 
 
 def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
-            minimum_height=158., label="Raccordo a pinza vuota dopo la cattura", reverse_search=False):
+            minimum_height=158., label="Raccordo a pinza vuota dopo la cattura",
+            reverse_search=False, focus_near_ends=False):
     floor = max(profile.a1[2]+minimum_height,_inventory_cruise_floor(profile,scene,held)+1.)
     clear = obstacle_check(profile,scene)
     def clear_grip(pose):
@@ -143,10 +144,11 @@ def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
 
     search_from,search_to = (end,start) if reverse_search else (start,end)
     try:
-        path = _joint_path(profile,search_from,search_to,clear_grip,floor,cancelled,model,can_shortcut=can_shortcut)
+        path = _joint_path(profile,search_from,search_to,clear_grip,floor,cancelled,model,
+                           focus_near_ends=focus_near_ends,can_shortcut=can_shortcut)
     except MotionError:
         _check_cancelled(cancelled)
-        if held is None:
+        if held is None or focus_near_ends:
             raise
         path = _joint_path(profile,search_from,search_to,clear_grip,floor,cancelled,model,
                            focus_near_ends=True,can_shortcut=can_shortcut)
@@ -334,8 +336,10 @@ def contact_column_route(profile, plan, initial, cancelled):
                                initial,cancelled)
     model = reference.model
     start = model.forward(initial.joints)
-    reverse_empty_recovery = (from_tray and piece.piece_type in (chess.BISHOP,chess.ROOK)
-                              and len(stock)==1 and dist(start.tcp,profile.home_xyz)<=1e-6)
+    from_parking = dist(start.tcp,profile.home_xyz)<=1e-6
+    reverse_empty_recovery = (from_tray and from_parking and len(stock)==1
+                              and piece.piece_type in (chess.BISHOP,chess.ROOK))
+    focused_recovery = (from_tray and from_parking and len(stock)>1 and piece.piece_type==chess.KNIGHT)
     floor = _inventory_cruise_floor(profile,carrying_scene,piece)+2.
     plane = profile.a1[2]
     heights = dict.fromkeys((max(floor,plane+165.),max(floor,plane+195.),
@@ -364,13 +368,14 @@ def contact_column_route(profile, plan, initial, cancelled):
             entry_target = model.forward(empty_source[-1])
             above_source = (dist(start.tcp[:2],entry_target.tcp[:2])<=1e-6
                             and start.tcp[2]>entry_target.tcp[2]+1e-6)
-            reverse_first = (not deposit and above_source) or reverse_empty_recovery
+            reverse_first = (not deposit and above_source) or reverse_empty_recovery or focused_recovery
             entry_searches = (True,False) if reverse_first else (False,)
             for reverse_entry in entry_searches:
                 try:
                     entry,guides = _bridge(profile,model,start,entry_target,stock,cancelled,
                                            minimum_height=135.,label="Raccordo verso la colonna di presa",
-                                           reverse_search=reverse_entry)
+                                           reverse_search=reverse_entry,
+                                           focus_near_ends=reverse_entry and focused_recovery)
                 except MotionError as exc:
                     _check_cancelled(cancelled)
                     last_failure = exc

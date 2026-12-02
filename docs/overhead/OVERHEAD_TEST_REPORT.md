@@ -110,3 +110,5 @@ La campagna separata del re verifica 64/64 origini con presa a 58 mm e transito 
 Due test del comando di campagna passano in 1,95 s. Verificano che tutte le caselle ricevano lo stesso profilo, che il rigioco riusi i risultati compatibili e che la combinazione 58/240 mm venga rifiutata.
 
 Tre regressioni native passano in 111,59 s dopo la modifica ai recuperi a vassoio vuoto. Comprendono torre in C14, alfiere in C10 e il recupero della donna C5 alla quota verificata di 175 mm. Avviata la suite Windows aggiornata da 309 test.
+
+Quattro test mirati passano in 183,51 s con la ricerca centrata applicata alla pinza vuota. Coprono cavallo in C14 con 29 altri pezzi, torre da C14 vuoto, alfiere da C10 vuoto e il recupero a 175 mm della donna da C5.

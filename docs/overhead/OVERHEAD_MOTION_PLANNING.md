@@ -108,3 +108,5 @@ Un esperimento applica il raccordo inverso a pinza vuota al recupero dal vassoio
 Una prova distinta sul cavallo in C14 a vassoio pieno privilegia i campioni vicini agli estremi del raccordo a pinza vuota. Il preflight completa il trasferimento in 45,58 s, con 1.858 passi e inventario finale integro. Il risultato riguarda il prototipo e quella scena. [Risultati dai vassoi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_recovery_entry_search.json)
 
 Il raccordo inverso è attivo per il recupero a vassoio vuoto di alfiere e torre dal parcheggio. La prima estensione alla donna cambiava la quota finale del caso C5 da 175 a 195 mm. La modifica definitiva conserva il percorso a 175 mm per C5 e verifica di nuovo i due casi di alfiere e torre.
+
+Il recupero del cavallo da un deposito occupato, partendo dal parcheggio, prova per primo il raccordo inverso con campionamento vicino agli estremi. Il limite breve di 2.048 tentativi non trova il raccordo in C14. L'integrazione usa il limite di 16.000 già definito per la ricerca centrata, rigioca il percorso nel verso di movimento e conserva la ricerca diretta come ripiego.
