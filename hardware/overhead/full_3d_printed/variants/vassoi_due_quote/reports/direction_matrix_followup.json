@@ -164,6 +164,26 @@
             true
           ]
         ]
+      },
+      {
+        "site": "C4",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
       }
     ],
     "pawn": [
@@ -269,6 +289,48 @@
       },
       {
         "site": "C5",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      }
+    ],
+    "knight": [
+      {
+        "site": "C2",
+        "directions": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "site": "C4",
         "directions": [
           [
             "Vuoto",
