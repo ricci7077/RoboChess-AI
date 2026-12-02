@@ -101,10 +101,12 @@ Il filtro delle capsule supera 21 regressioni native in 11,61 s, incluso il cont
 
 Il raccordo a partire dalla posa di presa del re supera tre test nativi in 88,81 s, inclusi c1–h8 con vicini sintetici e una mossa legale del re avviata dalla sessione.
 
-L'estensione del raccordo a tutti i tipi di pezzo supera cinque test mirati in 163,29 s. Includono c1–h8 per il re, a6–h1 per pedone e cavallo, trasferimento fra caselle affollate e mossa legale del re. Avviata la suite Windows aggiornata da 306 casi.
+L'estensione del raccordo a tutti i tipi di pezzo supera cinque test mirati in 163,29 s. Includono c1–h8 per il re, a6–h1 per pedone e cavallo, trasferimento fra caselle affollate e mossa legale del re. La suite Windows del raccordo per le caselle supera 306 test in 1.017,77 s, senza errori o casi saltati.
 
 Con il profilo predefinito, il controllo affollato delle 64 caselle verifica 384 prese statiche e 320 trasferimenti completi. Sono salvati due gruppi separati di checkpoint. [Dati per casella](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_matrix_progress.json)
 
 La campagna separata del re verifica 64/64 origini con presa a 58 mm e transito a 250 mm. La torre completa 180/180 direzioni in un'unica matrice. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Due test del comando di campagna passano in 1,95 s. Verificano che tutte le caselle ricevano lo stesso profilo, che il rigioco riusi i risultati compatibili e che la combinazione 58/240 mm venga rifiutata.
+
+Tre regressioni native passano in 111,59 s dopo la modifica ai recuperi a vassoio vuoto. Comprendono torre in C14, alfiere in C10 e il recupero della donna C5 alla quota verificata di 175 mm. Avviata la suite Windows aggiornata da 309 test.

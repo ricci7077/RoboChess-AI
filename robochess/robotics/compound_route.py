@@ -319,7 +319,8 @@ def contact_column_route(profile, plan, initial, cancelled):
     """Plan one transfer from both contact poses and join the columns aloft."""
     pick,place = (step for step in plan.steps if step.kind!="move")
     into_tray = place.site in profile.deposit_sites
-    deposit = pick.site in profile.deposit_sites or into_tray
+    from_tray = pick.site in profile.deposit_sites
+    deposit = from_tray or into_tray
     searches = (True,False) if into_tray else (False,)
     label = ("Trasferimento articolare del deposito" if deposit
              else "Trasferimento articolare sulla scacchiera")
@@ -333,6 +334,8 @@ def contact_column_route(profile, plan, initial, cancelled):
                                initial,cancelled)
     model = reference.model
     start = model.forward(initial.joints)
+    reverse_empty_recovery = (from_tray and piece.piece_type in (chess.BISHOP,chess.ROOK)
+                              and len(stock)==1 and dist(start.tcp,profile.home_xyz)<=1e-6)
     floor = _inventory_cruise_floor(profile,carrying_scene,piece)+2.
     plane = profile.a1[2]
     heights = dict.fromkeys((max(floor,plane+165.),max(floor,plane+195.),
@@ -361,7 +364,8 @@ def contact_column_route(profile, plan, initial, cancelled):
             entry_target = model.forward(empty_source[-1])
             above_source = (dist(start.tcp[:2],entry_target.tcp[:2])<=1e-6
                             and start.tcp[2]>entry_target.tcp[2]+1e-6)
-            entry_searches = (True,False) if not deposit and above_source else (False,)
+            reverse_first = (not deposit and above_source) or reverse_empty_recovery
+            entry_searches = (True,False) if reverse_first else (False,)
             for reverse_entry in entry_searches:
                 try:
                     entry,guides = _bridge(profile,model,start,entry_target,stock,cancelled,

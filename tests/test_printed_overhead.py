@@ -587,6 +587,20 @@ def test_stepped_tray_executes_legal_king_move_with_contact_columns():
     assert {record.identity for record in session.confirmed.records}==identities
 
 
+@pytest.mark.parametrize(("site","kind"),[("C14",chess.ROOK),("C10",chess.BISHOP)])
+def test_stepped_tray_verifies_empty_recovery_from_parking(site,kind):
+    from robochess.kinematics import ArmModel
+    from robochess.reachability import check_deposit_direction
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    result = check_deposit_direction(profile,ArmModel.from_profile(profile),site,occupancy="empty",
+                                     direction="retrieve",from_parking=True,piece_type=kind,
+                                     max_alternatives=1)
+    assert result["complete"] and result["used_alternative"]
+    assert (result["source"],result["target"],result["other_pieces"])==(site,"d4",0)
+    assert result["end_xyz"][:2]==profile.site_xyz("d4")[:2]
+
+
 def test_single_deposit_probe_reuses_the_selected_campaign_scene(monkeypatch):
     from types import SimpleNamespace
     from robochess import reachability

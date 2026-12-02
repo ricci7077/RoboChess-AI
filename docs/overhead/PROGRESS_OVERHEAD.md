@@ -59,3 +59,5 @@ Il raccordo inverso sblocca il trasferimento affollato a6–h1 per pedone, caval
 Completata la matrice di 64 caselle con il profilo predefinito e 320 sequenze riuscite. Le prove del re a 58 mm proseguono con il profilo a 250 mm. Due recuperi sperimentali a vassoio vuoto completano C14 per la torre e C10 per l'alfiere. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Pianificazione](OVERHEAD_MOTION_PLANNING.md)
 
 Completati tutti i 64 trasferimenti mirati del re con presa sperimentale e tutte le 180 direzioni della torre nei depositi. Restano le matrici di cavallo e alfiere e la verifica comparabile dei sei tipi con un solo profilo. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Il recupero inverso dal parcheggio entra nel pianificatore per alfiere e torre a vassoio vuoto. La regressione della donna C5 conserva 175 mm. Il cavallo in C14 a vassoio pieno ha un percorso verificato in un prototipo separato. Avviata la matrice delle 64 caselle con la stessa presa e lo stesso transito per i sei tipi. [Test](OVERHEAD_TEST_REPORT.md) · [Quote](OVERHEAD_HEIGHT_OPTIMIZATION.md)

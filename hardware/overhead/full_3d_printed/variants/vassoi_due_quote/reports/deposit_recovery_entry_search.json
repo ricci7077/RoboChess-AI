@@ -129,5 +129,120 @@
         }
       ]
     }
-  ]
+  ],
+  "focused_entry_probe": {
+    "type": "knight",
+    "deposit": "C14",
+    "occupancy": "full",
+    "direction": "retrieve",
+    "anchor": "d4",
+    "start": "parking",
+    "entry_search": "from contact-column endpoint, focused samples",
+    "complete": true,
+    "steps": 1858,
+    "used_alternative": true,
+    "seconds": 45.583,
+    "bridge_attempts": [
+      {
+        "label": "Raccordo verso la colonna di presa",
+        "start_xyz": [
+          250.0,
+          99.99999999999997,
+          240.0
+        ],
+        "finish_xyz": [
+          -98.0,
+          328.00000000000006,
+          183.06888370749715
+        ],
+        "complete": true,
+        "steps": 1021,
+        "seconds": 15.421
+      },
+      {
+        "label": "Trasferimento articolare del deposito",
+        "start_xyz": [
+          -98.0,
+          328.00000000000006,
+          183.06888370749715
+        ],
+        "finish_xyz": [
+          222.5,
+          222.5,
+          183.0688837074972
+        ],
+        "complete": true,
+        "steps": 831,
+        "seconds": 5.191
+      }
+    ]
+  },
+  "prototype_empty_candidates": [
+    {
+      "site": "C14",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "source": "C14",
+      "target": "d4",
+      "other_pieces": 0,
+      "complete": true,
+      "used_alternative": true,
+      "steps": 1734,
+      "end_xyz": [
+        222.5,
+        222.5,
+        165.0
+      ],
+      "piece": "rook",
+      "seconds": 20.916
+    },
+    {
+      "site": "C10",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "source": "C10",
+      "target": "d4",
+      "other_pieces": 0,
+      "complete": true,
+      "used_alternative": true,
+      "steps": 1971,
+      "end_xyz": [
+        222.5,
+        222.5,
+        165.0
+      ],
+      "piece": "bishop",
+      "seconds": 21.71
+    },
+    {
+      "site": "C8",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "source": "C8",
+      "target": "d4",
+      "other_pieces": 0,
+      "complete": true,
+      "used_alternative": true,
+      "steps": 2177,
+      "end_xyz": [
+        222.5,
+        222.5,
+        165.0
+      ],
+      "piece": "queen",
+      "seconds": 21.83
+    }
+  ],
+  "integrated_scope": {
+    "empty_tray": true,
+    "from_parking": true,
+    "types": [
+      "bishop",
+      "rook"
+    ],
+    "native_targeted_tests": 3,
+    "elapsed_s": 111.59,
+    "preserved_queen_C5_target_height_mm": 175,
+    "candidate_queen_C5_target_height_mm_before_narrowing": 195
+  }
 }
