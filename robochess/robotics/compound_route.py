@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from itertools import islice
+from itertools import islice, product
 from math import ceil, dist, radians
 from random import Random
 
@@ -115,7 +115,7 @@ def _joint_path(profile, start, end, clear, floor, cancelled, model, *,
 
 
 def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
-            minimum_height=158., label="Raccordo a pinza vuota dopo la cattura"):
+            minimum_height=158., label="Raccordo a pinza vuota dopo la cattura", reverse_search=False):
     floor = max(profile.a1[2]+minimum_height,_inventory_cruise_floor(profile,scene,held)+1.)
     clear = obstacle_check(profile,scene)
     def clear_grip(pose):
@@ -141,14 +141,17 @@ def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
             return False
         return True
 
+    search_from,search_to = (end,start) if reverse_search else (start,end)
     try:
-        path = _joint_path(profile,start,end,clear_grip,floor,cancelled,model,can_shortcut=can_shortcut)
+        path = _joint_path(profile,search_from,search_to,clear_grip,floor,cancelled,model,can_shortcut=can_shortcut)
     except MotionError:
         _check_cancelled(cancelled)
         if held is None:
             raise
-        path = _joint_path(profile,start,end,clear_grip,floor,cancelled,model,
+        path = _joint_path(profile,search_from,search_to,clear_grip,floor,cancelled,model,
                            focus_near_ends=True,can_shortcut=can_shortcut)
+    if reverse_search:
+        path.reverse()
     steps,guides = [],{}
     previous = start
     for begin,finish in zip(path,path[1:]):
@@ -315,7 +318,9 @@ def castling_route(profile, plan, initial, cancelled):
 def contact_column_route(profile, plan, initial, cancelled):
     """Plan one transfer from both contact poses and join the columns aloft."""
     pick,place = (step for step in plan.steps if step.kind!="move")
-    deposit = pick.site in profile.deposit_sites or place.site in profile.deposit_sites
+    into_tray = place.site in profile.deposit_sites
+    deposit = pick.site in profile.deposit_sites or into_tray
+    searches = (True,False) if into_tray else (False,)
     label = ("Trasferimento articolare del deposito" if deposit
              else "Trasferimento articolare sulla scacchiera")
     stock = dict(plan.start_inventory)
@@ -360,12 +365,12 @@ def contact_column_route(profile, plan, initial, cancelled):
                 _check_cancelled(cancelled)
                 last_failure = exc
                 continue
-            for empty_target,loaded_target in targets:
+            for reverse,(empty_target,loaded_target) in product(searches,targets):
                 attempts += 1
                 try:
                     carry,carry_guides = _bridge(profile,model,model.forward(loaded_source[-1]),
                                                  model.forward(loaded_target[-1]),carrying_scene,cancelled,
-                                                 held=piece,label=label)
+                                                 held=piece,label=label,reverse_search=reverse)
                     movement_guides = guides | carry_guides | {
                         id(source_down):empty_source[::-1], id(source_up):loaded_source,
                         id(target_down):loaded_target[::-1], id(target_up):empty_target,

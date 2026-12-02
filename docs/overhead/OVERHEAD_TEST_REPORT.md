@@ -86,3 +86,5 @@ I raccordi più corti superano cinque regressioni in 150,53 s. Le prove coprono 
 La suite nativa del recupero C5 e delle distinte passa **296 test** in 889,77 s, senza errori o casi saltati. I due test mirati della campagna per direzione passano in 1,71 s. La verifica con il pianificatore reale riprende il checkpoint del deposito dell'alfiere in C0 e restituisce lo stesso rapporto. Avviata una suite distinta da 298 casi. [Verifica dei vassoi](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Quattro test nativi passano in 8,81 s per la configurazione Desktop e web. I due nuovi casi osservano lo stato del pannello durante analisi strutturale ed export STL ritardati in modo controllato, quindi verificano il risultato e i parametri di esportazione.
+
+La ricerca del raccordo a partire dalla destinazione supera cinque regressioni in 120,78 s. I casi includono cattura ordinaria, en passant, deposito del catturato e trasferimenti in C0 e C8. [Risultati C8](OVERHEAD_HEIGHT_OPTIMIZATION.md)

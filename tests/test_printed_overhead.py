@@ -452,6 +452,7 @@ def test_raised_recovery_reuses_checked_samples_and_original_identity(from_parki
 
 @pytest.mark.parametrize(("source","target","height"),[
     ("d4","C0",165.),("C0","d4",165.),("d4","C2",165.),("C2","d4",165.),("C5","d4",175.),
+    ("d4","C8",165.),
 ])
 def test_stepped_tray_connects_verified_contact_columns(source,target,height):
     from robochess.articulated import obstacle_check, plan_route

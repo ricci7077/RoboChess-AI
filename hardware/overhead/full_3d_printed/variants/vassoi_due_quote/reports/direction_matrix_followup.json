@@ -350,5 +350,128 @@
         ]
       }
     ]
+  },
+  "c8_search_from_destination": {
+    "prototype": [
+      {
+        "site": "C8",
+        "occupancy": "partial",
+        "direction": "store",
+        "source": "d4",
+        "target": "C8",
+        "other_pieces": 14,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1293,
+        "end_xyz": [
+          -58.99999999999999,
+          289.0,
+          179.92849839314596
+        ],
+        "seconds": 21.705
+      },
+      {
+        "site": "C8",
+        "occupancy": "empty",
+        "direction": "store",
+        "source": "d4",
+        "target": "C8",
+        "other_pieces": 0,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1423,
+        "end_xyz": [
+          -58.99999999999999,
+          289.0,
+          165.0
+        ],
+        "seconds": 20.02
+      }
+    ],
+    "verified_transfers": [
+      {
+        "site": "C8",
+        "occupancy": "empty",
+        "direction": "store",
+        "source": "d4",
+        "target": "C8",
+        "other_pieces": 0,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1423,
+        "end_xyz": [
+          -58.99999999999999,
+          289.0,
+          165.0
+        ]
+      },
+      {
+        "site": "C8",
+        "occupancy": "partial",
+        "direction": "store",
+        "source": "d4",
+        "target": "C8",
+        "other_pieces": 14,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1293,
+        "end_xyz": [
+          -58.99999999999999,
+          289.0,
+          179.92849839314596
+        ]
+      },
+      {
+        "site": "C8",
+        "occupancy": "full",
+        "direction": "store",
+        "source": "d4",
+        "target": "C8",
+        "other_pieces": 29,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1293,
+        "end_xyz": [
+          -58.99999999999999,
+          289.0,
+          179.92849839314596
+        ]
+      },
+      {
+        "site": "C8",
+        "occupancy": "partial",
+        "direction": "retrieve",
+        "source": "C8",
+        "target": "d4",
+        "other_pieces": 14,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1925,
+        "end_xyz": [
+          222.5,
+          222.5,
+          179.92849839314596
+        ]
+      },
+      {
+        "site": "C8",
+        "occupancy": "full",
+        "direction": "retrieve",
+        "source": "C8",
+        "target": "d4",
+        "other_pieces": 29,
+        "complete": true,
+        "used_alternative": true,
+        "steps": 1925,
+        "end_xyz": [
+          222.5,
+          222.5,
+          179.92849839314596
+        ]
+      }
+    ],
+    "empty_retrieval_verified_separately": true,
+    "focused_tests": 5,
+    "focused_seconds": 120.593
   }
 }
