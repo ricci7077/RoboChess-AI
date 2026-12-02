@@ -159,3 +159,5 @@ L'operazione `deposit-direction` esegue un caso della stessa campagna e registra
 ```
 
 La prova ripete con esito positivo il recupero della donna da C5 a 175 mm. Nella stessa campagna mirata, i recuperi a vassoio vuoto di cavallo, alfiere e torre da C0 verso d4 riescono dal parcheggio. I salvataggi dei pianificatori precedenti registravano un arresto per ciascuna di queste tre direzioni. [Risultati delle quattro verifiche](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/directed_deposit_followup.json)
+
+Il cavallo completa anche 12/12 direzioni da d4 nelle sedi C2 e C4. Riescono deposito e recupero nei tre stati di occupazione, partendo dal parcheggio. Il riferimento precedente si arrestava in tutte le direzioni nelle stesse sedi. [Campagna del cavallo](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/directed_deposit_followup.json)

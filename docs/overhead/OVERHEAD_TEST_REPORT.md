@@ -80,3 +80,5 @@ La distinta geometrica supera tre test in 23,72 s, inclusi la rotazione su piatt
 La suite nativa del configuratore strutturale e dei trasferimenti sulla tavola termina con **294 test passati**, senza errori o casi saltati, in 738,02 s. Passa anche la prova HTTP del configuratore condiviso con Qt. Avviata una suite distinta da 296 casi dopo gli aggiornamenti di C5 e delle distinte di produzione.
 
 Il comando mirato supera due test in 4,01 s. La verifica della scena confronta l'inventario inviato al pianificatore dalla campagna completa e dal comando per una sola direzione. I quattro casi eseguiti con il comando completano il recupero da C5 per la donna e da C0 per cavallo, alfiere e torre, con vassoio vuoto e partenza dal parcheggio. [Dati e riproduzione](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+I raccordi più corti superano cinque regressioni in 150,53 s. Le prove coprono cattura ordinaria, en passant, arrocco corto, recupero da C5 e trasferimento sulla tavola affollata. Nei due confronti numerici integrati rimangono identiche le azioni di presa e rilascio, l'inventario finale e la quota di arrivo. [Pianificazione](OVERHEAD_MOTION_PLANNING.md)

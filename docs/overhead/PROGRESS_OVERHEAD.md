@@ -33,3 +33,5 @@ Il raccordo delle colonne copre anche singoli trasferimenti sulla scacchiera. Il
 La campagna della donna riutilizza i salvataggi del riferimento 799732b. Un'ulteriore quota a 175 mm risolve il recupero a vassoio vuoto da C5 in una prova mirata del pianificatore. Il filtro dei solidi in presa coincide con il controllo precedente su 14.140 pose di prova. [Movimento](OVERHEAD_MOTION_PLANNING.md)
 
 I sette set di produzione riportano la rotazione sul piatto, lo stato del materiale e il riferimento di massa per ciascun tipo. Le distinte e gli elenchi per macchina coprono 209 righe. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md)
+
+Il raccordo trova percorsi più corti mantenendo i controlli articolari e cartesiani. Passano cinque regressioni. Il cavallo in C2 e C4 completa 12/12 direzioni dal parcheggio. [Rapporto test](OVERHEAD_TEST_REPORT.md)

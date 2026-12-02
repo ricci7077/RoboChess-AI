@@ -78,3 +78,10 @@ La campagna parallela dei depositi completa 6/6 direzioni anche in C3 e C4. Il c
 Il comando di partita completa e1e2 ed e1f1 con il re originale e1 e tutte le 32 identità. Il profilo sintetico imposta presa del re a 58 mm e transito a 250 mm.
 
 Il filtro esclude supporti e piedistalli separati dall'inviluppo del pezzo in presa. I piedistalli usano la proiezione del raggio sui tre assi e i candidati residui passano al controllo esatto. Su 14.140 pose sintetiche, di cui 13.307 con un pezzo in presa, le decisioni coincidono. In quattro confronti alternati il tempo mediano passa da 15,65 a 13,91 s. Il tempo dipende dal carico della macchina. [Confronto del pezzo in presa](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/held_support_filter_benchmark.json)
+
+
+## Raccordi articolari più corti
+
+Dopo aver trovato un raccordo, il pianificatore prova a unire pose non adiacenti. La scorciatoia deve superare il controllo delle pose intermedie e dei segmenti cartesiani con lo stesso inventario. Se la scorciatoia viene respinta, il tratto originale resta candidato. Il piano finale viene ricontrollato prima della riproduzione.
+
+Nel recupero a vassoio vuoto, il cavallo C0 → d4 passa da 1.729 a 1.328 segmenti e azioni e da 3.134 a 2.317 mm di percorso del TCP. Per la donna C5 → d4 i valori passano da 2.052 a 1.593 e da 3.558 a 2.709 mm. I due casi conservano inventario, azioni e quota finale. Le distanze riguardano il percorso simulato. Il tempo di preflight dipende dal carico e dalla verifica delle scorciatoie. [Misure e confronti](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/bridge_shortcut_benchmark.json)

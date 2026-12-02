@@ -84,5 +84,85 @@
         ]
       }
     }
-  ]
+  ],
+  "knight_occupancy_campaign": {
+    "reference_alternatives": 4,
+    "verified_alternatives": 1,
+    "cases": [
+      {
+        "site": "C2",
+        "reference": [
+          [
+            "Vuoto",
+            false,
+            false
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ],
+        "verified": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      },
+      {
+        "site": "C4",
+        "reference": [
+          [
+            "Vuoto",
+            false,
+            false
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ],
+        "verified": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ]
+      }
+    ]
+  }
 }

@@ -10,7 +10,7 @@ import chess
 
 from ..articulated import ArticulatedRun, _check_cancelled, obstacle_check, plan_route
 from ..geometry import MotionError
-from ..motion import Step, _inventory_cruise_floor, transfer_plan
+from ..motion import Step, _clear_segment, _inventory_cruise_floor, transfer_plan
 
 
 def _interpolate(start, end, fraction):
@@ -21,7 +21,8 @@ def _subdivisions(start, end, increment):
     return max(1,ceil(max(abs(a-b) for a,b in zip(start,end))/increment))
 
 
-def _joint_path(profile, start, end, clear, floor, cancelled, model, *, focus_near_ends=False):
+def _joint_path(profile, start, end, clear, floor, cancelled, model, *,
+                focus_near_ends=False, can_shortcut=None):
     rng = Random(601)
     roots = (start.joints[:5],end.joints[:5])
     trees = [([root],[None]) for root in roots]
@@ -93,7 +94,22 @@ def _joint_path(profile, start, end, clear, floor, cancelled, model, *, focus_ne
                 if side:
                     path.reverse()
                 if all(edge(a,b,2*_subdivisions(a,b,radians(.375))) for a,b in zip(path,path[1:])):
-                    return path
+                    if can_shortcut is None:
+                        return path
+                    compact = [path[0]]
+                    cursor = 0
+                    while cursor < len(path)-1:
+                        for index in range(min(cursor+5,len(path)-1),cursor+1,-1):
+                            begin,finish = path[cursor],path[index]
+                            if (edge(begin,finish,_subdivisions(begin,finish,radians(4.)))
+                                    and edge(begin,finish,2*_subdivisions(begin,finish,radians(.375)))
+                                    and can_shortcut(begin,finish)):
+                                break
+                        else:
+                            index = cursor+1
+                        compact.append(path[index])
+                        cursor = index
+                    return compact
                 break
     raise MotionError("Il raccordo articolare non è stato trovato entro il limite della ricerca.")
 
@@ -105,20 +121,38 @@ def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
     def clear_grip(pose):
         return clear(pose,"",held)
 
+    def poses(begin,finish):
+        count = _subdivisions(begin,finish,radians(.375))
+        for i in range(1,count+1):
+            _check_cancelled(cancelled)
+            yield model.forward((*_interpolate(begin,finish,i/count),start.joints[5]))
+
+    def can_shortcut(begin,finish):
+        previous = model.forward((*begin,start.joints[5]))
+        try:
+            for pose in poses(begin,finish):
+                if dist(pose.tcp,previous.tcp)<=1e-8:
+                    return False
+                step = Step("move",pose.tcp,label,inventory_clearance=True)
+                _clear_segment(profile,previous.tcp,step,scene,held)
+                previous = pose
+        except MotionError:
+            _check_cancelled(cancelled)
+            return False
+        return True
+
     try:
-        path = _joint_path(profile,start,end,clear_grip,floor,cancelled,model)
+        path = _joint_path(profile,start,end,clear_grip,floor,cancelled,model,can_shortcut=can_shortcut)
     except MotionError:
         _check_cancelled(cancelled)
         if held is None:
             raise
-        path = _joint_path(profile,start,end,clear_grip,floor,cancelled,model,focus_near_ends=True)
+        path = _joint_path(profile,start,end,clear_grip,floor,cancelled,model,
+                           focus_near_ends=True,can_shortcut=can_shortcut)
     steps,guides = [],{}
     previous = start
     for begin,finish in zip(path,path[1:]):
-        count = _subdivisions(begin,finish,radians(.375))
-        for i in range(1,count+1):
-            _check_cancelled(cancelled)
-            pose = model.forward((*_interpolate(begin,finish,i/count),start.joints[5]))
+        for pose in poses(begin,finish):
             if dist(pose.tcp,previous.tcp)<=1e-8:
                 raise MotionError("Il raccordo richiede una rotazione senza traslazione.")
             step = Step("move",pose.tcp,label,inventory_clearance=True)

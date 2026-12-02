@@ -1,0 +1,177 @@
+{
+  "scenario": "synthetic, stepped tray",
+  "occupancy": "empty",
+  "start": "parking",
+  "anchor": "d4",
+  "alternatives": 1,
+  "integrated_measurements": [
+    {
+      "piece": "knight",
+      "source": "C0",
+      "target": "d4",
+      "previous": {
+        "success": true,
+        "steps": 1729,
+        "travel_mm": 3134.4105254969627,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ],
+        "seconds": 18.167
+      },
+      "integrated": {
+        "source": "C0",
+        "target": "d4",
+        "piece": "knight",
+        "steps": 1328,
+        "travel_mm": 2317.2726833356155,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ],
+        "seconds": 26.423
+      }
+    },
+    {
+      "piece": "queen",
+      "source": "C5",
+      "target": "d4",
+      "previous": {
+        "success": true,
+        "steps": 2052,
+        "travel_mm": 3557.795015373041,
+        "end_xyz": [
+          222.5,
+          222.5,
+          175.0
+        ],
+        "seconds": 47.119
+      },
+      "integrated": {
+        "source": "C5",
+        "target": "d4",
+        "piece": "queen",
+        "steps": 1593,
+        "travel_mm": 2709.0549399942383,
+        "end_xyz": [
+          222.5,
+          222.5,
+          175.0
+        ],
+        "seconds": 60.318
+      }
+    }
+  ],
+  "experimental_measurements": [
+    {
+      "source": "C0",
+      "target": "d4",
+      "piece": "knight",
+      "standard": {
+        "success": true,
+        "steps": 1729,
+        "travel_mm": 3134.4105254969627,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ],
+        "seconds": 18.167
+      },
+      "shortcut": {
+        "success": true,
+        "steps": 1328,
+        "travel_mm": 2317.2726833356155,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ],
+        "seconds": 19.767
+      }
+    },
+    {
+      "source": "C5",
+      "target": "d4",
+      "piece": "queen",
+      "shortcut": {
+        "success": true,
+        "steps": 1593,
+        "travel_mm": 2709.0549399942383,
+        "end_xyz": [
+          222.5,
+          222.5,
+          175.0
+        ],
+        "seconds": 46.353
+      },
+      "standard": {
+        "success": true,
+        "steps": 2052,
+        "travel_mm": 3557.795015373041,
+        "end_xyz": [
+          222.5,
+          222.5,
+          175.0
+        ],
+        "seconds": 47.119
+      }
+    },
+    {
+      "source": "d4",
+      "target": "C0",
+      "piece": "queen",
+      "standard": {
+        "success": true,
+        "steps": 1062,
+        "travel_mm": 1562.2085056494896,
+        "end_xyz": [
+          -20.0,
+          172.0,
+          165.0
+        ],
+        "seconds": 21.809
+      },
+      "shortcut": {
+        "success": true,
+        "steps": 952,
+        "travel_mm": 1315.8549692619645,
+        "end_xyz": [
+          -20.0,
+          172.0,
+          165.0
+        ],
+        "seconds": 24.598
+      }
+    },
+    {
+      "source": "C0",
+      "target": "d4",
+      "piece": "rook",
+      "shortcut": {
+        "success": true,
+        "steps": 1251,
+        "travel_mm": 2349.1773657880613,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ],
+        "seconds": 25.601
+      },
+      "standard": {
+        "success": true,
+        "steps": 1597,
+        "travel_mm": 2899.2956315828724,
+        "end_xyz": [
+          222.5,
+          222.5,
+          165.0
+        ],
+        "seconds": 24.059
+      }
+    }
+  ]
+}
