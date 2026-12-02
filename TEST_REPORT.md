@@ -1,5 +1,7 @@
 # Rapporto prove
 
+La suite nativa Windows con salvataggio per direzione e raccordi più corti supera **298 test** in 1.009,22 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
 La suite nativa Windows Overhead con analisi strutturale web in background supera **294 test** in 738,02 s, inclusa la prova del configuratore HTTP locale. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 ## Telaio sperimentale Overhead stampato

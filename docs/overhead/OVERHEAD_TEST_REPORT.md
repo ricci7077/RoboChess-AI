@@ -88,3 +88,5 @@ La suite nativa del recupero C5 e delle distinte passa **296 test** in 889,77 s,
 Quattro test nativi passano in 8,81 s per la configurazione Desktop e web. I due nuovi casi osservano lo stato del pannello durante analisi strutturale ed export STL ritardati in modo controllato, quindi verificano il risultato e i parametri di esportazione.
 
 La ricerca del raccordo a partire dalla destinazione supera cinque regressioni in 120,78 s. I casi includono cattura ordinaria, en passant, deposito del catturato e trasferimenti in C0 e C8. [Risultati C8](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La suite nativa del salvataggio per direzione e dei raccordi più corti passa **298 test** in 1.009,22 s, senza errori o casi saltati.
