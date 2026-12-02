@@ -71,3 +71,5 @@ La matrice dell'alfiere mantiene 105 prove concluse e il recupero C14 a vassoio 
 Completati 900 controlli sui depositi dei cinque tipi e 384 trasferimenti sulla scacchiera con il profilo sperimentale unico. La suite Windows aggiornata termina con 311 test superati. [Quote e depositi](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Test](OVERHEAD_TEST_REPORT.md)
 
 Con il profilo CAD sperimentale, Stockfish locale completa due sequenze di sei semimosse, incluso un arrocco. La campagna registra i progressi e distingue l'esaurimento del limite di pianificazione dalle altre interruzioni. Avviati dieci scenari estesi e la suite da 312 test. [Risultati](OVERHEAD_TEST_REPORT.md)
+
+La campagna Stockfish estesa verifica 39 semimosse e 47 trasferimenti con il profilo CAD. Gli arresti conservano la posizione confermata. L'analisi dei tre arrocchi lunghi identifica la salita utile al transito come passo da verificare. [Test](OVERHEAD_TEST_REPORT.md) · [Pianificazione](OVERHEAD_MOTION_PLANNING.md)

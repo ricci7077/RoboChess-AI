@@ -1,0 +1,6423 @@
+{
+  "game_cases": 10,
+  "scope": "local Windows Stockfish, 500 nodes, up to 8 half-moves per game",
+  "source_planner": "fdce142",
+  "sha256": "da0bf271c1c9ad4c5d346892ede92759c283fa49b67e1992dc59d327e84f38ed",
+  "completed_half_moves": 39,
+  "completed_transfers": 47,
+  "outcomes": {
+    "ply_limit": 3,
+    "planning_timeout": 4,
+    "planning_error": 2,
+    "finished": 1
+  },
+  "all_final_inventories_preserved": true,
+  "preflight_failures_kept_confirmed_state": true,
+  "cases": [
+    {
+      "configuration": "OVERHEAD",
+      "id": "01-iniziale",
+      "setup": "iniziale",
+      "nodes": 500,
+      "skill": 20,
+      "ply_limit": 8,
+      "initial_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "result": "*",
+      "outcome": "ply_limit",
+      "moves": [
+        {
+          "uci": "e2e4",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.2689164000039455,
+          "execution_s": 0.03370149999682326
+        },
+        {
+          "uci": "e7e5",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.185519700004079,
+          "execution_s": 0.028889699999126606
+        },
+        {
+          "uci": "g1f3",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.1511840000021039,
+          "execution_s": 0.02428469999722438
+        },
+        {
+          "uci": "d7d6",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.2097821999996086,
+          "execution_s": 0.02869980000104988
+        },
+        {
+          "uci": "d2d4",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 1.425566700003401,
+          "execution_s": 0.03109519999998156
+        },
+        {
+          "uci": "g8f6",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 1.326556400003028,
+          "execution_s": 0.03397219999897061
+        },
+        {
+          "uci": "d4e5",
+          "transfers": 2,
+          "alternatives_tested": 5,
+          "planning_s": 42.001535099996545,
+          "execution_s": 0.337806499999715
+        },
+        {
+          "uci": "f6e4",
+          "transfers": 2,
+          "alternatives_tested": 0,
+          "planning_s": 15.019832499994664,
+          "execution_s": 0.05483280000044033
+        }
+      ],
+      "failures": [],
+      "final": {
+        "fen": "rnbqkb1r/ppp2ppp/3p4/4P3/4n3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "a2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "a7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "b1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b2",
+            "site": "b2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b7",
+            "site": "b7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b8",
+            "site": "b8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c1",
+            "site": "c1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c2",
+            "site": "c2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c7",
+            "site": "c7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c8",
+            "site": "c8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d1",
+            "site": "d1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "e5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d7",
+            "site": "d6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d8",
+            "site": "d8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e1",
+            "site": "e1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "C20",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e7",
+            "site": "C12",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e8",
+            "site": "e8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "f1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f2",
+            "site": "f2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f7",
+            "site": "f7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f8",
+            "site": "f8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g1",
+            "site": "f3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g2",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g7",
+            "site": "g7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g8",
+            "site": "e4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h1",
+            "site": "h1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "h2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h7",
+            "site": "h7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          0.7853981633974483,
+          -1.4681524386976021,
+          2.8194360973678596,
+          -0.5658854952728092,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          277.5,
+          222.5,
+          250.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "02-italiana",
+      "setup": "italiana",
+      "nodes": 500,
+      "skill": 5,
+      "ply_limit": 8,
+      "initial_fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "result": "*",
+      "outcome": "ply_limit",
+      "moves": [
+        {
+          "uci": "e1g1",
+          "transfers": 2,
+          "alternatives_tested": 1,
+          "planning_s": 11.576077500001702,
+          "execution_s": 0.846925599995302
+        },
+        {
+          "uci": "g8f6",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 2.1481854999947245,
+          "execution_s": 0.04320929999812506
+        },
+        {
+          "uci": "b1c3",
+          "transfers": 1,
+          "alternatives_tested": 1,
+          "planning_s": 1.6403474999970058,
+          "execution_s": 0.04995200000121258
+        },
+        {
+          "uci": "d7d6",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 2.2612435999981244,
+          "execution_s": 0.031543600001896266
+        },
+        {
+          "uci": "h2h3",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.176510999997845,
+          "execution_s": 0.028476599996793084
+        },
+        {
+          "uci": "a7a6",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.1867826000016066,
+          "execution_s": 0.028754700004355982
+        },
+        {
+          "uci": "f3g5",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 1.7212211000005482,
+          "execution_s": 0.03592949999438133
+        },
+        {
+          "uci": "e8g8",
+          "transfers": 2,
+          "alternatives_tested": 1,
+          "planning_s": 12.17343450000044,
+          "execution_s": 0.91844200000196
+        }
+      ],
+      "failures": [],
+      "final": {
+        "fen": "r1bq1rk1/1pp2ppp/p1np1n2/2b1p1N1/2B1P3/2N4P/PPPP1PP1/R1BQ1RK1 w - - 2 8",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "a2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "a6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "c3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b2",
+            "site": "b2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b7",
+            "site": "b7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b8",
+            "site": "c6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c1",
+            "site": "c1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c2",
+            "site": "c2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c7",
+            "site": "c7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c8",
+            "site": "c8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d1",
+            "site": "d1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "d2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d7",
+            "site": "d6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d8",
+            "site": "d8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e1",
+            "site": "g1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "e4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e7",
+            "site": "e5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e8",
+            "site": "g8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "c4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f2",
+            "site": "f2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f7",
+            "site": "f7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f8",
+            "site": "c5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g1",
+            "site": "g5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g2",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g7",
+            "site": "g7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g8",
+            "site": "f6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h1",
+            "site": "f1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "h3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h7",
+            "site": "h7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h8",
+            "site": "f8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          -1.1659045405098132,
+          -0.27725727590733573,
+          2.6721362059796845,
+          -1.4349478414754677,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          332.5,
+          442.5,
+          230.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "03-siciliana",
+      "setup": "siciliana",
+      "nodes": 500,
+      "skill": 20,
+      "ply_limit": 8,
+      "initial_fen": "rnbqkbnr/pp2pppp/3p4/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+      "result": "*",
+      "outcome": "planning_timeout",
+      "moves": [
+        {
+          "uci": "a7a6",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 2.1312375999987125,
+          "execution_s": 0.03170289999980014
+        },
+        {
+          "uci": "b1c3",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 1.9357849000007263,
+          "execution_s": 0.02823069999431027
+        },
+        {
+          "uci": "g8f6",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 1.5739831000028062,
+          "execution_s": 0.033336700005747844
+        },
+        {
+          "uci": "c1e3",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.2419391000003088,
+          "execution_s": 0.03014899999834597
+        },
+        {
+          "uci": "e7e6",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.0510806000020239,
+          "execution_s": 0.02211659999738913
+        },
+        {
+          "uci": "d1e2",
+          "transfers": 1,
+          "alternatives_tested": 1,
+          "planning_s": 1.2879672000053688,
+          "execution_s": 0.029639200001838617
+        },
+        {
+          "uci": "b7b5",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 2.6151066000020364,
+          "execution_s": 0.046044000002439134
+        }
+      ],
+      "failures": [
+        {
+          "message": "Sequenza non eseguibile per e1c1. Pianificazione annullata.",
+          "cause": "MotionError",
+          "target": null,
+          "phase": null,
+          "site": null,
+          "piece": null,
+          "constraints": [],
+          "move": "e1c1",
+          "required_transfers": 2,
+          "stage": "planning_timeout",
+          "seconds": 60.05146219999733,
+          "before": {
+            "fen": "rnbqkb1r/5ppp/p2ppn2/1p6/3NP3/2N1B3/PPP1QPPP/R3KB1R w KQkq - 0 8",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a2",
+                "site": "a2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a7",
+                "site": "a6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a8",
+                "site": "a8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b1",
+                "site": "c3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b2",
+                "site": "b2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b7",
+                "site": "b5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b8",
+                "site": "b8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c1",
+                "site": "e3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c2",
+                "site": "c2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c7",
+                "site": "C1",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c8",
+                "site": "c8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d1",
+                "site": "e2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d2",
+                "site": "C2",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d7",
+                "site": "d6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d8",
+                "site": "d8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e1",
+                "site": "e1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "e4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e7",
+                "site": "e6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e8",
+                "site": "e8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "f1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f2",
+                "site": "f2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f7",
+                "site": "f7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f8",
+                "site": "f8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g1",
+                "site": "d4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g2",
+                "site": "g2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g7",
+                "site": "g7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g8",
+                "site": "f6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h1",
+                "site": "h1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h2",
+                "site": "h2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h7",
+                "site": "h7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              }
+            ],
+            "joints": [
+              -2.9441970937399127,
+              -0.7536912200478509,
+              2.8313798480564114,
+              -1.0304910768119626,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              112.5,
+              277.5,
+              250.0
+            ]
+          },
+          "partial": {
+            "fen": "rnbqkb1r/5ppp/p2ppn2/1p6/3NP3/2N1B3/PPP1QPPP/R3KB1R w KQkq - 0 8",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a2",
+                "site": "a2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a7",
+                "site": "a6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a8",
+                "site": "a8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b1",
+                "site": "c3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b2",
+                "site": "b2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b7",
+                "site": "b5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b8",
+                "site": "b8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c1",
+                "site": "e3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c2",
+                "site": "c2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c7",
+                "site": "C1",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c8",
+                "site": "c8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d1",
+                "site": "e2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d2",
+                "site": "C2",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d7",
+                "site": "d6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d8",
+                "site": "d8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e1",
+                "site": "e1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "e4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e7",
+                "site": "e6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e8",
+                "site": "e8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "f1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f2",
+                "site": "f2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f7",
+                "site": "f7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f8",
+                "site": "f8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g1",
+                "site": "d4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g2",
+                "site": "g2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g7",
+                "site": "g7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g8",
+                "site": "f6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h1",
+                "site": "h1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h2",
+                "site": "h2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h7",
+                "site": "h7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              }
+            ],
+            "joints": [
+              -2.9441970937399127,
+              -0.7536912200478509,
+              2.8313798480564114,
+              -1.0304910768119626,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              112.5,
+              277.5,
+              250.0
+            ]
+          }
+        }
+      ],
+      "final": {
+        "fen": "rnbqkb1r/5ppp/p2ppn2/1p6/3NP3/2N1B3/PPP1QPPP/R3KB1R w KQkq - 0 8",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "a2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "a6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "c3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b2",
+            "site": "b2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b7",
+            "site": "b5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b8",
+            "site": "b8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c1",
+            "site": "e3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c2",
+            "site": "c2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c7",
+            "site": "C1",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c8",
+            "site": "c8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d1",
+            "site": "e2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "C2",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d7",
+            "site": "d6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d8",
+            "site": "d8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e1",
+            "site": "e1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "e4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e7",
+            "site": "e6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e8",
+            "site": "e8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "f1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f2",
+            "site": "f2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f7",
+            "site": "f7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f8",
+            "site": "f8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g1",
+            "site": "d4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g2",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g7",
+            "site": "g7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g8",
+            "site": "f6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h1",
+            "site": "h1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "h2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h7",
+            "site": "h7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          -2.9441970937399127,
+          -0.7536912200478509,
+          2.8313798480564114,
+          -1.0304910768119626,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          112.5,
+          277.5,
+          250.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "04-gambetto-donna",
+      "setup": "gambetto-donna",
+      "nodes": 500,
+      "skill": 5,
+      "ply_limit": 8,
+      "initial_fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+      "result": "*",
+      "outcome": "planning_timeout",
+      "moves": [
+        {
+          "uci": "e2e3",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.208923700003652,
+          "execution_s": 0.02732879999530269
+        },
+        {
+          "uci": "b7b6",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 1.9085933000023942,
+          "execution_s": 0.03287360000103945
+        },
+        {
+          "uci": "d1a4",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 2.4274483999979566,
+          "execution_s": 0.03833930000109831
+        },
+        {
+          "uci": "b8d7",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 2.1638445999997202,
+          "execution_s": 0.042211100000713486
+        },
+        {
+          "uci": "f1e2",
+          "transfers": 1,
+          "alternatives_tested": 1,
+          "planning_s": 1.6798423000000184,
+          "execution_s": 0.03409829999873182
+        }
+      ],
+      "failures": [
+        {
+          "message": "Pianificazione annullata.",
+          "cause": "MotionError",
+          "target": null,
+          "phase": null,
+          "site": null,
+          "piece": null,
+          "constraints": [],
+          "move": "d5c4",
+          "required_transfers": 2,
+          "stage": "planning_timeout",
+          "seconds": 60.0321111000012,
+          "before": {
+            "fen": "r1bqkb1r/p1pn1ppp/1p2pn2/3p4/Q1PP4/2N1P3/PP2BPPP/R1B1K1NR b KQkq - 3 6",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a2",
+                "site": "a2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a7",
+                "site": "a7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a8",
+                "site": "a8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b1",
+                "site": "c3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b2",
+                "site": "b2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b7",
+                "site": "b6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b8",
+                "site": "d7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c1",
+                "site": "c1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c2",
+                "site": "c4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c7",
+                "site": "c7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c8",
+                "site": "c8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d1",
+                "site": "a4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d2",
+                "site": "d4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d7",
+                "site": "d5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d8",
+                "site": "d8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e1",
+                "site": "e1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "e3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e7",
+                "site": "e6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e8",
+                "site": "e8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "e2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f2",
+                "site": "f2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f7",
+                "site": "f7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f8",
+                "site": "f8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g1",
+                "site": "g1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g2",
+                "site": "g2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g7",
+                "site": "g7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g8",
+                "site": "f6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h1",
+                "site": "h1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h2",
+                "site": "h2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h7",
+                "site": "h7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              }
+            ],
+            "joints": [
+              1.373400766945016,
+              -0.7536912200478509,
+              2.8313798480564114,
+              -1.0304910768119626,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              277.5,
+              112.5,
+              250.0
+            ]
+          },
+          "partial": {
+            "fen": "r1bqkb1r/p1pn1ppp/1p2pn2/3p4/Q1PP4/2N1P3/PP2BPPP/R1B1K1NR b KQkq - 3 6",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a2",
+                "site": "a2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a7",
+                "site": "a7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a8",
+                "site": "a8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b1",
+                "site": "c3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b2",
+                "site": "b2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b7",
+                "site": "b6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b8",
+                "site": "d7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c1",
+                "site": "c1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c2",
+                "site": "c4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c7",
+                "site": "c7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c8",
+                "site": "c8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d1",
+                "site": "a4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d2",
+                "site": "d4",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d7",
+                "site": "d5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d8",
+                "site": "d8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e1",
+                "site": "e1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "e3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e7",
+                "site": "e6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e8",
+                "site": "e8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "e2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f2",
+                "site": "f2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f7",
+                "site": "f7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f8",
+                "site": "f8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g1",
+                "site": "g1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g2",
+                "site": "g2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g7",
+                "site": "g7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g8",
+                "site": "f6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h1",
+                "site": "h1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h2",
+                "site": "h2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h7",
+                "site": "h7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              }
+            ],
+            "joints": [
+              1.373400766945016,
+              -0.7536912200478509,
+              2.8313798480564114,
+              -1.0304910768119626,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              277.5,
+              112.5,
+              250.0
+            ]
+          }
+        }
+      ],
+      "final": {
+        "fen": "r1bqkb1r/p1pn1ppp/1p2pn2/3p4/Q1PP4/2N1P3/PP2BPPP/R1B1K1NR b KQkq - 3 6",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "a2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "a7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "c3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b2",
+            "site": "b2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b7",
+            "site": "b6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b8",
+            "site": "d7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c1",
+            "site": "c1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c2",
+            "site": "c4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c7",
+            "site": "c7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c8",
+            "site": "c8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d1",
+            "site": "a4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "d4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d7",
+            "site": "d5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d8",
+            "site": "d8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e1",
+            "site": "e1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "e3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e7",
+            "site": "e6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e8",
+            "site": "e8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "e2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f2",
+            "site": "f2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f7",
+            "site": "f7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f8",
+            "site": "f8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g1",
+            "site": "g1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g2",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g7",
+            "site": "g7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g8",
+            "site": "f6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h1",
+            "site": "h1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "h2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h7",
+            "site": "h7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          1.373400766945016,
+          -0.7536912200478509,
+          2.8313798480564114,
+          -1.0304910768119626,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          277.5,
+          112.5,
+          250.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "05-caro-kann",
+      "setup": "caro-kann",
+      "nodes": 500,
+      "skill": 20,
+      "ply_limit": 8,
+      "initial_fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+      "result": "*",
+      "outcome": "ply_limit",
+      "moves": [
+        {
+          "uci": "c8f5",
+          "transfers": 1,
+          "alternatives_tested": 2,
+          "planning_s": 2.7636401999989175,
+          "execution_s": 0.04088420000334736
+        },
+        {
+          "uci": "e4g3",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.33411590000469,
+          "execution_s": 0.027012200000172015
+        },
+        {
+          "uci": "f5g6",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.2451270999954431,
+          "execution_s": 0.03472450000117533
+        },
+        {
+          "uci": "h2h4",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.2655250999960117,
+          "execution_s": 0.036201299997628666
+        },
+        {
+          "uci": "e7e6",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.300419699997292,
+          "execution_s": 0.04249050000362331
+        },
+        {
+          "uci": "h4h5",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.3206292999966536,
+          "execution_s": 0.029349100004765205
+        },
+        {
+          "uci": "g6f5",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.241821900002833,
+          "execution_s": 0.030738900000869762
+        },
+        {
+          "uci": "g3f5",
+          "transfers": 2,
+          "alternatives_tested": 1,
+          "planning_s": 28.235996600000362,
+          "execution_s": 0.2924413000000641
+        }
+      ],
+      "failures": [],
+      "final": {
+        "fen": "rn1qkbnr/pp3ppp/2p1p3/5N1P/3P4/8/PPP2PP1/R1BQKBNR b KQkq - 0 8",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "a2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "a7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "f5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b2",
+            "site": "b2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b7",
+            "site": "b7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b8",
+            "site": "b8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c1",
+            "site": "c1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c2",
+            "site": "c2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c7",
+            "site": "c6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c8",
+            "site": "C27",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d1",
+            "site": "d1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "d4",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d7",
+            "site": "C16",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d8",
+            "site": "d8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e1",
+            "site": "e1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "C17",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e7",
+            "site": "e6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e8",
+            "site": "e8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "f1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f2",
+            "site": "f2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f7",
+            "site": "f7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f8",
+            "site": "f8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g1",
+            "site": "g1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g2",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g7",
+            "site": "g7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g8",
+            "site": "g8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h1",
+            "site": "h1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "h5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h7",
+            "site": "h7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          -0.3217505543966422,
+          -0.9635644669837609,
+          2.9183947494984963,
+          -1.1694321191172872,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          332.5,
+          277.5,
+          230.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "06-arrocco-nero",
+      "setup": "arrocco-nero",
+      "nodes": 500,
+      "skill": 5,
+      "ply_limit": 8,
+      "initial_fen": "r3kb1r/pppb2pp/2n5/3qpp2/8/3PBN2/PPP1BPPP/R2Q1RK1 b kq - 3 9",
+      "result": "*",
+      "outcome": "planning_timeout",
+      "moves": [],
+      "failures": [
+        {
+          "message": "Sequenza non eseguibile per e8c8. Pianificazione annullata.",
+          "cause": "MotionError",
+          "target": null,
+          "phase": null,
+          "site": null,
+          "piece": null,
+          "constraints": [],
+          "move": "e8c8",
+          "required_transfers": 2,
+          "stage": "planning_timeout",
+          "seconds": 60.06446319999668,
+          "before": {
+            "fen": "r3kb1r/pppb2pp/2n5/3qpp2/8/3PBN2/PPP1BPPP/R2Q1RK1 b kq - 3 9",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a2",
+                "site": "a2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a7",
+                "site": "a7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a8",
+                "site": "a8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b1",
+                "site": "C4",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b2",
+                "site": "b2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b7",
+                "site": "b7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b8",
+                "site": "c6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c1",
+                "site": "e3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c2",
+                "site": "c2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c7",
+                "site": "c7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c8",
+                "site": "d7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d1",
+                "site": "d1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d2",
+                "site": "d3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d7",
+                "site": "C2",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d8",
+                "site": "d5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e1",
+                "site": "g1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "C3",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e7",
+                "site": "e5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e8",
+                "site": "e8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "e2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f2",
+                "site": "f2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f7",
+                "site": "f5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f8",
+                "site": "f8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g1",
+                "site": "f3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g2",
+                "site": "g2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g7",
+                "site": "g7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g8",
+                "site": "C1",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h1",
+                "site": "f1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h2",
+                "site": "h2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h7",
+                "site": "h7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              }
+            ],
+            "joints": [
+              1.5707963267948966,
+              -0.6705660393708963,
+              2.8373789385522192,
+              -1.119615347984725,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              250.0,
+              100.0,
+              250.0
+            ]
+          },
+          "partial": {
+            "fen": "r3kb1r/pppb2pp/2n5/3qpp2/8/3PBN2/PPP1BPPP/R2Q1RK1 b kq - 3 9",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a2",
+                "site": "a2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a7",
+                "site": "a7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a8",
+                "site": "a8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b1",
+                "site": "C4",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b2",
+                "site": "b2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b7",
+                "site": "b7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b8",
+                "site": "c6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c1",
+                "site": "e3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c2",
+                "site": "c2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c7",
+                "site": "c7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "c8",
+                "site": "d7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d1",
+                "site": "d1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d2",
+                "site": "d3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d7",
+                "site": "C2",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d8",
+                "site": "d5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e1",
+                "site": "g1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "C3",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e7",
+                "site": "e5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e8",
+                "site": "e8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "e2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f2",
+                "site": "f2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f7",
+                "site": "f5",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f8",
+                "site": "f8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g1",
+                "site": "f3",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g2",
+                "site": "g2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g7",
+                "site": "g7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "g8",
+                "site": "C1",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h1",
+                "site": "f1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h2",
+                "site": "h2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h7",
+                "site": "h7",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              }
+            ],
+            "joints": [
+              1.5707963267948966,
+              -0.6705660393708963,
+              2.8373789385522192,
+              -1.119615347984725,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              250.0,
+              100.0,
+              250.0
+            ]
+          }
+        }
+      ],
+      "final": {
+        "fen": "r3kb1r/pppb2pp/2n5/3qpp2/8/3PBN2/PPP1BPPP/R2Q1RK1 b kq - 3 9",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "a2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "a7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "C4",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b2",
+            "site": "b2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b7",
+            "site": "b7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b8",
+            "site": "c6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c1",
+            "site": "e3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c2",
+            "site": "c2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c7",
+            "site": "c7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "c8",
+            "site": "d7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d1",
+            "site": "d1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "d3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d7",
+            "site": "C2",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d8",
+            "site": "d5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e1",
+            "site": "g1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "C3",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e7",
+            "site": "e5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e8",
+            "site": "e8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "e2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f2",
+            "site": "f2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f7",
+            "site": "f5",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f8",
+            "site": "f8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g1",
+            "site": "f3",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g2",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g7",
+            "site": "g7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "g8",
+            "site": "C1",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h1",
+            "site": "f1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "h2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h7",
+            "site": "h7",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          1.5707963267948966,
+          -0.6705660393708963,
+          2.8373789385522192,
+          -1.119615347984725,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          250.0,
+          100.0,
+          250.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "07-arrocco-bianco",
+      "setup": "arrocco-bianco",
+      "nodes": 500,
+      "skill": 20,
+      "ply_limit": 8,
+      "initial_fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+      "result": "*",
+      "outcome": "planning_timeout",
+      "moves": [],
+      "failures": [
+        {
+          "message": "Sequenza non eseguibile per e1c1. Pianificazione annullata.",
+          "cause": "MotionError",
+          "target": null,
+          "phase": null,
+          "site": null,
+          "piece": null,
+          "constraints": [],
+          "move": "e1c1",
+          "required_transfers": 2,
+          "stage": "planning_timeout",
+          "seconds": 60.03390339999896,
+          "before": {
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a2",
+                "site": "C29",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a7",
+                "site": "C25",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a8",
+                "site": "a8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b1",
+                "site": "C14",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b2",
+                "site": "C10",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b7",
+                "site": "C28",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b8",
+                "site": "C26",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c1",
+                "site": "C13",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c2",
+                "site": "C11",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c7",
+                "site": "C27",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c8",
+                "site": "C12",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d1",
+                "site": "C24",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d2",
+                "site": "C20",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d7",
+                "site": "C9",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d8",
+                "site": "C5",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e1",
+                "site": "e1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "C23",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e7",
+                "site": "C21",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e8",
+                "site": "e8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "C8",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f2",
+                "site": "C6",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f7",
+                "site": "C22",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f8",
+                "site": "C7",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g1",
+                "site": "C19",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g2",
+                "site": "C15",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g7",
+                "site": "C4",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g8",
+                "site": "C0",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h1",
+                "site": "h1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h2",
+                "site": "C18",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h7",
+                "site": "C16",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              }
+            ],
+            "joints": [
+              1.5707963267948966,
+              -0.6705660393708963,
+              2.8373789385522192,
+              -1.119615347984725,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              250.0,
+              100.0,
+              250.0
+            ]
+          },
+          "partial": {
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a2",
+                "site": "C29",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a7",
+                "site": "C25",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a8",
+                "site": "a8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "b1",
+                "site": "C14",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b2",
+                "site": "C10",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b7",
+                "site": "C28",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b8",
+                "site": "C26",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c1",
+                "site": "C13",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c2",
+                "site": "C11",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c7",
+                "site": "C27",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c8",
+                "site": "C12",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d1",
+                "site": "C24",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d2",
+                "site": "C20",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d7",
+                "site": "C9",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d8",
+                "site": "C5",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e1",
+                "site": "e1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "C23",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e7",
+                "site": "C21",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e8",
+                "site": "e8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "C8",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f2",
+                "site": "C6",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f7",
+                "site": "C22",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f8",
+                "site": "C7",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g1",
+                "site": "C19",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g2",
+                "site": "C15",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g7",
+                "site": "C4",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g8",
+                "site": "C0",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h1",
+                "site": "h1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "h2",
+                "site": "C18",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h7",
+                "site": "C16",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              }
+            ],
+            "joints": [
+              1.5707963267948966,
+              -0.6705660393708963,
+              2.8373789385522192,
+              -1.119615347984725,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              250.0,
+              100.0,
+              250.0
+            ]
+          }
+        }
+      ],
+      "final": {
+        "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a2",
+            "site": "C29",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a7",
+            "site": "C25",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a8",
+            "site": "a8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b1",
+            "site": "C14",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b2",
+            "site": "C10",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b7",
+            "site": "C28",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b8",
+            "site": "C26",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c1",
+            "site": "C13",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c2",
+            "site": "C11",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c7",
+            "site": "C27",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c8",
+            "site": "C12",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d1",
+            "site": "C24",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d2",
+            "site": "C20",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d7",
+            "site": "C9",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d8",
+            "site": "C5",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e1",
+            "site": "e1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "C23",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e7",
+            "site": "C21",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e8",
+            "site": "e8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "C8",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f2",
+            "site": "C6",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f7",
+            "site": "C22",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f8",
+            "site": "C7",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g1",
+            "site": "C19",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g2",
+            "site": "C15",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g7",
+            "site": "C4",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g8",
+            "site": "C0",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h1",
+            "site": "h1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "h2",
+            "site": "C18",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h7",
+            "site": "C16",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          }
+        ],
+        "joints": [
+          1.5707963267948966,
+          -0.6705660393708963,
+          2.8373789385522192,
+          -1.119615347984725,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          250.0,
+          100.0,
+          250.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "08-en-passant",
+      "setup": "en-passant",
+      "nodes": 500,
+      "skill": 5,
+      "ply_limit": 8,
+      "initial_fen": "7k/8/8/3pP3/8/8/8/K7 w - d6 0 1",
+      "result": "*",
+      "outcome": "planning_error",
+      "moves": [
+        {
+          "uci": "e5d6",
+          "transfers": 2,
+          "alternatives_tested": 2,
+          "planning_s": 27.209573100000853,
+          "execution_s": 1.7732811000023503
+        }
+      ],
+      "failures": [
+        {
+          "message": "Sequenza non eseguibile per h8g7. Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 58.0). Ricerca terminata dopo 21 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito.",
+          "cause": "MotionError",
+          "target": [
+            387.5,
+            387.5,
+            58.0
+          ],
+          "phase": "Discesa su g7",
+          "site": "g7",
+          "piece": "k",
+          "constraints": [
+            "continuità articolare"
+          ],
+          "move": "h8g7",
+          "required_transfers": 1,
+          "stage": "planning_error",
+          "seconds": 44.675542299999506,
+          "before": {
+            "fen": "7k/8/3P4/8/8/8/8/K7 b - - 0 1",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "C29",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a2",
+                "site": "d6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a7",
+                "site": "C17",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a8",
+                "site": "C25",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b1",
+                "site": "C14",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b2",
+                "site": "C10",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b7",
+                "site": "C28",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b8",
+                "site": "C26",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c1",
+                "site": "C13",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c2",
+                "site": "C11",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c7",
+                "site": "C27",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c8",
+                "site": "C12",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d1",
+                "site": "C24",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d2",
+                "site": "C20",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d7",
+                "site": "C9",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d8",
+                "site": "C5",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "C23",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e7",
+                "site": "C21",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "C8",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f2",
+                "site": "C6",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f7",
+                "site": "C22",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f8",
+                "site": "C7",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g1",
+                "site": "C19",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g2",
+                "site": "C15",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g7",
+                "site": "C4",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g8",
+                "site": "C0",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h1",
+                "site": "C18",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h2",
+                "site": "C16",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h7",
+                "site": "C3",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h8",
+                "site": "C1",
+                "state": "Catturato nel deposito"
+              }
+            ],
+            "joints": [
+              -1.892546881191539,
+              -0.9635644669837609,
+              2.9183947494984963,
+              -1.1694321191172872,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              222.5,
+              332.5,
+              230.0
+            ]
+          },
+          "partial": {
+            "fen": "7k/8/3P4/8/8/8/8/K7 b - - 0 1",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "C29",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a2",
+                "site": "d6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "a7",
+                "site": "C17",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a8",
+                "site": "C25",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b1",
+                "site": "C14",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b2",
+                "site": "C10",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b7",
+                "site": "C28",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b8",
+                "site": "C26",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c1",
+                "site": "C13",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c2",
+                "site": "C11",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c7",
+                "site": "C27",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c8",
+                "site": "C12",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d1",
+                "site": "C24",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d2",
+                "site": "C20",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d7",
+                "site": "C9",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d8",
+                "site": "C5",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e1",
+                "site": "a1",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "C23",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e7",
+                "site": "C21",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "C8",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f2",
+                "site": "C6",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f7",
+                "site": "C22",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f8",
+                "site": "C7",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g1",
+                "site": "C19",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g2",
+                "site": "C15",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g7",
+                "site": "C4",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g8",
+                "site": "C0",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h1",
+                "site": "C18",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h2",
+                "site": "C16",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h7",
+                "site": "C3",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h8",
+                "site": "C1",
+                "state": "Catturato nel deposito"
+              }
+            ],
+            "joints": [
+              -1.892546881191539,
+              -0.9635644669837609,
+              2.9183947494984963,
+              -1.1694321191172872,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              222.5,
+              332.5,
+              230.0
+            ]
+          }
+        }
+      ],
+      "final": {
+        "fen": "7k/8/3P4/8/8/8/8/K7 b - - 0 1",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "C29",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a2",
+            "site": "d6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "a7",
+            "site": "C17",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a8",
+            "site": "C25",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b1",
+            "site": "C14",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b2",
+            "site": "C10",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b7",
+            "site": "C28",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b8",
+            "site": "C26",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c1",
+            "site": "C13",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c2",
+            "site": "C11",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c7",
+            "site": "C27",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c8",
+            "site": "C12",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d1",
+            "site": "C24",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d2",
+            "site": "C20",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d7",
+            "site": "C9",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d8",
+            "site": "C5",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e1",
+            "site": "a1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "C23",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e7",
+            "site": "C21",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "C8",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f2",
+            "site": "C6",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f7",
+            "site": "C22",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f8",
+            "site": "C7",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g1",
+            "site": "C19",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g2",
+            "site": "C15",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g7",
+            "site": "C4",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g8",
+            "site": "C0",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h1",
+            "site": "C18",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h2",
+            "site": "C16",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h7",
+            "site": "C3",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h8",
+            "site": "C1",
+            "state": "Catturato nel deposito"
+          }
+        ],
+        "joints": [
+          -1.892546881191539,
+          -0.9635644669837609,
+          2.9183947494984963,
+          -1.1694321191172872,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          222.5,
+          332.5,
+          230.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "09-promozione-con-cattura",
+      "setup": "promozione-con-cattura",
+      "nodes": 500,
+      "skill": 20,
+      "ply_limit": 8,
+      "initial_fen": "1r5k/P7/8/8/8/8/8/7K w - - 0 1",
+      "result": "1/2-1/2",
+      "outcome": "finished",
+      "moves": [
+        {
+          "uci": "a7b8n",
+          "transfers": 3,
+          "alternatives_tested": 3,
+          "planning_s": 51.05245499999728,
+          "execution_s": 4.1944266999998945
+        }
+      ],
+      "failures": [],
+      "final": {
+        "fen": "1N5k/8/8/8/8/8/8/7K b - - 0 1",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "C29",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a2",
+            "site": "C2",
+            "state": "Pedone ritirato"
+          },
+          {
+            "id": "a7",
+            "site": "C25",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a8",
+            "site": "C17",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b1",
+            "site": "b8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "b2",
+            "site": "C10",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b7",
+            "site": "C28",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b8",
+            "site": "C26",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c1",
+            "site": "C13",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c2",
+            "site": "C11",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c7",
+            "site": "C27",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c8",
+            "site": "C12",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d1",
+            "site": "C24",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d2",
+            "site": "C20",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d7",
+            "site": "C9",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d8",
+            "site": "C5",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e1",
+            "site": "h1",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "C23",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e7",
+            "site": "C21",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "C8",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f2",
+            "site": "C6",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f7",
+            "site": "C22",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f8",
+            "site": "C7",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g1",
+            "site": "C19",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g2",
+            "site": "C15",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g7",
+            "site": "C4",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g8",
+            "site": "C0",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h1",
+            "site": "C18",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h2",
+            "site": "C16",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h7",
+            "site": "C3",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h8",
+            "site": "C1",
+            "state": "Catturato nel deposito"
+          }
+        ],
+        "joints": [
+          -2.191045812777718,
+          -0.11912384334772197,
+          2.3452819249266867,
+          -1.5280263807812329,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          112.5,
+          442.5,
+          174.06888370749726
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    },
+    {
+      "configuration": "OVERHEAD",
+      "id": "10-finale",
+      "setup": "finale",
+      "nodes": 500,
+      "skill": 5,
+      "ply_limit": 8,
+      "initial_fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+      "result": "*",
+      "outcome": "planning_error",
+      "moves": [
+        {
+          "uci": "g6g2",
+          "transfers": 1,
+          "alternatives_tested": 0,
+          "planning_s": 1.5965110999968601,
+          "execution_s": 0.02829840000049444
+        }
+      ],
+      "failures": [
+        {
+          "message": "Sequenza non eseguibile per h8h7. Discesa su h7: Nessun assetto articolare continuo e libero per (442.5, 387.5, 58.0). Ricerca terminata dopo 21 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito.",
+          "cause": "MotionError",
+          "target": [
+            442.5,
+            387.5,
+            58.0
+          ],
+          "phase": "Discesa su h7",
+          "site": "h7",
+          "piece": "k",
+          "constraints": [
+            "continuità articolare"
+          ],
+          "move": "h8h7",
+          "required_transfers": 1,
+          "stage": "planning_error",
+          "seconds": 38.00788839999586,
+          "before": {
+            "fen": "7k/8/5K2/8/8/8/6Q1/8 b - - 1 1",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "C29",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a2",
+                "site": "C25",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a7",
+                "site": "C14",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a8",
+                "site": "C10",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b1",
+                "site": "C28",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b2",
+                "site": "C26",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b7",
+                "site": "C13",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b8",
+                "site": "C11",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c1",
+                "site": "C27",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c2",
+                "site": "C12",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c7",
+                "site": "C24",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c8",
+                "site": "C20",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d1",
+                "site": "g2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d2",
+                "site": "C9",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d7",
+                "site": "C5",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d8",
+                "site": "C23",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e1",
+                "site": "f6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "C21",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e7",
+                "site": "C8",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "C6",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f2",
+                "site": "C22",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f7",
+                "site": "C7",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f8",
+                "site": "C19",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g1",
+                "site": "C15",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g2",
+                "site": "C4",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g7",
+                "site": "C0",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g8",
+                "site": "C18",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h1",
+                "site": "C16",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h2",
+                "site": "C3",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h7",
+                "site": "C1",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h8",
+                "site": "C17",
+                "state": "Catturato nel deposito"
+              }
+            ],
+            "joints": [
+              0.7853981633974483,
+              -0.35400092603587563,
+              2.7841568364864915,
+              -1.3829583592540182,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              387.5,
+              112.5,
+              250.0
+            ]
+          },
+          "partial": {
+            "fen": "7k/8/5K2/8/8/8/6Q1/8 b - - 1 1",
+            "inventory": [
+              {
+                "id": "a1",
+                "site": "C29",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a2",
+                "site": "C25",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a7",
+                "site": "C14",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "a8",
+                "site": "C10",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b1",
+                "site": "C28",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b2",
+                "site": "C26",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b7",
+                "site": "C13",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "b8",
+                "site": "C11",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c1",
+                "site": "C27",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c2",
+                "site": "C12",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c7",
+                "site": "C24",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "c8",
+                "site": "C20",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d1",
+                "site": "g2",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "d2",
+                "site": "C9",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d7",
+                "site": "C5",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "d8",
+                "site": "C23",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e1",
+                "site": "f6",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "e2",
+                "site": "C21",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e7",
+                "site": "C8",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "e8",
+                "site": "h8",
+                "state": "Sulla scacchiera"
+              },
+              {
+                "id": "f1",
+                "site": "C6",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f2",
+                "site": "C22",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f7",
+                "site": "C7",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "f8",
+                "site": "C19",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g1",
+                "site": "C15",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g2",
+                "site": "C4",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g7",
+                "site": "C0",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "g8",
+                "site": "C18",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h1",
+                "site": "C16",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h2",
+                "site": "C3",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h7",
+                "site": "C1",
+                "state": "Catturato nel deposito"
+              },
+              {
+                "id": "h8",
+                "site": "C17",
+                "state": "Catturato nel deposito"
+              }
+            ],
+            "joints": [
+              0.7853981633974483,
+              -0.35400092603587563,
+              2.7841568364864915,
+              -1.3829583592540182,
+              0.0,
+              0.0
+            ],
+            "tcp": [
+              387.5,
+              112.5,
+              250.0
+            ]
+          }
+        }
+      ],
+      "final": {
+        "fen": "7k/8/5K2/8/8/8/6Q1/8 b - - 1 1",
+        "inventory": [
+          {
+            "id": "a1",
+            "site": "C29",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a2",
+            "site": "C25",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a7",
+            "site": "C14",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "a8",
+            "site": "C10",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b1",
+            "site": "C28",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b2",
+            "site": "C26",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b7",
+            "site": "C13",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "b8",
+            "site": "C11",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c1",
+            "site": "C27",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c2",
+            "site": "C12",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c7",
+            "site": "C24",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "c8",
+            "site": "C20",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d1",
+            "site": "g2",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "d2",
+            "site": "C9",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d7",
+            "site": "C5",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "d8",
+            "site": "C23",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e1",
+            "site": "f6",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "e2",
+            "site": "C21",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e7",
+            "site": "C8",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "e8",
+            "site": "h8",
+            "state": "Sulla scacchiera"
+          },
+          {
+            "id": "f1",
+            "site": "C6",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f2",
+            "site": "C22",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f7",
+            "site": "C7",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "f8",
+            "site": "C19",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g1",
+            "site": "C15",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g2",
+            "site": "C4",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g7",
+            "site": "C0",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "g8",
+            "site": "C18",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h1",
+            "site": "C16",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h2",
+            "site": "C3",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h7",
+            "site": "C1",
+            "state": "Catturato nel deposito"
+          },
+          {
+            "id": "h8",
+            "site": "C17",
+            "state": "Catturato nel deposito"
+          }
+        ],
+        "joints": [
+          0.7853981633974483,
+          -0.35400092603587563,
+          2.7841568364864915,
+          -1.3829583592540182,
+          0.0,
+          0.0
+        ],
+        "tcp": [
+          387.5,
+          112.5,
+          250.0
+        ]
+      },
+      "profile": {
+        "square_mm": 55.0,
+        "board_mm": 500.0,
+        "a1": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "file_rise_mm": 0.0,
+        "rank_rise_mm": 0.0,
+        "low": [
+          -210.0,
+          -100.0,
+          -25.0
+        ],
+        "high": [
+          700.0,
+          600.0,
+          567.5
+        ],
+        "safe_z": 250.0,
+        "speed_mm_s": 220.0,
+        "acceleration_mm_s2": 750.0,
+        "clearance_mm": 3.0,
+        "tool_radius_mm": 9.0,
+        "heights": [
+          40.0,
+          49.0,
+          55.0,
+          46.0,
+          64.0,
+          95.0
+        ],
+        "radii": [
+          11.0,
+          13.0,
+          13.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "grip_heights": [
+          19.0,
+          26.0,
+          27.0,
+          22.0,
+          32.0,
+          58.0
+        ],
+        "capture_origin": [
+          -20.0,
+          172.0,
+          75.0
+        ],
+        "second_tray_origin": [
+          520.0,
+          172.0,
+          75.0
+        ],
+        "tray_pitch_mm": 39.0,
+        "tray_columns": 5,
+        "first_tray_capacity": 15,
+        "second_tray_capacity": 15,
+        "tray_yaw_deg": 90.0,
+        "arm_origin": [
+          250.0,
+          250.0,
+          566.5
+        ],
+        "arm_yaw_deg": 0.0,
+        "arm": {
+          "name": "RoArm-M3-S",
+          "base_height": 70.1,
+          "shoulder_offset": 51.959,
+          "upper": [
+            236.815,
+            30.002
+          ],
+          "forearm": 144.586,
+          "wrist": [
+            53.653,
+            15.147
+          ],
+          "tcp": 115.428,
+          "limits": [
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -1.0,
+              2.95
+            ],
+            [
+              -1.5707963267948966,
+              1.5707963267948966
+            ],
+            [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            [
+              0.0,
+              1.5
+            ]
+          ],
+          "link_radii": [
+            10.0,
+            22.0,
+            14.0,
+            12.0,
+            12.0
+          ],
+          "jaw_open_mm": 40.0,
+          "jaw_closed_mm": 16.0,
+          "jaw_length_mm": 28.0,
+          "jaw_thickness_mm": 4.0
+        },
+        "board_thickness_mm": 18.0,
+        "table_z": null,
+        "position_tolerance_mm": 2.0,
+        "grip_tilt_deg": 15.0,
+        "configuration": "OVERHEAD",
+        "parking_xy": [
+          250.0,
+          100.0
+        ],
+        "support_width_mm": 40.0,
+        "piece_masses_g": null,
+        "printed_frame": {
+          "height": 567.5,
+          "width": 760.0,
+          "depth": 720.0,
+          "segment": 235.0,
+          "section": 94.0,
+          "wall": 3.5,
+          "ribbed": true,
+          "pocketed_nodes": true,
+          "board_thickness": 18.0,
+          "architecture": "Quattro montanti",
+          "fit": 0.25,
+          "offset_x": 0.0,
+          "offset_y": 0.0,
+          "camera_x": 250.0,
+          "camera_y": -300.0,
+          "camera_z": 667.5,
+          "tray_distance": 20.0,
+          "tray_z": 75.0,
+          "tray_y": 172.0,
+          "printer": "Voron 350",
+          "material": "ASA",
+          "nozzle": 0.4,
+          "printer_x": null,
+          "printer_y": null,
+          "printer_z": null,
+          "bed_margin": 6.0,
+          "max_nozzle_c": null,
+          "actual_enclosure": null,
+          "supported_materials": null,
+          "joint": "Chiavetta",
+          "outer_tray_z": 85.0
+        }
+      },
+      "planning_timeout_s": 60.0
+    }
+  ],
+  "castling_contact_probe": [
+    {
+      "case": "03-siciliana",
+      "site": "e1",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "03-siciliana",
+      "site": "c1",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "03-siciliana",
+      "site": "e1",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "03-siciliana",
+      "site": "c1",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "03-siciliana",
+      "site": "e1",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "03-siciliana",
+      "site": "c1",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "06-arrocco-nero",
+      "site": "e8",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "06-arrocco-nero",
+      "site": "c8",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "06-arrocco-nero",
+      "site": "e8",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "06-arrocco-nero",
+      "site": "c8",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "06-arrocco-nero",
+      "site": "e8",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "06-arrocco-nero",
+      "site": "c8",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "site": "e1",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "site": "c1",
+      "king_grip_mm": 58.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "site": "e1",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "site": "c1",
+      "king_grip_mm": 60.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "site": "e1",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "site": "c1",
+      "king_grip_mm": 65.0,
+      "joint_candidates": 9,
+      "collision_free_in_both_states": 9
+    }
+  ],
+  "castling_column_probe": [
+    {
+      "case": "03-siciliana",
+      "uci": "e1c1",
+      "minimum": 179.90826320300064,
+      "altitude": 179.90826320300064,
+      "source_columns": 0,
+      "target_columns": 2,
+      "seconds": 2.095
+    },
+    {
+      "case": "03-siciliana",
+      "uci": "e1c1",
+      "minimum": 179.90826320300064,
+      "altitude": 185.0,
+      "source_columns": 0,
+      "target_columns": 2,
+      "seconds": 2.312
+    },
+    {
+      "case": "03-siciliana",
+      "uci": "e1c1",
+      "minimum": 179.90826320300064,
+      "altitude": 195.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.794
+    },
+    {
+      "case": "03-siciliana",
+      "uci": "e1c1",
+      "minimum": 179.90826320300064,
+      "altitude": 205.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.821
+    },
+    {
+      "case": "03-siciliana",
+      "uci": "e1c1",
+      "minimum": 179.90826320300064,
+      "altitude": 215.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.547
+    },
+    {
+      "case": "03-siciliana",
+      "uci": "e1c1",
+      "minimum": 179.90826320300064,
+      "altitude": 230.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.472
+    },
+    {
+      "case": "03-siciliana",
+      "uci": "e1c1",
+      "minimum": 179.90826320300064,
+      "altitude": 250.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.164
+    },
+    {
+      "case": "06-arrocco-nero",
+      "uci": "e8c8",
+      "minimum": 188.90826320300064,
+      "altitude": 188.90826320300064,
+      "source_columns": 0,
+      "target_columns": 2,
+      "seconds": 1.773
+    },
+    {
+      "case": "06-arrocco-nero",
+      "uci": "e8c8",
+      "minimum": 188.90826320300064,
+      "altitude": 195.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.584
+    },
+    {
+      "case": "06-arrocco-nero",
+      "uci": "e8c8",
+      "minimum": 188.90826320300064,
+      "altitude": 205.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.44
+    },
+    {
+      "case": "06-arrocco-nero",
+      "uci": "e8c8",
+      "minimum": 188.90826320300064,
+      "altitude": 215.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.348
+    },
+    {
+      "case": "06-arrocco-nero",
+      "uci": "e8c8",
+      "minimum": 188.90826320300064,
+      "altitude": 230.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.425
+    },
+    {
+      "case": "06-arrocco-nero",
+      "uci": "e8c8",
+      "minimum": 188.90826320300064,
+      "altitude": 250.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.277
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "uci": "e1c1",
+      "minimum": 204.90826320300064,
+      "altitude": 204.90826320300064,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.543
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "uci": "e1c1",
+      "minimum": 204.90826320300064,
+      "altitude": 205.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.725
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "uci": "e1c1",
+      "minimum": 204.90826320300064,
+      "altitude": 215.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.575
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "uci": "e1c1",
+      "minimum": 204.90826320300064,
+      "altitude": 230.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.808
+    },
+    {
+      "case": "07-arrocco-bianco",
+      "uci": "e1c1",
+      "minimum": 204.90826320300064,
+      "altitude": 250.0,
+      "source_columns": 0,
+      "target_columns": 0,
+      "seconds": 2.634
+    }
+  ]
+}
