@@ -68,6 +68,46 @@
             false
           ]
         ]
+      },
+      {
+        "site": "C3",
+        "deposit_checks": [
+          [
+            "Vuoto",
+            false,
+            false
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "site": "C4",
+        "deposit_checks": [
+          [
+            "Vuoto",
+            false,
+            false
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ]
       }
     ]
   },
@@ -205,6 +245,66 @@
         "xyz": [
           -19.999999999999996,
           250.0,
+          75.0
+        ],
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ],
+        "rerouted": 6,
+        "status": "yellow",
+        "notes": [
+          "Pezzo originale movimentato · donna"
+        ]
+      },
+      {
+        "site": "C3",
+        "xyz": [
+          -19.999999999999993,
+          289.0,
+          75.0
+        ],
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ],
+        "rerouted": 6,
+        "status": "yellow",
+        "notes": [
+          "Pezzo originale movimentato · donna"
+        ]
+      },
+      {
+        "site": "C4",
+        "xyz": [
+          -19.99999999999999,
+          328.0,
           75.0
         ],
         "deposit_checks": [

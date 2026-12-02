@@ -451,6 +451,55 @@ def test_stepped_tray_connects_verified_contact_columns(source,target):
     assert all(step_id in run.samples for step_id in map(id,run.plan.steps))
 
 
+def test_stepped_tray_uses_contact_columns_between_crowded_board_squares():
+    from robochess.articulated import obstacle_check, plan_route
+    from robochess.kinematics import ArmModel
+    from robochess.motion import transfer_plan
+    from robochess.reachability import _neighbors
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    model = ArmModel.from_profile(profile)
+    pawn = chess.Piece(chess.PAWN,chess.WHITE)
+    inventory = {**_neighbors("c1",profile),**_neighbors("h8",profile),"c1":pawn}
+    start = (*profile.site_xyz("c1")[:2],profile.safe_z)
+    pose = model.inverse(start,grip=profile.arm.limits[5][0],
+                         is_clear=obstacle_check(profile,inventory))
+    plan = transfer_plan(profile,start,inventory,[("c1","h8")])
+
+    run = plan_route(profile,plan,pose,max_alternatives=4)
+
+    assert run.used_alternative and run.original_waypoints==plan.waypoints
+    assert any(step.label=="Trasferimento articolare sulla scacchiera" for step in run.plan.steps)
+    assert [step for step in run.plan.steps if step.kind!="move"]==[
+        step for step in plan.steps if step.kind!="move"]
+    assert dict(run.plan.final_inventory)=={site:piece for site,piece in inventory.items() if site!="c1"}|{"h8":pawn}
+
+
+def test_stepped_tray_executes_legal_king_move_with_contact_columns():
+    from dataclasses import replace
+    from robochess.game import Game
+
+    board = chess.Board()
+    for previous in ("e2e4","e7e5"):
+        board.push_uci(previous)
+    move = board.parse_uci("e1e2")
+    base = printed_profile(Frame.stepped_tray_candidate())
+    profile = replace(base,grip_heights=(*base.grip_heights[:-1],58.),safe_z=250.)
+    session = Session(Game(board),profile,human_color=None)
+    identities = {record.identity for record in session.confirmed.records}
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert any(step.label=="Trasferimento articolare sulla scacchiera" for step in route.steps)
+    for _ in range(5*len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek()==move
+    assert session.confirmed.at("e2").identity=="e1"
+    assert {record.identity for record in session.confirmed.records}==identities
+
+
 def test_stepped_tray_replays_a_parking_witness_with_neighbors():
     from robochess.articulated import obstacle_check
     from robochess.kinematics import ArmModel

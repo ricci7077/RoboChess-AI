@@ -656,12 +656,15 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
     if (_retrace and frame is not None and frame.outer_tray_z is not None
             and not any(step.inventory_clearance for step in plan.steps)):
         actions = [step for step in plan.steps if step.kind!="move"]
-        if ([step.kind for step in actions]==["pick","place"]
-                and sum(step.site in profile.deposit_sites for step in actions)==1):
-            from .robotics.compound_route import deposit_transfer_route
+        sites = {step.site for step in actions}
+        one_deposit = sum(step.site in profile.deposit_sites for step in actions)==1
+        board_column = (sites.issubset(chess.SQUARE_NAMES) and first_failure.step is not None
+                        and first_failure.step.kind=="move" and first_failure.step.site in sites)
+        if [step.kind for step in actions]==["pick","place"] and (one_deposit or board_column):
+            from .robotics.compound_route import contact_column_route
 
             try:
-                run = deposit_transfer_route(profile,plan,initial,cancelled)
+                run = contact_column_route(profile,plan,initial,cancelled)
             except _PlanningCancelled:
                 raise
             except MotionError as exc:

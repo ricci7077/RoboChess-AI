@@ -67,3 +67,12 @@ La campagna estesa verifica anche C1 con lo stesso profilo e dalla stessa casell
 ### Deposito del pezzo catturato
 
 Se il primo trasferimento di una cattura fallisce con il percorso ordinario, il pianificatore prova il raccordo delle colonne per portare il pezzo catturato al deposito scelto. Ricongiunge quindi la pinza vuota al percorso del pezzo che muove e ricontrolla la sequenza intera prima di accettarla. Nel confronto a inventario completo, il deposito in C0 o C2 per e4d5 e in C0 per e5d6 falliva con il percorso precedente e riesce con il raccordo. Le prove selezionano esplicitamente la sede da verificare. I tre piani hanno da 2.379 a 2.708 segmenti e azioni. [Tre catture con sede selezionata](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/capture_contact_columns.json)
+
+
+### Trasferimenti fra caselle sulla scacchiera
+
+Il pianificatore prova lo stesso raccordo per un singolo trasferimento fra caselle quando il primo percorso fallisce in una delle colonne. La variante è disponibile nel candidato con vassoi a due quote. Nella prova geometrica con ostacoli delle dimensioni del re attorno a origine e destinazione, il movimento da c1 a h8 riesce per pedone e torre. I due percorsi ordinari si arrestano durante la discesa in c1. Lo scenario verifica il moto e le collisioni sulla tavola. Un'altra coppia di prove completa già il percorso ordinario. [Quattro trasferimenti geometrici](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/board_contact_columns.json)
+
+La campagna parallela dei depositi completa 6/6 direzioni anche in C3 e C4. Il confronto delle cinque sedi C0–C4 raggiunge 30/30 direzioni con la donna da d4 nelle tre occupazioni. La misura con il pianificatore precedente registrava zero successi nelle stesse cinque sedi. [Campagna dei depositi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_contact_columns.json)
+
+Il comando di partita completa e1e2 ed e1f1 con il re originale e1 e tutte le 32 identità. Il profilo sintetico imposta presa del re a 58 mm e transito a 250 mm.

@@ -147,7 +147,7 @@ def capture_route(profile, plan, initial, cancelled):
                              _refine_tray_departure=True)
     except MotionError:
         _check_cancelled(cancelled)
-        deposit = deposit_transfer_route(profile,first,initial,cancelled)
+        deposit = contact_column_route(profile,first,initial,cancelled)
     model = deposit.model
     start = model.forward(deposit.samples[id(deposit.plan.steps[-1])][-1])
     scene = dict(deposit.plan.final_inventory)
@@ -278,9 +278,12 @@ def castling_route(profile, plan, initial, cancelled):
     raise MotionError(f"Nessun raccordo d'arrocco verificato. {failure}",target=failure.target) from failure
 
 
-def deposit_transfer_route(profile, plan, initial, cancelled):
-    """Plan a board/deposit transfer from both contact poses and join them aloft."""
+def contact_column_route(profile, plan, initial, cancelled):
+    """Plan one transfer from both contact poses and join the columns aloft."""
     pick,place = (step for step in plan.steps if step.kind!="move")
+    deposit = pick.site in profile.deposit_sites or place.site in profile.deposit_sites
+    label = ("Trasferimento articolare del deposito" if deposit
+             else "Trasferimento articolare sulla scacchiera")
     stock = dict(plan.start_inventory)
     piece = stock[pick.site]
     carrying_scene = {site:obstacle for site,obstacle in stock.items() if site!=pick.site}
@@ -326,7 +329,7 @@ def deposit_transfer_route(profile, plan, initial, cancelled):
                 try:
                     carry,carry_guides = _bridge(profile,model,model.forward(loaded_source[-1]),
                                                  model.forward(loaded_target[-1]),carrying_scene,cancelled,
-                                                 held=piece,label="Trasferimento articolare del deposito")
+                                                 held=piece,label=label)
                     movement_guides = guides | carry_guides | {
                         id(source_down):empty_source[::-1], id(source_up):loaded_source,
                         id(target_down):loaded_target[::-1], id(target_up):empty_target,
@@ -341,5 +344,9 @@ def deposit_transfer_route(profile, plan, initial, cancelled):
                 result.alternatives_tested = attempts
                 result.original_waypoints = plan.waypoints
                 return result
-    raise MotionError(f"Trasferimento del deposito non raccordato. {last_failure}",
+    raise MotionError(f"Colonne del trasferimento non raccordate. {last_failure}",
                       target=last_failure.target) from last_failure
+
+
+# Keep the existing entry point used by deposit campaign scripts.
+deposit_transfer_route = contact_column_route
