@@ -174,3 +174,14 @@ Il recupero della donna da C8 a vassoio vuoto termina sopra d4 a 165 mm. Lo scre
 La campagna con la donna registra 24/24 direzioni in C8, C9, C10 e C11 con la stessa impronta del pianificatore, partendo dal parcheggio e collegando d4. [Risultati per sede](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/direction_matrix_followup.json)
 
 La campagna precedente con il raccordo completa **180/180 direzioni per il pedone** e **179/180 per la donna**. Per la donna resta il recupero a vassoio vuoto da C5, riuscito nella successiva prova mirata a 175 mm. La campagna successiva con ricerca a partire dalla destinazione completa **132/132** direzioni per la donna in C8–C29 con una sola impronta e **12/12** per ciascuno fra cavallo, alfiere e torre in C8 e C23. Tutte le prove partono dal parcheggio, usano d4 e tre occupazioni sintetiche. La verifica uniforme sulle trenta sedi del pianificatore successivo è avviata per donna, cavallo, alfiere e torre. [Matrici e impronte](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_matrix_progress.json)
+
+
+## Verifica riprendibile delle 64 caselle
+
+`board-matrix` riusa lo scenario affollato di `full`. Da ogni casella prova i sei tipi verso l'angolo opposto, conserva l'esito per casella e rilegge soltanto risultati con la stessa geometria e impronta del pianificatore. L'opzione `--square` consente di ripetere una casella o un gruppo senza cambiare lo scenario.
+
+```powershell
+.\.venv\Scripts\python -m scripts.printed_overhead board-matrix --config hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/source/parameters.json --alternatives 1 --workers 2 --checkpoints .local/stepped-board-matrix-checkpoints --out .local/stepped-board-matrix.json
+```
+
+La prova iniziale a1 verso h8 ha sei prese statiche e cinque trasferimenti completi. Il re si arresta durante la discesa su a1 con presa predefinita a 45 mm. Lo stesso comando ha riletto il risultato salvato senza riscriverlo e ha prodotto un rapporto identico. [Quote di presa del re](OVERHEAD_MOTION_PLANNING.md)

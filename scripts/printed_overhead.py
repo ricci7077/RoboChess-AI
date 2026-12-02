@@ -36,6 +36,20 @@ def full_site(task):
     return check_deposit(p,model,site,max_alternatives=alternatives)
 
 
+def _board_matrix_result(task):
+    return asdict(full_site(task))
+
+
+def board_matrix(frame, sites, alternatives, workers, checkpoints=None):
+    scope = {"geometry":asdict(frame), "alternatives":alternatives,
+             "scenario":"crowded, opposite corner", "granularity":"board square"}
+    tasks = {site:(frame,site,alternatives) for site in sites}
+    results = _campaign_results(scope,tasks,_board_matrix_result,lambda row:row.get("site"),workers,checkpoints)
+    cells = [results[site] for site in tasks]
+    return {**scope, "cells":cells, "all_grasps_static":sum(cell["static"]==6 for cell in cells),
+            "all_transfers_complete":sum(cell["transfer"] for cell in cells)}
+
+
 def deposit_from(task):
     frame, slot, anchor, alternatives, from_parking, piece_type = task
     profile = printed_profile(frame)
@@ -296,7 +310,8 @@ def measure(task, full_results=None):
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays","anchors",
-                                         "deposit-contacts","deposit-elevations","deposits","deposit-direction","deposit-matrix","deposit-retrace"))
+                                         "deposit-contacts","deposit-elevations","deposits","deposit-direction","deposit-matrix","deposit-retrace",
+                                         "board-matrix"))
     cli.add_argument("--config",type=Path)
     cli.add_argument("--out",type=Path,required=True)
     cli.add_argument("--height",type=float,action="append")
@@ -304,6 +319,7 @@ def main():
     cli.add_argument("--workers",type=int,default=4)
     cli.add_argument("--anchor",choices=chess.SQUARE_NAMES,default="d4")
     cli.add_argument("--slot",choices=tuple(f"C{i}" for i in range(30)),action="append")
+    cli.add_argument("--square",choices=chess.SQUARE_NAMES,action="append")
     cli.add_argument("--from-parking",action="store_true")
     cli.add_argument("--piece",choices=chess.PIECE_NAMES[1:6],default="queen")
     cli.add_argument("--checkpoints",type=Path,help="Salva e riprendi i risultati per sede o per direzione.")
@@ -315,8 +331,10 @@ def main():
             cli.error("deposit-direction richiede una sola --slot, --occupancy e --direction")
     elif args.operation!="deposit-matrix" and (args.occupancy is not None or args.direction is not None):
         cli.error("--occupancy e --direction richiedono deposit-direction o deposit-matrix")
-    if args.checkpoints is not None and args.operation not in ("deposits","deposit-matrix"):
-        cli.error("--checkpoints richiede deposits o deposit-matrix")
+    if args.checkpoints is not None and args.operation not in ("deposits","deposit-matrix","board-matrix"):
+        cli.error("--checkpoints richiede deposits, deposit-matrix o board-matrix")
+    if args.square is not None and args.operation!="board-matrix":
+        cli.error("--square richiede board-matrix")
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
     if args.operation=="export":
         print(json.dumps(export_project(frame,args.out),ensure_ascii=False,indent=2))
@@ -334,6 +352,9 @@ def main():
         write_json(args.out,empty_deposit_contacts(frame,chess.PIECE_NAMES.index(args.piece)))
     elif args.operation=="deposit-elevations":
         write_json(args.out,elevated_deposit_screen(frame))
+    elif args.operation=="board-matrix":
+        write_json(args.out,board_matrix(frame,args.square or chess.SQUARE_NAMES,args.alternatives,
+                                         args.workers,args.checkpoints))
     elif args.operation=="deposits":
         sites = args.slot or printed_profile(frame).deposit_sites
         write_json(args.out,deposit_campaign(frame,sites,args.anchor,args.alternatives,args.from_parking,
