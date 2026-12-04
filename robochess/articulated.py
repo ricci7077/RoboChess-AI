@@ -364,7 +364,10 @@ class ArticulatedRun:
               roll_hint: float | None, sampling_mm: float = SAMPLE_MM,
               beam_width: int = 4) -> tuple[JointPose, ...]:
         length = dist(start, step.target)
-        if length <= 1e-9 and not search:
+        if length < 1e-8:
+            if not clear(initial, step.site, held):
+                raise TrajectoryError("Posa senza traslazione in collisione.", step.target,
+                                      constraints=("collisione nella posa",))
             return (initial.joints,)
         count = max(1, ceil(length / sampling_mm))
         overhead = profile.configuration == "OVERHEAD"

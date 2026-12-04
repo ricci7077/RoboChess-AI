@@ -132,3 +132,7 @@ La quota minima del corridoio considera i pezzi che possono rientrare nell'ingom
 ## Avvicinamento a un trasferimento singolo sulla tavola
 
 Nelle scene salvate di f1c4 e c6d4 la ricerca cartesiana si arresta prima della presa, rispettivamente durante la salita e durante il transito verso la colonna sorgente. In entrambi i casi il raccordo articolare trova le colonne, collega la posa confermata alla presa e verifica il trasferimento. La procedura di recupero per un singolo trasferimento sulla tavola ora accetta un arresto di movimento anche prima dell'ingresso in una colonna. Il pianificatore conserva i controlli dell'inventario e dei campioni articolari e usa il recupero sul profilo con vassoi a due quote dopo le varianti dirette. [Scene originali](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/extended16_board_transit_cases.json)
+
+## Waypoint coincidenti nelle catture
+
+La ricerca e il rigioco di un waypoint coincidente applicano la stessa tolleranza cartesiana. Il pianificatore conserva i giunti iniziali per il passo senza traslazione, dopo aver verificato la posa nella scena. Nel caso d1d8 questo evita che un detour a distanza numericamente nulla produca due campioni che il rigioco non accetta. La regressione dalla posa registrata verifica il deposito, il trasferimento della donna e l'inventario finale. [Scene salvate](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/extended16_capture_cases.json)

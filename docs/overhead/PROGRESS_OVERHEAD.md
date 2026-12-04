@@ -85,3 +85,7 @@ La ricerca ha isolato il cambio di ramo della base nelle due mosse del re. Il nu
 Il rigioco dall'inizio riproduce le dieci sequenze già registrate. Completa 45 semimosse e 57 trasferimenti e supera tutti e sei i punti in cui la campagna originale si era fermata. [Verifica delle sequenze](OVERHEAD_TEST_REPORT.md)
 
 La nuova campagna Stockfish fino a 16 semimosse individua due avvicinamenti sulla tavola che terminavano prima della presa. Il simulatore riproduce e completa dalla posa confermata f1c4 e c6d4. Passano 48 verifiche mirate, comprese le regressioni di movimento. [Evidenze](OVERHEAD_TEST_REPORT.md)
+
+Il rigioco delle due sequenze originali, dall'inizio fino a f1c4 e c6d4 inclusi, chiude senza arresti dopo 17 semimosse e 19 trasferimenti. [Risultati](OVERHEAD_TEST_REPORT.md)
+
+La suite Windows del recupero precedente supera 319 test. Le prove successive dalla posa salvata confermano anche a8a1, d6d7 e d1d8. La nuova campagna di 16 semimosse ha trovato inoltre una cattura a8a2 che richiede di migliorare la scelta del deposito entro il budget di preflight. Avviata la regressione completa da 324 test. [Risultati](OVERHEAD_TEST_REPORT.md)

@@ -521,6 +521,8 @@ def test_stepped_trays_king_corridor_from_confirmed_game_pose(scenario, notation
 @pytest.mark.parametrize(("scenario", "notation", "identity"), [
     ("01-iniziale", "f1c4", "f1"),
     ("02-italiana", "c6d4", "b8"),
+    ("07-arrocco-bianco", "a8a1", "a8"),
+    ("08-en-passant", "d6d7", "a2"),
 ])
 def test_stepped_trays_recovers_failed_approach_to_quiet_board_move(scenario, notation, identity):
     from pathlib import Path
@@ -555,6 +557,41 @@ def test_stepped_trays_recovers_failed_approach_to_quiet_board_move(scenario, no
     assert session.confirmed.at(notation[:2]) is None
     original = {record.identity: record for record in stock.records if record.identity != identity}
     assert {record.identity: record for record in session.confirmed.records if record.identity != identity} == original
+
+
+def test_stepped_trays_captures_after_searching_a_coincident_waypoint():
+    from pathlib import Path
+
+    from robochess.game import Game
+    from robochess.inventory import PhysicalInventory
+
+    report_dir = (Path(__file__).resolve().parents[1]
+                  / "hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports")
+    report = json.loads((report_dir / "extended16_capture_cases.json").read_text(encoding="utf-8"))
+    case = next(row for row in report["cases"] if row["move"] == "d1d8")
+    state = case["before"]
+    board = chess.Board(state["fen"])
+    move = board.parse_uci(case["move"])
+    profile = MotionProfile.from_mapping(case["profile"])
+    stock = PhysicalInventory.load(state["inventory"], board, profile)
+    session = Session(Game(board), profile, human_color=None, stock=stock)
+    session.sim.record_manual_pose(tuple(state["tcp"]))
+    session.arm_pose = session.arm_model.forward(tuple(state["joints"]))
+
+    session.start_robot(move)
+    route = session.articulated.plan
+    assert sum(step.kind == "place" for step in route.steps) == 2
+    assert session.confirmed == stock
+    for _ in range(5 * len(route.steps)):
+        if not session.active:
+            break
+        session.tick(3.)
+    assert not session.active and not session.fault and session.game.board.peek() == move
+    assert session.confirmed.at("d8").identity == stock.at("d1").identity
+    assert session.confirmed.at("d1") is None
+    captured = next(r for r in session.confirmed.records if r.identity == stock.at("d8").identity)
+    assert captured.site in profile.deposit_sites
+    assert {r.identity for r in session.confirmed.records} == {r.identity for r in stock.records}
 
 
 def test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates():
