@@ -103,3 +103,5 @@ La suite Windows di riferimento chiude a 324 successi. Il rigioco dei dieci pref
 La revisione abd250b supera la suite Windows da 326 test. La matrice con partenza dal parcheggio estende la prova a tutte le 18 coppie selezionate e completa 108 trasferimenti su 108. [Rapporto](OVERHEAD_TEST_REPORT.md)
 
 La scelta fra aggiramento dell'asse e ricerca a colonne conserva i percorsi cartesiani brevi già disponibili. Lo scenario iniziale e il Gambetto di Donna completano 27 semimosse e 32 trasferimenti nei rispettivi prefissi registrati. [Prove](OVERHEAD_TEST_REPORT.md)
+
+Tutti i dieci prefissi registrati completano il rigioco sulla stessa revisione 5d6c48e, con 86 semimosse e 106 trasferimenti. Nessun preflight raggiunge 120 s. [Prove](OVERHEAD_TEST_REPORT.md)
