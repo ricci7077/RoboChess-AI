@@ -1938,5 +1938,235 @@
         }
       }
     ]
+  },
+  "early_column_replay": {
+    "id": "02-italiana",
+    "outcome": "recording_end",
+    "initial_fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "moves": [
+      {
+        "uci": "d2d3",
+        "transfers": 1,
+        "alternatives_tested": 0,
+        "planning_s": 2.035440299999891,
+        "execution_s": 0.05354729999999108
+      },
+      {
+        "uci": "g8e7",
+        "transfers": 1,
+        "alternatives_tested": 1,
+        "planning_s": 8.41659720000007,
+        "execution_s": 0.4514532999999119
+      },
+      {
+        "uci": "f3g5",
+        "transfers": 1,
+        "alternatives_tested": 0,
+        "planning_s": 3.076933100000133,
+        "execution_s": 0.06331070000010186
+      },
+      {
+        "uci": "d7d5",
+        "transfers": 1,
+        "alternatives_tested": 0,
+        "planning_s": 2.8182393000001866,
+        "execution_s": 0.056985899999745016
+      },
+      {
+        "uci": "c4b3",
+        "transfers": 1,
+        "alternatives_tested": 1,
+        "planning_s": 7.025624500000049,
+        "execution_s": 0.31385580000005575
+      },
+      {
+        "uci": "c6d4",
+        "transfers": 1,
+        "alternatives_tested": 1,
+        "planning_s": 9.02926699999989,
+        "execution_s": 0.5329847999996673
+      }
+    ],
+    "failures": [],
+    "final": {
+      "fen": "r1bqk2r/ppp1nppp/8/2bpp1N1/3nP3/1B1P4/PPP2PPP/RNBQK2R w KQkq - 2 7",
+      "inventory": [
+        {
+          "id": "a1",
+          "site": "a1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "a2",
+          "site": "a2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "a7",
+          "site": "a7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "a8",
+          "site": "a8",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "b1",
+          "site": "b1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "b2",
+          "site": "b2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "b7",
+          "site": "b7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "b8",
+          "site": "d4",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "c1",
+          "site": "c1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "c2",
+          "site": "c2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "c7",
+          "site": "c7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "c8",
+          "site": "c8",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "d1",
+          "site": "d1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "d2",
+          "site": "d3",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "d7",
+          "site": "d5",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "d8",
+          "site": "d8",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "e1",
+          "site": "e1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "e2",
+          "site": "e4",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "e7",
+          "site": "e5",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "e8",
+          "site": "e8",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "f1",
+          "site": "b3",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "f2",
+          "site": "f2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "f7",
+          "site": "f7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "f8",
+          "site": "c5",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "g1",
+          "site": "g5",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "g2",
+          "site": "g2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "g7",
+          "site": "g7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "g8",
+          "site": "e7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "h1",
+          "site": "h1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "h2",
+          "site": "h2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "h7",
+          "site": "h7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "h8",
+          "site": "h8",
+          "state": "Sulla scacchiera"
+        }
+      ],
+      "joints": [
+        -0.7853981633974483,
+        -1.2304539976226392,
+        2.7667222477749496,
+        -1.449001787552594,
+        0.0,
+        0.0
+      ],
+      "tcp": [
+        222.5,
+        222.5,
+        165.0
+      ]
+    },
+    "planning_timeout_s": 120,
+    "previous_timeout_s": 120.04184989999999
   }
 }

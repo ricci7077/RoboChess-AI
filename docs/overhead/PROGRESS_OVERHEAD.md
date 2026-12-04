@@ -93,3 +93,7 @@ La suite Windows del recupero precedente supera 319 test. Le prove successive da
 La ricerca su una rosa di quattro depositi porta a8a2 entro il limite di preflight dalla posa registrata. La prova impiega 81,19 s e conserva le 32 identità. Il rigioco di a5b4, a3b4 e a8a2 completa tutte le catture entro 120 s ciascuna, ripartendo dalla posa lasciata dalla mossa precedente. [Rapporto delle prove](OVERHEAD_TEST_REPORT.md)
 
 L'Italiana registrata completa le 16 semimosse dall'inizio con 21 trasferimenti e senza arresti. Il comando di matrice sulla tavola ora accetta destinazioni esplicite e salva un checkpoint per coppia ordinata. [Verifiche](OVERHEAD_TEST_REPORT.md) · [Comando](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La ricerca articolare anticipata riduce il costo di pianificazione di `c6d4` nel rigioco di sei semimosse. La verifica conserva tutte le identità a partire dalla medesima posizione. [Risultati](OVERHEAD_TEST_REPORT.md)
+
+La prima matrice verso b2 e g7 completa 108 trasferimenti su 108. I 18 risultati restano in classe gialla per i margini articolari statici. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)

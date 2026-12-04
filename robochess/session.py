@@ -143,6 +143,20 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
                 return promotion_route(profile,plan,pose,cancelled)
             except MotionError as exc:
                 failures.append(exc)
+    if (direct and frame is not None and frame.outer_tray_z is not None
+            and not request.board.is_capture(request.move) and not request.board.is_castling(request.move)
+            and not request.move.promotion):
+        failed_index, plan = direct[0]
+        pick_index = next(i for i, step in enumerate(plan.steps) if step.kind == "pick")
+        if 0 <= failed_index < pick_index and not plan.steps[failed_index].site:
+            from .robotics.compound_route import contact_column_route
+
+            # Try continuous columns from the confirmed pose before the full
+            # Cartesian search when the free approach already lost continuity.
+            try:
+                return contact_column_route(profile, plan, pose, cancelled)
+            except MotionError as exc:
+                failures.append(exc)
     retries = [(plan,16) for _,plan in direct[:5]]
     if request.move.promotion and raised_tray_profile(request.profile):
         # Give the retry budget to plans that have already verified more of the compound move.
