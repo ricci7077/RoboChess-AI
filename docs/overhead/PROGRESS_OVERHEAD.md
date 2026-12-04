@@ -105,3 +105,5 @@ La revisione abd250b supera la suite Windows da 326 test. La matrice con partenz
 La scelta fra aggiramento dell'asse e ricerca a colonne conserva i percorsi cartesiani brevi già disponibili. Lo scenario iniziale e il Gambetto di Donna completano 27 semimosse e 32 trasferimenti nei rispettivi prefissi registrati. [Prove](OVERHEAD_TEST_REPORT.md)
 
 Tutti i dieci prefissi registrati completano il rigioco sulla stessa revisione 5d6c48e, con 86 semimosse e 106 trasferimenti. Nessun preflight raggiunge 120 s. [Prove](OVERHEAD_TEST_REPORT.md)
+
+Il profilo sperimentale conserva 64 caselle statiche per ciascuno dei quattro scostamenti noti di ±5 mm. Le quattro coppie campionate per scostamento completano 96 trasferimenti dal parcheggio. [Misure](OVERHEAD_HEIGHT_OPTIMIZATION.md)
