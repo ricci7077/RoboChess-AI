@@ -869,6 +869,32 @@ def test_board_matrix_uses_one_validated_profile_and_separates_checkpoints(tmp_p
         printed_overhead.board_matrix(*args,king_grip_mm=58.,transit_mm=240.)
 
 
+def test_board_matrix_resumes_each_directed_pair_separately(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from scripts import printed_overhead
+
+    calls = []
+
+    def result(task):
+        _, origin, destination, _ = task
+        calls.append((origin, destination))
+        return {"site": origin, "destination": destination, "static": 6, "transfer": True}
+
+    monkeypatch.setattr(printed_overhead, "ProcessPoolExecutor", ThreadPoolExecutor)
+    monkeypatch.setattr(printed_overhead, "_board_pair_result", result)
+    frame = Frame.stepped_tray_candidate()
+    args = (frame, ("a1", "b2"), 1, 1, tmp_path)
+    original = printed_overhead.board_matrix(*args, destinations=("a1", "b2"))
+    expanded = printed_overhead.board_matrix(*args, destinations=("a1", "b2", "g7"))
+    assert calls == [("a1", "b2"), ("b2", "a1"), ("a1", "g7"), ("b2", "g7")]
+    assert original["all_transfers_complete"] == 2
+    assert expanded["all_transfers_complete"] == 4
+    assert sorted(p.stem for p in tmp_path.glob("*.json")) == ["a1-b2", "a1-g7", "b2-a1", "b2-g7"]
+    with pytest.raises(MotionError, match="caselle distinte"):
+        printed_overhead.board_matrix(frame, ("a1",), 1, 1, destinations=("a1",))
+
+
 def test_direction_matrix_reuses_only_matching_saved_transfers(tmp_path,monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     from scripts import printed_overhead

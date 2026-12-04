@@ -751,5 +751,307 @@
         "C11"
       ]
     }
-  ]
+  ],
+  "full_recorded_italian_replay": {
+    "id": "02-italiana",
+    "setup": "italiana",
+    "initial_fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "outcome": "ply_limit",
+    "ply_limit": 16,
+    "moves": [
+      {
+        "uci": "d2d3",
+        "transfers": 1,
+        "alternatives_tested": 0,
+        "planning_s": 1.6592267000000902,
+        "execution_s": 0.06504619999986971
+      },
+      {
+        "uci": "g8f6",
+        "transfers": 1,
+        "alternatives_tested": 1,
+        "planning_s": 4.652071799999931,
+        "execution_s": 0.12148309999997764
+      },
+      {
+        "uci": "a2a3",
+        "transfers": 1,
+        "alternatives_tested": 2,
+        "planning_s": 5.461643299999878,
+        "execution_s": 0.07888929999990069
+      },
+      {
+        "uci": "h7h6",
+        "transfers": 1,
+        "alternatives_tested": 2,
+        "planning_s": 6.002079300000105,
+        "execution_s": 0.11453809999989062
+      },
+      {
+        "uci": "e1g1",
+        "transfers": 2,
+        "alternatives_tested": 1,
+        "planning_s": 31.548112400000036,
+        "execution_s": 2.776584800000137
+      },
+      {
+        "uci": "e8g8",
+        "transfers": 2,
+        "alternatives_tested": 1,
+        "planning_s": 23.849760500000002,
+        "execution_s": 0.7917795000000751
+      },
+      {
+        "uci": "b2b4",
+        "transfers": 1,
+        "alternatives_tested": 2,
+        "planning_s": 2.912597300000016,
+        "execution_s": 0.0397629000001416
+      },
+      {
+        "uci": "c5e7",
+        "transfers": 1,
+        "alternatives_tested": 2,
+        "planning_s": 1.7805946000000858,
+        "execution_s": 0.03812149999998837
+      },
+      {
+        "uci": "h2h3",
+        "transfers": 1,
+        "alternatives_tested": 0,
+        "planning_s": 1.4164390000000822,
+        "execution_s": 0.03465920000007827
+      },
+      {
+        "uci": "d7d6",
+        "transfers": 1,
+        "alternatives_tested": 0,
+        "planning_s": 1.5292566000000534,
+        "execution_s": 0.04288889999997991
+      },
+      {
+        "uci": "b1c3",
+        "transfers": 1,
+        "alternatives_tested": 2,
+        "planning_s": 1.9650484000001143,
+        "execution_s": 0.030353099999956612
+      },
+      {
+        "uci": "a7a5",
+        "transfers": 1,
+        "alternatives_tested": 2,
+        "planning_s": 1.9238253999999415,
+        "execution_s": 0.042508199999929275
+      },
+      {
+        "uci": "a1a2",
+        "transfers": 1,
+        "alternatives_tested": 2,
+        "planning_s": 2.0296383999998397,
+        "execution_s": 0.046151000000008935
+      },
+      {
+        "uci": "a5b4",
+        "transfers": 2,
+        "alternatives_tested": 2,
+        "planning_s": 30.781292299999905,
+        "execution_s": 0.7724893000001885
+      },
+      {
+        "uci": "a3b4",
+        "transfers": 2,
+        "alternatives_tested": 2,
+        "planning_s": 10.320965099999967,
+        "execution_s": 0.6744873000000098
+      },
+      {
+        "uci": "a8a2",
+        "transfers": 2,
+        "alternatives_tested": 2,
+        "planning_s": 46.77902730000005,
+        "execution_s": 3.7163596999998845
+      }
+    ],
+    "failures": [],
+    "final": {
+      "fen": "2bq1rk1/1pp1bpp1/2np1n1p/4p3/1PB1P3/2NP1N1P/r1P2PP1/2BQ1RK1 w - - 0 12",
+      "inventory": [
+        {
+          "id": "a1",
+          "site": "C11",
+          "state": "Catturato nel deposito"
+        },
+        {
+          "id": "a2",
+          "site": "b4",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "a7",
+          "site": "C27",
+          "state": "Catturato nel deposito"
+        },
+        {
+          "id": "a8",
+          "site": "a2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "b1",
+          "site": "c3",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "b2",
+          "site": "C12",
+          "state": "Catturato nel deposito"
+        },
+        {
+          "id": "b7",
+          "site": "b7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "b8",
+          "site": "c6",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "c1",
+          "site": "c1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "c2",
+          "site": "c2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "c7",
+          "site": "c7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "c8",
+          "site": "c8",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "d1",
+          "site": "d1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "d2",
+          "site": "d3",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "d7",
+          "site": "d6",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "d8",
+          "site": "d8",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "e1",
+          "site": "g1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "e2",
+          "site": "e4",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "e7",
+          "site": "e5",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "e8",
+          "site": "g8",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "f1",
+          "site": "c4",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "f2",
+          "site": "f2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "f7",
+          "site": "f7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "f8",
+          "site": "e7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "g1",
+          "site": "f3",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "g2",
+          "site": "g2",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "g7",
+          "site": "g7",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "g8",
+          "site": "f6",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "h1",
+          "site": "f1",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "h2",
+          "site": "h3",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "h7",
+          "site": "h6",
+          "state": "Sulla scacchiera"
+        },
+        {
+          "id": "h8",
+          "site": "f8",
+          "state": "Sulla scacchiera"
+        }
+      ],
+      "joints": [
+        -0.6202494859828215,
+        -1.552764910030214,
+        0.8081285396310783,
+        1.2682351459974344,
+        0.0,
+        0.0
+      ],
+      "tcp": [
+        57.5,
+        112.5,
+        165.0
+      ]
+    },
+    "code_commit": "897822c",
+    "planning_timeout_s": 120
+  }
 }

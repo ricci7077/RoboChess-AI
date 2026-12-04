@@ -43,7 +43,18 @@ def _board_matrix_result(task):
     return asdict(_reach_site(*task))
 
 
-def board_matrix(frame, sites, alternatives, workers, checkpoints=None, *, king_grip_mm=None, transit_mm=None):
+def _board_pair_result(task):
+    profile, site, destination, alternatives = task
+    result = check_cell(profile, ArmModel.from_profile(profile), site, destination, max_alternatives=alternatives)
+    return {**asdict(result), "destination": destination}
+
+
+def _board_pair_key(result):
+    return f"{result.get('site')}-{result.get('destination')}"
+
+
+def board_matrix(frame, sites, alternatives, workers, checkpoints=None, *,
+                 king_grip_mm=None, transit_mm=None, destinations=None):
     profile = printed_profile(frame)
     if king_grip_mm is not None or transit_mm is not None:
         grip = profile.grip_heights[-1] if king_grip_mm is None else king_grip_mm
@@ -52,9 +63,18 @@ def board_matrix(frame, sites, alternatives, workers, checkpoints=None, *, king_
     scope = {"geometry":asdict(frame), "alternatives":alternatives,
              "scenario":"crowded, opposite corner", "granularity":"board square",
              "king_grip_mm":profile.grip_heights[-1], "transit_mm":profile.safe_z}
-    tasks = {site:(profile,site,alternatives) for site in sites}
-    results = _campaign_results(scope,tasks,_board_matrix_result,lambda row:row.get("site"),workers,checkpoints)
-    cells = [results[site] for site in tasks]
+    if destinations is None:
+        tasks = {site: (profile, site, alternatives) for site in sites}
+        results = _campaign_results(scope, tasks, _board_matrix_result, lambda row: row.get("site"),
+                                    workers, checkpoints)
+    else:
+        scope.update(scenario="crowded, selected destinations", granularity="ordered board pair")
+        tasks = {f"{site}-{destination}": (profile, site, destination, alternatives)
+                 for site, destination in product(sites, destinations) if site != destination}
+        if not tasks:
+            raise MotionError("La matrice richiede almeno una coppia di caselle distinte.")
+        results = _campaign_results(scope, tasks, _board_pair_result, _board_pair_key, workers, checkpoints)
+    cells = [results[key] for key in tasks]
     return {**scope, "cells":cells, "all_grasps_static":sum(cell["static"]==6 for cell in cells),
             "all_transfers_complete":sum(cell["transfer"] for cell in cells)}
 
@@ -329,6 +349,8 @@ def main():
     cli.add_argument("--anchor",choices=chess.SQUARE_NAMES,default="d4")
     cli.add_argument("--slot",choices=tuple(f"C{i}" for i in range(30)),action="append")
     cli.add_argument("--square",choices=chess.SQUARE_NAMES,action="append")
+    cli.add_argument("--destination",choices=chess.SQUARE_NAMES,action="append",
+                     help="Destinazione esplicita per board-matrix. Ripetibile.")
     cli.add_argument("--king-grip-mm",type=float,help="Quota sintetica di presa del re per board-matrix.")
     cli.add_argument("--transit-mm",type=float,help="Quota nominale di transito per board-matrix.")
     cli.add_argument("--from-parking",action="store_true")
@@ -344,8 +366,8 @@ def main():
         cli.error("--occupancy e --direction richiedono deposit-direction o deposit-matrix")
     if args.checkpoints is not None and args.operation not in ("deposits","deposit-matrix","board-matrix"):
         cli.error("--checkpoints richiede deposits, deposit-matrix o board-matrix")
-    if args.operation!="board-matrix" and any(value is not None for value in (args.square,args.king_grip_mm,args.transit_mm)):
-        cli.error("--square, --king-grip-mm e --transit-mm richiedono board-matrix")
+    if args.operation!="board-matrix" and any(value is not None for value in (args.square,args.destination,args.king_grip_mm,args.transit_mm)):
+        cli.error("--square, --destination, --king-grip-mm e --transit-mm richiedono board-matrix")
     frame=Frame(**json.loads(args.config.read_text(encoding="utf-8"))) if args.config else Frame()
     if args.operation=="export":
         print(json.dumps(export_project(frame,args.out),ensure_ascii=False,indent=2))
@@ -367,7 +389,7 @@ def main():
         try:
             result = board_matrix(frame,args.square or chess.SQUARE_NAMES,args.alternatives,
                                   args.workers,args.checkpoints,king_grip_mm=args.king_grip_mm,
-                                  transit_mm=args.transit_mm)
+                                  transit_mm=args.transit_mm,destinations=args.destination)
         except MotionError as exc:
             cli.error(str(exc))
         write_json(args.out,result)
