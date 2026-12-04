@@ -77351,5 +77351,205 @@
   "completed_transfers": 108,
   "rerouted_transfers": 63,
   "minimum_static_margin_deg": 1.8442246140165872,
-  "maximum_of_pair_minimum_static_margins_deg": 4.459780127667336
+  "maximum_of_pair_minimum_static_margins_deg": 4.459780127667336,
+  "parking_follow_up": {
+    "code_commit": "d730ed7",
+    "alternatives": 5,
+    "scenario": "crowded, pose recalculated from parking for each piece",
+    "completed_transfers": 12,
+    "rows": [
+      {
+        "source": "d4",
+        "destination": "b2",
+        "piece": "pawn",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 15,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 1.053
+      },
+      {
+        "source": "d4",
+        "destination": "b2",
+        "piece": "knight",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 15,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 0.99
+      },
+      {
+        "source": "d4",
+        "destination": "b2",
+        "piece": "bishop",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 15,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 0.95
+      },
+      {
+        "source": "d4",
+        "destination": "b2",
+        "piece": "rook",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 15,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 1.256
+      },
+      {
+        "source": "d4",
+        "destination": "b2",
+        "piece": "queen",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 15,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 2.093
+      },
+      {
+        "source": "d4",
+        "destination": "b2",
+        "piece": "king",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 15,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 455,
+        "used_alternative": true,
+        "seconds": 22.56
+      },
+      {
+        "source": "h8",
+        "destination": "g7",
+        "piece": "pawn",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 7,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 1.267
+      },
+      {
+        "source": "h8",
+        "destination": "g7",
+        "piece": "knight",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 7,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 1.015
+      },
+      {
+        "source": "h8",
+        "destination": "g7",
+        "piece": "bishop",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 7,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 1.076
+      },
+      {
+        "source": "h8",
+        "destination": "g7",
+        "piece": "rook",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 7,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 1.123
+      },
+      {
+        "source": "h8",
+        "destination": "g7",
+        "piece": "queen",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 7,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 8,
+        "used_alternative": false,
+        "seconds": 1.018
+      },
+      {
+        "source": "h8",
+        "destination": "g7",
+        "piece": "king",
+        "start_mm": [
+          250.0,
+          100.0,
+          250.0
+        ],
+        "scene_obstacles": 7,
+        "planning_timeout_s": 90,
+        "complete": true,
+        "phase_count": 849,
+        "used_alternative": true,
+        "seconds": 22.291
+      }
+    ]
+  }
 }

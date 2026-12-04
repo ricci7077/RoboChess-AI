@@ -97,3 +97,5 @@ L'Italiana registrata completa le 16 semimosse dall'inizio con 21 trasferimenti 
 La ricerca articolare anticipata riduce il costo di pianificazione di `c6d4` nel rigioco di sei semimosse. La verifica conserva tutte le identità a partire dalla medesima posizione. [Risultati](OVERHEAD_TEST_REPORT.md)
 
 La prima matrice verso b2 e g7 completa 108 trasferimenti su 108. I 18 risultati restano in classe gialla per i margini articolari statici. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La suite Windows di riferimento chiude a 324 successi. Il rigioco dei dieci prefissi estesi raggiunge 86 semimosse e 106 trasferimenti considerando il recupero mirato dell'Italiana su una revisione successiva. [Rapporto](OVERHEAD_TEST_REPORT.md)
