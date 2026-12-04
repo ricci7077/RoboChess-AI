@@ -29,13 +29,16 @@ def full_site(task):
     return _reach_site(printed_profile(frame),site,alternatives)
 
 
+def _opposite_corner(site):
+    square = chess.parse_square(site)
+    col, row = chess.square_file(square), chess.square_rank(square)
+    return chess.square_name(chess.square(7 if col < 4 else 0, 7 if row < 4 else 0))
+
+
 def _reach_site(p, site, alternatives):
     model = ArmModel.from_profile(p)
     if site in chess.SQUARE_NAMES:
-        sq = chess.parse_square(site)
-        col, row = chess.square_file(sq), chess.square_rank(sq)
-        goal = chess.square_name(chess.square(7 if col < 4 else 0, 7 if row < 4 else 0))
-        return check_cell(p,model,site,goal,max_alternatives=alternatives)
+        return check_cell(p, model, site, _opposite_corner(site), max_alternatives=alternatives)
     return check_deposit(p,model,site,max_alternatives=alternatives)
 
 
@@ -44,8 +47,9 @@ def _board_matrix_result(task):
 
 
 def _board_pair_result(task):
-    profile, site, destination, alternatives = task
-    result = check_cell(profile, ArmModel.from_profile(profile), site, destination, max_alternatives=alternatives)
+    profile, site, destination, alternatives, from_parking = task
+    result = check_cell(profile, ArmModel.from_profile(profile), site, destination,
+                        max_alternatives=alternatives, from_parking=from_parking)
     return {**asdict(result), "destination": destination}
 
 
@@ -54,7 +58,7 @@ def _board_pair_key(result):
 
 
 def board_matrix(frame, sites, alternatives, workers, checkpoints=None, *,
-                 king_grip_mm=None, transit_mm=None, destinations=None):
+                 king_grip_mm=None, transit_mm=None, destinations=None, from_parking=False):
     profile = printed_profile(frame)
     if king_grip_mm is not None or transit_mm is not None:
         grip = profile.grip_heights[-1] if king_grip_mm is None else king_grip_mm
@@ -63,14 +67,21 @@ def board_matrix(frame, sites, alternatives, workers, checkpoints=None, *,
     scope = {"geometry":asdict(frame), "alternatives":alternatives,
              "scenario":"crowded, opposite corner", "granularity":"board square",
              "king_grip_mm":profile.grip_heights[-1], "transit_mm":profile.safe_z}
-    if destinations is None:
+    if destinations is None and not from_parking:
         tasks = {site: (profile, site, alternatives) for site in sites}
         results = _campaign_results(scope, tasks, _board_matrix_result, lambda row: row.get("site"),
                                     workers, checkpoints)
     else:
-        scope.update(scenario="crowded, selected destinations", granularity="ordered board pair")
-        tasks = {f"{site}-{destination}": (profile, site, destination, alternatives)
-                 for site, destination in product(sites, destinations) if site != destination}
+        scope["granularity"] = "ordered board pair"
+        if destinations is None:
+            pairs = ((site, _opposite_corner(site)) for site in sites)
+        else:
+            scope["scenario"] = "crowded, selected destinations"
+            pairs = product(sites, destinations)
+        if from_parking:
+            scope.update(from_parking=True, start_mm=profile.home_xyz)
+        tasks = {f"{site}-{destination}": (profile, site, destination, alternatives, from_parking)
+                 for site, destination in pairs if site != destination}
         if not tasks:
             raise MotionError("La matrice richiede almeno una coppia di caselle distinte.")
         results = _campaign_results(scope, tasks, _board_pair_result, _board_pair_key, workers, checkpoints)
@@ -353,7 +364,8 @@ def main():
                      help="Destinazione esplicita per board-matrix. Ripetibile.")
     cli.add_argument("--king-grip-mm",type=float,help="Quota sintetica di presa del re per board-matrix.")
     cli.add_argument("--transit-mm",type=float,help="Quota nominale di transito per board-matrix.")
-    cli.add_argument("--from-parking",action="store_true")
+    cli.add_argument("--from-parking",action="store_true",
+                     help="Partenza dal parcheggio per le matrici della tavola e dei depositi.")
     cli.add_argument("--piece",choices=chess.PIECE_NAMES[1:6],default="queen")
     cli.add_argument("--checkpoints",type=Path,help="Salva e riprendi i risultati per sede o per direzione.")
     cli.add_argument("--occupancy",choices=tuple(DEPOSIT_OCCUPANCY))
@@ -389,7 +401,8 @@ def main():
         try:
             result = board_matrix(frame,args.square or chess.SQUARE_NAMES,args.alternatives,
                                   args.workers,args.checkpoints,king_grip_mm=args.king_grip_mm,
-                                  transit_mm=args.transit_mm,destinations=args.destination)
+                                  transit_mm=args.transit_mm,destinations=args.destination,
+                                  from_parking=args.from_parking)
         except MotionError as exc:
             cli.error(str(exc))
         write_json(args.out,result)

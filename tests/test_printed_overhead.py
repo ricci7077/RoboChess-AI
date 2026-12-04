@@ -877,8 +877,8 @@ def test_board_matrix_resumes_each_directed_pair_separately(tmp_path, monkeypatc
     calls = []
 
     def result(task):
-        _, origin, destination, _ = task
-        calls.append((origin, destination))
+        _, origin, destination, _, from_parking = task
+        calls.append((origin, destination, from_parking))
         return {"site": origin, "destination": destination, "static": 6, "transfer": True}
 
     monkeypatch.setattr(printed_overhead, "ProcessPoolExecutor", ThreadPoolExecutor)
@@ -887,10 +887,17 @@ def test_board_matrix_resumes_each_directed_pair_separately(tmp_path, monkeypatc
     args = (frame, ("a1", "b2"), 1, 1, tmp_path)
     original = printed_overhead.board_matrix(*args, destinations=("a1", "b2"))
     expanded = printed_overhead.board_matrix(*args, destinations=("a1", "b2", "g7"))
-    assert calls == [("a1", "b2"), ("b2", "a1"), ("a1", "g7"), ("b2", "g7")]
+    assert calls == [("a1", "b2", False), ("b2", "a1", False),
+                     ("a1", "g7", False), ("b2", "g7", False)]
     assert original["all_transfers_complete"] == 2
     assert expanded["all_transfers_complete"] == 4
     assert sorted(p.stem for p in tmp_path.glob("*.json")) == ["a1-b2", "a1-g7", "b2-a1", "b2-g7"]
+    with pytest.raises(ValueError, match="non compatibile"):
+        printed_overhead.board_matrix(*args, destinations=("a1", "b2"), from_parking=True)
+    parked = printed_overhead.board_matrix(frame, ("a1",), 1, 1, tmp_path / "parking", from_parking=True)
+    assert parked["from_parking"] and parked["start_mm"] == printed_profile(frame).home_xyz
+    assert calls[-1] == ("a1", "h8", True)
+    assert parked["all_transfers_complete"] == 1
     with pytest.raises(MotionError, match="caselle distinte"):
         printed_overhead.board_matrix(frame, ("a1",), 1, 1, destinations=("a1",))
 

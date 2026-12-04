@@ -100,7 +100,7 @@ def _interference(profile: MotionProfile, site: str, piece: chess.Piece, neighbo
 
 def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: str, *,
                move_check: bool = True, cancelled: Event | None = None,
-               max_alternatives: int = 5, crowded: bool = True) -> CellResult:
+               max_alternatives: int = 5, crowded: bool = True, from_parking: bool = False) -> CellResult:
     x, y, plane = profile.site_xyz(site)
     away = (x,y,profile.safe_z)
     neighbors = _neighbors(site, profile) if crowded else {}
@@ -112,6 +112,8 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
         for other in profile.deposit_sites:
             if other != site and dist(profile.site_xyz(other), (x,y,plane)) <= profile.tray_pitch_mm*1.45:
                 neighbors[other] = chess.Piece(chess.KING, chess.BLACK)
+    if move_check and from_parking:
+        notes.append("Trasferimento dalla posa di parcheggio.")
     pose = None
     picks = 0
     margins = []
@@ -164,8 +166,12 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
                     inv |= {key: value for key,value in _neighbors(destination, profile).items() if key != site}
                 inv.pop(destination, None)
                 try:
-                    plan = transfer_plan(profile, away, inv, [(site, destination)])
-                    run = plan_route(profile,plan,above,cancelled,max_alternatives=max_alternatives)
+                    start, initial = away, above
+                    if from_parking:
+                        start = profile.home_xyz
+                        initial = model.inverse(start, grip=opened, is_clear=obstacle_check(profile, inv))
+                    plan = transfer_plan(profile, start, inv, [(site, destination)])
+                    run = plan_route(profile, plan, initial, cancelled, max_alternatives=max_alternatives)
                     contact = next(step for step in run.plan.steps if step.kind == "pick")
                     if run.at(contact, grip_target).tilt > max_tilt + 1e-8:
                         raise MotionError("L'inclinazione durante la presa supera la tolleranza.")
