@@ -559,7 +559,8 @@ def test_stepped_trays_recovers_failed_approach_to_quiet_board_move(scenario, no
     assert {record.identity: record for record in session.confirmed.records if record.identity != identity} == original
 
 
-def test_stepped_trays_captures_after_searching_a_coincident_waypoint():
+@pytest.mark.parametrize("notation", ["d1d8", "a8a2"])
+def test_stepped_trays_recovers_capture_from_saved_position(notation):
     from pathlib import Path
 
     from robochess.game import Game
@@ -568,7 +569,7 @@ def test_stepped_trays_captures_after_searching_a_coincident_waypoint():
     report_dir = (Path(__file__).resolve().parents[1]
                   / "hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports")
     report = json.loads((report_dir / "extended16_capture_cases.json").read_text(encoding="utf-8"))
-    case = next(row for row in report["cases"] if row["move"] == "d1d8")
+    case = next(row for row in report["cases"] if row["move"] == notation)
     state = case["before"]
     board = chess.Board(state["fen"])
     move = board.parse_uci(case["move"])
@@ -587,9 +588,10 @@ def test_stepped_trays_captures_after_searching_a_coincident_waypoint():
             break
         session.tick(3.)
     assert not session.active and not session.fault and session.game.board.peek() == move
-    assert session.confirmed.at("d8").identity == stock.at("d1").identity
-    assert session.confirmed.at("d1") is None
-    captured = next(r for r in session.confirmed.records if r.identity == stock.at("d8").identity)
+    source, target = notation[:2], notation[2:]
+    assert session.confirmed.at(target).identity == stock.at(source).identity
+    assert session.confirmed.at(source) is None
+    captured = next(r for r in session.confirmed.records if r.identity == stock.at(target).identity)
     assert captured.site in profile.deposit_sites
     assert {r.identity for r in session.confirmed.records} == {r.identity for r in stock.records}
 

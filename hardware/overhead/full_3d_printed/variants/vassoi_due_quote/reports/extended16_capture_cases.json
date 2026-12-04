@@ -702,5 +702,54 @@
       },
       "original_outcome": "planning_timeout"
     }
+  ],
+  "prioritized_preflight_from_saved_pose": {
+    "case": "02-italiana",
+    "move": "a8a2",
+    "planning_timeout_s": 120,
+    "planning_s": 81.189,
+    "complete": true,
+    "deposit": "C11",
+    "steps": 2182,
+    "final_fen": "2bq1rk1/1pp1bpp1/2np1n1p/4p3/1PB1P3/2NP1N1P/r1P2PP1/2BQ1RK1 w - - 0 12",
+    "identities": 32
+  },
+  "consecutive_capture_replay": [
+    {
+      "move": "a5b4",
+      "figure": "rook-capture-prefix",
+      "planning_timeout_s": 120,
+      "planning_s": 62.472,
+      "complete": true,
+      "steps": 1928,
+      "final_fen": "r1bq1rk1/1pp1bpp1/2np1n1p/4p3/1pB1P3/P1NP1N1P/R1P2PP1/2BQ1RK1 w - - 0 11",
+      "deposits": [
+        "C12"
+      ]
+    },
+    {
+      "move": "a3b4",
+      "figure": "rook-capture-prefix",
+      "planning_timeout_s": 120,
+      "planning_s": 30.96,
+      "complete": true,
+      "steps": 1508,
+      "final_fen": "r1bq1rk1/1pp1bpp1/2np1n1p/4p3/1PB1P3/2NP1N1P/R1P2PP1/2BQ1RK1 b - - 0 11",
+      "deposits": [
+        "C27"
+      ]
+    },
+    {
+      "move": "a8a2",
+      "figure": "rook-capture-prefix",
+      "planning_timeout_s": 120,
+      "planning_s": 91.895,
+      "complete": true,
+      "steps": 2182,
+      "final_fen": "2bq1rk1/1pp1bpp1/2np1n1p/4p3/1PB1P3/2NP1N1P/r1P2PP1/2BQ1RK1 w - - 0 12",
+      "deposits": [
+        "C11"
+      ]
+    }
   ]
 }

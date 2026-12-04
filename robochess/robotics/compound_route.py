@@ -180,7 +180,7 @@ def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
     return steps,guides
 
 
-def capture_route(profile, plan, initial, cancelled):
+def capture_route(profile, plan, initial, cancelled, *, second_leg="either"):
     """Verify both transfers and the connecting trajectory before accepting the move."""
     frame = profile.printed_frame
     actions = [step for step in plan.steps if step.kind!="move"]
@@ -204,17 +204,23 @@ def capture_route(profile, plan, initial, cancelled):
     start = model.forward(deposit.samples[id(deposit.plan.steps[-1])][-1])
     scene = dict(deposit.plan.final_inventory)
     transfer = [(actions[2].site,actions[3].site)]
-    try:
-        home = model.inverse(profile.home_xyz,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,scene))
-        second = transfer_plan(profile,profile.home_xyz,scene,transfer,cruise_z=altitude)
-        finish = plan_route(profile,second,home,cancelled,max_alternatives=8,_retrace=False)
-        descent = next(i for i,step in enumerate(finish.plan.steps)
-                       if step.kind=="move" and step.site==actions[2].site)
-        tail = finish.plan.steps[descent:]
-        end = model.forward(finish.samples[id(tail[0])][0])
-        bridge,guides = _bridge(profile,model,start,end,scene,cancelled)
-    except MotionError:
-        _check_cancelled(cancelled)
+    if second_leg != "columns":
+        try:
+            home = model.inverse(profile.home_xyz,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,scene))
+            second = transfer_plan(profile,profile.home_xyz,scene,transfer,cruise_z=altitude)
+            finish = plan_route(profile,second,home,cancelled,max_alternatives=3 if second_leg == "parking" else 8,
+                                _retrace=False)
+            descent = next(i for i,step in enumerate(finish.plan.steps)
+                           if step.kind=="move" and step.site==actions[2].site)
+            tail = finish.plan.steps[descent:]
+            end = model.forward(finish.samples[id(tail[0])][0])
+            bridge,guides = _bridge(profile,model,start,end,scene,cancelled)
+        except MotionError:
+            _check_cancelled(cancelled)
+            if second_leg == "parking":
+                raise
+            second_leg = "columns"
+    if second_leg == "columns":
         second = transfer_plan(profile,start.tcp,scene,transfer,cruise_z=altitude)
         finish = contact_column_route(profile,second,start,cancelled)
         tail = finish.plan.steps

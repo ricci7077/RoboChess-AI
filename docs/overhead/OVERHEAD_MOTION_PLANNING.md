@@ -136,3 +136,7 @@ Nelle scene salvate di f1c4 e c6d4 la ricerca cartesiana si arresta prima della 
 ## Waypoint coincidenti nelle catture
 
 La ricerca e il rigioco di un waypoint coincidente applicano la stessa tolleranza cartesiana. Il pianificatore conserva i giunti iniziali per il passo senza traslazione, dopo aver verificato la posa nella scena. Nel caso d1d8 questo evita che un detour a distanza numericamente nulla produca due campioni che il rigioco non accetta. La regressione dalla posa registrata verifica il deposito, il trasferimento della donna e l'inventario finale. [Scene salvate](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/extended16_capture_cases.json)
+
+## Scelta dei depositi con budget di preflight
+
+Per le catture senza promozione con vassoi a due quote, il pianificatore valuta prima i quattro depositi più favorevoli secondo quota, allineamento e distanza. Se un deposito alternativo supera già la fase di rilascio nel controllo diretto, viene provato un raccordo dalla posa effettiva del deposito prima di esaurire la ricerca sul primo candidato. Gli altri depositi rimangono disponibili. Se sono necessari anche i tentativi generali, viene ripristinato l'ordine originario dei piani. Il preflight verifica entrambe le operazioni, le collisioni e la continuità prima di aggiornare l'inventario.

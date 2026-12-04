@@ -29,42 +29,80 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
     """Cerca prima uno slot e una sequenza diretta, poi prova le varianti del percorso."""
     failures = []
     direct = []
-    try:
-        for plan in islice(request.plans(),30):
+    profile = request.profile
+    frame = profile.printed_frame
+    staged_capture = (frame is not None and frame.outer_tray_z is not None
+                      and not request.move.promotion and request.board.is_capture(request.move))
+
+    def try_direct(plans):
+        for plan in plans:
             if cancelled is not None and cancelled.is_set():
                 raise MotionError("Pianificazione annullata.")
             try:
-                return ArticulatedRun(request.profile,plan,pose,cancelled)
+                return ArticulatedRun(profile, plan, pose, cancelled)
             except MotionError as exc:
                 failures.append(exc)
-                step_index = exc.step_index if isinstance(exc,TrajectoryError) else None
-                direct.append((-1 if step_index is None else step_index,plan))
+                step_index = exc.step_index if isinstance(exc, TrajectoryError) else None
+                direct.append((-1 if step_index is None else step_index, plan))
+        return None
+
+    plans = islice(request.plans(), 30)
+    deferred = []
+    try:
+        if staged_capture:
+            source_xy = profile.square_xyz(request.move.from_square)[:2]
+
+            def capture_order(plan):
+                deposit = next(step for step in plan.steps if step.kind == "place")
+                x, y, z = profile.site_xyz(deposit.site)
+                return -z, abs(y - profile.arm_origin[1]), dist((x, y), source_xy)
+
+            available = []
+            try:
+                for plan in plans:
+                    available.append(plan)
+            except MotionError as exc:
+                failures.append(exc)
+            # Verify a shortlist before the expensive articulated recovery.
+            # Untried direct plans remain available if that recovery fails.
+            shortlist = sorted(available, key=capture_order)[:4]
+            selected = {id(plan) for plan in shortlist}
+            deferred = [plan for plan in available if id(plan) not in selected]
+            result = try_direct(shortlist)
+        else:
+            result = try_direct(plans)
+        if result is not None:
+            return result
     except PromotionUnavailable:
         raise
     except MotionError as exc:
         failures.append(exc)
     if cancelled is not None and cancelled.is_set():
         raise MotionError("Pianificazione annullata.")
-    profile = request.profile
-    frame = profile.printed_frame
-    if (direct and frame is not None and frame.outer_tray_z is not None
-            and not request.move.promotion and request.board.is_capture(request.move)):
+    if direct and staged_capture:
         from .robotics.compound_route import capture_route
 
-        source_xy = profile.square_xyz(request.move.from_square)[:2]
-
-        def capture_order(candidate):
-            deposit = next(step for step in candidate[1].steps if step.kind=="place")
-            x,y,z = profile.site_xyz(deposit.site)
-            return -z, abs(y-profile.arm_origin[1]), dist((x,y),source_xy)
-
-        for _,plan in sorted(direct,key=capture_order)[:4]:
+        candidates = tuple(direct)
+        attempts = [(plan, "either") for _, plan in candidates]
+        farthest, advanced = max(candidates, key=lambda candidate: candidate[0])
+        deposit_index = next(i for i, step in enumerate(advanced.steps) if step.kind == "place")
+        preferred = candidates[0][1]
+        if advanced is not preferred and farthest > deposit_index:
+            # Give an alternative that already verified the deposit an early
+            # attempt from that pose before exhausting the nearest slot.
+            attempts[:0] = [(preferred, "parking"), (advanced, "columns")]
+        for plan, second_leg in attempts:
             if cancelled is not None and cancelled.is_set():
                 raise MotionError("Pianificazione annullata.")
             try:
-                return capture_route(profile,plan,pose,cancelled)
+                return capture_route(profile, plan, pose, cancelled, second_leg=second_leg)
             except MotionError as exc:
                 failures.append(exc)
+        result = try_direct(deferred)
+        if result is not None:
+            return result
+        original_order = {id(plan): index for index, plan in enumerate(available)}
+        direct.sort(key=lambda candidate: original_order[id(candidate[1])])
     if (direct and frame is not None and frame.outer_tray_z is not None
             and request.board.piece_type_at(request.move.from_square) == chess.KING
             and not request.board.is_capture(request.move) and not request.board.is_castling(request.move)):
