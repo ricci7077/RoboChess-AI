@@ -16,7 +16,7 @@ from .game import Game, GameError
 from .kinematics import ArmModel, ArmPose, JointPose
 from .geometry import MotionError, Point, number
 from .inventory import GRIP, InventoryError, PhysicalInventory, PromotionUnavailable, alternatives
-from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator, raised_tray_profile
+from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator, _planar_segment_distance, raised_tray_profile
 from .optics import Optics, TrayOptics
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
@@ -149,14 +149,22 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
         failed_index, plan = direct[0]
         pick_index = next(i for i, step in enumerate(plan.steps) if step.kind == "pick")
         if 0 <= failed_index < pick_index and not plan.steps[failed_index].site:
-            from .robotics.compound_route import contact_column_route
+            start = plan.steps[failed_index - 1].target if failed_index else plan.start_xyz
+            target = plan.steps[failed_index].target
+            axis_gap = _planar_segment_distance(profile.arm_origin, start, target)
+            if axis_gap > profile.tool_radius_mm + profile.clearance_mm:
+                from .robotics.compound_route import contact_column_route
 
-            # Try continuous columns from the confirmed pose before the full
-            # Cartesian search when the free approach already lost continuity.
-            try:
-                return contact_column_route(profile, plan, pose, cancelled)
-            except MotionError as exc:
-                failures.append(exc)
+                # Preserve quick Cartesian routes and their final poses. Across
+                # the central axis the normal planner already prioritizes detours.
+                try:
+                    return plan_route(profile, plan, pose, cancelled, max_alternatives=4, _retrace=False)
+                except MotionError as exc:
+                    failures.append(exc)
+                try:
+                    return contact_column_route(profile, plan, pose, cancelled)
+                except MotionError as exc:
+                    failures.append(exc)
     retries = [(plan,16) for _,plan in direct[:5]]
     if request.move.promotion and raised_tray_profile(request.profile):
         # Give the retry budget to plans that have already verified more of the compound move.

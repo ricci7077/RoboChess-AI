@@ -523,6 +523,7 @@ def test_stepped_trays_king_corridor_from_confirmed_game_pose(scenario, notation
     ("02-italiana", "c6d4", "b8"),
     ("07-arrocco-bianco", "a8a1", "a8"),
     ("08-en-passant", "d6d7", "a2"),
+    ("01-iniziale", "e4c5", "g8"),
 ])
 def test_stepped_trays_recovers_failed_approach_to_quiet_board_move(scenario, notation, identity):
     from pathlib import Path
@@ -533,7 +534,7 @@ def test_stepped_trays_recovers_failed_approach_to_quiet_board_move(scenario, no
     report_dir = (Path(__file__).resolve().parents[1]
                   / "hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports")
     report = json.loads((report_dir / "extended16_board_transit_cases.json").read_text(encoding="utf-8"))
-    case = next(row for row in report["cases"] if row["id"] == scenario)
+    case = next(row for row in report["cases"] if (row["id"], row["move"]) == (scenario, notation))
     state = case["before"]
     board = chess.Board(state["fen"])
     move = board.parse_uci(notation)
@@ -546,7 +547,8 @@ def test_stepped_trays_recovers_failed_approach_to_quiet_board_move(scenario, no
 
     session.start_robot(move)
     route = session.articulated.plan
-    assert any(step.label == "Trasferimento articolare sulla scacchiera" for step in route.steps)
+    expected_label = case.get("expected_route", "Trasferimento articolare sulla scacchiera")
+    assert any(step.label == expected_label for step in route.steps)
     assert session.confirmed == stock
     for _ in range(5 * len(route.steps)):
         if not session.active:

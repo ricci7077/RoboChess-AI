@@ -99,3 +99,7 @@ La ricerca articolare anticipata riduce il costo di pianificazione di `c6d4` nel
 La prima matrice verso b2 e g7 completa 108 trasferimenti su 108. I 18 risultati restano in classe gialla per i margini articolari statici. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 La suite Windows di riferimento chiude a 324 successi. Il rigioco dei dieci prefissi estesi raggiunge 86 semimosse e 106 trasferimenti considerando il recupero mirato dell'Italiana su una revisione successiva. [Rapporto](OVERHEAD_TEST_REPORT.md)
+
+La revisione abd250b supera la suite Windows da 326 test. La matrice con partenza dal parcheggio estende la prova a tutte le 18 coppie selezionate e completa 108 trasferimenti su 108. [Rapporto](OVERHEAD_TEST_REPORT.md)
+
+La scelta fra aggiramento dell'asse e ricerca a colonne conserva i percorsi cartesiani brevi già disponibili. Lo scenario iniziale e il Gambetto di Donna completano 27 semimosse e 32 trasferimenti nei rispettivi prefissi registrati. [Prove](OVERHEAD_TEST_REPORT.md)

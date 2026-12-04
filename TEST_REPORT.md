@@ -20,6 +20,8 @@ La suite nativa Windows Overhead con analisi strutturale web in background super
 
 La suite Windows avviata sul commit `4b7385d` supera **324 test** in 1834,07 s, compresi Desktop, Visione, Qt e loopback. Nessun errore, fallimento o caso saltato. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
+La suite Windows nativa sul commit `abd250b` supera **326 test** in 681,83 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
 Nella campagna Stockfish fino a 16 semimosse, la regressione di due nuovi arresti di avvicinamento passa dalla posa salvata. Superati anche 46 test di regressione su pianificazione, movimento e affidabilità robotica. [Prove dalla sessione simulata](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 ## Telaio sperimentale Overhead stampato

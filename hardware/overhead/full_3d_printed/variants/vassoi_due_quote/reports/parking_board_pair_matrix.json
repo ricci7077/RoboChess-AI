@@ -1,0 +1,667 @@
+{
+  "geometry": {
+    "height": 567.5,
+    "width": 760.0,
+    "depth": 720.0,
+    "segment": 235.0,
+    "section": 94.0,
+    "wall": 3.5,
+    "ribbed": true,
+    "pocketed_nodes": true,
+    "board_thickness": 18.0,
+    "architecture": "Quattro montanti",
+    "fit": 0.25,
+    "offset_x": 0.0,
+    "offset_y": 0.0,
+    "camera_x": 250.0,
+    "camera_y": -300.0,
+    "camera_z": 667.5,
+    "tray_distance": 20.0,
+    "tray_z": 75.0,
+    "tray_y": 172.0,
+    "printer": "Voron 350",
+    "material": "ASA",
+    "nozzle": 0.4,
+    "printer_x": null,
+    "printer_y": null,
+    "printer_z": null,
+    "bed_margin": 6.0,
+    "max_nozzle_c": null,
+    "actual_enclosure": null,
+    "supported_materials": null,
+    "joint": "Chiavetta",
+    "outer_tray_z": 85.0
+  },
+  "alternatives": 5,
+  "scenario": "crowded, selected destinations",
+  "granularity": "ordered board pair",
+  "king_grip_mm": 58.0,
+  "transit_mm": 250.0,
+  "from_parking": true,
+  "start_mm": [
+    250.0,
+    100.0,
+    250.0
+  ],
+  "cells": [
+    {
+      "site": "a1",
+      "xyz": [
+        57.5,
+        57.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        2.356194490192345,
+        0.36553221198428876,
+        1.1574223707255349,
+        -1.5229545827098236,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.741130020619648,
+      "conditioning": 0.6242030459945362,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 1,
+      "destination": "b2",
+      "waypoint_count": 1126,
+      "waypoint_sha256": "f062dc798b8e5ee0a5e740869f9f080d7e08c7117978a877c62029a21b3b6d49"
+    },
+    {
+      "site": "a1",
+      "xyz": [
+        57.5,
+        57.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        2.356194490192345,
+        0.36553221198428876,
+        1.1574223707255349,
+        -1.5229545827098236,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.741130020619648,
+      "conditioning": 0.6242030459945362,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "g7",
+      "waypoint_count": 1228,
+      "waypoint_sha256": "922d7977ec0ed4250da0ee307197b8c9daa5e7bccf84a3844d50a31a23bde92c"
+    },
+    {
+      "site": "h1",
+      "xyz": [
+        442.5,
+        57.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        0.7853981633974483,
+        0.36553221198428876,
+        1.1574223707255349,
+        -1.5229545827098236,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.741130020619648,
+      "conditioning": 0.6242030459945362,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 1,
+      "destination": "b2",
+      "waypoint_count": 1339,
+      "waypoint_sha256": "e2311c5113d550e50275d4994d3203cd211429da718715845472d52fc70c0242"
+    },
+    {
+      "site": "h1",
+      "xyz": [
+        442.5,
+        57.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        0.7853981633974483,
+        0.36553221198428876,
+        1.1574223707255349,
+        -1.5229545827098236,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.741130020619648,
+      "conditioning": 0.6242030459945362,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 1,
+      "destination": "g7",
+      "waypoint_count": 1498,
+      "waypoint_sha256": "2a33444f9df800a70a29f09aacbc48ad13bde66f00a8dbece52e13329a7d8b03"
+    },
+    {
+      "site": "a8",
+      "xyz": [
+        57.5,
+        442.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -2.356194490192345,
+        0.36553221198428876,
+        1.1574223707255349,
+        -1.5229545827098236,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.741130020619648,
+      "conditioning": 0.6242030459945362,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "b2",
+      "waypoint_count": 970,
+      "waypoint_sha256": "dcdc146ad6604b79ec31cb57e9ee827c8d830ae6b672083ccc5a2c20c1469a07"
+    },
+    {
+      "site": "a8",
+      "xyz": [
+        57.5,
+        442.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -2.356194490192345,
+        0.36553221198428876,
+        1.1574223707255349,
+        -1.5229545827098236,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.741130020619648,
+      "conditioning": 0.6242030459945362,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "g7",
+      "waypoint_count": 1328,
+      "waypoint_sha256": "0edf824fcf90e445a251c98b42743191c839c55aa15df90a38d7bf8c5dbb9e72"
+    },
+    {
+      "site": "h8",
+      "xyz": [
+        442.5,
+        442.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -0.7853981633974483,
+        0.36553221198428876,
+        1.1574223707255349,
+        -1.5229545827098236,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.741130020619648,
+      "conditioning": 0.6242030459945362,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "b2",
+      "waypoint_count": 730,
+      "waypoint_sha256": "f987193c01fa3137a926f224da538392a14dd21c4508ebc504427a9c42f1b9dc"
+    },
+    {
+      "site": "h8",
+      "xyz": [
+        442.5,
+        442.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -0.7853981633974483,
+        0.36553221198428876,
+        1.1574223707255349,
+        -1.5229545827098236,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.741130020619648,
+      "conditioning": 0.6242030459945362,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 1,
+      "destination": "g7",
+      "waypoint_count": 848,
+      "waypoint_sha256": "4fe0973b5de4881ea54a0714999eb1ca6816f4c37a84fecf5353135c6a749713"
+    },
+    {
+      "site": "d4",
+      "xyz": [
+        222.5,
+        222.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        2.356194490192345,
+        -0.6547055889375084,
+        2.147664068589597,
+        -1.4929584796520885,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 4.459780127667336,
+      "conditioning": 0.7000958258954544,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 1,
+      "destination": "b2",
+      "waypoint_count": 454,
+      "waypoint_sha256": "c8c52dd3cf8fdbde7e586a92891bcdb58c0285d69528c409fb6a61195c2e2cdf"
+    },
+    {
+      "site": "d4",
+      "xyz": [
+        222.5,
+        222.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        2.356194490192345,
+        -0.6547055889375084,
+        2.147664068589597,
+        -1.4929584796520885,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 4.459780127667336,
+      "conditioning": 0.7000958258954544,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "g7",
+      "waypoint_count": 847,
+      "waypoint_sha256": "3ea7fbd1da363bb221f3a6160760fbb8339a37a88c6b40e3483f47762fd5887d"
+    },
+    {
+      "site": "e5",
+      "xyz": [
+        277.5,
+        277.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -0.7853981633974483,
+        -0.6547055889375084,
+        2.147664068589597,
+        -1.4929584796520885,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 4.459780127667336,
+      "conditioning": 0.7000958258954537,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "b2",
+      "waypoint_count": 475,
+      "waypoint_sha256": "9ef1e66a9e254e1737391baf18e86d59ddc05bf86281fc53b88d6aeb24ec504f"
+    },
+    {
+      "site": "e5",
+      "xyz": [
+        277.5,
+        277.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -0.7853981633974483,
+        -0.6547055889375084,
+        2.147664068589597,
+        -1.4929584796520885,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 4.459780127667336,
+      "conditioning": 0.7000958258954537,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 1,
+      "destination": "g7",
+      "waypoint_count": 848,
+      "waypoint_sha256": "3ed8135e927481573b239c2c40b306a156539f719029c4a9a547452011caa4f8"
+    },
+    {
+      "site": "b2",
+      "xyz": [
+        112.5,
+        112.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -0.7853981633974483,
+        -1.38238901652749,
+        1.5030507318060446,
+        -0.12066171527855474,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.861250608356087,
+      "conditioning": 0.9571714298901987,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "g7",
+      "waypoint_count": 847,
+      "waypoint_sha256": "9ebce7bf2830a126b7ec4aa43c1723e2eb670f20c86411b6f6ab2ac673a19a32"
+    },
+    {
+      "site": "g7",
+      "xyz": [
+        387.5,
+        387.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        2.356194490192345,
+        -1.38238901652749,
+        1.5030507318060446,
+        -0.12066171527855474,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 2.861250608356087,
+      "conditioning": 0.9571714298901987,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "b2",
+      "waypoint_count": 618,
+      "waypoint_sha256": "495f0da0ddca4480ebce8a629f6df55d85e6e0c26aa5e56341ba88b77871f749"
+    },
+    {
+      "site": "b3",
+      "xyz": [
+        112.5,
+        167.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -0.5404195002705842,
+        -1.3492454830416245,
+        1.694519795054614,
+        -0.3452743120129895,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 1.8442246140165872,
+      "conditioning": 0.9916190169763475,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 1,
+      "destination": "b2",
+      "waypoint_count": 366,
+      "waypoint_sha256": "f536abba71185776ff0e3ded5a844e5c2c3b7fadccad5b03bf199f6b56a425f7"
+    },
+    {
+      "site": "b3",
+      "xyz": [
+        112.5,
+        167.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        -0.5404195002705842,
+        -1.3492454830416245,
+        1.694519795054614,
+        -0.3452743120129895,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 1.8442246140165872,
+      "conditioning": 0.9916190169763475,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "g7",
+      "waypoint_count": 772,
+      "waypoint_sha256": "60cd08b3e627f787fb3e6293a3926283449f24326c328bfac96f1642bb019092"
+    },
+    {
+      "site": "f6",
+      "xyz": [
+        332.5,
+        332.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        2.356194490192345,
+        -1.2633505808215844,
+        1.8901838127345203,
+        -0.6268332319129359,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 3.3790400505326414,
+      "conditioning": 0.9813623549461714,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso b2: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 6,
+      "destination": "b2",
+      "waypoint_count": 618,
+      "waypoint_sha256": "b035be595c01fe3f86a150697dfe206daf9abe62034226da29038cf1f259137b"
+    },
+    {
+      "site": "f6",
+      "xyz": [
+        332.5,
+        332.5,
+        0.0
+      ],
+      "status": "yellow",
+      "static": 6,
+      "transfer": true,
+      "joints": [
+        2.356194490192345,
+        -1.2633505808215844,
+        1.8901838127345203,
+        -0.6268332319129359,
+        0.0,
+        0.0
+      ],
+      "tilt_deg": 0.0,
+      "margin_deg": 3.3790400505326414,
+      "conditioning": 0.9813623549461714,
+      "robust": true,
+      "notes": [
+        "Scenario affollato con vicini delle dimensioni del re.",
+        "Trasferimento dalla posa di parcheggio.",
+        "Sequenze complete verso g7: 6/6."
+      ],
+      "recoverable": false,
+      "deposit_checks": [],
+      "rerouted": 1,
+      "destination": "g7",
+      "waypoint_count": 177,
+      "waypoint_sha256": "96b55e881da1d2c6929ced451a40809d9c2e7e33c635c3e6a23d8e1155be5ff2"
+    }
+  ],
+  "all_grasps_static": 18,
+  "all_transfers_complete": 18,
+  "source_commit": "5e43224",
+  "checkpoint_fingerprint": "1dc8a04b290fb1ad1fb511763bf6df5e91ddb20623157a898c93024617bd58e6",
+  "tested_grasps": 108,
+  "completed_transfers": 108,
+  "rerouted_transfers": 68
+}
