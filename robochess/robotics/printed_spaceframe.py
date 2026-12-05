@@ -15,6 +15,15 @@ GRAVITY = 9.80665
 YOUNG_MODULUS_MPA = 1000.
 
 
+class SpliceAtMountError(ValueError):
+    """The concentrated mount load cannot be assigned to one side of a splice."""
+
+
+def _check_splice_mount(mount, splices):
+    if mount in splices:
+        raise SpliceAtMountError("La staffa centrale coincide con una giunzione. Il modello richiede un attacco distribuito.")
+
+
 def centerlines(frame):
     """Frame axes with diagonal attachments projected onto the post axes."""
     x, y, top = axes(frame)
@@ -154,8 +163,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
         matrix[np.ix_(rotation_pair,rotation_pair)] += splice_stiffness*np.kron(
             [[1.,-1.],[-1.,1.]],np.eye(3))
     mount = (250.,250.,round(axes(frame)[-1],8))
-    if mount in extra:
-        raise ValueError("La staffa centrale coincide con una giunzione. Il modello richiede un attacco distribuito.")
+    _check_splice_mount(mount, extra)
     base_axis = points[mount]*6
     loads = np.zeros((n,len(cases)))
     for column,(force,moment,self_weight) in enumerate(cases):
@@ -225,6 +233,9 @@ def study(frame):
 
 def splice_study(frame, reference_stiffness=None):
     """Sweep idealized internal splices on one configuration, with unchanged fixed feet."""
+    locations = [point for point,_ in splice_centers(frame)]
+    mount = (250.,250.,round(axes(frame)[-1],8))
+    _check_splice_mount(mount, {tuple(round(value,8) for value in point) for point in locations})
     moment = (0.,0.,1000.)
     cases = (((0.,3.,-9.5468),(0.,0.,0.),True),((0.,0.,0.),moment,False))
     inertia = (frame.section**4-(frame.section-2*frame.wall)**4)/12.
@@ -243,6 +254,6 @@ def splice_study(frame, reference_stiffness=None):
         configurations.append({"stiffness_ratio":ratio,
                                "stiffness_nmm_rad":None if ratio is None else stiffness,"samples":samples})
     return {"architecture":frame.architecture,"height_mm":frame.height,"central_span_mm":central_span,
-            "reference_nmm_rad":reference_stiffness,"splice_centers_mm":[point for point,_ in splice_centers(frame)],
+            "reference_nmm_rad":reference_stiffness,"splice_centers_mm":locations,
             "scope":"Hypothetical linear rotational springs at CAD splices; continuous translations, rigid corner joints and fixed feet.",
             "scenarios":configurations}

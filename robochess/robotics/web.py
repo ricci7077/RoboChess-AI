@@ -2,11 +2,15 @@
 from __future__ import annotations
 
 from concurrent.futures import Future, TimeoutError
+from gzip import compress
 from html import escape
 from dataclasses import asdict, replace
 import json
 
-from .printed_controls import EXPORT_FORMATS, OPERATIONS, control, current_frame, decode_frame, export_report, structural_report
+from .printed_controls import (
+    EXPORT_FORMATS, OPERATIONS, StructuralDisplay, control, current_frame, decode_frame,
+    export_report, structural_display,
+)
 from .printed_frame import KEY_RETAINED, KEY_STANDARD
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from secrets import compare_digest, token_urlsafe
@@ -27,25 +31,36 @@ class RobotWebView(QObject):
         self.printed_pending = ""
         self.dispatch.connect(self.process, Qt.ConnectionType.QueuedConnection)
         token = token_urlsafe(32)
+        report_path = f"/?rapporto={token}"
         bridge = self
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, format, *args):
                 pass
 
-            def respond(self, code, text, content_type="text/plain; charset=utf-8"):
+            def respond(self, code, text, content_type="text/plain; charset=utf-8", *, attachment=None):
                 body = text.encode("utf-8")
+                encodings = self.headers.get("Accept-Encoding", "").lower().split(",")
+                encoded = attachment is not None and any(token.strip()=="gzip" for token in encodings)
+                if encoded:
+                    body = compress(body)
                 self.send_response(code)
                 self.send_header("Content-Type", content_type)
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("Cache-Control", "no-store")
+                if attachment is not None:
+                    self.send_header("Content-Disposition", f'attachment; filename="{attachment}"')
+                    self.send_header("Vary", "Accept-Encoding")
+                if encoded:
+                    self.send_header("Content-Encoding", "gzip")
                 self.send_header("Content-Security-Policy",
                                  "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")
                 self.end_headers()
                 self.wfile.write(body)
 
-            def route(self, selection=None):
-                if self.path != "/" or self.headers.get("Host") != bridge.host:
+            def route(self, selection=None, *, report_only=False):
+                target = report_path if report_only else "/"
+                if self.path != target or self.headers.get("Host") != bridge.host:
                     self.respond(404, "Pagina non disponibile.")
                     return
                 result = Future()
@@ -55,6 +70,13 @@ class RobotWebView(QObject):
                 except TimeoutError:
                     result.cancel()
                     self.respond(503, "RoboChess occupato.")
+                    return
+                if report_only:
+                    if active == "OVERHEAD" and isinstance(message, StructuralDisplay):
+                        self.respond(200, message.data, "application/json; charset=utf-8",
+                                     attachment="RoboChess-Overhead-struttura.json")
+                    else:
+                        self.respond(404, "Rapporto non disponibile.")
                     return
                 options = "".join(
                     f'<option value="{k}" {"selected" if k == active else ""}>{label}</option>'
@@ -75,20 +97,25 @@ class RobotWebView(QObject):
 <option value="">Dal profilo</option><option>{KEY_STANDARD}</option><option>{KEY_RETAINED}</option></select>
 <label for="operation">Operazione</label><select id="operation" name="operation">{actions}</select>
 <input type="hidden" name="token" value="{token}"><button>Esegui</button></form>'''
+                if isinstance(message, StructuralDisplay):
+                    status = (f'<p role="status">{escape(message.summary)}</p>'
+                              f'<p><a href="{report_path}">Scarica dati del rapporto (JSON)</a></p>')
+                else:
+                    status = f'<p role="status">{escape(message[0] if isinstance(message,tuple) else message)}</p>'
                 self.respond(409 if message and isinstance(message,tuple) else 200, f"""<!doctype html><html lang="it">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RoboChess AI · Configurazione robotica</title>
 <style>body{{font:1rem system-ui;color:#e5ebf6;background:#141a24;margin:0}}
 main{{max-width:35rem;margin:12vh auto;padding:1.5rem}}form{{display:grid;gap:1rem}}
-select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{white-space:pre-wrap;overflow-wrap:anywhere}}button{{background:#2461d8;color:white;border:0}}</style>
+a{{color:#9bc3ff}}select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{white-space:pre-wrap;overflow-wrap:anywhere}}button{{background:#2461d8;color:white;border:0}}</style>
 <main><h1>Configurazione robotica</h1><p>Attiva: {escape(active)} · Simulazione</p>
-<p role="status">{escape(message[0] if isinstance(message,tuple) else message)}</p><form method="post">
+{status}<form method="post">
 <label for="mode">RoArm-M3-S</label><select id="mode" name="mode">{options}</select>
 <input type="hidden" name="token" value="{token}"><button>Applica configurazione</button></form>
 {frame_form}<p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
 
             def do_GET(self):
-                self.route()
+                self.route(report_only=self.path==report_path)
 
             def do_POST(self):
                 try:
@@ -143,7 +170,7 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
                         if self.printed_job is not None and not self.printed_job.done():
                             raise ValueError("Un'operazione sul telaio è già in corso.")
                         if operation == "struttura":
-                            self.printed_job = self.window.executor.submit(structural_report,frame)
+                            self.printed_job = self.window.executor.submit(structural_display,frame)
                             self.printed_pending = "Analisi strutturale in corso."
                         else:
                             self.printed_job = self.window.executor.submit(export_report,operation,frame)
@@ -157,7 +184,7 @@ select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{w
                     self.switch(mode)
             except (ValueError, OSError, RuntimeError) as error:
                 message = (str(error),)
-        elif self.printed_job is not None:
+        elif self.printed_job is not None and self.window.session.sim.profile.configuration == "OVERHEAD":
             if self.printed_job.done():
                 try:
                     message = self.printed_job.result()

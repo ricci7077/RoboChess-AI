@@ -1,9 +1,10 @@
 """Operazioni condivise dal pannello Qt e dalla vista locale."""
 from __future__ import annotations
 
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 import json
+from math import degrees
 from pathlib import Path
 
 from .overhead import camera_visibility, printed_profile, tray_support_conflicts
@@ -26,11 +27,46 @@ def decode_frame(value):
 
 
 def structural_report(frame):
-    from .printed_spaceframe import study
+    from .printed_spaceframe import SpliceAtMountError, splice_study, study
 
     result = layout_summary(frame)
     result["spaceframe"] = study(frame)
+    try:
+        result["splice_sensitivity"] = splice_study(frame)
+    except SpliceAtMountError as error:
+        result["splice_sensitivity"] = {"unavailable":str(error)}
     return json.dumps(result,ensure_ascii=False,indent=2)
+
+
+@dataclass(frozen=True)
+class StructuralDisplay:
+    summary: str
+    data: str
+
+    def __str__(self):
+        return f"{self.summary}\n\nDati del rapporto (JSON)\n{self.data}"
+
+
+def structural_display(frame):
+    report = structural_report(frame)
+    sensitivity = json.loads(report)["splice_sensitivity"]
+    title = f"Sensibilità dei manicotti · {frame.architecture} · H {frame.height:g} mm".replace(".",",")
+    if "unavailable" in sensitivity:
+        rows = [sensitivity["unavailable"]]
+    else:
+        reference = f"{sensitivity['reference_nmm_rad']/1e6:.2f}".replace(".",",")
+        rows = [f"{len(sensitivity['splice_centers_mm'])} giunzioni CAD · Riferimento ipotetico {reference} MN·mm/rad."]
+        for scenario in sensitivity["scenarios"]:
+            sample = scenario["samples"][-1]
+            service = sample["service"]
+            stiffness = scenario["stiffness_ratio"]
+            label = "Rotazioni continue" if stiffness is None else f"{stiffness:g} × rigidezza di riferimento"
+            frequency = service["modal"][0]["frequencies_hz"][0]
+            twist = degrees(sample["unit_torsion"]["mount_rotation_rad"][2])
+            rows.append((f"{label} · freccia {abs(service['mount_delta_mm'][2]):.3f} mm · "
+                         f"primo modo {frequency:.2f} Hz · rotazione Z {twist:.5f}° per 1 N·m").replace(".",","))
+    summary = "\n".join((title,*rows,"Studio numerico sperimentale. Montaggio sospeso da verificare."))
+    return StructuralDisplay(summary,report)
 
 
 EXPORT_FORMATS = {"genera":("stl","step","3mf"),"stl":("stl",),"step":("step",),
@@ -58,7 +94,7 @@ def control(window, operation, frame, output=None):
                 f"Piastre dei vassoi a contatto con il telaio {len(clashes)}/6. "
                 f"Centri agli angoli visibili {sum(visibility.values())}/4. {summary['status']}.")
     if operation == "struttura":
-        return structural_report(frame)
+        return str(structural_display(frame))
     if operation in ("applica","altezza","raggiungibilita","collisioni"):
         if window.hardware.future is not None or window.calibrating_robot or window.physical or window.autonomy:
             raise ValueError("Termina l'analisi, la calibrazione o la partita assistita prima di applicare.")
@@ -124,8 +160,8 @@ def show_panel(window):
     layout.addLayout(buttons)
     result = QPlainTextEdit()
     result.setReadOnly(True)
-    result.setMaximumHeight(140)
-    layout.addWidget(result)
+    result.setMinimumHeight(140)
+    layout.addWidget(result,1)
 
     job = None
     timer = QTimer(dialog)
@@ -141,7 +177,7 @@ def show_panel(window):
         except (ValueError,OSError,RuntimeError) as error:
             message = str(error)
         job = None
-        result.setPlainText(message)
+        result.setPlainText(str(message))
 
     timer.timeout.connect(update_status)
 
@@ -155,7 +191,7 @@ def show_panel(window):
                 if window.session.sim.profile.configuration!="OVERHEAD":
                     raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
                 if name=="struttura":
-                    job = window.executor.submit(structural_report,frame)
+                    job = window.executor.submit(structural_display,frame)
                     message = "Analisi strutturale in corso."
                 else:
                     target = QFileDialog.getExistingDirectory(dialog,"Cartella per il progetto stampato")

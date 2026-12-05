@@ -119,3 +119,5 @@ Reso l'XML dei piatti compatibile con OrcaSlicer. L'importazione CLI con riordin
 La suite Windows ha completato 329 test. Verificata anche la riesportazione geometrica dei due piatti A1 Mini con Bambu Studio. Il fascicolo distingue il calcolo nominale di tutti i piatti, il difetto del preset OrcaSlicer K2 e le prove fisiche ancora necessarie. [Rapporto](OVERHEAD_TEST_REPORT.md)
 
 Il FEM 3D considera la cedevolezza rotazionale ipotetica nelle sedi CAD dei manicotti. Con la stessa rigidezza assoluta alle giunzioni, il nervato conserva minore freccia verticale e un primo modo più alto del riferimento nei quattro casi simulati. [Analisi strutturale](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
+Il configuratore Qt e web mostra il riepilogo numerico dei manicotti dopo **Analizza struttura**. I dettagli restano nel rapporto JSON. La coincidenza fra staffa e manicotto viene segnalata mantenendo disponibile il rapporto a giunti rigidi. [Analisi strutturale](OVERHEAD_STRUCTURAL_ANALYSIS.md)

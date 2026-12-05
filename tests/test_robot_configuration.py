@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from gzip import decompress
 from html import unescape
 import os
 import json
@@ -72,10 +73,12 @@ def test_printed_desktop_reports_work_while_the_dialog_is_live(tmp_path,monkeypa
     states = []
     exports = []
 
+    structural_display = printed_controls.structural_display
+
     def structure(frame):
         if not release.wait(5):
             raise RuntimeError("Il pannello non ha elaborato gli eventi.")
-        return "Rapporto strutturale pronto"
+        return structural_display(frame)
 
     def export(frame,output,formats):
         if not release.wait(5):
@@ -83,7 +86,7 @@ def test_printed_desktop_reports_work_while_the_dialog_is_live(tmp_path,monkeypa
         exports.append((output,formats))
         return {"parts":1}
 
-    monkeypatch.setattr(printed_controls,"structural_report",structure)
+    monkeypatch.setattr(printed_controls,"structural_display",structure)
     monkeypatch.setattr(printed_controls,"export_project",export)
     monkeypatch.setattr(QFileDialog,"getExistingDirectory",lambda *args:str(tmp_path))
 
@@ -93,7 +96,7 @@ def test_printed_desktop_reports_work_while_the_dialog_is_live(tmp_path,monkeypa
         result = next(e for e in dialog.findChildren(QPlainTextEdit) if e.isReadOnly())
         button.click()
         states.append(result.toPlainText())
-        deadline = monotonic()+5
+        deadline = monotonic()+25
 
         def collect():
             message = result.toPlainText()
@@ -111,7 +114,12 @@ def test_printed_desktop_reports_work_while_the_dialog_is_live(tmp_path,monkeypa
         window.show_printed_frame()
         assert states[0]==pending
         if button_name=="Analizza struttura":
-            assert states[1]=="Rapporto strutturale pronto"
+            summary, data = states[1].split("Dati del rapporto (JSON)\n",1)
+            assert "Sensibilità dei manicotti" in summary and "0,1 ×" in summary
+            assert "primo modo" in summary and "rotazione Z" in summary
+            report = json.loads(data)
+            assert len(report["splice_sensitivity"]["scenarios"]) == 4
+            assert report["spaceframe"]["rigid_joints"]
         else:
             assert "Componenti stimati 1." in states[1]
             assert exports==[(tmp_path,("stl",))]
@@ -130,7 +138,10 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             def read():
                 try:
                     with urlopen(request, timeout=6) as response:
-                        return response.status, response.read().decode()
+                        payload = response.read()
+                        if response.headers.get("Content-Encoding")=="gzip":
+                            payload = decompress(payload)
+                        return response.status, payload.decode()
                 except HTTPError as error:
                     return error.code, error.read().decode()
             future = pool.submit(read)
@@ -154,16 +165,16 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
             assert code == 200 and "Profilo del telaio stampato applicato" in page
             assert window.session.sim.profile.printed_frame.height == 562.5
-            from robochess.robotics.printed_controls import structural_report
+            from robochess.robotics.printed_controls import structural_display
 
             release_analysis = Event()
 
             def gated_report(frame):
                 if not release_analysis.wait(12):
                     raise RuntimeError("Il server locale non risponde durante l'analisi.")
-                return structural_report(frame)
+                return structural_display(frame)
 
-            monkeypatch.setattr("robochess.robotics.web.structural_report",gated_report)
+            monkeypatch.setattr("robochess.robotics.web.structural_display",gated_report)
             form = urlencode({"operation": "struttura", "frame": "{}", "token": token}).encode()
             try:
                 code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
@@ -173,11 +184,31 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             finally:
                 release_analysis.set()
             until = monotonic() + 30
-            while "rigid_joints" not in page and monotonic() < until:
+            while "Scarica dati del rapporto" not in page and monotonic() < until:
                 sleep(.05)
                 code, page = fetch(web.url)
                 assert code == 200
-            assert "rigid_joints" in page and "unit_moment_scenario" in page
+            assert "Sensibilità dei manicotti" in page and "0,1 ×" in page
+            path = re.search(r'href="(/\?rapporto=[^"]+)">Scarica dati del rapporto',page)[1]
+            report_request = Request(web.url.rstrip("/")+path,headers={"Accept-Encoding":"gzip"})
+            code, payload = fetch(report_request)
+            assert code == 200
+            report = json.loads(payload)
+            assert len(report["splice_sensitivity"]["scenarios"]) == 4
+            assert report["spaceframe"]["rigid_joints"] and report["spaceframe"]["unit_moment_scenario"]
+            assert fetch(web.url+"?rapporto=errato")[0] == 404
+            form = urlencode({"operation":"struttura","frame":'{"segment":300,"width":740}',
+                              "token":token}).encode()
+            code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
+            assert code == 200 and "Analisi strutturale in corso" in page
+            until = monotonic()+30
+            while "staffa centrale coincide" not in page and monotonic()<until:
+                sleep(.05)
+                code,page = fetch(web.url)
+                assert code == 200
+            assert "staffa centrale coincide" in page
+            code, payload = fetch(report_request)
+            assert code==200 and json.loads(payload)["spaceframe"]["rigid_joints"]
             form = urlencode({"operation": "applica", "frame": "{}", "architecture": "Portale",
                               "token": token}).encode()
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
@@ -234,6 +265,9 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
             assert code == 200 and window.session.sim.profile.printed_frame.height == 567.5
             window.switch_robot_configuration("DESKTOP")
-            assert "Attiva: DESKTOP" in fetch(web.url)[1]
+            page = fetch(web.url)[1]
+            assert "Attiva: DESKTOP" in page
+            assert "Sensibilità dei manicotti" not in page
+            assert fetch(report_request)[0] == 404
         finally:
             window.close()
