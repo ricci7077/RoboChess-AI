@@ -123,3 +123,5 @@ Il FEM 3D considera la cedevolezza rotazionale ipotetica nelle sedi CAD dei mani
 Il configuratore Qt e web mostra il riepilogo numerico dei manicotti dopo **Analizza struttura**. I dettagli restano nel rapporto JSON. La coincidenza fra staffa e manicotto viene segnalata mantenendo disponibile il rapporto a giunti rigidi. [Analisi strutturale](OVERHEAD_STRUCTURAL_ANALYSIS.md)
 
 Gli scostamenti X/Y del robot virtuale ora definiscono anche il punto di carico nel FEM. La scansione del nervato comprende nove posizioni e verifica l'equilibrio delle reazioni in tutte le combinazioni di rigidezza e discretizzazione. [Rapporto](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
+Il configuratore Overhead offre campi nominati per telaio, posizioni e stampa in Desktop e web locale. Il profilo JSON conserva le altre impostazioni. Il modulo web mantiene le modifiche valide durante gli aggiornamenti di stato. [Guida del configuratore](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)

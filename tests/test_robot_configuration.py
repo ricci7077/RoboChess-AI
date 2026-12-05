@@ -128,6 +128,48 @@ def test_printed_desktop_reports_work_while_the_dialog_is_live(tmp_path,monkeypa
         window.close()
 
 
+def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QComboBox,QDialog,QLineEdit,QPlainTextEdit,QPushButton,QTabWidget
+
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow(preferences=tmp_path/"settings.json",verify_engine=False)
+    window.switch_robot_configuration("OVERHEAD")
+    states = []
+
+    def fill_dialog():
+        dialog = window.findChild(QDialog)
+        tabs = dialog.findChild(QTabWidget)
+        states.append(tuple(tabs.tabText(i) for i in range(tabs.count())))
+        json_editor = next(e for e in dialog.findChildren(QPlainTextEdit) if not e.isReadOnly())
+        json_editor.setPlainText('{"height":560,"board_thickness":22}')
+        height = tabs.findChild(QLineEdit,"height")
+        states.append(height.placeholderText())
+        height.setText("562,5")
+        tabs.findChild(QLineEdit,"offset_x").setText("-5,25")
+        tabs.findChild(QLineEdit,"camera_y").setText("-310")
+        tabs.findChild(QLineEdit,"tray_distance").setText("42")
+        printer = tabs.findChild(QComboBox,"printer")
+        printer.setCurrentIndex(printer.findData("Creality K2"))
+        button = next(b for b in dialog.findChildren(QPushButton) if b.text()=="Applica al simulatore")
+        button.click()
+        states.append(next(e.toPlainText() for e in dialog.findChildren(QPlainTextEdit) if e.isReadOnly()))
+        dialog.accept()
+
+    try:
+        QTimer.singleShot(0,fill_dialog)
+        window.show_printed_frame()
+        assert states[:2] == [("Telaio","Posizioni","Stampa","Profilo JSON"),"560"]
+        assert "Profilo del telaio stampato applicato" in states[-1]
+        simulation = window.session.sim.profile
+        frame = simulation.printed_frame
+        assert (frame.height,frame.camera_y,frame.tray_distance,frame.printer) == (562.5,-310,42,"Creality K2")
+        assert simulation.arm_origin[:2] == (244.75,250.)
+        assert simulation.board_thickness_mm == 22
+    finally:
+        window.close()
+
+
 def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
     app = QApplication.instance() or QApplication([])
     window = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False)
@@ -161,10 +203,17 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             assert code == 200 and "Attiva: OVERHEAD" in page
             assert window.robot_configuration.currentData() == "OVERHEAD"
             assert "Struttura 100% stampata" in page
-            form = urlencode({"operation":"applica", "frame":json.dumps({"height":562.5}), "token":token}).encode()
+            assert 'name="offset_x"' in page and 'name="printer"' in page and "Profilo JSON" in page
+            form = urlencode({"operation":"applica","frame":'{"height":560,"fit":0.33}',
+                              "height":"562,5","token":token}).encode()
             code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
             assert code == 200 and "Profilo del telaio stampato applicato" in page
-            assert window.session.sim.profile.printed_frame.height == 562.5
+            frame = window.session.sim.profile.printed_frame
+            assert (frame.height,frame.fit) == (562.5,.33)
+            invalid = urlencode({"operation":"applica","frame":"{}","height":"480",
+                                 "offset_x":"31","token":token}).encode()
+            code, _ = fetch(Request(web.url,invalid,headers={"Origin":web.url.rstrip("/")}))
+            assert code == 409 and window.session.sim.profile.printed_frame == frame
             from robochess.robotics.printed_controls import structural_display
 
             release_analysis = Event()
@@ -175,8 +224,8 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
                 return structural_display(frame)
 
             monkeypatch.setattr("robochess.robotics.web.structural_display",gated_report)
-            form = urlencode({"operation":"struttura","frame":'{"offset_x":5,"offset_y":-5}',
-                              "token":token}).encode()
+            form = urlencode({"operation":"struttura","frame":"{}","offset_x":"5,0",
+                              "offset_y":"-5","token":token}).encode()
             try:
                 code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
                 assert code == 200 and "Analisi strutturale in corso" in page
@@ -190,6 +239,9 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
                 code, page = fetch(web.url)
                 assert code == 200
             assert "Sensibilità dei manicotti" in page and "0,1 ×" in page
+            draft = json.loads(unescape(re.search(r'<textarea[^>]+>(.*?)</textarea>',page,re.S)[1]))
+            assert (draft["offset_x"],draft["offset_y"]) == (5,-5)
+            assert window.session.sim.profile.printed_frame.offset_x == 0.
             path = re.search(r'href="(/\?rapporto=[^"]+)">Scarica dati del rapporto',page)[1]
             report_request = Request(web.url.rstrip("/")+path,headers={"Accept-Encoding":"gzip"})
             code, payload = fetch(report_request)

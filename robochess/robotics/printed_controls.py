@@ -9,17 +9,84 @@ from pathlib import Path
 
 from .overhead import camera_visibility, printed_profile, tray_support_conflicts
 from .printed_cad import CAD_DIR, export_project, layout_summary
-from .printed_frame import KEY_RETAINED, Frame
+from .printed_frame import KEY_RETAINED, KEY_STANDARD, MATERIAL_DENSITY, PRINTERS, PRINTED_PRESET, Frame
 
 
 def current_frame(window):
     return window.session.sim.profile.printed_frame or Frame()
 
 
-def decode_frame(value):
+@dataclass(frozen=True)
+class FrameField:
+    key: str
+    label: str
+    choices: tuple[tuple[str,str], ...] = ()
+
+    def suggestion(self, values):
+        value = values[self.key]
+        if self.choices:
+            token = str(value).lower() if isinstance(value,bool) else str(value)
+            return dict(self.choices)[token]
+        return f"{value:g}".replace(".",",")
+
+
+def named_choices(values):
+    return tuple((value,value) for value in values)
+
+
+FRAME_FIELD_GROUPS = (
+    ("Telaio", (
+        FrameField("architecture","Montanti e architettura",(
+            (PRINTED_PRESET,"Quattro montanti"),("Portale","Portale · due montanti"),
+            ("Reticolare","Reticolare · quattro montanti"),
+        )),
+        FrameField("ribbed","Profilo dei moduli e della traversa",(("false","Scatolato"),("true","Nervato"))),
+        FrameField("joint","Giunzione",named_choices((KEY_STANDARD,KEY_RETAINED))),
+        FrameField("height","Altezza dal piano di gioco (mm)"),
+        FrameField("width","Larghezza (mm)"),
+        FrameField("depth","Profondità (mm)"),
+        FrameField("segment","Lunghezza massima del modulo (mm)"),
+        FrameField("section","Lato della sezione (mm)"),
+        FrameField("wall","Spessore della parete (mm)"),
+    )),
+    ("Posizioni", (
+        FrameField("offset_x","Robot X rispetto al centro (mm)"),
+        FrameField("offset_y","Robot Y rispetto al centro (mm)"),
+        FrameField("camera_x","Webcam X (mm)"),
+        FrameField("camera_y","Webcam Y (mm)"),
+        FrameField("camera_z","Webcam Z (mm)"),
+        FrameField("tray_distance","Distanza dei depositi dal bordo (mm)"),
+        FrameField("tray_y","Posizione Y dei depositi (mm)"),
+        FrameField("tray_z","Quota dei depositi (mm)"),
+    )),
+    ("Stampa", (
+        FrameField("printer","Stampante",named_choices(PRINTERS)),
+        FrameField("material","Materiale",named_choices(MATERIAL_DENSITY)),
+        FrameField("nozzle","Diametro dell’ugello (mm)"),
+        FrameField("bed_margin","Margine sul piatto (mm)"),
+    )),
+)
+FRAME_FIELDS = {field.key:field for _,fields in FRAME_FIELD_GROUPS for field in fields}
+
+
+def decode_frame(value, overrides=None):
     data = json.loads(value)
     if not isinstance(data,dict):
         raise ValueError("Il profilo stampato deve essere un oggetto JSON.")
+    for key,raw in (overrides or {}).items():
+        field = FRAME_FIELDS[key]
+        token = raw.strip()
+        if not token:
+            continue
+        if field.choices:
+            if token not in dict(field.choices):
+                raise ValueError(f"Opzione non valida per {field.label}.")
+            data[key] = (token=="true") if key=="ribbed" else token
+        else:
+            try:
+                data[key] = float(token.replace(",","."))
+            except ValueError as error:
+                raise ValueError(f"Inserisci un numero per {field.label}.") from error
     try:
         return Frame(**data)
     except TypeError as error:
@@ -135,14 +202,14 @@ OPERATIONS = {
 
 def show_panel(window):
     from PySide6.QtCore import QTimer
-    from PySide6.QtWidgets import (QComboBox,QDialog,QFileDialog,QGridLayout,QLabel,QPlainTextEdit,
-                                   QPushButton,QVBoxLayout)
+    from PySide6.QtWidgets import (QComboBox,QDialog,QFileDialog,QFormLayout,QGridLayout,QLabel,QLineEdit,
+                                   QPlainTextEdit,QPushButton,QTabWidget,QVBoxLayout,QWidget)
 
     dialog = QDialog(window)
     dialog.setWindowTitle("Overhead — Struttura 100% stampata in 3D")
     dialog.resize(850,660)
     layout = QVBoxLayout(dialog)
-    layout.addWidget(QLabel("Parametri in millimetri · Modello sperimentale"))
+    layout.addWidget(QLabel("I campi vuoti usano il profilo selezionato. Modello sperimentale."))
     presets = QComboBox()
     presets.addItem("Profilo corrente",current_frame(window))
     presets.addItem("Riferimento · 575 mm",Frame())
@@ -153,10 +220,50 @@ def show_panel(window):
     presets.addItem("Nervato con vassoi rialzati · 75 mm",Frame.raised_tray_candidate())
     presets.addItem("Nervato con vassoi a due quote · 75/85 mm",Frame.stepped_tray_candidate())
     layout.addWidget(presets)
-    params = QPlainTextEdit(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2))
-    presets.currentIndexChanged.connect(
-        lambda _:params.setPlainText(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2)))
-    layout.addWidget(params,1)
+    tabs = QTabWidget()
+    layout.addWidget(tabs,1)
+    inputs = {}
+    for title,fields in FRAME_FIELD_GROUPS:
+        tab = QWidget()
+        form = QFormLayout(tab)
+        for field in fields:
+            if field.choices:
+                editor = QComboBox()
+                editor.addItem("Dal profilo", "")
+                for token,label in field.choices:
+                    editor.addItem(label,token)
+            else:
+                editor = QLineEdit()
+            editor.setObjectName(field.key)
+            form.addRow(field.label,editor)
+            inputs[field.key] = editor
+        tabs.addTab(tab,title)
+    params = QPlainTextEdit()
+    tabs.addTab(params,"Profilo JSON")
+
+    def refresh_hints():
+        try:
+            values = asdict(decode_frame(params.toPlainText()))
+        except ValueError:
+            return
+        for key,editor in inputs.items():
+            suggestion = FRAME_FIELDS[key].suggestion(values)
+            if isinstance(editor,QComboBox):
+                editor.setItemText(0,f"Dal profilo · {suggestion}")
+            else:
+                editor.setPlaceholderText(suggestion)
+
+    def select_preset():
+        for editor in inputs.values():
+            if isinstance(editor,QComboBox):
+                editor.setCurrentIndex(0)
+            else:
+                editor.clear()
+        params.setPlainText(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2))
+
+    params.textChanged.connect(refresh_hints)
+    presets.currentIndexChanged.connect(select_preset)
+    select_preset()
     buttons = QGridLayout()
     layout.addLayout(buttons)
     result = QPlainTextEdit()
@@ -187,7 +294,9 @@ def show_panel(window):
         if job is not None:
             return
         try:
-            frame = decode_frame(params.toPlainText())
+            overrides = {key:editor.currentData() if isinstance(editor,QComboBox) else editor.text()
+                         for key,editor in inputs.items()}
+            frame = decode_frame(params.toPlainText(),overrides)
             if name=="struttura" or name in EXPORT_FORMATS:
                 if window.session.sim.profile.configuration!="OVERHEAD":
                     raise ValueError("Seleziona Overhead per configurare la struttura stampata.")

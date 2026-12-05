@@ -4,20 +4,42 @@ from __future__ import annotations
 from concurrent.futures import Future, TimeoutError
 from gzip import compress
 from html import escape
-from dataclasses import asdict, replace
+from dataclasses import asdict
 import json
 
 from .printed_controls import (
-    EXPORT_FORMATS, OPERATIONS, StructuralDisplay, control, current_frame, decode_frame,
+    EXPORT_FORMATS, FRAME_FIELD_GROUPS, FRAME_FIELDS, OPERATIONS, StructuralDisplay, control, current_frame, decode_frame,
     export_report, structural_display,
 )
-from .printed_frame import KEY_RETAINED, KEY_STANDARD
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from secrets import compare_digest, token_urlsafe
 from threading import Thread
 from urllib.parse import parse_qs
 
 from PySide6.QtCore import QObject, Qt, Signal
+
+
+def frame_editors(config):
+    values = json.loads(config)
+    groups = []
+    for title,fields in FRAME_FIELD_GROUPS:
+        opened = " open" if not groups else ""
+        editors = []
+        for field in fields:
+            name = escape(field.key)
+            label = escape(field.label)
+            suggestion = escape(field.suggestion(values))
+            if field.choices:
+                options = "".join(f'<option value="{escape(token)}">{escape(text)}</option>'
+                                  for token,text in field.choices)
+                editor = (f'<select id="{name}" name="{name}"><option value="">Dal profilo · {suggestion}</option>'
+                          f'{options}</select>')
+            else:
+                editor = f'<input id="{name}" name="{name}" inputmode="decimal" placeholder="{suggestion}">'
+            editors.append(f'<label for="{name}">{label}</label>{editor}')
+        groups.append(f'<details{opened}><summary>{escape(title)}</summary><div class="frame-fields">'
+                      f'{"".join(editors)}</div></details>')
+    return "".join(groups)
 
 
 class RobotWebView(QObject):
@@ -29,6 +51,7 @@ class RobotWebView(QObject):
         self.switch = switch
         self.printed_job = None
         self.printed_pending = ""
+        self.printed_draft = None
         self.dispatch.connect(self.process, Qt.ConnectionType.QueuedConnection)
         token = token_urlsafe(32)
         report_path = f"/?rapporto={token}"
@@ -88,13 +111,10 @@ class RobotWebView(QObject):
                                       for action,label in OPERATIONS.items())
                     frame_form = f'''<h2>Overhead — Struttura 100% stampata in 3D</h2>
 <p role="status">{escape(analysis)}</p>
-<form method="post"><label for="frame">Parametri in mm</label>
-<textarea name="frame" id="frame" rows="16">{escape(config)}</textarea>
-<label for="architecture">Architettura</label><select name="architecture" id="architecture">
-<option value="">Dal profilo</option><option>Quattro montanti</option><option>Portale</option>
-<option>Reticolare</option></select>
-<label for="joint">Giunzione</label><select name="joint" id="joint">
-<option value="">Dal profilo</option><option>{KEY_STANDARD}</option><option>{KEY_RETAINED}</option></select>
+<form method="post"><p>I campi vuoti usano il profilo JSON.</p>
+{frame_editors(config)}
+<details><summary>Profilo JSON</summary><label for="frame">Parametri avanzati</label>
+<textarea name="frame" id="frame" rows="16">{escape(config)}</textarea></details>
 <label for="operation">Operazione</label><select id="operation" name="operation">{actions}</select>
 <input type="hidden" name="token" value="{token}"><button>Esegui</button></form>'''
                 if isinstance(message, StructuralDisplay):
@@ -107,7 +127,8 @@ class RobotWebView(QObject):
 <title>RoboChess AI · Configurazione robotica</title>
 <style>body{{font:1rem system-ui;color:#e5ebf6;background:#141a24;margin:0}}
 main{{max-width:35rem;margin:12vh auto;padding:1.5rem}}form{{display:grid;gap:1rem}}
-a{{color:#9bc3ff}}select,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{white-space:pre-wrap;overflow-wrap:anywhere}}button{{background:#2461d8;color:white;border:0}}</style>
+a{{color:#9bc3ff}}.frame-fields{{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.5rem;padding:.75rem 0;align-items:center}}
+textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{white-space:pre-wrap;overflow-wrap:anywhere}}button{{background:#2461d8;color:white;border:0}}</style>
 <main><h1>Configurazione robotica</h1><p>Attiva: {escape(active)} · Simulazione</p>
 {status}<form method="post">
 <label for="mode">RoArm-M3-S</label><select id="mode" name="mode">{options}</select>
@@ -136,9 +157,11 @@ a{{color:#9bc3ff}}select,button{{font:inherit;padding:.75rem;border-radius:.4rem
                         params, = body["frame"]
                         if action not in OPERATIONS:
                             raise ValueError
-                        architecture, = body.get("architecture", ("",))
-                        joint, = body.get("joint", ("",))
-                        mode = (action, params, architecture, joint)
+                        overrides = {}
+                        for key in FRAME_FIELDS.keys() & body.keys():
+                            value, = body[key]
+                            overrides[key] = value
+                        mode = (action,params,overrides)
                     else:
                         mode, = body.get("mode", ())
                         if mode not in ("DESKTOP","OVERHEAD"):
@@ -161,9 +184,8 @@ a{{color:#9bc3ff}}select,button{{font:inherit;padding:.75rem;border-radius:.4rem
         if mode is not None:
             try:
                 if isinstance(mode,tuple):
-                    operation, parameters, architecture, joint = mode
-                    frame = decode_frame(parameters)
-                    frame = replace(frame, architecture=architecture or frame.architecture, joint=joint or frame.joint)
+                    operation, parameters, overrides = mode
+                    frame = decode_frame(parameters,overrides)
                     if operation=="struttura" or operation in EXPORT_FORMATS:
                         if self.window.session.sim.profile.configuration != "OVERHEAD":
                             raise ValueError("Seleziona Overhead prima di eseguire l'operazione.")
@@ -178,6 +200,8 @@ a{{color:#9bc3ff}}select,button{{font:inherit;padding:.75rem;border-radius:.4rem
                         message = self.printed_pending + " Aggiorna stato per vedere il risultato."
                     else:
                         message = control(self.window,operation,frame)
+                    applied = current_frame(self.window)
+                    self.printed_draft = (applied,frame) if applied!=frame else None
                 else:
                     if self.window.session.game.board.move_stack:
                         raise ValueError("Termina la partita aperta nella finestra desktop prima del cambio.")
@@ -194,6 +218,12 @@ a{{color:#9bc3ff}}select,button{{font:inherit;padding:.75rem;border-radius:.4rem
                 message = self.printed_pending
         active = self.window.session.sim.profile.configuration
         form_frame = current_frame(self.window)
+        if self.printed_draft is not None:
+            applied,draft = self.printed_draft
+            if active=="OVERHEAD" and applied==form_frame:
+                form_frame = draft
+            else:
+                self.printed_draft = None
         analysis = ""
         if active == "OVERHEAD":
             panel = self.window.hardware
