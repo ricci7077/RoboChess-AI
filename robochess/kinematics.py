@@ -32,6 +32,7 @@ class ArmPose:
     origins: tuple[Point, ...]
     jaws: tuple[tuple[Point, Point], tuple[Point, Point]]
     down_pitch: float = pi
+    world_tilt_rad: float | None = None
 
     @property
     def tcp(self) -> Point:
@@ -40,6 +41,8 @@ class ArmPose:
     @property
     def tilt(self) -> float:
         """Errore angolare rispetto alla verticale orientata verso il basso."""
+        if self.world_tilt_rad is not None:
+            return self.world_tilt_rad
         return abs((sum(self.joints[1:4]) - self.down_pitch + pi) % (2*pi) - pi)
 
 
@@ -60,7 +63,7 @@ class ArmModel:
         if profile.configuration == "OVERHEAD":
             from .robotics.overhead import OverheadArmModel
 
-            return OverheadArmModel(profile.arm_origin, profile.arm, profile.arm_yaw_deg)
+            return OverheadArmModel(profile.arm_origin, profile.arm, profile.arm_yaw_deg, profile.mount_correction)
         return cls(profile.arm_origin, profile.arm, profile.arm_yaw_deg)
 
     def pitch_error(self, joints: JointPose, preferred: float) -> float:

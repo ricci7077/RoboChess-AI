@@ -1,10 +1,13 @@
 """Configurazione sperimentale del RoArm capovolto, soltanto per simulazione."""
 from __future__ import annotations
 
+from dataclasses import dataclass
+from functools import cached_property
 from math import atan2, ceil, cos, hypot, pi, radians, sin
 
 from ..geometry import MotionProfile, Point
 from ..kinematics import ArmModel, ArmPose, JointPose, rotate
+from .printed_mount import MountCorrection
 from .printed_frame import (
     TRAY_BASE_BELOW_SEAT, TRAY_STAND_LENGTH, TRAY_STAND_SPACING, TRAY_STAND_WIDTH, Frame, bounds,
 )
@@ -13,31 +16,63 @@ from .printed_frame import (
 HEIGHTS = (250, 300, 350, 400, 450, 500, 550, 600)
 
 
+@dataclass(frozen=True)
 class OverheadArmModel(ArmModel):
     """Applica Rz(imbardata) Rx(pi) alla catena espressa nel riferimento locale."""
+
+    mount_correction: MountCorrection | None = None
+
+    @cached_property
+    def mount_transform(self):
+        return self.mount_correction.transforms(self.origin) if self.mount_correction is not None else None
 
     def to_world(self, point: Point) -> Point:
         x, y = rotate(point[0], -point[1], radians(self.yaw_deg))
         a, b, c = self.origin
-        return (a + x, b + y, c - point[2])
+        nominal = (a + x, b + y, c - point[2])
+        return self.mount_transform[0](nominal) if self.mount_transform is not None else nominal
 
     def to_local(self, point: Point) -> Point:
+        if self.mount_transform is not None:
+            point = self.mount_transform[1](point)
         x, y = rotate(point[0] - self.origin[0], point[1] - self.origin[1], -radians(self.yaw_deg))
         return (x, -y, self.origin[2] - point[2])
 
+    @cached_property
+    def local_down(self) -> Point:
+        x, y, z = self.to_world((0., 0., 0.))
+        return self.to_local((x, y, z - 1.))
+
     def forward(self, joints: JointPose) -> ArmPose:
         local = ArmModel((0., 0., 0.), self.geometry).forward(joints)
+        tilt = self.pitch_error(joints, pi) if self.mount_transform is not None else None
         return ArmPose(joints, tuple(map(self.to_world, local.origins)),
-                       tuple(tuple(map(self.to_world, jaw)) for jaw in local.jaws), 0.)
+                       tuple(tuple(map(self.to_world, jaw)) for jaw in local.jaws), 0., tilt)
 
     def solutions(self, target: Point, *, grip: float = 0., roll: float = 0.,
                   preferred: float = pi, pitch_window: float = pi,
                   increments: int = 36) -> list[JointPose]:
         local = ArmModel((0., 0., 0.), self.geometry)
-        return local.solutions(self.to_local(target), grip=grip, roll=roll, preferred=pi-preferred,
-                               pitch_window=pitch_window, increments=increments)
+        point = self.to_local(target)
+        standard = local.solutions(point, grip=grip, roll=roll, preferred=pi-preferred,
+                                   pitch_window=pitch_window, increments=increments)
+        if self.mount_correction is None or self.mount_correction.tilt_deg == 0. or preferred != pi:
+            return standard
+        x, y, z = self.local_down
+        bearing = atan2(point[1], point[0])
+        pitch = atan2(x*cos(bearing) + y*sin(bearing), z)
+        aligned = [joints for value in (pitch, -pitch)
+                   for joints in local.solutions(point, grip=grip, roll=roll, preferred=value, pitch_window=0.)
+                   if self.pitch_error(joints, preferred) <= pitch_window + 1.e-8]
+        return list(dict.fromkeys((*aligned, *standard)))
 
     def pitch_error(self, joints: JointPose, preferred: float) -> float:
+        if self.mount_correction is not None and self.mount_correction.tilt_deg != 0. and preferred == pi:
+            bearing, pitch = joints[0], sum(joints[1:4])
+            forward = (cos(bearing)*sin(pitch), sin(bearing)*sin(pitch), cos(pitch))
+            a, b, c = self.local_down
+            x, y, z = forward
+            return atan2(hypot(y*c-z*b, z*a-x*c, x*b-y*a), x*a+y*b+z*c)
         return super().pitch_error(joints, pi-preferred)
 
 

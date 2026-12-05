@@ -1150,6 +1150,40 @@ def test_mount_tilt_contact_bound_matches_independent_rotations():
     assert all(group["sites_all_contacts_within_tolerance"] == 0 for group in tilted.values())
 
 
+def test_known_mount_correction_keeps_printed_geometry_and_targets_fixed():
+    from dataclasses import asdict
+    from math import atan2, hypot, radians
+
+    from robochess.geometry import MotionError, MotionProfile
+    from robochess.kinematics import ArmModel
+    from robochess.robotics.overhead import support_boxes
+    from robochess.robotics.printed_mount import MountCorrection
+    from scripts.check_printed_tilt_routes import base_transform
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    correction = MountCorrection(.2, 45., -.5)
+    calibrated = replace(profile, mount_correction=correction)
+    assert MotionProfile.from_mapping(asdict(calibrated)) == calibrated
+    assert support_boxes(calibrated) == support_boxes(profile)
+    assert calibrated.site_xyz("C10") == profile.site_xyz("C10")
+    assert calibrated.home_xyz == profile.home_xyz
+    with pytest.raises(MotionError):
+        replace(MotionProfile(), mount_correction=correction)
+
+    nominal = ArmModel.from_profile(profile)
+    model = ArmModel.from_profile(calibrated)
+    point = (*profile.site_xyz("d4")[:2], 32.)
+    transform, _ = base_transform(profile.arm_origin, .2, 45., -.5)
+    original = nominal.inverse(point, pitch_window=radians(15.))
+    changed = model.forward(original.joints)
+    assert changed.tcp == pytest.approx(transform(original.tcp), abs=1.e-10)
+    assert changed.jaws[0][1] == pytest.approx(transform(original.jaws[0][1]), abs=1.e-10)
+    corrected = model.inverse(point, pitch_window=radians(15.))
+    assert corrected.tcp == pytest.approx(point, abs=1.e-8)
+    x, y, z = (a-b for a, b in zip(corrected.tcp, corrected.origins[-2], strict=True))
+    assert corrected.tilt == pytest.approx(atan2(hypot(x, y), -z), abs=1.e-10)
+
+
 def test_grouped_stl_preserves_k2_part_placement_and_triangle_counts():
     from pathlib import Path
     from struct import iter_unpack, unpack_from

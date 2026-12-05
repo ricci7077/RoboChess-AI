@@ -128,6 +128,8 @@ def _capsules_overlap(a: Point, b: Point, c: Point, d: Point, clearance: float) 
 def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece], *,
                    to_nominal_arm: Callable[[Point], Point] | None = None) -> PoseCheck:
     """Prepara un controllo riutilizzabile dei solidi a scena costante."""
+    if to_nominal_arm is None and profile.mount_correction is not None:
+        _, to_nominal_arm = profile.mount_correction.transforms(profile.arm_origin)
     sites = tuple(inventory)
     centers = np.asarray([profile.site_xyz(site) for site in sites], dtype=float).reshape(-1, 3)
     heights = np.asarray([profile.heights[piece.piece_type-1] for piece in inventory.values()])

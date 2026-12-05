@@ -11,6 +11,7 @@ from tempfile import NamedTemporaryFile
 import chess
 
 from .robotics.printed_frame import Frame
+from .robotics.printed_mount import MountCorrection
 
 Point = tuple[float, float, float]
 
@@ -122,6 +123,7 @@ class MotionProfile:
     support_width_mm: float = 40.
     piece_masses_g: tuple[float, ...] | None = None
     printed_frame: Frame | None = None
+    mount_correction: MountCorrection | None = None
 
     def __post_init__(self) -> None:
         if isinstance(self.printed_frame, dict):
@@ -131,6 +133,14 @@ class MotionProfile:
         if self.printed_frame is not None and (not isinstance(self.printed_frame,Frame)
                                               or self.configuration != "OVERHEAD"):
             raise MotionError("La struttura stampata richiede un profilo Overhead.")
+        if isinstance(self.mount_correction, dict):
+            try:
+                object.__setattr__(self, "mount_correction", MountCorrection(**self.mount_correction))
+            except (TypeError, ValueError) as error:
+                raise MotionError("Correzione virtuale della base Overhead non valida.") from error
+        if self.mount_correction is not None and (not isinstance(self.mount_correction, MountCorrection)
+                                                  or self.printed_frame is None):
+            raise MotionError("La correzione della base richiede una struttura Overhead stampata.")
         if self.configuration not in ("DESKTOP", "OVERHEAD"):
             raise MotionError("Configurazione robotica sconosciuta.")
         if self.configuration == "OVERHEAD" and self.parking_xy is None:
