@@ -110,3 +110,20 @@ Il bilancio delle reazioni viene calcolato attorno al punto di carico eccentrico
 
 
 Per il nervato a H 567,5 mm lo studio comprende il centro, i quattro scostamenti separati di ±5 mm e le quattro diagonali a ±30 mm del campo configurabile. Sono 54 calcoli di servizio su tre rigidezze e due discretizzazioni. Nel caso a 0,1 k₀ la freccia al centro è circa 0,3005 mm e sale fino a 0,3010 mm negli scostamenti singoli da 5 mm. Nelle quattro diagonali da 30 mm arriva a 0,3208 mm e la rotazione attorno a X arriva a 0,0306°. Il residuo massimo di equilibrio è 1,01×10⁻⁸ N sulle forze e 4,97×10⁻⁶ N·mm sui momenti. La prova cinematica precedente a ±5 mm rimane un'evidenza distinta. Per le diagonali da 30 mm è qui documentata la sola risposta del modello strutturale. [Rapporto numerico](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/mount_offset_screen.json)
+
+
+## Flessione e torsione indipendenti nei manicotti
+
+Il modello direzionale distingue una rigidezza alla rotazione intorno all'asse di ciascun modulo e una rigidezza alla flessione nelle due rotazioni trasversali. Varia entrambi i valori fra 0,1, 1 e 10 volte la rigidezza di riferimento `k₀ = 3.028.137,38 N·mm/rad`. Il confronto usa lo stesso `k₀` a H 567,5 mm sul telaio originale e sul nervato a due quote. Le molle descrivono una risposta efficace ipotetica del collegamento. Il materiale delle aste rimane omogeneo nel modello.
+
+| Flessione / torsione del manicotto | Freccia verticale originale (mm) | Freccia verticale nervato (mm) | Prima frequenza nervato (Hz) | Rotazione X del nervato per 1 N·m attorno a X (°) |
+|---|---:|---:|---:|---:|
+| 0,1 k₀ / 0,1 k₀ | 0,96943 | 0,30051 | 11,95 | 0,10547 |
+| 0,1 k₀ / k₀ | 0,59112 | 0,30051 | 11,95 | 0,02032 |
+| k₀ / 0,1 k₀ | 0,26716 | 0,11430 | 23,75 | 0,10546 |
+| k₀ / k₀ | 0,19586 | 0,11430 | 23,76 | 0,02032 |
+| 10 k₀ / 10 k₀ | 0,10683 | 0,07221 | 28,72 | 0,01179 |
+
+Nelle nove combinazioni simulate, a pari rigidezza delle molle il nervato mantiene freccia verticale minore dell'originale. Sul nervato la flessione dei giunti domina la freccia dei casi di servizio campionati. Con flessione pari a k₀, ridurre la rigidezza torsionale a 0,1 k₀ fa salire la rotazione per il momento attorno a X da 0,02032° a 0,10546°. Questi risultati individuano due proprietà da misurare separatamente sui provini. La loro misura dipende anche dall'orientamento di stampa, dal gioco e dal serraggio della giunzione.
+
+La discretizzazione suddivide ora gli intervalli fra nodi e manicotti esatti. Nel riferimento originale la lunghezza minima passa da circa 0,65 mm nella precedente sovrapposizione delle stazioni a 40,25 mm nella griglia usata per questo rapporto. Le reazioni sono sommate solo sui gradi vincolati. Nei 36 calcoli con due discretizzazioni il residuo massimo di equilibrio è 2,14×10⁻¹⁰ N e 4,53×10⁻⁸ N·mm. Fra le due discretizzazioni la prima frequenza varia al massimo dello 0,13%. Per rigenerare il confronto usare `python -m scripts.printed_overhead joint-directional --config FRAME.json --joint-reference 3028137.383449883 --out RISULTATO.json`. Il campo `frame` dei due rapporti fornisce l'input. [Riferimento originale](../../hardware/overhead/full_3d_printed/structural_analysis/splice_directional_reference.json) · [Nervato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/splice_directional_screen.json)

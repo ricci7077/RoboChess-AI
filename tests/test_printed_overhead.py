@@ -178,8 +178,8 @@ def test_splice_screen_keeps_cad_locations_and_balances_service_and_torsion():
     assert len(study["splice_centers_mm"]) == 14
     scenarios = [item["samples"][-1] for item in study["scenarios"]]
     rigid = solve(frame, 8, (0., 3., -9.5468), modal=True)
-    # Adding CAD stations changes the quadrature of the lumped self-weight.
-    assert scenarios[0]["service"]["mount_delta_mm"] == pytest.approx(rigid["mount_delta_mm"], abs=3e-5)
+    # The rediscretization preserves total self-weight. Its lumped nodal distribution changes.
+    assert scenarios[0]["service"]["loaded_force_n"] == pytest.approx(rigid["loaded_force_n"],abs=1e-8)
     continuous = solve(frame, 8, self_weight=False)
     with_stations = solve(frame, 8, self_weight=False, splice_stiffness=float("inf"))
     assert with_stations["mount_delta_mm"] == pytest.approx(continuous["mount_delta_mm"], abs=1e-8)
@@ -196,6 +196,27 @@ def test_splice_screen_keeps_cad_locations_and_balances_service_and_torsion():
             assert load["support_force_n"] == pytest.approx([-n for n in load["loaded_force_n"]], abs=1e-7)
             assert load["support_moment_about_mount_nmm"] == pytest.approx(
                 [-nmm for nmm in load["loaded_moment_about_mount_nmm"]], abs=1e-5)
+
+
+def test_splice_directional_stiffness_follows_member_axis_and_preserves_equilibrium():
+    from robochess.robotics.printed_spaceframe import SpliceStiffness, solve
+
+    frame = Frame.ribbed_candidate()
+    k = 3.e6
+    soft_twist = SpliceStiffness(k,k/10.)
+    assert soft_twist.along_axis(0).diagonal().tolist()==[k/10.,k,k]
+    assert soft_twist.along_axis(2).diagonal().tolist()==[k,k,k/10.]
+    case = dict(self_weight=False,point_force=(0.,0.,0.),point_moment=(1000.,0.,0.))
+    legacy = solve(frame,8,splice_stiffness=k,**case)
+    isotropic = solve(frame,8,splice_stiffness=SpliceStiffness(k,k),**case)
+    soft = solve(frame,8,splice_stiffness=soft_twist,**case)
+    assert isotropic["mount_rotation_rad"]==pytest.approx(legacy["mount_rotation_rad"],abs=1e-10)
+    assert soft["mount_rotation_rad"][0]>4*isotropic["mount_rotation_rad"][0]
+    assert soft["support_force_n"]==pytest.approx((0.,0.,0.),abs=1e-7)
+    assert soft["support_moment_about_mount_nmm"]==pytest.approx((-1000.,0.,0.),abs=1e-5)
+    assert solve(replace(Frame(),height=567.5),8,splice_stiffness=k)["minimum_element_mm"]>20.
+    with pytest.raises(ValueError,match="finite e positive"):
+        SpliceStiffness(k,0.)
 
 
 def test_spaceframe_respects_configured_mount_offsets_and_load_equilibrium():

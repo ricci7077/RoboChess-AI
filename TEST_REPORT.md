@@ -178,3 +178,5 @@ Comandi riproducibili in README.md. Le partite con calcolo limitato in secondi p
 La suite nativa Windows avviata sul commit `5d4e985` supera **329 test** in 2.068,57 s, con zero errori, fallimenti e casi saltati. Passano anche quattro test di layout e rigenerazione 3MF sull'export compatibile con OrcaSlicer. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 La suite nativa Windows avviata sul commit `a3203ee` supera **333 test** in 1.225,31 s, con zero errori, fallimenti e casi saltati. Il processo usa un thread OpenBLAS. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+
+La suite Windows avviata sul commit `32d0656` con un thread OpenBLAS supera **337 test**, con zero errori, fallimenti o casi saltati. Il calcolo direzionale successivo è coperto dai test mirati. [Stato delle verifiche](docs/overhead/OVERHEAD_TEST_REPORT.md)

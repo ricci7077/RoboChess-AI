@@ -133,3 +133,5 @@ Calcolato il margine all’imbardata ignota per tutte le caselle e i depositi. P
 Verificati 16 percorsi con imbardata ignota della base. Nei depositi pieni emergono collisioni anche con contatti entro la soglia numerica. Nel caso isolato da d4 a C10 il pezzo in C11 riproduce l'interferenza. [Dati e limiti](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Completata la ripianificazione con base nota. Superati tutti i 72 casi falliti nel rigioco con imbardata, con controllo di 180.669 pose. Il fascicolo contiene anche i quattro STL K2 raggruppati già verificati. [Cinematica](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Stampa](OVERHEAD_PRINTING_GUIDE.md)
+
+Lo studio FEM separa flessione e torsione dei manicotti. Con la stessa rigidezza ipotizzata dei giunti, il nervato mantiene una minore freccia rispetto all'originale in nove combinazioni. La nuova discretizzazione conserva le sedi CAD e riduce i residui di equilibrio. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md)
