@@ -332,31 +332,42 @@ def splice_study(frame, reference_stiffness=None):
             "scenarios":configurations}
 
 
+_SERVICE_FORCE = (0., 3., -9.5468)
+_UNIT_MOMENTS = ((1000., 0., 0.), (0., 1000., 0.), (0., 0., 1000.))
+
+
+def directional_splice_response(frame, stiffness):
+    """Solve the same service and unit moment cases for a chosen stiffness pair."""
+    cases = ((_SERVICE_FORCE, (0., 0., 0.), True),
+             *(((0., 0., 0.), moment, False) for moment in _UNIT_MOMENTS))
+    samples = []
+    for elements in (4,8):
+        service,*unit_moments = _solve_cases(frame,elements,cases,modal=True,splice_stiffness=stiffness)
+        balance = []
+        for result in (service,*unit_moments):
+            force = np.add(result["support_force_n"],result["loaded_force_n"])
+            moment = np.add(result["support_moment_about_mount_nmm"],result["loaded_moment_about_mount_nmm"])
+            balance.append((max(map(abs,force)),max(map(abs,moment))))
+        samples.append({"subdivisions_per_centerline":elements,"mount_delta_mm":service["mount_delta_mm"],
+                        "minimum_element_mm":service["minimum_element_mm"],
+                        "frequencies_hz":service["modal"][0]["frequencies_hz"],
+                        "unit_moment_mount_rotation_rad":[row["mount_rotation_rad"] for row in unit_moments],
+                        "max_force_residual_n":max(row[0] for row in balance),
+                        "max_moment_residual_nmm":max(row[1] for row in balance)})
+    return {"service_force_n": _SERVICE_FORCE, "unit_moment_cases_nmm": _UNIT_MOMENTS,
+            "samples": samples}
+
+
 def directional_splice_study(frame, reference_stiffness=None):
     """Screen the independently adjustable effective spring constants at CAD splices."""
-    reference = _splice_reference(frame,reference_stiffness)
-    service_force = (0.,3.,-9.5468)
-    moments = ((1000.,0.,0.),(0.,1000.,0.),(0.,0.,1000.))
-    cases = ((service_force,(0.,0.,0.),True),*(((0.,0.,0.),moment,False) for moment in moments))
+    reference = _splice_reference(frame, reference_stiffness)
     configurations = []
-    for bending,twisting in product((.1,1.,10.),repeat=2):
-        stiffness = SpliceStiffness(bending*reference,twisting*reference)
-        samples = []
-        for elements in (4,8):
-            service,*unit_moments = _solve_cases(frame,elements,cases,modal=True,splice_stiffness=stiffness)
-            balance = []
-            for result in (service,*unit_moments):
-                force = np.add(result["support_force_n"],result["loaded_force_n"])
-                moment = np.add(result["support_moment_about_mount_nmm"],result["loaded_moment_about_mount_nmm"])
-                balance.append((max(map(abs,force)),max(map(abs,moment))))
-            samples.append({"subdivisions_per_centerline":elements,"mount_delta_mm":service["mount_delta_mm"],
-                            "minimum_element_mm":service["minimum_element_mm"],
-                            "frequencies_hz":service["modal"][0]["frequencies_hz"],
-                            "unit_moment_mount_rotation_rad":[row["mount_rotation_rad"] for row in unit_moments],
-                            "max_force_residual_n":max(row[0] for row in balance),
-                            "max_moment_residual_nmm":max(row[1] for row in balance)})
-        configurations.append({"bending_ratio":bending,"twisting_ratio":twisting,"samples":samples})
-    return {"reference_nmm_rad":reference,"height_mm":frame.height,"splices":len(splice_centers(frame)),
-            "scope":"Hypothetical spring stiffness separately along and across each member axis; fixed feet and rigid corner nodes.",
-            "service_force_n":service_force,"unit_moment_cases_nmm":moments,
-            "scenarios":configurations}
+    for bending, twisting in product((.1, 1., 10.), repeat=2):
+        stiffness = SpliceStiffness(bending * reference, twisting * reference)
+        response = directional_splice_response(frame, stiffness)
+        configurations.append({"bending_ratio": bending, "twisting_ratio": twisting,
+                               "samples": response["samples"]})
+    return {"reference_nmm_rad": reference, "height_mm": frame.height, "splices": len(splice_centers(frame)),
+            "scope": "Hypothetical spring stiffness separately along and across each member axis; fixed feet and rigid corner nodes.",
+            "service_force_n": _SERVICE_FORCE, "unit_moment_cases_nmm": _UNIT_MOMENTS,
+            "scenarios": configurations}

@@ -22,3 +22,4 @@
 - L'arrocco e1g1 passa la simulazione sperimentale con presa sintetica a 58 mm e raccordi guidati. Integrare la ricerca nel comando di partita, ridurre i segmenti e verificare altre posizioni d'arrocco. La geometria della presa reale richiede misure. [Mosse composte](OVERHEAD_MOTION_PLANNING.md)
 
 - Campagne dei cinque tipi completate con 900/900 direzioni fra d4 e i trenta depositi. Restano da provare altri ancoraggi sulla scacchiera e ulteriori scene di partita. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+- Importare letture di flessione e torsione da CSV e applicarle al FEM. Verificato con dati sintetici. Resta l'acquisizione di misure reali. [Metodo](OVERHEAD_STRUCTURAL_ANALYSIS.md#importare-le-misure-dei-provini)

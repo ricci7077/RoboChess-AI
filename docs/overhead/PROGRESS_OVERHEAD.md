@@ -135,3 +135,5 @@ Verificati 16 percorsi con imbardata ignota della base. Nei depositi pieni emerg
 Completata la ripianificazione con base nota. Superati tutti i 72 casi falliti nel rigioco con imbardata, con controllo di 180.669 pose. Il fascicolo contiene anche i quattro STL K2 raggruppati già verificati. [Cinematica](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Stampa](OVERHEAD_PRINTING_GUIDE.md)
 
 Lo studio FEM separa flessione e torsione dei manicotti. Con la stessa rigidezza ipotizzata dei giunti, il nervato mantiene una minore freccia rispetto all'originale in nove combinazioni. La nuova discretizzazione conserva le sedi CAD e riduce i residui di equilibrio. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
+Verificata l'importazione CSV delle letture dei manicotti e l'applicazione delle pendenze stimate al FEM. Il flusso è riproducibile con l'esempio sintetico distribuito. Le letture fisiche sono ancora da acquisire al banco autorizzato. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#importare-le-misure-dei-provini)
