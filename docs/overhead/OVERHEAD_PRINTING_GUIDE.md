@@ -32,3 +32,9 @@ Con Lib3MF disponibile nell'ambiente Python, aggiungere `--reference-3mf` al ver
 ```powershell
 .\.venv\Scripts\python -m scripts.check_printed_exports hardware/overhead/full_3d_printed --reference-3mf --out .local/cad-verifica-lib3mf.json
 ```
+
+## Coordinate geometriche dei piatti
+
+Il comando `python -m scripts.printed_plate_layout --project PERCORSO_VARIANTE --out PERCORSO_JSON` rigenera le coordinate dagli STL binari e dalla distinta. I file `reports/geometric_plate_layout.json` indicano le copie da collocare su ogni piatto, la stampante, il materiale candidato e la rotazione della distinta. Le coordinate X e Y indicano l'angolo inferiore sinistro dell'ingombro del pezzo dopo la rotazione. Il calcolo arrotonda gli ingombri verso l'alto al centesimo di millimetro e riserva 4 mm fra ingombri, oltre al margine configurato. La disposizione esclude i provini.
+
+La disposizione è geometrica. Zone vietate della macchina, brim, supporti, preparazione del piatto e durata richiedono la verifica nello slicer effettivo. Il comando produce un JSON di coordinate e non genera G-code. [Disposizione a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/geometric_plate_layout.json)

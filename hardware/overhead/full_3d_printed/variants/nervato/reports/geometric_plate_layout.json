@@ -1,0 +1,1009 @@
+{
+  "scenario": "fixed printer assignment and STL orientation, geometric bounding boxes only",
+  "gap_mm": 4,
+  "part_count": 116,
+  "baseline_shelf_plate_counts": {
+    "Voron 350": 9,
+    "Creality K2": 2,
+    "Flashforge AD5X": 2,
+    "Bambu Lab A1 Mini": 1
+  },
+  "parts": {
+    "montante-1": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "62a32839e161572a6a738e7d3d87ce1865bb66bcd0be557cacd23ade24aba4db",
+      "quantity": 8,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        200.0,
+        94.0,
+        94.0
+      ]
+    },
+    "montante-2": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "283cf8cd9fd56c6692a46e20ee1629e0f0b0debd8f71e51a01276a7b4ae572d2",
+      "quantity": 4,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        185.5,
+        94.0,
+        94.0
+      ]
+    },
+    "traversa_laterale-3": {
+      "printer": "Creality K2",
+      "material": "ASA per prove",
+      "stl_sha256": "2f17f5e877f3a594bf5c67442943c190314fe303af03aa7e2c64183f34abe4f5",
+      "quantity": 4,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        219.0,
+        94.0,
+        94.0
+      ]
+    },
+    "traversa_periferica-4": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "613a3a55c89b31dbed68152bf09d44ae50e7b9bfbd05a3bd622aa8de4d26bbdc",
+      "quantity": 6,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        190.67,
+        94.0,
+        94.0
+      ]
+    },
+    "traversa_centrale-5": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "613a3a55c89b31dbed68152bf09d44ae50e7b9bfbd05a3bd622aa8de4d26bbdc",
+      "quantity": 3,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        190.67,
+        94.0,
+        94.0
+      ]
+    },
+    "manicotto_stampa": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "ad1e83d516cff8259ead1e419922f4774234fb10d13f58775ff7e9bffc6bb582",
+      "quantity": 14,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        72.0,
+        79.5,
+        79.5
+      ]
+    },
+    "nodo-1": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "f07585b6e774526ab367fff7c739820f69a86d6dfd1aba03a5ab675ac98cdeb6",
+      "quantity": 1,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        129.99,
+        129.99,
+        129.98
+      ]
+    },
+    "nodo-2": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "1832d91ae2c190c555e740a5f1e772c79c043c580c84875fc92a1924e68e7aee",
+      "quantity": 1,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        129.99,
+        129.99,
+        129.98
+      ]
+    },
+    "nodo-3": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "02e4b5520cf76aea09c3e90a8cccf19b30a7e56feed06106b1fa5ca4f34060f2",
+      "quantity": 1,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        129.99,
+        165.97,
+        94.0
+      ]
+    },
+    "nodo-4": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "51e6bb15291f94fd0e9200c38f1b8b5099b2cd7a6ae7da17bbde86a93d3c5009",
+      "quantity": 1,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        129.99,
+        129.99,
+        129.98
+      ]
+    },
+    "nodo-5": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "f3d3a4326472061994c2020b79acf6a5979038b330ca2443e953ae8a984b3b42",
+      "quantity": 1,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        129.99,
+        129.99,
+        129.98
+      ]
+    },
+    "nodo-6": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "bf2796b8a991742ab95ffeb146ccf422ba5627c981e1e850e66498eddc86b356",
+      "quantity": 1,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        129.99,
+        165.97,
+        94.0
+      ]
+    },
+    "chiavetta_prototipo": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "0b199acd7e0527879f5587f7c3779ff9fbba962f674f301fd527222ba5534f60",
+      "quantity": 46,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        104.0,
+        16.0,
+        16.0
+      ]
+    },
+    "piedino": {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "stl_sha256": "c76f37efa1014efe318f9c7d753ed8b912f35aff205fddc443dafdd615f8b0d6",
+      "quantity": 4,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        102.0,
+        102.0,
+        41.0
+      ]
+    },
+    "vassoio_5_posizioni": {
+      "printer": "Flashforge AD5X",
+      "material": "PETG per prove",
+      "stl_sha256": "0df568d39bb9a7724e9a00c8d8b0b05ed803d8e246f6ef95dbfb0962e4facc6d",
+      "quantity": 6,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        195.0,
+        39.0,
+        7.0
+      ]
+    },
+    "guida_cavo": {
+      "printer": "Bambu Lab A1 Mini",
+      "material": "PETG per prove",
+      "stl_sha256": "9c03b8da56bbb8804b0ac7b933d5ffa6b2b159d01e4b04e1220c2531d2bee6ce",
+      "quantity": 8,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        24.0,
+        20.0,
+        17.0
+      ]
+    },
+    "centratore": {
+      "printer": "Bambu Lab A1 Mini",
+      "material": "PETG per prove",
+      "stl_sha256": "78c511b59cc2fede9a30709e314ffe5a00d471340857ab9657d1eac2cbde025a",
+      "quantity": 4,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        40.0,
+        40.0,
+        12.0
+      ]
+    },
+    "riferimento_calibrazione": {
+      "printer": "Bambu Lab A1 Mini",
+      "material": "PETG per prove",
+      "stl_sha256": "8013e9a4fbf1f2053df8331f5914318c7bcaffb2ea402af1c9109e42839edeb4",
+      "quantity": 3,
+      "rotation_deg": 0,
+      "envelope_mm": [
+        35.0,
+        35.0,
+        2.0
+      ]
+    }
+  },
+  "groups": [
+    {
+      "printer": "Bambu Lab A1 Mini",
+      "material": "PETG per prove",
+      "machine_volume_mm": [
+        180,
+        180,
+        180
+      ],
+      "edge_margin_mm": 6.0,
+      "plate_count": 1,
+      "area_lower_bound": 1,
+      "plates": [
+        [
+          {
+            "part": "centratore",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "centratore",
+            "copy": 2,
+            "x_mm": 50.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "centratore",
+            "copy": 3,
+            "x_mm": 94.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "centratore",
+            "copy": 4,
+            "x_mm": 6.0,
+            "y_mm": 50.0
+          },
+          {
+            "part": "riferimento_calibrazione",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 94.0
+          },
+          {
+            "part": "riferimento_calibrazione",
+            "copy": 2,
+            "x_mm": 6.0,
+            "y_mm": 133.0
+          },
+          {
+            "part": "riferimento_calibrazione",
+            "copy": 3,
+            "x_mm": 45.0,
+            "y_mm": 94.0
+          },
+          {
+            "part": "guida_cavo",
+            "copy": 1,
+            "x_mm": 138.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "guida_cavo",
+            "copy": 2,
+            "x_mm": 138.0,
+            "y_mm": 30.0
+          },
+          {
+            "part": "guida_cavo",
+            "copy": 3,
+            "x_mm": 50.0,
+            "y_mm": 54.0
+          },
+          {
+            "part": "guida_cavo",
+            "copy": 4,
+            "x_mm": 78.0,
+            "y_mm": 54.0
+          },
+          {
+            "part": "guida_cavo",
+            "copy": 5,
+            "x_mm": 106.0,
+            "y_mm": 50.0
+          },
+          {
+            "part": "guida_cavo",
+            "copy": 6,
+            "x_mm": 134.0,
+            "y_mm": 54.0
+          },
+          {
+            "part": "guida_cavo",
+            "copy": 7,
+            "x_mm": 106.0,
+            "y_mm": 74.0
+          },
+          {
+            "part": "guida_cavo",
+            "copy": 8,
+            "x_mm": 134.0,
+            "y_mm": 78.0
+          }
+        ]
+      ]
+    },
+    {
+      "printer": "Creality K2",
+      "material": "ASA per prove",
+      "machine_volume_mm": [
+        260,
+        260,
+        260
+      ],
+      "edge_margin_mm": 6.0,
+      "plate_count": 2,
+      "area_lower_bound": 2,
+      "plates": [
+        [
+          {
+            "part": "traversa_laterale-3",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "traversa_laterale-3",
+            "copy": 2,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          }
+        ],
+        [
+          {
+            "part": "traversa_laterale-3",
+            "copy": 3,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "traversa_laterale-3",
+            "copy": 4,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          }
+        ]
+      ]
+    },
+    {
+      "printer": "Flashforge AD5X",
+      "material": "PETG per prove",
+      "machine_volume_mm": [
+        220,
+        220,
+        220
+      ],
+      "edge_margin_mm": 6.0,
+      "plate_count": 2,
+      "area_lower_bound": 2,
+      "plates": [
+        [
+          {
+            "part": "vassoio_5_posizioni",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "vassoio_5_posizioni",
+            "copy": 2,
+            "x_mm": 6.0,
+            "y_mm": 49.0
+          },
+          {
+            "part": "vassoio_5_posizioni",
+            "copy": 3,
+            "x_mm": 6.0,
+            "y_mm": 92.0
+          },
+          {
+            "part": "vassoio_5_posizioni",
+            "copy": 4,
+            "x_mm": 6.0,
+            "y_mm": 135.0
+          }
+        ],
+        [
+          {
+            "part": "vassoio_5_posizioni",
+            "copy": 5,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "vassoio_5_posizioni",
+            "copy": 6,
+            "x_mm": 6.0,
+            "y_mm": 49.0
+          }
+        ]
+      ]
+    },
+    {
+      "printer": "Voron 350",
+      "material": "ASA per prove",
+      "machine_volume_mm": [
+        350,
+        350,
+        250
+      ],
+      "edge_margin_mm": 6.0,
+      "plate_count": 8,
+      "area_lower_bound": 7,
+      "plates": [
+        [
+          {
+            "part": "nodo-3",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "nodo-6",
+            "copy": 1,
+            "x_mm": 139.99,
+            "y_mm": 6.0
+          },
+          {
+            "part": "montante-1",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 175.97
+          },
+          {
+            "part": "nodo-1",
+            "copy": 1,
+            "x_mm": 210.0,
+            "y_mm": 175.97
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 309.96
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 2,
+            "x_mm": 114.0,
+            "y_mm": 309.96
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 3,
+            "x_mm": 222.0,
+            "y_mm": 309.96
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 4,
+            "x_mm": 6.0,
+            "y_mm": 273.97
+          }
+        ],
+        [
+          {
+            "part": "montante-1",
+            "copy": 2,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "montante-1",
+            "copy": 3,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          },
+          {
+            "part": "montante-1",
+            "copy": 4,
+            "x_mm": 6.0,
+            "y_mm": 202.0
+          },
+          {
+            "part": "nodo-2",
+            "copy": 1,
+            "x_mm": 210.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "nodo-4",
+            "copy": 1,
+            "x_mm": 210.0,
+            "y_mm": 139.99
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 10,
+            "x_mm": 6.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 11,
+            "x_mm": 6.0,
+            "y_mm": 320.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 12,
+            "x_mm": 114.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 13,
+            "x_mm": 114.0,
+            "y_mm": 320.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 14,
+            "x_mm": 210.0,
+            "y_mm": 273.98
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 15,
+            "x_mm": 222.0,
+            "y_mm": 293.98
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 16,
+            "x_mm": 222.0,
+            "y_mm": 313.98
+          }
+        ],
+        [
+          {
+            "part": "montante-1",
+            "copy": 5,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "montante-1",
+            "copy": 6,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          },
+          {
+            "part": "montante-1",
+            "copy": 7,
+            "x_mm": 6.0,
+            "y_mm": 202.0
+          },
+          {
+            "part": "nodo-5",
+            "copy": 1,
+            "x_mm": 210.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "piedino",
+            "copy": 1,
+            "x_mm": 210.0,
+            "y_mm": 139.99
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 1,
+            "x_mm": 210.0,
+            "y_mm": 245.99
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 8,
+            "x_mm": 6.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 9,
+            "x_mm": 6.0,
+            "y_mm": 320.0
+          }
+        ],
+        [
+          {
+            "part": "montante-1",
+            "copy": 8,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "traversa_centrale-5",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          },
+          {
+            "part": "traversa_centrale-5",
+            "copy": 2,
+            "x_mm": 6.0,
+            "y_mm": 202.0
+          },
+          {
+            "part": "piedino",
+            "copy": 2,
+            "x_mm": 210.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 6,
+            "x_mm": 200.67,
+            "y_mm": 112.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 7,
+            "x_mm": 200.67,
+            "y_mm": 195.5
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 17,
+            "x_mm": 6.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 18,
+            "x_mm": 6.0,
+            "y_mm": 320.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 19,
+            "x_mm": 114.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 20,
+            "x_mm": 200.67,
+            "y_mm": 279.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 21,
+            "x_mm": 114.0,
+            "y_mm": 320.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 22,
+            "x_mm": 222.0,
+            "y_mm": 299.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 23,
+            "x_mm": 222.0,
+            "y_mm": 319.0
+          }
+        ],
+        [
+          {
+            "part": "traversa_centrale-5",
+            "copy": 3,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "traversa_periferica-4",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          },
+          {
+            "part": "traversa_periferica-4",
+            "copy": 2,
+            "x_mm": 6.0,
+            "y_mm": 202.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 8,
+            "x_mm": 200.67,
+            "y_mm": 6.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 9,
+            "x_mm": 200.67,
+            "y_mm": 89.5
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 10,
+            "x_mm": 200.67,
+            "y_mm": 173.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 11,
+            "x_mm": 200.67,
+            "y_mm": 256.5
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 6,
+            "x_mm": 6.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 7,
+            "x_mm": 6.0,
+            "y_mm": 320.0
+          }
+        ],
+        [
+          {
+            "part": "traversa_periferica-4",
+            "copy": 3,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "traversa_periferica-4",
+            "copy": 4,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          },
+          {
+            "part": "traversa_periferica-4",
+            "copy": 5,
+            "x_mm": 6.0,
+            "y_mm": 202.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 12,
+            "x_mm": 200.67,
+            "y_mm": 6.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 13,
+            "x_mm": 200.67,
+            "y_mm": 89.5
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 14,
+            "x_mm": 200.67,
+            "y_mm": 173.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 24,
+            "x_mm": 6.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 25,
+            "x_mm": 6.0,
+            "y_mm": 320.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 26,
+            "x_mm": 114.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 27,
+            "x_mm": 114.0,
+            "y_mm": 320.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 28,
+            "x_mm": 222.0,
+            "y_mm": 256.5
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 29,
+            "x_mm": 200.67,
+            "y_mm": 276.5
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 30,
+            "x_mm": 222.0,
+            "y_mm": 296.5
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 31,
+            "x_mm": 222.0,
+            "y_mm": 316.5
+          }
+        ],
+        [
+          {
+            "part": "traversa_periferica-4",
+            "copy": 6,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "montante-2",
+            "copy": 1,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          },
+          {
+            "part": "montante-2",
+            "copy": 2,
+            "x_mm": 6.0,
+            "y_mm": 202.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 32,
+            "x_mm": 6.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 33,
+            "x_mm": 6.0,
+            "y_mm": 320.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 34,
+            "x_mm": 114.0,
+            "y_mm": 300.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 35,
+            "x_mm": 114.0,
+            "y_mm": 320.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 36,
+            "x_mm": 222.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 37,
+            "x_mm": 222.0,
+            "y_mm": 26.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 38,
+            "x_mm": 222.0,
+            "y_mm": 46.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 39,
+            "x_mm": 222.0,
+            "y_mm": 66.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 40,
+            "x_mm": 222.0,
+            "y_mm": 86.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 41,
+            "x_mm": 222.0,
+            "y_mm": 106.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 42,
+            "x_mm": 222.0,
+            "y_mm": 126.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 43,
+            "x_mm": 222.0,
+            "y_mm": 146.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 44,
+            "x_mm": 222.0,
+            "y_mm": 166.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 45,
+            "x_mm": 222.0,
+            "y_mm": 186.0
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 46,
+            "x_mm": 222.0,
+            "y_mm": 206.0
+          }
+        ],
+        [
+          {
+            "part": "montante-2",
+            "copy": 3,
+            "x_mm": 6.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "montante-2",
+            "copy": 4,
+            "x_mm": 6.0,
+            "y_mm": 104.0
+          },
+          {
+            "part": "piedino",
+            "copy": 3,
+            "x_mm": 6.0,
+            "y_mm": 202.0
+          },
+          {
+            "part": "piedino",
+            "copy": 4,
+            "x_mm": 112.0,
+            "y_mm": 202.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 2,
+            "x_mm": 218.0,
+            "y_mm": 6.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 3,
+            "x_mm": 195.5,
+            "y_mm": 89.5
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 4,
+            "x_mm": 218.0,
+            "y_mm": 173.0
+          },
+          {
+            "part": "manicotto_stampa",
+            "copy": 5,
+            "x_mm": 218.0,
+            "y_mm": 256.5
+          },
+          {
+            "part": "chiavetta_prototipo",
+            "copy": 5,
+            "x_mm": 6.0,
+            "y_mm": 308.0
+          }
+        ]
+      ]
+    }
+  ]
+}

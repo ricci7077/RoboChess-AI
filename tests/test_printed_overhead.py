@@ -991,3 +991,49 @@ def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
     assert len(same_height) == 2
     assert same_height[0].steps[0].inventory_clearance
     assert same_height[1].steps[0].target[:2] == taller.home_xyz[:2]
+
+
+@pytest.mark.parametrize(("variant", "quantity"), [("nervato", 116), ("vassoi_due_quote", 128)])
+def test_published_plate_layout_covers_the_bom_without_overlaps(variant, quantity):
+    import csv
+    from collections import Counter
+    from decimal import Decimal
+    from itertools import combinations
+    from pathlib import Path
+
+    from scripts.printed_plate_layout import plate_layout
+
+    folder = (Path(__file__).resolve().parents[1]
+              / "hardware/overhead/full_3d_printed/variants" / variant)
+    published = json.loads((folder / "reports/geometric_plate_layout.json").read_text(encoding="utf-8"))
+    calculated = json.loads(json.dumps(plate_layout(folder)))
+    assert calculated == published
+    with (folder / "bill_of_materials/parts.csv").open(encoding="utf-8-sig", newline="") as stream:
+        bom = {row["component"]: row for row in csv.DictReader(stream) if row["sample"] == "False"}
+    actual = Counter()
+    gap = Decimal(published["gap_mm"])
+    assert sum(group["plate_count"] for group in published["groups"]) == 13
+    for group in published["groups"]:
+        width, depth, height = map(Decimal, group["machine_volume_mm"])
+        margin = Decimal(str(group["edge_margin_mm"]))
+        assert len(group["plates"]) == group["plate_count"]
+        for plate in group["plates"]:
+            boxes = []
+            for placement in plate:
+                name = placement["part"]
+                row, part = bom[name], published["parts"][name]
+                assert group["printer"] == row["printer_geometric"] == part["printer"]
+                assert group["material"] == row["material_candidate"] == part["material"]
+                assert part["rotation_deg"] == int(row["plate_rotation_deg"])
+                x, y = (Decimal(str(placement[axis])) for axis in ("x_mm", "y_mm"))
+                w, d, h = (Decimal(str(size)) for size in part["envelope_mm"])
+                assert margin <= x <= width - margin - w - gap
+                assert margin <= y <= depth - margin - d - gap
+                assert h <= height - 2 * margin
+                boxes.append((x, y, x + w + gap, y + d + gap))
+                actual[name, placement["copy"]] += 1
+            for (x1, y1, right1, back1), (x2, y2, right2, back2) in combinations(boxes, 2):
+                assert right1 <= x2 or right2 <= x1 or back1 <= y2 or back2 <= y1
+    assert actual == Counter((name, copy) for name, row in bom.items()
+                             for copy in range(1, int(row["quantity"]) + 1))
+    assert sum(actual.values()) == quantity == published["part_count"]

@@ -25,3 +25,7 @@ Il reticolare usa la base nervata da 15,02 kg e aggiunge 16 segmenti di controve
 ## Nervato con vassoi rialzati
 
 L'opzione aggiunge 12 piedistalli e modifica le sei piastre per accoglierli. Comprende 128 componenti e pesa 15,40 kg nel modello, circa 379 g in più del nervato originale. L'ingombro del solo telaio resta 768 × 728 × 684,5 mm. I supporti sono accessori della postazione. La distinta geometrica assegna una stampante a ogni tipo. [Distinta con piedistalli](../../hardware/overhead/full_3d_printed/variants/vassoi_rialzati/bill_of_materials/parts.csv)
+
+## Disposizione verificata sui piatti
+
+Per il nervato da 116 componenti e la variante a due quote da 128 componenti, il posizionamento per ingombri degli STL usa **13 piatti** per configurazione. La ripartizione è 8 sulla Voron 350, 2 sulla Creality K2, 2 sulla Flashforge AD5X e 1 sulla Bambu Lab A1 Mini. Si risparmia un piatto sulla Voron nel modello geometrico rispetto alla stima a scaffali da 14. Restano le assegnazioni di stampante, materiale e rotazione della distinta. Il limite inferiore per area è 12 piatti con gli stessi vincoli geometrici e il margine adottato. [Nervato](../../hardware/overhead/full_3d_printed/variants/nervato/reports/geometric_plate_layout.json) · [Vassoi a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/geometric_plate_layout.json)
