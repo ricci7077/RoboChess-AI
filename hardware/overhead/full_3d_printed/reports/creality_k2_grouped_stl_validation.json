@@ -1,0 +1,55 @@
+{
+  "application": "Creality Print",
+  "version": "7.3.3.6461",
+  "scope": "offline STL control for unchanged 3MF part layout",
+  "machine": "Creality K2 0.4 nozzle",
+  "process": "0.20mm Standard @Creality K2 0.4 nozzle",
+  "filament": "Generic ASA @Creality K2 0.4 nozzle",
+  "cases": {
+    "variants/nervato/slicer_profiles/geometric_plates/02-creality-k2-01.3mf": {
+      "plate_sha256": "a2b121fe3d3fce9a28342634934c8c07abcc2cedba1cd25331fd4e8e531fe1ef",
+      "diagnostic_stl_sha256": "65d5668a40fab77d2531ebfdeda2e71c68143e435b0260bbdc86b03d34433ab9",
+      "source_objects": 2,
+      "triangles": 768,
+      "exit_code": 0,
+      "toolpath_generated_in_temporary_work": true,
+      "stderr": ""
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/02-creality-k2-02.3mf": {
+      "plate_sha256": "e0feda5d58a6e29cbb1b11743cafa53e22b1aa340847ce380576dd745ecd41e9",
+      "diagnostic_stl_sha256": "65d5668a40fab77d2531ebfdeda2e71c68143e435b0260bbdc86b03d34433ab9",
+      "source_objects": 2,
+      "triangles": 768,
+      "exit_code": 0,
+      "toolpath_generated_in_temporary_work": true,
+      "stderr": ""
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/02-creality-k2-01.3mf": {
+      "plate_sha256": "a2b121fe3d3fce9a28342634934c8c07abcc2cedba1cd25331fd4e8e531fe1ef",
+      "diagnostic_stl_sha256": "65d5668a40fab77d2531ebfdeda2e71c68143e435b0260bbdc86b03d34433ab9",
+      "source_objects": 2,
+      "triangles": 768,
+      "exit_code": 0,
+      "toolpath_generated_in_temporary_work": true,
+      "stderr": ""
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/02-creality-k2-02.3mf": {
+      "plate_sha256": "e0feda5d58a6e29cbb1b11743cafa53e22b1aa340847ce380576dd745ecd41e9",
+      "diagnostic_stl_sha256": "65d5668a40fab77d2531ebfdeda2e71c68143e435b0260bbdc86b03d34433ab9",
+      "source_objects": 2,
+      "triangles": 768,
+      "exit_code": 0,
+      "toolpath_generated_in_temporary_work": true,
+      "stderr": ""
+    }
+  },
+  "direct_core_3mf_control": {
+    "code": -51,
+    "message": "Filament nozzle mapping is incomplete.",
+    "mapping_modes_retested": [
+      "AutoForMatch",
+      "Manual"
+    ]
+  },
+  "part_placement": "Input relative geometry and triangle counts preserved by STL conversion; slicer may move the group on the bed."
+}

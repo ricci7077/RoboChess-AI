@@ -203,3 +203,5 @@ Due test mirati verificano il rigioco traslato e confrontano lo spostamento da i
 Quattro test mirati coprono la trasformazione composta, la tolleranza cartesiana e la regressione delle matrici. La campagna a giunti fissi con imbardata completa 208 rigioghi e controlla 332.571 pose. Nei depositi pieni, 32 casi presentano collisione campionata pur rientrando nella tolleranza numerica ai contatti. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Per l’imbardata configurabile passano otto test mirati sulla geometria stampata e 18 test di Qt, web, Overhead e cinematica. I test verificano migrazione dei profili esistenti, round-trip e propagazione del valore dal configuratore alla cinematica.
+
+Creality Print 7.3.3.6461 conclude il calcolo offline dei quattro layout K2 tramite STL. Il controllo verifica ingombri di ciascun solido e numero di triangoli. Gli SHA-256 comprovano che il comando di conversione rigenera i file usati nello slicer. Tre test mirati superati. [Esiti](../../hardware/overhead/full_3d_printed/reports/creality_k2_grouped_stl_validation.json)

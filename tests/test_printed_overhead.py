@@ -1099,6 +1099,30 @@ def test_mount_yaw_contact_screen_matches_robot_transform_on_all_sites():
     assert combined["groups"]["deposits"]["within_tolerance"] < 30
 
 
+def test_grouped_stl_preserves_k2_part_placement_and_triangle_counts():
+    from pathlib import Path
+    from struct import iter_unpack, unpack_from
+
+    from scripts.check_printed_plates_orca import expected_geometry
+    from scripts.printed_plate_stl import grouped_stl
+
+    root = Path(__file__).resolve().parents[1] / "hardware/overhead/full_3d_printed/variants"
+    plates = sorted(root.glob("*/slicer_profiles/geometric_plates/02-creality-k2-*.3mf"))
+    assert len(plates)==4
+    for plate in plates:
+        blob,objects,triangles = grouped_stl(plate)
+        expected = list(expected_geometry(plate))
+        assert objects==len(expected)==2
+        assert triangles==unpack_from("<I",blob,80)[0]==sum(row[2] for row in expected)
+        records = iter_unpack("<12fH",blob[84:])
+        for _,bounds,count in expected:
+            vertices = [tuple(record[i:i+3]) for record in islice(records,count) for i in (3,6,9)]
+            axes = tuple(zip(*vertices,strict=True))
+            measured = [min(axis) for axis in axes]+[max(axis) for axis in axes]
+            assert measured==pytest.approx(bounds,abs=.001)
+        assert not list(records)
+
+
 def test_fixed_joint_mount_replay_keeps_reference_contact_in_board_coordinates():
     from types import SimpleNamespace
 
