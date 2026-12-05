@@ -77,3 +77,21 @@ Il confronto mantiene H 567,5 mm e varia larghezza e profondità in otto combina
 La stessa combinazione riduce il carico orizzontale ipotetico al primo sollevamento del piede da 96,425 a 93,620 N lungo X e da 91,403 a 88,640 N lungo Y. Il confronto assume piano rigido e braccio nominale centrato. Il riferimento resta 760 × 720 mm. Le varianti compatte sono documentate come confronto numerico. [Massa, FEM e confronto del sollevamento](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/footprint_mass_screen.json)
 
 Il pannello Desktop mostra lo stato durante l'analisi strutturale e l'esportazione CAD, insieme al rapporto o all'esito quando il lavoro termina. Il test ritarda le operazioni in modo controllato mentre il pannello elabora gli eventi Qt. La verifica HTTP continua a usare lo stesso calcolo strutturale.
+
+
+## Sensibilità 3D alle giunzioni stampate
+
+Il modello usa le sedi effettive dei manicotti ricavate dalla suddivisione parametrica CAD. A quota H 567,5 mm ci sono 18 sedi per il telaio originale e 14 per il nervato con vassoi a due quote. Ogni sede condivide le tre traslazioni fra i moduli e usa una molla rotazionale lineare su ciascun asse globale. Nodi angolari e piedi restano rigidi nel confronto. Per entrambe le configurazioni si usa la stessa rigidezza assoluta in ogni riga. Il riferimento `k₀ = EI/L` è circa 3,03 MN·mm/rad, calcolato con la sezione del candidato, E ipotetico di 1.000 MPa e la campata CAD centrale di 572 mm.
+
+| Ipotesi sulle giunzioni | Freccia verticale originale (mm) | Freccia verticale nervato (mm) | Primo modo originale (Hz) | Primo modo nervato (Hz) | Rotazione del nervato per 1 N·m attorno a Z (°) |
+|---|---:|---:|---:|---:|---:|
+| Rotazioni continue | 0,09536 | 0,06509 | 23,51 | 29,47 | 0,00318 |
+| 10 k₀ | 0,10675 | 0,07217 | 22,66 | 28,72 | 0,00371 |
+| k₀ | 0,19580 | 0,11427 | 17,77 | 23,76 | 0,00801 |
+| 0,1 k₀ | 0,96938 | 0,30049 | 8,12 | 11,94 | 0,03643 |
+
+Nel modello il nervato contiene la freccia rispetto all'originale in tutti e quattro i confronti. Sul nervato stesso la freccia cresce fino a 4,62 volte e la prima frequenza scende da 29,47 a 11,94 Hz passando dal caso continuo a 0,1 k₀. Nel caso più cedevole la rotazione relativa massima sotto gravità e forza laterale si sposta dalla traversa centrale a un montante. Il momento unitario Z sollecita soprattutto le giunzioni della traversa centrale. Le rotazioni relative sui tre assi e le coordinate di ogni sede sono riportate nei risultati numerici.
+
+Il caso di servizio combina 9,5468 N verticali, 3 N laterali ipotetici e il peso delle aste discretizzate. Il caso torsionale applica 1 N·m a parte. I rapporti usano quattro e otto suddivisioni per asse di elemento. Per il nervato, aggiungere suddivisioni cambia la prima frequenza al massimo dello 0,12% e lo spostamento verticale al massimo di 0,00015 mm. I residui massimi di equilibrio verificati nei test sono inferiori a 10⁻⁷ N e 10⁻⁵ N·mm. Il comando `python -m scripts.printed_overhead joint-sensitivity --config FRAME.json --out RISULTATO.json` riproduce lo studio. Il campo `frame` dei due rapporti fornisce l'input. Per il riferimento originale passare anche `--joint-reference 3028137.383449883` così da condividere la scala del nervato. [Telaio originale](../../hardware/overhead/full_3d_printed/structural_analysis/splice_reference_567_5.json) · [Telaio nervato](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/splice_sensitivity.json)
+
+Le rigidezze dei manicotti e dei pezzi stampati richiedono misure. Il modello non include giochi e scorrimento degli incastri, creep, fatica, smorzamento, proprietà anisotrope o urti. Serve inoltre una rigidezza misurata sui nodi angolari e sul fissaggio della staffa. Il confronto guida le prove dei manicotti centrali e dei montanti. L'autorizzazione al montaggio sospeso richiede ancora la verifica fisica e meccanica.

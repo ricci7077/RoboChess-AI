@@ -1,17 +1,18 @@
-"""Linear elastic 3D frame screening with ideal fixed supports and rigid nodes."""
+"""Linear elastic 3D frame screening with fixed supports and optional splice springs."""
 from __future__ import annotations
 
 from dataclasses import replace
-from math import dist, pi
+from math import dist, inf, isfinite, pi
 
 import numpy as np
 
 from .printed_braces import BRACE_OFFSET, BRACE_THICKNESS, BRACE_WIDTH, add, brace_layout
-from .printed_frame import MATERIAL_DENSITY, axes
+from .printed_frame import MATERIAL_DENSITY, axes, runs, splice_centers
 
 
 ROBOT_MASS_KG = .9735
 GRAVITY = 9.80665
+YOUNG_MODULUS_MPA = 1000.
 
 
 def centerlines(frame):
@@ -62,8 +63,8 @@ def element(a, b, e, g, area, inertia, torsion):
 
 
 def lowest_modes(matrix, free, nodal_mass, mount_node):
-    translation = np.array([dof for dof in free if dof%6 < 3])
-    rotation = np.array([dof for dof in free if dof%6 >= 3])
+    translation = np.array([dof for dof in free if dof < 6*len(nodal_mass) and dof%6 < 3])
+    rotation = np.setdiff1d(free, translation)
     cross = matrix[np.ix_(translation,rotation)]
     stiffness = matrix[np.ix_(translation,translation)] - cross@np.linalg.solve(
         matrix[np.ix_(rotation,rotation)],cross.T)
@@ -88,24 +89,38 @@ def lowest_modes(matrix, free, nodal_mass, mount_node):
 
 
 def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *,
-          self_weight=True, modal=False, point_moment=(0.,0.,0.)):
-    return _solve_cases(frame,elements_per_member,((point_force,point_moment,self_weight),),modal=modal)[0]
+          self_weight=True, modal=False, point_moment=(0.,0.,0.), splice_stiffness=None):
+    return _solve_cases(frame,elements_per_member,((point_force,point_moment,self_weight),),
+                        modal=modal,splice_stiffness=splice_stiffness)[0]
 
 
-def _solve_cases(frame, elements_per_member, cases, *, modal):
+def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=None):
     if elements_per_member < 2 or elements_per_member % 2:
         raise ValueError("Usa almeno due elementi per asta e un numero pari.")
+    if splice_stiffness is not None and not splice_stiffness > 0.:
+        raise ValueError("La rigidezza rotazionale delle giunzioni deve essere positiva.")
     points = {}
     segments = []
     lines = centerlines(frame)
+    splices = {tuple(round(value,8) for value in position):axis
+               for position,axis in splice_centers(frame)} if splice_stiffness is not None else {}
     for a,b in lines:
-        stations = [tuple(round(u+(v-u)*i/elements_per_member,8) for u,v in zip(a,b))
-                    for i in range(elements_per_member+1)]
-        for xyz in stations:
+        stations = {tuple(round(u+(v-u)*i/elements_per_member,8) for u,v in zip(a,b))
+                    for i in range(elements_per_member+1)}
+        changing = [axis for axis in range(3) if a[axis] != b[axis]]
+        axis = changing[0]
+        if len(changing)==1:
+            stations.update(point for point,splice_axis in splices.items() if splice_axis==axis
+                            and a[axis] < point[axis] < b[axis]
+                            and all(point[k]==round(a[k],8) for k in range(3) if k!=axis))
+        ordered = sorted(stations,key=lambda point: point[axis],reverse=a[axis]>b[axis])
+        for xyz in ordered:
             if xyz not in points:
                 points[xyz]=len(points)
-        diagonal = a[2]!=b[2] and a[:2]!=b[:2]
-        segments.extend((first,second,diagonal) for first,second in zip(stations,stations[1:]))
+        diagonal = len(changing)>1
+        segments.extend((first,second,diagonal,axis) for first,second in zip(ordered,ordered[1:]))
+    if not splices.keys() <= points.keys():
+        raise ValueError("Una giunzione CAD non ricade sugli assi del modello FEM.")
 
     inertia = (frame.section**4-(frame.section-2*frame.wall)**4)/12.
     area = frame.section**2-(frame.section-2*frame.wall)**2
@@ -113,25 +128,39 @@ def _solve_cases(frame, elements_per_member, cases, *, modal):
     w,t = BRACE_WIDTH,BRACE_THICKNESS
     brace_section = (w*t, w*t**3/12, w*t**3*(1/3-.21*(t/w)*(1-(t/w)**4/12)))
     density = MATERIAL_DENSITY[frame.material]/1e6
-    e,nu = 1000.,.35
+    e,nu = YOUNG_MODULUS_MPA,.35
     g = e/(2*(1+nu))
-    n = len(points)*6
+    physical_dofs = len(points)*6
+    # Translations are shared. The higher-coordinate half has independent rotations.
+    extra = {}
+    if splice_stiffness not in (None,inf):
+        extra = {point:physical_dofs+3*index for index,point in enumerate(splices)}
+    n = physical_dofs+3*len(extra)
     matrix = np.zeros((n,n))
     nodal_mass = np.zeros(len(points))
-    for a,b,diagonal in segments:
+    for a,b,diagonal,axis in segments:
         a_section,i_section,j_section = brace_section if diagonal else (area,inertia,torsion)
         local,length = element(a,b,e,g,a_section,i_section,j_section)
         i,j = points[a]*6,points[b]*6
         dofs = [*range(i,i+6),*range(j,j+6)]
+        if not diagonal and a in extra and splices[a]==axis:
+            dofs[3:6] = range(extra[a],extra[a]+3)
         matrix[np.ix_(dofs,dofs)] += local
         half_mass = a_section*length*density/2
         nodal_mass[[points[a],points[b]]] += half_mass
+    for point,split in extra.items():
+        shared = points[point]*6+3
+        rotation_pair = [*range(shared,shared+3),*range(split,split+3)]
+        matrix[np.ix_(rotation_pair,rotation_pair)] += splice_stiffness*np.kron(
+            [[1.,-1.],[-1.,1.]],np.eye(3))
     mount = (250.,250.,round(axes(frame)[-1],8))
+    if mount in extra:
+        raise ValueError("La staffa centrale coincide con una giunzione. Il modello richiede un attacco distribuito.")
     base_axis = points[mount]*6
     loads = np.zeros((n,len(cases)))
     for column,(force,moment,self_weight) in enumerate(cases):
         if self_weight:
-            loads[2::6,column] = -nodal_mass*GRAVITY
+            loads[2:physical_dofs:6,column] = -nodal_mass*GRAVITY
         loads[base_axis:base_axis+3,column] += force
         loads[base_axis+3:base_axis+6,column] += moment
     floor = {index*6+dof for xyz,index in points.items() if xyz[2] == -frame.board_thickness for dof in range(6)}
@@ -148,7 +177,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal):
         return (nodal[:,3:] + np.cross(arms,nodal[:,:3])).sum(axis=0).tolist()
 
     reports = []
-    for displacement,reaction,load in zip(displacements.T,reactions.T,loads.T):
+    for displacement,reaction,load in zip(displacements.T,reactions[:physical_dofs].T,loads[:physical_dofs].T):
         reports.append({
             "elements":len(segments),"rigid_nodes":len(points),"total_member_mm":total_length,
             "mount_delta_mm":displacement[base_axis:base_axis+3].tolist(),
@@ -158,6 +187,16 @@ def _solve_cases(frame, elements_per_member, cases, *, modal):
             "support_moment_about_mount_nmm":resultant_moment(reaction),
             "loaded_moment_about_mount_nmm":resultant_moment(load),
         })
+        if splice_stiffness is not None:
+            joint_response = []
+            for point,split in extra.items():
+                shared = points[point]*6+3
+                relative = displacement[split:split+3]-displacement[shared:shared+3]
+                joint_response.append({"center_mm":point,"axis":splices[point],
+                                       "relative_rotation_rad":relative.tolist(),
+                                       "norm_rad":float(np.linalg.norm(relative))})
+            reports[-1].update(splices=len(splices),splice_rotations=joint_response,
+                               max_splice_rotation_rad=max((joint["norm_rad"] for joint in joint_response),default=0.))
     if modal:
         reports[0]["modal"] = lowest_modes(matrix,free,nodal_mass,base_axis//6)
     return reports
@@ -182,3 +221,28 @@ def study(frame):
             "unit_moment_scenario":"1 N m about each global axis in isolation at the central mount; no force or self-weight",
             "fixed_feet":True,"rigid_joints":True,"loads":"9.5468 N vertical, 3 N hypothetical lateral and shell self-weight",
             "architectures":alt}
+
+
+def splice_study(frame, reference_stiffness=None):
+    """Sweep idealized internal splices on one configuration, with unchanged fixed feet."""
+    moment = (0.,0.,1000.)
+    cases = (((0.,3.,-9.5468),(0.,0.,0.),True),((0.,0.,0.),moment,False))
+    inertia = (frame.section**4-(frame.section-2*frame.wall)**4)/12.
+    central_span = runs(frame)[-1].length
+    if reference_stiffness is None:
+        reference_stiffness = YOUNG_MODULUS_MPA*inertia/central_span
+    if not isfinite(reference_stiffness) or reference_stiffness <= 0.:
+        raise ValueError("La rigidezza di riferimento deve essere finita e positiva.")
+    configurations = []
+    for ratio in (None,10.,1.,.1):
+        stiffness = inf if ratio is None else ratio*reference_stiffness
+        samples = []
+        for elements in (4,8):
+            service,twist = _solve_cases(frame,elements,cases,modal=True,splice_stiffness=stiffness)
+            samples.append({"subdivisions_per_centerline":elements,"service":service,"unit_torsion":twist})
+        configurations.append({"stiffness_ratio":ratio,
+                               "stiffness_nmm_rad":None if ratio is None else stiffness,"samples":samples})
+    return {"architecture":frame.architecture,"height_mm":frame.height,"central_span_mm":central_span,
+            "reference_nmm_rad":reference_stiffness,"splice_centers_mm":[point for point,_ in splice_centers(frame)],
+            "scope":"Hypothetical linear rotational springs at CAD splices; continuous translations, rigid corner joints and fixed feet.",
+            "scenarios":configurations}

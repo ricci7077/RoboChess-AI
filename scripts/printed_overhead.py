@@ -21,7 +21,7 @@ from robochess.reachability import DEPOSIT_OCCUPANCY, check_cell, check_deposit,
 from robochess.robotics.overhead import camera_visibility, printed_profile
 from robochess.robotics.printed_cad import export_project, layout_summary
 from robochess.robotics.printed_frame import Frame
-from robochess.robotics.printed_spaceframe import study
+from robochess.robotics.printed_spaceframe import splice_study, study
 
 
 def full_site(task):
@@ -349,12 +349,13 @@ def measure(task, full_results=None):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("operation",choices=("export","heights","full","structure","sensitivity","trays","anchors",
+    cli.add_argument("operation",choices=("export","heights","full","structure","joint-sensitivity","sensitivity","trays","anchors",
                                          "deposit-contacts","deposit-elevations","deposits","deposit-direction","deposit-matrix","deposit-retrace",
                                          "board-matrix"))
     cli.add_argument("--config",type=Path)
     cli.add_argument("--out",type=Path,required=True)
     cli.add_argument("--height",type=float,action="append")
+    cli.add_argument("--joint-reference",type=float,help="Rigidezza di riferimento comune per joint-sensitivity, in N mm/rad.")
     cli.add_argument("--alternatives",type=int,default=0)
     cli.add_argument("--workers",type=int,default=4)
     cli.add_argument("--anchor",choices=chess.SQUARE_NAMES,default="d4")
@@ -371,6 +372,8 @@ def main():
     cli.add_argument("--occupancy",choices=tuple(DEPOSIT_OCCUPANCY))
     cli.add_argument("--direction",choices=("store","retrieve"))
     args=cli.parse_args()
+    if args.joint_reference is not None and args.operation!="joint-sensitivity":
+        cli.error("--joint-reference richiede joint-sensitivity")
     if args.operation=="deposit-direction":
         if len(args.slot or ())!=1 or args.occupancy is None or args.direction is None:
             cli.error("deposit-direction richiede una sola --slot, --occupancy e --direction")
@@ -387,6 +390,8 @@ def main():
         result = layout_summary(frame)
         result["spaceframe"] = study(frame)
         write_json(args.out,result)
+    elif args.operation=="joint-sensitivity":
+        write_json(args.out,{"frame":asdict(frame),**splice_study(frame,args.joint_reference)})
     elif args.operation=="trays":
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             write_json(args.out, tray_layouts(frame, pool, args.alternatives))

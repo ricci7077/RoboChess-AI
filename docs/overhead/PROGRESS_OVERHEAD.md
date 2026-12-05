@@ -117,3 +117,5 @@ Aggiunti i 26 piatti 3MF rigenerabili dal layout per le due varianti, con 244 co
 Reso l'XML dei piatti compatibile con OrcaSlicer. L'importazione CLI con riordino disattivato conferma coordinate e triangoli di tutte le 244 copie. La verifica rigorosa Lib3MF è stata ripetuta sull'export aggiornato. [Rapporto](OVERHEAD_TEST_REPORT.md)
 
 La suite Windows ha completato 329 test. Verificata anche la riesportazione geometrica dei due piatti A1 Mini con Bambu Studio. Il fascicolo distingue il calcolo nominale di tutti i piatti, il difetto del preset OrcaSlicer K2 e le prove fisiche ancora necessarie. [Rapporto](OVERHEAD_TEST_REPORT.md)
+
+Il FEM 3D considera la cedevolezza rotazionale ipotetica nelle sedi CAD dei manicotti. Con la stessa rigidezza assoluta alle giunzioni, il nervato conserva minore freccia verticale e un primo modo più alto del riferimento nei quattro casi simulati. [Analisi strutturale](OVERHEAD_STRUCTURAL_ANALYSIS.md)
