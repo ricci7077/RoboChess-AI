@@ -278,3 +278,15 @@ Con l'imbardata configurabile nel profilo stampato, il comando `python -m script
 | Totale | **72/72** |
 
 Il controllo dei percorsi ripianificati verifica **180.669 pose**. I 144 contatti rientrano nella soglia del modello, con residui nulli alla precisione riportata. Il planner usa una traiettoria alternativa in 70 casi su 72. Ogni esito è associato al caso fallito precedente tramite percorso, scena, segno dell'imbardata e vettore di traslazione. La ripianificazione presuppone che la trasformazione della base sia nota. La tenuta della presa e le verifiche di montaggio restano da accertare al banco. [Rapporto con i 72 casi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/known_base_yaw_recovery.json)
+## Errore di quota e inclinazione della base
+
+Lo studio usa il profilo sperimentale 58/250 mm e la quota effettiva di presa prevista dal planner. Il calcolo copre 384 contatti per i sei tipi sulle 64 caselle e 150 per i cinque tipi nei 30 depositi. Il modello ruota la base attorno a un asse orizzontale di direzione arbitraria che passa per l'origine del robot e aggiunge uno scostamento verticale di segno ignoto. Per ciascun contatto, il caso peggiore si ottiene con l'asse perpendicolare alla direzione orizzontale dal centro del robot al contatto e con gli effetti verticali concordi. La soglia cartesiana del profilo è 2 mm.
+
+| Inclinazione | Scostamento verticale | Caselle con tutti i tipi entro soglia | Depositi con tutti i tipi entro soglia | Errore massimo caselle / depositi |
+|---:|---:|---:|---:|---:|
+| 0,10° | 0,5 mm | 64/64 | 30/30 | 1,37 / 1,38 mm |
+| 0,20° | 0 mm | 32/64 | 20/30 | 2,13 / 2,04 mm |
+| 0,20° | 0,5 mm | 0/64 | 0/30 | 2,40 / 2,38 mm |
+| 0,25° | 0 mm | 0/64 | 0/30 | 2,67 / 2,55 mm |
+
+Il rapporto completo copre 30 combinazioni. Il comando è `python -m scripts.check_printed_mount_tilt --profile PROFILO.json --out RISULTATO.json`. Le soglie esprimono solo la posizione geometrica del punto di presa con comandi nominali. Restano da verificare collisioni lungo il percorso, orientamento delle dita, errori combinati con traslazione orizzontale e imbardata e comportamento fisico. [Profilo simulato](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json) · [Risultati](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/mount_tilt_contact_screen.json)

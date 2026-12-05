@@ -19,3 +19,5 @@
 Il fascicolo è utilizzabile per la simulazione e per il piano sperimentale da banco. Le misure mancanti per chiudere la staffa sono diametri e funzione dei fissaggi effettivi, filetti e profondità, posizione e ingombri dei connettori, rigidezza e durata delle giunzioni, baricentri e casi di carico del braccio in orientamento invertito. Per il supporto camera serve la geometria del modello effettivo.
 
 Per i punti 13–15 e 23, il FEM può già usare la rigidezza stimata da serie momento–rotazione in CSV su due discretizzazioni. Il collegamento è verificato con dati sintetici. [Formato, risultati e limiti](OVERHEAD_STRUCTURAL_ANALYSIS.md#importare-le-misure-dei-provini)
+
+Per il punto 7, lo studio di quota e inclinazione analizza lo scostamento geometrico di 534 contatti in 30 combinazioni. Restano aperti il rigioco delle collisioni lungo le traiettorie e le prove fisiche. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md#errore-di-quota-e-inclinazione-della-base)

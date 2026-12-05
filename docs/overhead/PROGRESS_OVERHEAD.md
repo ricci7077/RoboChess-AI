@@ -137,3 +137,5 @@ Completata la ripianificazione con base nota. Superati tutti i 72 casi falliti n
 Lo studio FEM separa flessione e torsione dei manicotti. Con la stessa rigidezza ipotizzata dei giunti, il nervato mantiene una minore freccia rispetto all'originale in nove combinazioni. La nuova discretizzazione conserva le sedi CAD e riduce i residui di equilibrio. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md)
 
 Verificata l'importazione CSV delle letture dei manicotti e l'applicazione delle pendenze stimate al FEM. Il flusso è riproducibile con l'esempio sintetico distribuito. Le letture fisiche sono ancora da acquisire al banco autorizzato. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#importare-le-misure-dei-provini)
+
+Calcolati gli errori geometrici alle quote di presa per 534 contatti con inclinazione e quota di base ignote. Nel profilo simulato la combinazione di 0,10° e 0,5 mm mantiene tutti i contatti entro 2 mm. [Risultati e limiti](OVERHEAD_HEIGHT_OPTIMIZATION.md#errore-di-quota-e-inclinazione-della-base)

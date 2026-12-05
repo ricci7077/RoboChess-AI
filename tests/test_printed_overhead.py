@@ -1120,6 +1120,36 @@ def test_mount_yaw_contact_screen_matches_robot_transform_on_all_sites():
     assert combined["groups"]["deposits"]["within_tolerance"] < 30
 
 
+def test_mount_tilt_contact_bound_matches_independent_rotations():
+    from math import cos, radians, sin
+
+    import numpy as np
+
+    from scripts.check_printed_mount_tilt import screen, worst_contact_error
+
+    radius, depth, tilt, height = 300., 500., .2, .5
+    point = np.array([radius, 0., -depth])
+    angle = radians(tilt)
+    offsets = []
+    for azimuth in range(360):
+        direction = radians(azimuth)
+        axis = np.array([cos(direction), sin(direction), 0.])
+        rotated = (point * cos(angle) + np.cross(axis, point) * sin(angle)
+                   + axis * (axis @ point) * (1. - cos(angle)))
+        for dz in (-height, height):
+            offsets.append(np.linalg.norm(rotated - point + [0., 0., dz]))
+    assert max(offsets) == pytest.approx(worst_contact_error(radius, depth, tilt, height), abs=1.e-10)
+    assert worst_contact_error(radius, depth, 0., height) == height
+
+    report = screen(printed_profile(Frame.stepped_tray_candidate()))
+    assert len(report["scenarios"]) == 30
+    nominal = report["scenarios"][0]["groups"]
+    assert nominal["board"]["contacts_within_tolerance"] == 384
+    assert nominal["deposits"]["contacts_within_tolerance"] == 150
+    tilted = report["scenarios"][-1]["groups"]
+    assert all(group["sites_all_contacts_within_tolerance"] == 0 for group in tilted.values())
+
+
 def test_grouped_stl_preserves_k2_part_placement_and_triangle_counts():
     from pathlib import Path
     from struct import iter_unpack, unpack_from
