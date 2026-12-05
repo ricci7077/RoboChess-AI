@@ -34,11 +34,12 @@ def joint_samples(joints, move):
             yield tuple(a+d*step/count for a,d in zip(first,delta,strict=True))
 
 
-def replay(profile, run, dx, dy):
+def replay(profile, run, dx, dy, *, yaw_deg=0.):
     """Keep the joint commands and the board fixed, moving only the robot base."""
     geometry = profile.printed_frame
     shifted = replace(geometry,offset_x=geometry.offset_x+dx,offset_y=geometry.offset_y+dy)
-    altered = replace(profile,printed_frame=shifted,arm_origin=printed_profile(shifted).arm_origin)
+    altered = replace(profile,printed_frame=shifted,arm_origin=printed_profile(shifted).arm_origin,
+                      arm_yaw_deg=profile.arm_yaw_deg+yaw_deg)
     model = ArmModel.from_profile(altered)
     inventory = dict(run.plan.start_inventory)
     held = None
@@ -73,18 +74,27 @@ def replay(profile, run, dx, dy):
             "pose_samples_checked":checked}
 
 
-def check_route(task):
-    profile,source,target,kind,alternatives = task
+def board_inventory(profile, source, target, kind):
     piece = chess.Piece(kind,chess.WHITE)
     inventory = _neighbors(source,profile) | {source:piece}
     inventory.update({site:p for site,p in _neighbors(target,profile).items() if site!=source})
     inventory.pop(target,None)
-    name = f"{source}-{target}-{chess.piece_name(kind)}"
+    return inventory
+
+
+def route_from_parking(profile, source, target, inventory, alternatives):
     model = ArmModel.from_profile(profile)
+    start = model.inverse(profile.home_xyz,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,inventory))
+    nominal = transfer_plan(profile,profile.home_xyz,inventory,[(source,target)])
+    return plan_route(profile,nominal,start,max_alternatives=alternatives)
+
+
+def check_route(task):
+    profile,source,target,kind,alternatives = task
+    inventory = board_inventory(profile,source,target,kind)
+    name = f"{source}-{target}-{chess.piece_name(kind)}"
     try:
-        start = model.inverse(profile.home_xyz,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,inventory))
-        nominal = transfer_plan(profile,profile.home_xyz,inventory,[(source,target)])
-        run = plan_route(profile,nominal,start,max_alternatives=alternatives)
+        run = route_from_parking(profile,source,target,inventory,alternatives)
     except MotionError as error:
         return {"key":name,"nominal_error":str(error),"checks":[]}
     return {"key":name,"nominal_used_alternative":run.used_alternative,

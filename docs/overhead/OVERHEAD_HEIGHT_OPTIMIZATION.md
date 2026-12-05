@@ -246,3 +246,19 @@ Un errore di imbardata di ampiezza `θ` sposta un contatto a distanza orizzontal
 Le posizioni più distanti sono i quattro angoli della scacchiera, a 272,24 mm, e C10, C14, C25 e C29, a 356,63 mm. Con imbardata entro 0,25° e traslazione entro 0,5 mm, il caso peggiore rientra nella soglia per 64/64 caselle e 20/30 depositi. Il calcolo riguarda la posizione orizzontale dei contatti. Restano da verificare collisioni lungo i percorsi con imbardata, altezza, orientamento della pinza e la tolleranza effettiva del contatto fisico. [Rapporto con 25 scenari](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/mount_yaw_contact_screen.json)
 
 Riprodurre con `python -m scripts.check_printed_mount_yaw --profile CONFIG.json --out RAPPORTO.json`, usando il profilo `synthetic_motion_profile_58_250.json` della variante a due quote.
+
+
+### Rigioco dei percorsi con imbardata ignota
+
+Il comando `python -m scripts.check_printed_yaw_routes --profile CONFIG.json --out RAPPORTO.json` usa lo stesso profilo a due quote. Pianifica dal parcheggio otto percorsi affollati fra d4/h8 e b2/g7 per donna e re. Pianifica anche la donna in entrambe le direzioni fra d4 e ciascuno dei depositi più lontani C10, C14, C25 e C29, con gli altri depositi occupati secondo la scena sintetica piena. Ogni traiettoria nominale è riprodotta con 13 combinazioni di imbardata e traslazione, per **208 rigioghi e 332.571 pose verificate**. Per i casi combinati sono campionati entrambi i segni dell'imbardata e quattro direzioni della traslazione. L'errore dei contatti è stato confrontato con la trasformazione rigida indipendente.
+
+| Errore impostato | Scacchiera, contatti in tolleranza e nessuna collisione | Depositi, contatti in tolleranza e nessuna collisione | Collisioni campionate nei depositi |
+|---|---:|---:|---:|
+| Base nominale | 8/8 | 8/8 | 0/8 |
+| Imbardata ±0,25° | 16/16 | 7/16 | 9/16 |
+| Imbardata ±0,25° con traslazione di 0,5 mm | 64/64 | 25/64 | 32/64 |
+| Imbardata ±0,5° | 8/16 | 0/16 | 9/16 |
+
+Sulla scacchiera non emerge alcuna collisione nelle 104 prove. Nei depositi, a ±0,25° senza traslazione, entrambi i contatti rientrano nella soglia numerica di 2 mm in tutti i 16 casi, con nove collisioni condizionali. Nel caso da d4 a C10 con imbardata −0,25°, la discesa entra in collisione nel modello mentre i residui sono circa 0,17 mm alla presa e 1,56 mm al deposito. Il campione risulta libero togliendo i pezzi circostanti. Aggiungendo da solo il pezzo nel deposito C11 si riproduce l'interferenza. [Risultati per percorso](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_yaw_routes.json) · [Controllo isolato su C11](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_yaw_collision_probe.json)
+
+La tolleranza di posizione da 2 mm lascia quindi aperto il rischio di collisione durante il percorso. Il controllo assume passaggi ideali del pezzo fra pinza e scacchiera e usa i campioni articolari verificati. La verifica riguarda i 16 percorsi, le occupazioni e le perturbazioni riportate. Il margine fisico e la risposta della presa richiedono dati misurati.

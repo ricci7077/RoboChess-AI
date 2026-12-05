@@ -199,3 +199,5 @@ La suite nativa Windows avviata sul commit `a3203ee` con un thread OpenBLAS supe
 La campagna a giunti fissi copre 408 rigioghi e 257.499 pose. I 96 scostamenti da 5 mm portano entrambi i contatti fuori soglia. I 312 casi rimanenti rientrano nella soglia numerica. Nessun campione ha segnalato una collisione nel modello condizionale a presa e deposito ideali. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Due test mirati verificano il rigioco traslato e confrontano lo spostamento da imbardata con la trasformazione Overhead per tutte le 94 postazioni. Il rapporto calcola 25 combinazioni di imbardata e traslazione per la posizione del contatto. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Quattro test mirati coprono la trasformazione composta, la tolleranza cartesiana e la regressione delle matrici. La campagna a giunti fissi con imbardata completa 208 rigioghi e controlla 332.571 pose. Nei depositi pieni, 32 casi presentano collisione campionata pur rientrando nella tolleranza numerica ai contatti. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)

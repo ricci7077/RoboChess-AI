@@ -1108,6 +1108,14 @@ def test_fixed_joint_mount_replay_keeps_reference_contact_in_board_coordinates()
     assert small["contacts"][0]["in_position"]
     assert outside["contacts"][0]["error_mm"] == pytest.approx(5.)
     assert not outside["contacts"][0]["in_position"]
+
+    from math import cos, hypot, radians, sin
+
+    angle = radians(.25)
+    a,b = x-profile.arm_origin[0],y-profile.arm_origin[1]
+    expected = hypot(.5+a*(cos(angle)-1.)-b*sin(angle),a*sin(angle)+b*(cos(angle)-1.))
+    rotated = replay(profile,run,.5,0.,yaw_deg=.25)
+    assert rotated["contacts"][0]["error_mm"] == pytest.approx(expected,abs=1e-8)
     assert plan.start_inventory == ((site,piece),) and run.samples[id(pick)] == samples
 
 

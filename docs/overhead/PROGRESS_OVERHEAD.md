@@ -129,3 +129,5 @@ Il configuratore Overhead offre campi nominati per telaio, posizioni e stampa in
 Registrata la suite Windows da 333 test e completato il rigioco a giunti fissi su 24 percorsi. A ±5 mm senza aggiornare le coordinate della base, entrambi i contatti escono dalla tolleranza numerica del modello nei 96 casi. [Rapporto](OVERHEAD_TEST_REPORT.md)
 
 Calcolato il margine all’imbardata ignota per tutte le caselle e i depositi. Per una traslazione possibile di 0,5 mm, il limite numerico comune dei depositi è circa 0,241°. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Verificati 16 percorsi con imbardata ignota della base. Nei depositi pieni emergono collisioni anche con contatti entro la soglia numerica. Nel caso isolato da d4 a C10 il pezzo in C11 riproduce l'interferenza. [Dati e limiti](OVERHEAD_HEIGHT_OPTIMIZATION.md)

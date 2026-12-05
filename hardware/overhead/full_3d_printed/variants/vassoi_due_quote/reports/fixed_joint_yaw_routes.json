@@ -1,0 +1,5440 @@
+{
+  "profile_sha256": "839a6bf8a8bb20361645bec82ffd6b1fcb11ab555b0cf4b8c37e52346f6b23cf",
+  "alternatives": 5,
+  "source_sha256": {
+    "check_printed_yaw_routes.py": "9110efe328b8bc4fb8e4249b99ce99b7bf4d7162c48f6102c0164ecb15f543e6",
+    "check_printed_mount_error.py": "e8310b3dd95424fb0e698051a6d23c319c7b32ef0e28f8e0f75c09934cb601c9",
+    "check_printed_mount_yaw.py": "d57643a7f4228fbeb6654dc0c8d14ada3a30667b08d0979e12cbb9d13fe7a7fd"
+  },
+  "perturbations_yaw_xy": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      -0.5,
+      0.0,
+      0.0
+    ],
+    [
+      -0.25,
+      0.0,
+      0.0
+    ],
+    [
+      0.25,
+      0.0,
+      0.0
+    ],
+    [
+      0.5,
+      0.0,
+      0.0
+    ],
+    [
+      -0.25,
+      -0.5,
+      0.0
+    ],
+    [
+      -0.25,
+      0.5,
+      0.0
+    ],
+    [
+      -0.25,
+      0.0,
+      -0.5
+    ],
+    [
+      -0.25,
+      0.0,
+      0.5
+    ],
+    [
+      0.25,
+      -0.5,
+      0.0
+    ],
+    [
+      0.25,
+      0.5,
+      0.0
+    ],
+    [
+      0.25,
+      0.0,
+      -0.5
+    ],
+    [
+      0.25,
+      0.0,
+      0.5
+    ]
+  ],
+  "positions_in_tolerance_mm": 2.0,
+  "piece_interpretation": "conditional ideal inventory transitions for sampled collision tests",
+  "routes": [
+    {
+      "key": "d4-b2-queen",
+      "source": "d4",
+      "target": "b2",
+      "piece": "queen",
+      "scene": "crowded_board",
+      "other_pieces": 15,
+      "nominal_used_alternative": false,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 247
+        }
+      ]
+    },
+    {
+      "key": "d4-b2-king",
+      "source": "d4",
+      "target": "b2",
+      "piece": "king",
+      "scene": "crowded_board",
+      "other_pieces": 15,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 1453
+        }
+      ]
+    },
+    {
+      "key": "d4-g7-queen",
+      "source": "d4",
+      "target": "g7",
+      "piece": "queen",
+      "scene": "crowded_board",
+      "other_pieces": 16,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 306
+        }
+      ]
+    },
+    {
+      "key": "d4-g7-king",
+      "source": "d4",
+      "target": "g7",
+      "piece": "king",
+      "scene": "crowded_board",
+      "other_pieces": 16,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2632
+        }
+      ]
+    },
+    {
+      "key": "h8-b2-queen",
+      "source": "h8",
+      "target": "b2",
+      "piece": "queen",
+      "scene": "crowded_board",
+      "other_pieces": 11,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 2.3757007,
+              "in_position": false
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.18785318,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.18785318,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 2.3757007,
+              "in_position": false
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90713317,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58085412,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58201285,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90511086,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58201285,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90511086,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90713317,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58085412,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 387
+        }
+      ]
+    },
+    {
+      "key": "h8-b2-king",
+      "source": "h8",
+      "target": "b2",
+      "piece": "king",
+      "scene": "crowded_board",
+      "other_pieces": 11,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 2.3757007,
+              "in_position": false
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.18785318,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.18785318,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 2.3757007,
+              "in_position": false
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90713317,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58085412,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58201285,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90511086,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58201285,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90511086,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90713317,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58085412,
+              "in_position": true
+            },
+            {
+              "site": "b2",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2283
+        }
+      ]
+    },
+    {
+      "key": "h8-g7-queen",
+      "source": "h8",
+      "target": "g7",
+      "piece": "queen",
+      "scene": "crowded_board",
+      "other_pieces": 7,
+      "nominal_used_alternative": false,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 2.3757007,
+              "in_position": false
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.18785318,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.18785318,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 2.3757007,
+              "in_position": false
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90713317,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58085412,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58201285,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90511086,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58201285,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90511086,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90713317,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58085412,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 266
+        }
+      ]
+    },
+    {
+      "key": "h8-g7-king",
+      "source": "h8",
+      "target": "g7",
+      "piece": "king",
+      "scene": "crowded_board",
+      "other_pieces": 7,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 2.3757007,
+              "in_position": false
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.18785318,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.18785318,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.84846655,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 2.3757007,
+              "in_position": false
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.69692907,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90713317,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58085412,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58201285,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90511086,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58201285,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25345898,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90511086,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60715037,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 0.90713317,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 0.60930236,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "h8",
+              "action": "pick",
+              "error_mm": 1.58085412,
+              "in_position": true
+            },
+            {
+              "site": "g7",
+              "action": "place",
+              "error_mm": 1.25241432,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 2637
+        }
+      ]
+    },
+    {
+      "key": "d4-C10-queen",
+      "source": "d4",
+      "target": "C10",
+      "piece": "queen",
+      "scene": "full_deposit",
+      "other_pieces": 29,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 235
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 3.11221121,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.66741899520474,
+              175.03980435442872,
+              140.9999999999999
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 192
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 1.55610931,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.33702541502572,
+              173.51917413487445,
+              128.99999999999994
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 197
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 1.55610931,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 235
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 3.11221121,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 235
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 1.73450327,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.83702541502572,
+              173.51917413487445,
+              128.99999999999994
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 197
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 1.52789095,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.84061209540903,
+              173.29882679151783,
+              130.74539052378458
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 196
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 1.07345333,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.92911027782714,
+              172.8891760698243,
+              125.82710150021956
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 198
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 2.04710779,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -99.84338782965295,
+              173.68843742554645,
+              132.82779863192087
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 195
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 1.52572126,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 235
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 1.73641211,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 235
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 2.04674505,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 235
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "C10",
+              "action": "place",
+              "error_mm": 1.0741448,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 235
+        }
+      ]
+    },
+    {
+      "key": "C10-d4-queen",
+      "source": "C10",
+      "target": "d4",
+      "piece": "queen",
+      "scene": "full_deposit",
+      "other_pieces": 29,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 5205
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 3.11221121,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.33938581,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.66741899520474,
+              175.03980435442872,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 2272
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 1.55610931,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.16969331,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.33702541502583,
+              173.51917413487445,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 2272
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 1.55610931,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.16969331,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 5205
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 3.11221121,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.33938581,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 5205
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 1.73450327,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.6312884,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.83702541502583,
+              173.51917413487445,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 2272
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 1.52789095,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39883154,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -97.83702541502583,
+              173.51917413487445,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 2272
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 1.07345333,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39817463,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 5205
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 2.04710779,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.63170294,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C10",
+            "tcp_mm": [
+              -98.33702541502583,
+              174.01917413487445,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 2272
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 1.52572126,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39817463,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 5205
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 1.73641211,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.63170294,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 5205
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 2.04674505,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.6312884,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 5205
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "C10",
+              "action": "pick",
+              "error_mm": 1.0741448,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39883154,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 5205
+        }
+      ]
+    },
+    {
+      "key": "d4-C14-queen",
+      "source": "d4",
+      "target": "C14",
+      "piece": "queen",
+      "scene": "full_deposit",
+      "other_pieces": 29,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 323
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 3.11221121,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 323
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 1.55610931,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 323
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 1.55610931,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.33702541502572,
+              326.48082586512555,
+              128.99999999999994
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 285
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 3.11221121,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.66741899520474,
+              324.9601956455713,
+              140.9999999999999
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 280
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 1.52572126,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 323
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 1.73641211,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 323
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 1.0741448,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 323
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 2.04674505,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 323
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 1.73450327,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.83702541502572,
+              326.48082586512555,
+              128.99999999999994
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 285
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 1.52789095,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.84061209540903,
+              326.70117320848215,
+              130.74539052378458
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 284
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 2.04710779,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -99.84338782965295,
+              326.31156257445355,
+              132.82779863192087
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 283
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "C14",
+              "action": "place",
+              "error_mm": 1.07345333,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.92911027782714,
+              327.1108239301757,
+              125.82710150021956
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 286
+        }
+      ]
+    },
+    {
+      "key": "C14-d4-queen",
+      "source": "C14",
+      "target": "d4",
+      "piece": "queen",
+      "scene": "full_deposit",
+      "other_pieces": 29,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 6276
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 3.11221121,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.33938581,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 6276
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 1.55610931,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.16969331,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 6276
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 1.55610931,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.16969331,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.33702541502583,
+              326.48082586512555,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 3313
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 3.11221121,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.33938581,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.66741899520474,
+              324.9601956455713,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 3313
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 1.52572126,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.6312884,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 6276
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 1.73641211,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39883154,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 6276
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 1.0741448,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39817463,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 6276
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 2.04674505,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.63170294,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 6276
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 1.73450327,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39817463,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.83702541502583,
+              326.48082586512555,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 3313
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 1.52789095,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.63170294,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -97.83702541502583,
+              326.48082586512555,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 3313
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 2.04710779,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.6312884,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C14",
+            "tcp_mm": [
+              -98.33702541502583,
+              325.98082586512555,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 3313
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "C14",
+              "action": "pick",
+              "error_mm": 1.07345333,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39883154,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 6276
+        }
+      ]
+    },
+    {
+      "key": "d4-C25-queen",
+      "source": "d4",
+      "target": "C25",
+      "piece": "queen",
+      "scene": "full_deposit",
+      "other_pieces": 29,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 252
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 3.11221121,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 252
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 1.55610931,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 252
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 1.55610931,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.3370254150257,
+              173.51917413487453,
+              128.99999999999994
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 214
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 3.11221121,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.6674189952048,
+              175.03980435442878,
+              140.9999999999999
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 209
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 1.73641211,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 252
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 1.52572126,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 252
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 2.04674505,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 252
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 1.0741448,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 252
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 1.52789095,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.840612095409,
+              173.2988267915179,
+              130.74539052378458
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 213
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 1.73450327,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.8370254150257,
+              173.51917413487453,
+              128.99999999999994
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 214
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 1.07345333,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.9291102778271,
+              172.88917606982437,
+              125.82710150021956
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 215
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "C25",
+              "action": "place",
+              "error_mm": 2.04710779,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              599.843387829653,
+              173.6884374255465,
+              132.82779863192087
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 212
+        }
+      ]
+    },
+    {
+      "key": "C25-d4-queen",
+      "source": "C25",
+      "target": "d4",
+      "piece": "queen",
+      "scene": "full_deposit",
+      "other_pieces": 29,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 3897
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 3.11221121,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.33938581,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 3897
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 1.55610931,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.16969331,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 3897
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 1.55610931,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.16969331,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.3370254150259,
+              173.5191741348745,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1633
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 3.11221121,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.33938581,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.6674189952048,
+              175.03980435442878,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1633
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 1.73641211,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.6312884,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 3897
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 1.52572126,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39883154,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 3897
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 2.04674505,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39817463,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 3897
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 1.0741448,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.63170294,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 3897
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 1.52789095,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39817463,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              597.8370254150259,
+              173.5191741348745,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1633
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 1.73450327,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.63170294,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.8370254150259,
+              173.5191741348745,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1633
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 1.07345333,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.6312884,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 3897
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "C25",
+              "action": "pick",
+              "error_mm": 2.04710779,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39883154,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C25",
+            "tcp_mm": [
+              598.3370254150259,
+              174.0191741348745,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1633
+        }
+      ]
+    },
+    {
+      "key": "d4-C29-queen",
+      "source": "d4",
+      "target": "C29",
+      "piece": "queen",
+      "scene": "full_deposit",
+      "other_pieces": 29,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 281
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 3.11221121,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.6674189952048,
+              324.9601956455712,
+              140.9999999999999
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 238
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 1.55610931,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.3370254150257,
+              326.48082586512544,
+              128.99999999999994
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 243
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.16969331,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 1.55610931,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 281
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.33938581,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 3.11221121,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 281
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 1.52789095,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.840612095409,
+              326.7011732084821,
+              130.74539052378458
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 242
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 1.73450327,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.8370254150257,
+              326.48082586512544,
+              128.99999999999994
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 243
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 2.04710779,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              599.843387829653,
+              326.3115625744535,
+              132.82779863192087
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 241
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 1.07345333,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.9291102778271,
+              327.1108239301756,
+              125.82710150021956
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 244
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39817463,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 1.73641211,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 281
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.63170294,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 1.52572126,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 281
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.6312884,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 1.0741448,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 281
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "d4",
+              "action": "pick",
+              "error_mm": 0.39883154,
+              "in_position": true
+            },
+            {
+              "site": "C29",
+              "action": "place",
+              "error_mm": 2.04674505,
+              "in_position": false
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 281
+        }
+      ]
+    },
+    {
+      "key": "C29-d4-queen",
+      "source": "C29",
+      "target": "d4",
+      "piece": "queen",
+      "scene": "full_deposit",
+      "other_pieces": 29,
+      "nominal_used_alternative": true,
+      "checks": [
+        {
+          "yaw_deg": 0.0,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 0.0,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.0,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 4122
+        },
+        {
+          "yaw_deg": -0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 3.11221121,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.33938581,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.6674189952048,
+              324.9601956455712,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1459
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 1.55610931,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.16969331,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.3370254150259,
+              326.4808258651255,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1459
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 1.55610931,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.16969331,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Trasferimento articolare del deposito",
+            "tcp_mm": [
+              645.5784608837055,
+              503.5186409112788,
+              196.99489833193434
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1990
+        },
+        {
+          "yaw_deg": 0.5,
+          "offset_xy_mm": [
+            0.0,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 3.11221121,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.33938581,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Trasferimento articolare del deposito",
+            "tcp_mm": [
+              645.683787930674,
+              503.62013836060044,
+              196.54590413414678
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1984
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 1.52789095,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.6312884,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              597.8370254150259,
+              326.4808258651255,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1459
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 1.73450327,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39883154,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.8370254150259,
+              326.4808258651255,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1459
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 2.04710779,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39817463,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Discesa su C29",
+            "tcp_mm": [
+              598.3370254150259,
+              325.9808258651255,
+              152.96424919657295
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1459
+        },
+        {
+          "yaw_deg": -0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 1.07345333,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.63170294,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": null,
+          "pose_samples_checked": 4122
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            -0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 1.73641211,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39817463,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Trasferimento articolare del deposito",
+            "tcp_mm": [
+              645.3833641656574,
+              503.11375259124713,
+              196.8808836619338
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1989
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.5,
+            0.0
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 1.52572126,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.63170294,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Trasferimento articolare del deposito",
+            "tcp_mm": [
+              646.0784608837055,
+              503.5186409112788,
+              196.99489833193434
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1990
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            -0.5
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 1.0741448,
+              "in_position": true
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.6312884,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Trasferimento articolare del deposito",
+            "tcp_mm": [
+              645.5784608837055,
+              503.0186409112788,
+              196.99489833193434
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1990
+        },
+        {
+          "yaw_deg": 0.25,
+          "offset_xy_mm": [
+            0.0,
+            0.5
+          ],
+          "contacts": [
+            {
+              "site": "C29",
+              "action": "pick",
+              "error_mm": 2.04674505,
+              "in_position": false
+            },
+            {
+              "site": "d4",
+              "action": "place",
+              "error_mm": 0.39883154,
+              "in_position": true
+            }
+          ],
+          "conditional_collision": {
+            "phase": "Trasferimento articolare del deposito",
+            "tcp_mm": [
+              645.8833641656574,
+              503.61375259124713,
+              196.8808836619338
+            ],
+            "scene": "before_update"
+          },
+          "pose_samples_checked": 1989
+        }
+      ]
+    }
+  ]
+}
