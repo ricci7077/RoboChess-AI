@@ -289,4 +289,20 @@ Lo studio usa il profilo sperimentale 58/250 mm e la quota effettiva di presa pr
 | 0,20° | 0,5 mm | 0/64 | 0/30 | 2,40 / 2,38 mm |
 | 0,25° | 0 mm | 0/64 | 0/30 | 2,67 / 2,55 mm |
 
-Il rapporto completo copre 30 combinazioni. Il comando è `python -m scripts.check_printed_mount_tilt --profile PROFILO.json --out RISULTATO.json`. Le soglie esprimono solo la posizione geometrica del punto di presa con comandi nominali. Restano da verificare collisioni lungo il percorso, orientamento delle dita, errori combinati con traslazione orizzontale e imbardata e comportamento fisico. [Profilo simulato](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json) · [Risultati](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/mount_tilt_contact_screen.json)
+Il rapporto completo copre 30 combinazioni. Il comando è `python -m scripts.check_printed_mount_tilt --profile PROFILO.json --out RISULTATO.json`. Le soglie esprimono solo la posizione geometrica del punto di presa con comandi nominali. [Profilo simulato](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json) · [Risultati](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/mount_tilt_contact_screen.json)
+
+### Rigioco a comandi articolari invariati con quota e inclinazione ignote
+
+Il rigioco riparte dal parcheggio sugli stessi 16 percorsi usati per l'imbardata. Le otto rotte sulla scacchiera affollata usano donna e re. Le altre otto muovono una donna in entrambe le direzioni fra d4 e ciascuno dei quattro depositi esterni pieni. La trasformazione rigida agisce su tutti i giunti, sui segmenti delle ganasce e sul volume virtuale della base del robot. Scacchiera, supporti, telaio e inventario iniziale rimangono nel riferimento nominale. L'orientamento al contatto è calcolato dall'asse del polso e confrontato con la tolleranza angolare del profilo.
+
+Il comando è `python -m scripts.check_printed_tilt_routes --profile PROFILO.json --out RISULTATO.json --checkpoints CARTELLA`. Il campionamento si ferma alla prima interferenza in ogni rigioco. I contatti previsti sono calcolati comunque per classificare separatamente posizione, inclinazione e collisione geometrica. Le transizioni di presa e deposito restano ideali nel modello e la verifica non misura la stabilità della presa.
+
+| Inclinazione | Scostamento verticale | Entrambi i contatti entro 2 mm | Interferenze campionate | Entro soglia e senza interferenze |
+|---:|---:|---:|---:|---:|
+| 0° | 0 mm | 16/16 | 0/16 | 16/16 |
+| 0° | ±0,5 mm | 32/32 | 16/32 | 16/32 |
+| 0,10° | 0 mm | 128/128 | 104/128 | 24/128 |
+| 0,10° | ±0,5 mm | 256/256 | 147/256 | 109/256 |
+| 0,20° | 0 mm | 120/128 | 104/128 | 22/128 |
+
+Nei 560 rigioghi sono state controllate 769.008 pose. I 1.120 contatti previsti rientrano nella soglia angolare del profilo. Le prime interferenze sono comparse in 290 risalite, 79 discese e due trasferimenti. Per esempio, da d4 a C10 con inclinazione di 0,10° attorno all'asse X ed errore verticale di −0,5 mm, gli scostamenti sono 1,08 mm alla presa e 1,01 mm al deposito. Il rigioco si ferma all'inizio della risalita da d4. Per la sola traslazione verticale di −0,5 mm, la donna nel test d4–b2 parte 0,5 mm sotto il piano nel modello di presa rigida. Questa combinazione mostra perché la tolleranza cartesiana non può essere usata come margine di collisione. Restano aperti gli errori composti con imbardata e traslazione orizzontale, la ripianificazione con inclinazione nota e le prove fisiche. [Rapporto con i 560 rigioghi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_tilt_routes.json)

@@ -23,4 +23,4 @@
 
 - Campagne dei cinque tipi completate con 900/900 direzioni fra d4 e i trenta depositi. Restano da provare altri ancoraggi sulla scacchiera e ulteriori scene di partita. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 - Importare letture di flessione e torsione da CSV e applicarle al FEM. Verificato con dati sintetici. Resta l'acquisizione di misure reali. [Metodo](OVERHEAD_STRUCTURAL_ANALYSIS.md#importare-le-misure-dei-provini)
-- Verificare quota e inclinazione ignote della base. Completato il calcolo statico dei contatti. Restano il rigioco lungo le traiettorie, le verifiche di presa e il banco. [Studio](OVERHEAD_HEIGHT_OPTIMIZATION.md#errore-di-quota-e-inclinazione-della-base)
+- Verificare quota e inclinazione ignote della base. Completati il calcolo statico dei contatti e 560 rigioghi con controllo di orientamento e collisione. Restano gli errori composti con imbardata e traslazione orizzontale, la ripianificazione con inclinazione nota e le verifiche di presa al banco. [Studio](OVERHEAD_HEIGHT_OPTIMIZATION.md#errore-di-quota-e-inclinazione-della-base)

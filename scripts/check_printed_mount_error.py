@@ -46,9 +46,14 @@ def replay(profile, run, dx, dy, *, yaw_deg=0.):
     """Keep the joint commands and the board fixed, moving only the robot base."""
     altered = displaced_profile(profile,dx,dy,yaw_deg)
     model = ArmModel.from_profile(altered)
+    return {"offset_xy_mm":[dx,dy],
+            **replay_sequence(profile,run,model.forward,lambda scene: obstacle_check(altered,scene))}
+
+
+def replay_sequence(profile, run, forward, make_collision_check):
     inventory = dict(run.plan.start_inventory)
     held = None
-    clear = obstacle_check(altered,inventory)
+    clear = make_collision_check(inventory)
     collision = None
     contacts = []
     checked = 0
@@ -57,25 +62,25 @@ def replay(profile, run, dx, dy, *, yaw_deg=0.):
         move = step.kind=="move"
         if collision is None:
             for angles in joint_samples(joints,move):
-                pose = model.forward(angles)
+                pose = forward(angles)
                 checked += 1
                 if not clear(pose,step.site,held):
                     collision = {"phase":step.label,"tcp_mm":pose.tcp,"scene":"before_update"}
                     break
         if move:
             continue
-        pose = model.forward(joints[-1])
+        pose = forward(joints[-1])
         error = dist(pose.tcp,step.target)
         contacts.append({"site":step.site,"action":step.kind,"error_mm":round(error,8),
                          "in_position":error<=profile.position_tolerance_mm+1e-8})
         # An ideal contact transition lets us inspect removal/deposition independently of placement error.
         held = _grip(inventory,held,step)
-        clear = obstacle_check(altered,inventory)
+        clear = make_collision_check(inventory)
         if collision is None:
             checked += 1
             if not clear(pose,step.site):
                 collision = {"phase":step.label,"tcp_mm":pose.tcp,"scene":"after_update"}
-    return {"offset_xy_mm":[dx,dy],"contacts":contacts,"conditional_collision":collision,
+    return {"contacts":contacts,"conditional_collision":collision,
             "pose_samples_checked":checked}
 
 

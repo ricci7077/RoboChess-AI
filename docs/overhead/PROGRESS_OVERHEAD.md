@@ -139,3 +139,5 @@ Lo studio FEM separa flessione e torsione dei manicotti. Con la stessa rigidezza
 Verificata l'importazione CSV delle letture dei manicotti e l'applicazione delle pendenze stimate al FEM. Il flusso è riproducibile con l'esempio sintetico distribuito. Le letture fisiche sono ancora da acquisire al banco autorizzato. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#importare-le-misure-dei-provini)
 
 Calcolati gli errori geometrici alle quote di presa per 534 contatti con inclinazione e quota di base ignote. Nel profilo simulato la combinazione di 0,10° e 0,5 mm mantiene tutti i contatti entro 2 mm. [Risultati e limiti](OVERHEAD_HEIGHT_OPTIMIZATION.md#errore-di-quota-e-inclinazione-della-base)
+
+Il rigioco rigido di quota e inclinazione verifica 769.008 pose in 560 casi. Con inclinazione di 0,10° ed errore verticale di ±0,5 mm, 256/256 casi mantengono i contatti entro 2 mm e 147/256 mostrano un'interferenza campionata. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md#rigioco-a-comandi-articolari-invariati-con-quota-e-inclinazione-ignote)

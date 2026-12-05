@@ -1213,6 +1213,24 @@ def test_fixed_joint_mount_replay_keeps_reference_contact_in_board_coordinates()
     expected = hypot(.5+a*(cos(angle)-1.)-b*sin(angle),a*sin(angle)+b*(cos(angle)-1.))
     rotated = replay(profile,run,.5,0.,yaw_deg=.25)
     assert rotated["contacts"][0]["error_mm"] == pytest.approx(expected,abs=1e-8)
+
+    from math import dist
+
+    from scripts.check_printed_tilt_routes import base_transform, replay as tilt_replay
+
+    transform, inverse = base_transform(profile.arm_origin, .25, 0., .5)
+    mount_z = profile.arm_origin[2]
+    shifted_target = (x, profile.arm_origin[1] + b*cos(angle) - (target[2]-mount_z)*sin(angle),
+                      mount_z + .5 + b*sin(angle) + (target[2]-mount_z)*cos(angle))
+    assert transform(target) == pytest.approx(shifted_target, abs=1.e-10)
+    assert inverse(shifted_target) == pytest.approx(target, abs=1.e-10)
+    assert inverse(transform(before.origins[1])) == pytest.approx(before.origins[1], abs=1.e-10)
+    tilted = tilt_replay(profile, run, .25, 0., .5)
+    assert tilted["contacts"][0]["error_mm"] == pytest.approx(dist(target, shifted_target), abs=1.e-8)
+    assert tilted["contacts"][0]["grip_angle_deg"] == pytest.approx(.25, abs=1.e-8)
+    neutral = tilt_replay(profile, run, 0., 0., 0.)
+    assert neutral["pose_samples_checked"] == nominal["pose_samples_checked"]
+    assert neutral["conditional_collision"] is None
     assert plan.start_inventory == ((site,piece),) and run.samples[id(pick)] == samples
 
 
