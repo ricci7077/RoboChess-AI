@@ -1037,3 +1037,26 @@ def test_published_plate_layout_covers_the_bom_without_overlaps(variant, quantit
     assert actual == Counter((name, copy) for name, row in bom.items()
                              for copy in range(1, int(row["quantity"]) + 1))
     assert sum(actual.values()) == quantity == published["part_count"]
+
+
+@pytest.mark.parametrize(("variant", "quantity"), [("nervato", 116), ("vassoi_due_quote", 128)])
+def test_geometric_3mf_plates_are_reproducible(variant, quantity, tmp_path):
+    from pathlib import Path
+    from xml.etree import ElementTree
+
+    from scripts.printed_plate_3mf import export_plates
+
+    folder = (Path(__file__).resolve().parents[1]
+              / "hardware/overhead/full_3d_printed/variants" / variant)
+    output = export_plates(folder, tmp_path)
+    assert len(output) == 13
+    total = 0
+    for plate in output:
+        assert plate.read_bytes() == (folder / "slicer_profiles/geometric_plates" / plate.name).read_bytes()
+        with ZipFile(plate) as archive:
+            model = ElementTree.fromstring(archive.read("3D/3dmodel.model"))
+        assert model.get("unit") == "millimeter"
+        items = model.findall("{*}build/{*}item")
+        assert items and len({item.get("partnumber") for item in items}) == len(items)
+        total += len(items)
+    assert total == quantity
