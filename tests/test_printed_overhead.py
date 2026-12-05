@@ -1111,6 +1111,8 @@ def test_grouped_stl_preserves_k2_part_placement_and_triangle_counts():
     assert len(plates)==4
     for plate in plates:
         blob,objects,triangles = grouped_stl(plate)
+        released = plate.parent.parent/"creality_k2_stl"/f"SPERIMENTALE_{plate.stem}.stl"
+        assert released.read_bytes()==blob
         expected = list(expected_geometry(plate))
         assert objects==len(expected)==2
         assert triangles==unpack_from("<I",blob,80)[0]==sum(row[2] for row in expected)

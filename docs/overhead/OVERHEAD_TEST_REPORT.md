@@ -205,3 +205,5 @@ Quattro test mirati coprono la trasformazione composta, la tolleranza cartesiana
 Per l’imbardata configurabile passano otto test mirati sulla geometria stampata e 18 test di Qt, web, Overhead e cinematica. I test verificano migrazione dei profili esistenti, round-trip e propagazione del valore dal configuratore alla cinematica.
 
 Creality Print 7.3.3.6461 conclude il calcolo offline dei quattro layout K2 tramite STL. Il controllo verifica ingombri di ciascun solido e numero di triangoli. Gli SHA-256 comprovano che il comando di conversione rigenera i file usati nello slicer. Tre test mirati superati. [Esiti](../../hardware/overhead/full_3d_printed/reports/creality_k2_grouped_stl_validation.json)
+
+I quattro STL raggruppati per la K2 sono ora distribuiti nelle due varianti. Il test rigenera ciascun file dal 3MF, confronta i byte con il file distribuito e verifica gli ingombri delle copie e i conteggi dei triangoli. [Guida e riscontri](OVERHEAD_PRINTING_GUIDE.md)
