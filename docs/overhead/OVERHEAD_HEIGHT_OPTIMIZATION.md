@@ -231,3 +231,18 @@ Il comando `python -m scripts.check_printed_mount_error --profile CONFIG.json --
 Il rapporto distingue il residuo cartesiano di presa e deposito dalle collisioni geometriche lungo la traiettoria interpolata. Il controllo collisioni usa la scena che risulterebbe da prese e depositi ideali, anche quando il residuo supera la tolleranza del modello. Il margine di 2 mm del profilo è una soglia numerica e non qualifica una presa reale. Questa prova riguarda errori di pura traslazione orizzontale. Restano da caratterizzare errore di quota, inclinazione, elasticità ed effetti della chiusura fisica della pinza.
 
 La campagna sul candidato a due quote ripete **24 traiettorie nominali** con 17 posizioni della base, per **408 rigioghi e 257.499 pose controllate**. Tutti i 312 casi al centro, a ±1 e ±2 mm lungo gli assi o sulle diagonali da circa 1,41 mm rientrano nella soglia numerica di 2 mm in entrambe le manovre. Nei 96 casi a ±5 mm lungo gli assi, sia la presa sia il deposito risultano scostati di 5 mm. Il controllo geometrico condizionale non rileva collisioni nei campioni esaminati. Il ricalcolo con una base nota a ±5 mm ha completato 96 trasferimenti nella campagna precedente. [Dati per traiettoria](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_mount_error.json)
+
+
+### Imbardata della base e margine ai contatti
+
+Un errore di imbardata di ampiezza `θ` sposta un contatto a distanza orizzontale `r` dalla base di `2r sin(|θ|/2)`. Con una traslazione orizzontale di direzione ignota il caso peggiore somma la sua ampiezza a quella corda. Il controllo usa le posizioni del profilo sintetico a 567,5 mm e la soglia cartesiana di 2 mm. È stato confrontato con la trasformazione Overhead di RoboChess per tutte le 64 caselle e i 30 depositi.
+
+| Traslazione orizzontale ammessa dal modello | Imbardata massima per tutte le caselle | Imbardata massima per tutti i depositi |
+|---|---:|---:|
+| 0 mm | 0,421° | 0,321° |
+| 0,5 mm | 0,316° | 0,241° |
+| 1 mm | 0,210° | 0,161° |
+
+Le posizioni più distanti sono i quattro angoli della scacchiera, a 272,24 mm, e C10, C14, C25 e C29, a 356,63 mm. Con imbardata entro 0,25° e traslazione entro 0,5 mm, il caso peggiore rientra nella soglia per 64/64 caselle e 20/30 depositi. Il calcolo riguarda la posizione orizzontale dei contatti. Restano da verificare collisioni lungo i percorsi con imbardata, altezza, orientamento della pinza e la tolleranza effettiva del contatto fisico. [Rapporto con 25 scenari](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/mount_yaw_contact_screen.json)
+
+Riprodurre con `python -m scripts.check_printed_mount_yaw --profile CONFIG.json --out RAPPORTO.json`, usando il profilo `synthetic_motion_profile_58_250.json` della variante a due quote.

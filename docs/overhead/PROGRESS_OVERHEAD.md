@@ -127,3 +127,5 @@ Gli scostamenti X/Y del robot virtuale ora definiscono anche il punto di carico 
 Il configuratore Overhead offre campi nominati per telaio, posizioni e stampa in Desktop e web locale. Il profilo JSON conserva le altre impostazioni. Il modulo web mantiene le modifiche valide durante gli aggiornamenti di stato. [Guida del configuratore](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
 
 Registrata la suite Windows da 333 test e completato il rigioco a giunti fissi su 24 percorsi. A ±5 mm senza aggiornare le coordinate della base, entrambi i contatti escono dalla tolleranza numerica del modello nei 96 casi. [Rapporto](OVERHEAD_TEST_REPORT.md)
+
+Calcolato il margine all’imbardata ignota per tutte le caselle e i depositi. Per una traslazione possibile di 0,5 mm, il limite numerico comune dei depositi è circa 0,241°. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)

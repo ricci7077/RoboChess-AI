@@ -1052,6 +1052,33 @@ def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
     assert same_height[1].steps[0].target[:2] == taller.home_xyz[:2]
 
 
+def test_mount_yaw_contact_screen_matches_robot_transform_on_all_sites():
+    from math import dist
+
+    from robochess.kinematics import ArmModel
+    from scripts.check_printed_mount_yaw import screen, worst_contact_shift
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    report = screen(profile)
+    nominal = ArmModel.from_profile(profile)
+    shifted = ArmModel.from_profile(replace(profile,arm_yaw_deg=profile.arm_yaw_deg+.25))
+    for group, expected in (("board",64),("deposits",30)):
+        rows = report["groups"][group]
+        assert len(rows)==len({row["site"] for row in rows})==expected
+        for row in rows:
+            before = profile.site_xyz(row["site"])
+            after = shifted.to_world(nominal.to_local(before))
+            assert dist(before,after) == pytest.approx(worst_contact_shift(row["radius_mm"],.25,0.),abs=1e-10)
+        radius = report["limits"][group]["radius_mm"]
+        for limit in report["limits"][group]["yaw_by_translation"]:
+            assert worst_contact_shift(radius,limit["max_abs_yaw_deg"],limit["translation_mm"]) == pytest.approx(
+                profile.position_tolerance_mm,abs=1e-10)
+    combined = next(row for row in report["scenarios"]
+                    if row["max_abs_yaw_deg"]==.25 and row["max_translation_mm"]==.5)
+    assert combined["groups"]["board"]["within_tolerance"]==64
+    assert combined["groups"]["deposits"]["within_tolerance"] < 30
+
+
 def test_fixed_joint_mount_replay_keeps_reference_contact_in_board_coordinates():
     from types import SimpleNamespace
 
