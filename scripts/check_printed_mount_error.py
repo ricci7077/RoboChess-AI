@@ -34,12 +34,17 @@ def joint_samples(joints, move):
             yield tuple(a+d*step/count for a,d in zip(first,delta,strict=True))
 
 
+def displaced_profile(profile, dx, dy, yaw_deg):
+    geometry = profile.printed_frame
+    shifted = replace(geometry,offset_x=geometry.offset_x+dx,offset_y=geometry.offset_y+dy,
+                      arm_yaw_deg=profile.arm_yaw_deg+yaw_deg)
+    return replace(profile,printed_frame=shifted,arm_origin=printed_profile(shifted).arm_origin,
+                   arm_yaw_deg=shifted.arm_yaw_deg)
+
+
 def replay(profile, run, dx, dy, *, yaw_deg=0.):
     """Keep the joint commands and the board fixed, moving only the robot base."""
-    geometry = profile.printed_frame
-    shifted = replace(geometry,offset_x=geometry.offset_x+dx,offset_y=geometry.offset_y+dy)
-    altered = replace(profile,printed_frame=shifted,arm_origin=printed_profile(shifted).arm_origin,
-                      arm_yaw_deg=profile.arm_yaw_deg+yaw_deg)
+    altered = displaced_profile(profile,dx,dy,yaw_deg)
     model = ArmModel.from_profile(altered)
     inventory = dict(run.plan.start_inventory)
     held = None

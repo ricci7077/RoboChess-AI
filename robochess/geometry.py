@@ -125,7 +125,9 @@ class MotionProfile:
 
     def __post_init__(self) -> None:
         if isinstance(self.printed_frame, dict):
-            object.__setattr__(self, "printed_frame", Frame(**self.printed_frame))
+            data = dict(self.printed_frame)
+            data.setdefault("arm_yaw_deg", self.arm_yaw_deg)
+            object.__setattr__(self, "printed_frame", Frame(**data))
         if self.printed_frame is not None and (not isinstance(self.printed_frame,Frame)
                                               or self.configuration != "OVERHEAD"):
             raise MotionError("La struttura stampata richiede un profilo Overhead.")
@@ -152,8 +154,9 @@ class MotionProfile:
             object.__setattr__(self, name, point(getattr(self, name)))
         if self.printed_frame is not None:
             f = self.printed_frame
-            if self.arm_origin != (250.+f.offset_x,250.+f.offset_y,f.height-1.) or self.board_thickness_mm != f.board_thickness:
-                raise MotionError("Correggi altezza, base o spessore dal configuratore della struttura stampata.")
+            if (self.arm_origin != (250.+f.offset_x,250.+f.offset_y,f.height-1.)
+                    or self.board_thickness_mm != f.board_thickness or self.arm_yaw_deg != f.arm_yaw_deg):
+                raise MotionError("Correggi altezza, base, imbardata o spessore dal configuratore della struttura stampata.")
         for name in ("heights", "radii", "grip_heights"):
             values = getattr(self, name)
             if not isinstance(values, (list, tuple)) or len(values) != 6 or not all(
@@ -225,6 +228,9 @@ class MotionProfile:
                 raise MotionError("Profilo 0.2 con numero di riserve non valido.")
         if "reserve_origin" in data:
             data.setdefault("second_tray_origin",data.pop("reserve_origin"))
+        frame = data.get("printed_frame")
+        if isinstance(frame,dict) and "arm_yaw_deg" in frame:
+            data.setdefault("arm_yaw_deg",frame["arm_yaw_deg"])
         return cls(**data)
 
     def save(self, path: Path | str) -> None:

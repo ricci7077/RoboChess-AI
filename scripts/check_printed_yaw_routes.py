@@ -22,14 +22,19 @@ PERTURBATIONS = ((0.,0.,0.), *((yaw,0.,0.) for yaw in (-.5,-.25,.25,.5)),
                     ((-.5,0.),(.5,0.),(0.,-.5),(0.,.5)))))
 
 
-def check_route(task):
-    profile, source, target, kind, alternatives = task
+def route_inventory(profile, source, target, kind):
     deposit = next((site for site in (source,target) if site in profile.deposit_sites),None)
     if deposit:
         piece, scenes = _deposit_scenes(profile,deposit,kind)
         inventory = scenes[DEPOSIT_OCCUPANCY["full"]] | {source:piece}
     else:
         inventory = fixed.board_inventory(profile,source,target,kind)
+    return inventory,deposit
+
+
+def check_route(task):
+    profile, source, target, kind, alternatives = task
+    inventory,deposit = route_inventory(profile,source,target,kind)
     evidence = {"key":f"{source}-{target}-{chess.piece_name(kind)}","source":source,"target":target,
                 "piece":chess.piece_name(kind),"scene":"full_deposit" if deposit else "crowded_board",
                 "other_pieces":len(inventory)-1}

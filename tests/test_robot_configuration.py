@@ -147,6 +147,7 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
         states.append(height.placeholderText())
         height.setText("562,5")
         tabs.findChild(QLineEdit,"offset_x").setText("-5,25")
+        tabs.findChild(QLineEdit,"arm_yaw_deg").setText("-0,25")
         tabs.findChild(QLineEdit,"camera_y").setText("-310")
         tabs.findChild(QLineEdit,"tray_distance").setText("42")
         printer = tabs.findChild(QComboBox,"printer")
@@ -165,6 +166,7 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
         frame = simulation.printed_frame
         assert (frame.height,frame.camera_y,frame.tray_distance,frame.printer) == (562.5,-310,42,"Creality K2")
         assert simulation.arm_origin[:2] == (244.75,250.)
+        assert simulation.arm_yaw_deg == frame.arm_yaw_deg == -.25
         assert simulation.board_thickness_mm == 22
     finally:
         window.close()
@@ -203,13 +205,14 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             assert code == 200 and "Attiva: OVERHEAD" in page
             assert window.robot_configuration.currentData() == "OVERHEAD"
             assert "Struttura 100% stampata" in page
-            assert 'name="offset_x"' in page and 'name="printer"' in page and "Profilo JSON" in page
+            assert 'name="offset_x"' in page and 'name="arm_yaw_deg"' in page and "Profilo JSON" in page
             form = urlencode({"operation":"applica","frame":'{"height":560,"fit":0.33}',
-                              "height":"562,5","token":token}).encode()
+                              "height":"562,5","arm_yaw_deg":"0,25","token":token}).encode()
             code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
             assert code == 200 and "Profilo del telaio stampato applicato" in page
             frame = window.session.sim.profile.printed_frame
             assert (frame.height,frame.fit) == (562.5,.33)
+            assert window.session.sim.profile.arm_yaw_deg == frame.arm_yaw_deg == .25
             invalid = urlencode({"operation":"applica","frame":"{}","height":"480",
                                  "offset_x":"31","token":token}).encode()
             code, _ = fetch(Request(web.url,invalid,headers={"Origin":web.url.rstrip("/")}))

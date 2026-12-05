@@ -52,6 +52,7 @@ FRAME_FIELD_GROUPS = (
     ("Posizioni", (
         FrameField("offset_x","Robot X rispetto al centro (mm)"),
         FrameField("offset_y","Robot Y rispetto al centro (mm)"),
+        FrameField("arm_yaw_deg","Imbardata del robot (°)"),
         FrameField("camera_x","Webcam X (mm)"),
         FrameField("camera_y","Webcam Y (mm)"),
         FrameField("camera_z","Webcam Z (mm)"),

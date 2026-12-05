@@ -83,8 +83,11 @@ class Frame:
     supported_materials: tuple[str, ...] | None = None
     joint: str = KEY_STANDARD
     outer_tray_z: float | None = None
+    arm_yaw_deg: float = 0.
 
     def __post_init__(self):
+        if type(self.arm_yaw_deg) not in (int,float) or not isfinite(self.arm_yaw_deg):
+            raise ValueError("Imbardata del robot non valida.")
         limits = {"height":(250,650), "width":(650,800), "depth":(650,800),
                   "segment":(160,300), "section":(64,95), "wall":(3.5,12),
                   "board_thickness":(5,50), "fit":(.1,.65), "offset_x":(-30,30),

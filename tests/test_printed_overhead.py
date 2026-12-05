@@ -33,6 +33,26 @@ def test_printed_profile_roundtrips_and_uses_same_geometry():
         MotionProfile(printed_frame=frame)
 
 
+def test_printed_mount_yaw_roundtrips_and_migrates_legacy_profiles():
+    frame=replace(Frame.stepped_tray_candidate(),arm_yaw_deg=-.25)
+    profile=printed_profile(frame)
+    assert profile.arm_yaw_deg==-.25
+    assert support_boxes(profile)==support_boxes(printed_profile(replace(frame,arm_yaw_deg=0.)))
+    assert MotionProfile.from_mapping(asdict(profile))==profile
+    assert all(candidate.arm_yaw_deg==candidate.printed_frame.arm_yaw_deg==-.25
+               for candidate in layout_candidates(profile))
+    previous=asdict(profile)
+    previous["printed_frame"].pop("arm_yaw_deg")
+    assert MotionProfile.from_mapping(previous)==profile
+    nested=asdict(profile)
+    nested.pop("arm_yaw_deg")
+    assert MotionProfile.from_mapping(nested)==profile
+    with pytest.raises(MotionError,match="imbardata"):
+        replace(profile,arm_yaw_deg=0.)
+    with pytest.raises(ValueError,match="Imbardata"):
+        replace(frame,arm_yaw_deg=float("inf"))
+
+
 def test_size_and_beam_screen_depend_on_printed_configuration():
     f = Frame()
     assert PRINTERS["Creality K2"].volume == (260,260,260)
@@ -1061,7 +1081,7 @@ def test_mount_yaw_contact_screen_matches_robot_transform_on_all_sites():
     profile = printed_profile(Frame.stepped_tray_candidate())
     report = screen(profile)
     nominal = ArmModel.from_profile(profile)
-    shifted = ArmModel.from_profile(replace(profile,arm_yaw_deg=profile.arm_yaw_deg+.25))
+    shifted = ArmModel.from_profile(printed_profile(replace(profile.printed_frame,arm_yaw_deg=.25)))
     for group, expected in (("board",64),("deposits",30)):
         rows = report["groups"][group]
         assert len(rows)==len({row["site"] for row in rows})==expected
