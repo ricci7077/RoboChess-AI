@@ -267,3 +267,14 @@ La tolleranza di posizione da 2 mm lascia quindi aperto il rischio di collisione
 ### Ripianificazione con imbardata nota
 
 Con l'imbardata configurabile nel profilo stampato, il comando `python -m scripts.check_printed_yaw_recovery --profile CONFIG.json --replays RIGIOCO.json --out RAPPORTO.json` ripianifica ogni caso fallito del rigioco. Usa le stesse scene sintetiche. Applica le perturbazioni alla geometria effettiva usata per l'inversa e verifica nuovamente tutti i campioni della traiettoria risultante. `--checkpoints` salva un risultato per caso. Il rapporto associa ogni esito al percorso, alla collisione precedente e all'errore dei contatti. La prova assume che posizione e angolo della base siano conosciuti esattamente nel simulatore.
+
+
+| Casi falliti con comandi nominali | Recuperi con base nota |
+|---|---:|
+| Depositi pieni, imbardata ±0,25° | 9/9 |
+| Depositi pieni, imbardata ±0,25° e traslazione di 0,5 mm | 39/39 |
+| Depositi pieni, imbardata ±0,5° | 16/16 |
+| Scacchiera affollata, imbardata ±0,5° | 8/8 |
+| Totale | **72/72** |
+
+Il controllo dei percorsi ripianificati verifica **180.669 pose**. I 144 contatti rientrano nella soglia del modello, con residui nulli alla precisione riportata. Il planner usa una traiettoria alternativa in 70 casi su 72. Ogni esito è associato al caso fallito precedente tramite percorso, scena, segno dell'imbardata e vettore di traslazione. La ripianificazione presuppone che la trasformazione della base sia nota. La tenuta della presa e le verifiche di montaggio restano da accertare al banco. [Rapporto con i 72 casi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/known_base_yaw_recovery.json)

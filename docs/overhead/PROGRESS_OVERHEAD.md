@@ -131,3 +131,5 @@ Registrata la suite Windows da 333 test e completato il rigioco a giunti fissi s
 Calcolato il margine all’imbardata ignota per tutte le caselle e i depositi. Per una traslazione possibile di 0,5 mm, il limite numerico comune dei depositi è circa 0,241°. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Verificati 16 percorsi con imbardata ignota della base. Nei depositi pieni emergono collisioni anche con contatti entro la soglia numerica. Nel caso isolato da d4 a C10 il pezzo in C11 riproduce l'interferenza. [Dati e limiti](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+Completata la ripianificazione con base nota. Superati tutti i 72 casi falliti nel rigioco con imbardata, con controllo di 180.669 pose. Il fascicolo contiene anche i quattro STL K2 raggruppati già verificati. [Cinematica](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Stampa](OVERHEAD_PRINTING_GUIDE.md)
