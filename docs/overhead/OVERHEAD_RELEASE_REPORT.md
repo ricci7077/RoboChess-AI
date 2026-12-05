@@ -1,49 +1,57 @@
-# RoboChess Overhead stampato
+# RoboChess Overhead stampato — Stato del candidato sperimentale
 
-## Configurazione distribuita
+## Configurazione e quote
 
-Il modello nervato a quattro montanti è il candidato sperimentale distribuito. È più leggero dell'11,2% rispetto al riferimento. È disponibile con la struttura di riferimento, il portale a due montanti per confronto e provini separati per la giunzione e per il supporto webcam a tre inclinazioni. Le quote della struttura si possono rigenerare da CadQuery con i parametri del progetto. Desktop, ChessQ Lite V6 e la visione mantengono i propri profili.
+Il candidato per le prove virtuali di gioco è il **nervato a quattro montanti con vassoi a due quote**. Le piastre interne e intermedie sono a 75 mm e quelle esterne a 85 mm. Il nervato semplice rimane il riferimento alleggerito e occupa lo stesso spazio per il solo telaio. La piastra e le dime CAD rappresentano la geometria di riferimento per le verifiche sperimentali al banco. La staffa portante definitiva, il ritegno e il robot reale richiedono dati ulteriori. [Progetto parametrico](OVERHEAD_FULL_3D_PRINTED_DESIGN.md) · [Verifiche di sicurezza](OVERHEAD_SAFETY_REPORT.md)
 
-È disponibile anche il nervato con fermi trasversali su tutte le 50 sedi. Pesa 15,11 kg nella stima CAD e occupa 778 × 728 × 693,5 mm. La variante rimane selezionabile separatamente nel configuratore, in attesa delle prove fisiche di sfilamento e durata. [Dettagli delle giunzioni](OVERHEAD_ASSEMBLY_GUIDE.md)
+| Parametro | Nervato semplice | Nervato con vassoi a due quote |
+|---|---:|---:|
+| Altezza del piano virtuale di montaggio dal piano di gioco | 567,5 mm | 567,5 mm |
+| Ingombro esterno del telaio L × P × H | 768 × 728 × 684,5 mm | 768 × 728 × 684,5 mm |
+| Moduli strutturali | 25 | 25 |
+| Manicotti interni | 14 | 14 |
+| Nodi | 6 | 6 |
+| Chiavette | 46 | 46 |
+| Totale componenti della distinta | 116 | 128 |
+| Massa CAD nello scenario ASA | 15,02 kg | 15,41 kg |
+| Riduzione rispetto ai 16,92 kg del riferimento | 11,2% | 8,9% |
 
-Il reticolare è esportato e selezionabile come terza architettura. A H 567,5 mm usa 16 segmenti e 20 perni oltre al telaio nervato, per 16,52 kg totali. Il modello FEM ideale è meno cedevole e la copertura cinematica provata coincide con il nervato alla stessa quota. Ho mantenuto il nervato come candidato principale per il minore ingombro, la massa di 15,02 kg e l'assenza dei giunti diagonali ancora da caratterizzare. [Dettagli del reticolare](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
+I totali escludono nove provini e dime separati per variante. Per i vassoi a due quote, i dodici componenti aggiuntivi sono i piedistalli. I numeri delle giunzioni distinguono i manicotti intermedi, i nodi angolari e le rispettive chiavette di serraggio. Il CAD comprende anche riferimento, portale, reticolare, telaio con fermi e vassoi rialzati a quota unica. [Produzione del nervato semplice](../../hardware/overhead/full_3d_printed/variants/nervato/reports/production.json) · [Produzione del candidato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/production.json)
 
-La variante con piano dei vassoi rialzato di 75 mm pesa 15,40 kg e ha 12 piedistalli. Raggiunge staticamente tutte le 30 sedi della donna a vassoio vuoto. Con il recupero guidato, sei sedi superano entrambe le direzioni verso d4 nei tre stati di occupazione provati, anche dal parcheggio. Le prove composte di promozione si arrestano prima del recupero. Rimane un'opzione di confronto. [Risultati dei vassoi rialzati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+## Stampa e stime
 
-La variante con piastre interne e intermedie a 75 mm e piastre esterne a 85 mm pesa 15,41 kg nella stima CAD. L'assieme sperimentale contiene sei piastre e dodici piedistalli. Il contatto statico a vassoio vuoto è verificato in 30 sedi per ognuno dei cinque tipi depositabili. Con d4 come origine e destinazione sulla tavola, il raccordo verifica 180/180 direzioni per il pedone e 179/180 per la donna. Il recupero mancante della donna da C5 è riuscito in una prova mirata successiva. Con la ricerca a partire dalla destinazione, tutte le 180 direzioni della donna nei 30 depositi e le 12 in C8/C23 per ciascuno fra cavallo, alfiere e torre sono verificate. Il comando standard completa cinque promozioni nelle posizioni di prova, con una cattura, una promozione del Nero e una promozione a cavallo. [CAD e risultati](../../hardware/overhead/full_3d_printed/README.md)
+| Macchina candidata | Parti assegnate | Piatti per variante | Materiale dello scenario |
+|---|---|---:|---|
+| Voron 350 | Montanti, traverse principali, nodi, manicotti e chiavette | 8 | ASA |
+| Creality K2 | Moduli delle traverse laterali | 2 | ASA |
+| Flashforge AD5X | Moduli dei vassoi | 2 | PETG |
+| Bambu Lab A1 Mini | Guide, centratori e riferimenti piccoli | 1 | PETG |
 
-| Parametro | Candidato nervato |
-|---|---:|
-| Altezza del piano di montaggio dalla superficie di gioco | 567,5 mm |
-| Ingombro esterno L × P × H | 768 × 728 × 684,5 mm |
-| Moduli, manicotti, nodi e chiavette | 25, 14, 6 e 46 |
-| Totale di pezzi d'assieme | 116 |
-| Massa CAD in scenario ASA | 15,02 kg |
-| Materiale con extra ipotetico del 12% | 16,82 kg |
-| Costo materiale a 25 €/kg | circa 421 € |
-| Tempo macchina ed energia stimati | circa 602 ore e 84 kWh |
-| Piatti geometrici Voron 350, Creality K2, Flashforge AD5X, Bambu Lab A1 Mini | 9, 2, 2, 1 |
+La distinta identifica stampante, materiale candidato, orientamento, quantità e dimensioni per ogni componente. Lo scenario assegna ASA alle parti strutturali da studiare per il compromesso tra rigidezza e resistenza alla temperatura e PETG agli accessori indicati nella distinta. Le proprietà stampate e l'idoneità delle giunzioni dipendono da filamento, orientamento e processo. [Distinta del candidato](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/bill_of_materials/parts.csv) · [Confronto dei materiali](OVERHEAD_MATERIAL_COMPARISON.md) · [Volumi di stampa](OVERHEAD_PRINTER_COMPATIBILITY.md)
 
-L'ASA è il candidato per i provini per il compromesso documentato fra rigidezza e condizioni d'esercizio. L'effettiva compatibilità termica e la rigidezza delle giunzioni dipendono dalla stampante, dal filamento, dall'orientamento e dal processo. La distinta associa ogni pezzo a una macchina candidata e registra dimensioni, quote di accoppiamento e stime. [Materiali](OVERHEAD_MATERIAL_COMPARISON.md) · [Distinta](OVERHEAD_BILL_OF_MATERIALS.md) · [Stampanti](OVERHEAD_PRINTER_COMPATIBILITY.md)
+| Scenario | Nervato semplice | Vassoi a due quote |
+|---|---:|---:|
+| Filamento da massa CAD con extra ipotetico del 12% | 16,82 kg | 17,26 kg |
+| Costo del materiale a 25 €/kg in quello scenario | 420,51 € | 431,50 € |
+| Tempo macchina secondo il modello volumetrico | 602,2 h | 619,3 h |
+| Filamento secondo il slicing nominale | 7,15 kg | 7,44 kg |
+| Tempo macchina secondo il slicing nominale | 277,91 h | 290,28 h |
 
-## Verifiche simulate
+Le 13 disposizioni per variante raggiungono il minimo geometrico per le assegnazioni di stampante, materiale e orientamento fissate. I 26 piatti sono stati importati in OrcaSlicer preservando ingombri, copie e coordinate. Il calcolo nominale conclude 22 piatti con i preset originali e quattro K2 con una correzione solo diagnostica. Sei piatti A1 Mini e AD5X emettono un avviso sulla temperatura del piano. In Creality Print il caso K2 si ferma sull'associazione fra filamento e ugello. I preset nominali usano pareti, infill e supporti di prova. Restano da determinare quantità, durata e costo del processo strutturale effettivo. [Distinta e scenari](OVERHEAD_BILL_OF_MATERIALS.md) · [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md)
 
-La campagna individua a 562,5 mm il massimo di 312 sequenze riuscite su 384 fra i finalisti, con 0,61° di margine articolare statico minimo. A 567,5 mm il candidato raggiunge 64 caselle staticamente, realizza 280 trasferimenti su 384 e ha almeno un tipo trasferibile da ognuna delle 64 caselle. Le cinque configurazioni finaliste contano zero caselle con tutti e sei i tipi riusciti e zero slot completamente bidirezionali su 30 da d4. Una prova separata ha verificato C0 nei due sensi da tutti e quattro gli angoli, con i tre stati di occupazione dei vassoi. Anche la ricerca locale su nove quote e posizioni dei vassoi ha dato 0 su 216 prove direzionali. Il portale da confronto, a 567,5 mm, ha completato 224 trasferimenti su 384 e 0 slot bidirezionali su 30 da d4, in entrambe le posizioni dei vassoi provate. Gli scenari usano sagome, quote della pinza e occupazioni rappresentative. [Cinematica](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+## Verifiche cinematiche e strutturali
 
-Gli indicatori nominali della sezione nervata crescono dell'11,8% in flessione e del 12,8% in torsione. Il modello lineare a trave riduce la freccia ideale di metà luce da 0,0558 a 0,0379 mm nello scenario statico unitario con vincoli ideali. Il modello spaziale confronta portale, telaio a quattro montanti e reticolare assumendo piedi fissi e giunti rigidi. I risultati non qualificano i giunti, la staffa o i carichi dinamici. [Modelli strutturali](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+- La scansione delle quote e i raffinamenti hanno individuato **567,5 mm** come quota del candidato, con geometrie e configurazioni di transito documentate. Nel profilo a due quote predefinito passano 384/384 prese statiche e 320/384 trasferimenti verso l'angolo opposto. Con presa sintetica del re a 58 mm e transito a 250 mm, passano **384/384 prese e 384/384 trasferimenti**, su tutte le 64 caselle con la destinazione definita dalla matrice.
+- Dalla posa di parcheggio completano **108/108 trasferimenti** per 18 coppie selezionate verso b2 e g7. I 30 depositi sono accessibili nei casi campionati fra d4 e ciascuna sede nei due sensi, per cinque tipi di pezzo e tre occupazioni sintetiche, con **900/900 direzioni** complessive e revisioni tracciate. Dieci prefissi giocati dallo stesso commit completano **86 semimosse e 106 trasferimenti** senza arresti.
+- Con la base ricalibrata di ±5 mm passano **96/96 trasferimenti** nei casi campionati. Con i giunti nominali riprodotti a base spostata gli stessi 5 mm producono un errore fuori soglia in tutti i 96 rigioghi di questo gruppo. Gli altri 312 casi campionati rientrano nella soglia numerica di 2 mm. [Campagne e limiti](OVERHEAD_HEIGHT_OPTIMIZATION.md) · [Registro delle prove](OVERHEAD_TEST_REPORT.md)
+- Il confronto FEM con i manicotti alle sedi CAD indica una freccia minore del telaio nervato in tutti gli scenari a pari rigidezza ipotizzata. Sul candidato, la freccia al centro passa da 0,0651 mm con rotazioni continue a 0,3005 mm nello scenario più cedevole. Il primo modo passa da 29,47 a 11,94 Hz. Lo stesso scenario arriva a 0,3208 mm agli estremi orizzontali provati. Questi risultati guidano la caratterizzazione di giunti e staffa. [Dettagli strutturali](OVERHEAD_STRUCTURAL_ANALYSIS.md)
 
-## File e integrazione
+## File, programma e verifica di rilascio
 
-Il progetto si apre in **Hardware → Overhead — Struttura 100% stampata in 3D** nel programma, con controlli equivalenti nel configuratore web locale. Export, verifica degli ingombri e simulatore usano i parametri condivisi. Con CadQuery il simulatore visualizza le triangolazioni dei solidi. Senza la dipendenza opzionale usa gli inviluppi di simulazione. [Progetto CAD](../../hardware/overhead/full_3d_printed/README.md) · [Assemblaggio](OVERHEAD_ASSEMBLY_GUIDE.md) · [Test](OVERHEAD_TEST_REPORT.md)
+- [Parametri CadQuery](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/source/parameters.json), [STEP](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/step), [STL](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/stl) e [3MF](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/cad/3mf) si trovano nella variante a due quote. [Assiemi e vista esplosa](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/assembly) · [Piatti 3MF](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/slicer_profiles/geometric_plates)
+- In **Hardware → Overhead — Struttura 100% stampata in 3D**, usare i campi **Telaio**, **Posizioni** e **Stampa** in Qt o nel web locale. I due configuratori condividono validazione, simulazione ed esportazione. **Analizza struttura** espone il FEM e la sensibilità dei manicotti. **Applica al simulatore** aggiorna il profilo attivo. Desktop, ChessQ Lite V6 e la visione conservano i propri profili. [Guida del configuratore](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
+- La suite Windows sulla revisione `a3203ee` passa **333 test** e le integrazioni successive passano le rispettive prove mirate. Il fascicolo contiene un manifesto SHA-256. [Test](OVERHEAD_TEST_REPORT.md) · [Verifica dei requisiti](OVERHEAD_COMPLETION_AUDIT.md)
 
-Nel configuratore web, **Aggiorna stato** mostra l'avanzamento e le sequenze verificate, con un conteggio separato per caselle e depositi bidirezionali. Al termine di **Ottimizza altezza**, il modulo carica il profilo suggerito. **Applica al simulatore** lo attiva nella sessione condivisa con Qt.
+## Misure e verifiche fisiche aperte
 
-Nel pacchetto, `cad/step`, `cad/stl`, `cad/3mf` e `assembly` sono relativi alla cartella del riferimento. Le cartelle equivalenti in `variants/nervato` contengono l'alleggerito. Le istruzioni di stampa e i profili geometrici sono sperimentali. L'archivio include un manifest SHA-256.
-
-## Condizioni per il collaudo successivo
-
-Restano necessari l'accertamento del montaggio invertito con il produttore, la funzione e le quote dei fissaggi reali, gli ingombri dei connettori, la caratterizzazione dei carichi con il braccio in movimento, una ritenuta indipendente, le prove di giunzione, fatica e creep e le misure della webcam effettiva. Il candidato è destinato alla simulazione e ai provini separati. Il montaggio sospeso rimane escluso. [Sicurezza](OVERHEAD_SAFETY_REPORT.md) · [Verifica del perimetro](OVERHEAD_COMPLETION_AUDIT.md)
-
-La matrice recente con i vassoi a due quote, la presa sintetica del re a 58 mm e il transito a 250 mm completa tutti i 384 trasferimenti verso gli angoli opposti. Le altezze di presa e transito appartengono al profilo sperimentale della prova. [Campagne](OVERHEAD_HEIGHT_OPTIMIZATION.md)
-
-Le campagne dei depositi con i vassoi a due quote concludono 900/900 direzioni per pedone, cavallo, alfiere, torre e donna. Le prove simulano il collegamento d4 e tre occupazioni. Il rapporto associa gli esiti ai rispettivi pianificatori. [Matrici dei depositi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_matrix_progress.json)
+Il montaggio sospeso richiede conferma del produttore per l'uso invertito e verifiche indipendenti di staffa, fissaggi e ritegno. Servono diametri, filetti, profondità e funzione dei fissaggi, ingombri dei connettori, massa e baricentro del braccio, carichi dinamici e in arresto, rigidezza dei manicotti e degli ancoraggi, fatica, creep, dati di presa dei pezzi reali e misure della webcam effettiva. Le prove previste partono da dime e provini al banco e proseguono con carichi sostitutivi in ambiente controllato. Il progetto rimane sperimentale. [Piano e vincoli di sicurezza](OVERHEAD_SAFETY_REPORT.md)
