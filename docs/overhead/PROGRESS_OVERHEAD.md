@@ -113,3 +113,5 @@ Completata la suite da 327 test della revisione cinematica. La disposizione geom
 Il controllo delle sezioni degli STL conferma che i 13 piatti sono il minimo geometrico per entrambe le configurazioni, a parità di assegnazioni, rotazioni e distanze. [Distinta e prova](OVERHEAD_BILL_OF_MATERIALS.md)
 
 Aggiunti i 26 piatti 3MF rigenerabili dal layout per le due varianti, con 244 copie complessive verificate da Lib3MF. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md)
+
+Reso l'XML dei piatti compatibile con OrcaSlicer. L'importazione CLI con riordino disattivato conferma coordinate e triangoli di tutte le 244 copie. La verifica rigorosa Lib3MF è stata ripetuta sull'export aggiornato. [Rapporto](OVERHEAD_TEST_REPORT.md)

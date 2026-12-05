@@ -14,7 +14,8 @@ from scripts.printed_plate_layout import plate_layout
 
 MODEL_PATH = "3D/3dmodel.model"
 CONTAINER_PATHS = ("[Content_Types].xml", "_rels/.rels")
-NS = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
+CORE_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+NS = "{" + CORE_NAMESPACE + "}"
 
 
 def _load_part(folder, name, part):
@@ -43,15 +44,18 @@ def _load_part(folder, name, part):
     for node, point in zip(nodes, points, strict=True):
         node.attrib.update({axis: str(value - low)
                             for axis, value, low in zip("xyz", point, origin, strict=True)})
+    for element in obj.iter():
+        element.tag = element.tag.removeprefix(NS)
     obj.set("name", name)
     return obj, container
 
 
 def _write_plate(path, title, placements, parts, container):
-    model = ET.Element(NS + "model", unit="millimeter")
-    ET.SubElement(model, NS + "metadata", name="Title").text = f"SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI - {title}"
-    resources = ET.SubElement(model, NS + "resources")
-    build = ET.SubElement(model, NS + "build")
+    # Some slicers expect unprefixed Core tags. The default namespace keeps them qualified.
+    model = ET.Element("model", xmlns=CORE_NAMESPACE, unit="millimeter")
+    ET.SubElement(model, "metadata", name="Title").text = f"SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI - {title}"
+    resources = ET.SubElement(model, "resources")
+    build = ET.SubElement(model, "build")
     names = dict.fromkeys(item["part"] for item in placements)
     identifiers = {name: str(i) for i, name in enumerate(names, 1)}
     for name, identifier in identifiers.items():
@@ -61,7 +65,7 @@ def _write_plate(path, title, placements, parts, container):
     for item in placements:
         name = item["part"]
         transform = f"1 0 0 0 1 0 0 0 1 {item['x_mm']} {item['y_mm']} 0"
-        ET.SubElement(build, NS + "item", objectid=identifiers[name], transform=transform,
+        ET.SubElement(build, "item", objectid=identifiers[name], transform=transform,
                       partnumber=f"{name}-{item['copy']}")
     documents = {**container, MODEL_PATH: ET.tostring(model, encoding="utf-8", xml_declaration=True)}
     with ZipFile(path, "w", compression=ZIP_DEFLATED) as archive:

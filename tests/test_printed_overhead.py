@@ -1054,7 +1054,9 @@ def test_geometric_3mf_plates_are_reproducible(variant, quantity, tmp_path):
     for plate in output:
         assert plate.read_bytes() == (folder / "slicer_profiles/geometric_plates" / plate.name).read_bytes()
         with ZipFile(plate) as archive:
-            model = ElementTree.fromstring(archive.read("3D/3dmodel.model"))
+            source = archive.read("3D/3dmodel.model")
+        assert b'<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"' in source
+        model = ElementTree.fromstring(source)
         assert model.get("unit") == "millimeter"
         items = model.findall("{*}build/{*}item")
         assert items and len({item.get("partnumber") for item in items}) == len(items)
