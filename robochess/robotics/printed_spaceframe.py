@@ -19,6 +19,10 @@ class SpliceAtMountError(ValueError):
     """The concentrated mount load cannot be assigned to one side of a splice."""
 
 
+def _mount_station(frame):
+    return (round(250.+frame.offset_x,8),250.,round(axes(frame)[-1],8))
+
+
 def _check_splice_mount(mount, splices):
     if mount in splices:
         raise SpliceAtMountError("La staffa centrale coincide con una giunzione. Il modello richiede un attacco distribuito.")
@@ -71,28 +75,56 @@ def element(a, b, e, g, area, inertia, torsion):
     return rotate.T@stiffness@rotate,length
 
 
-def lowest_modes(matrix, free, nodal_mass, mount_node):
+def _condensed_stiffness(matrix, retained, free):
+    eliminated = np.setdiff1d(free,retained)
+    cross = matrix[np.ix_(retained,eliminated)]
+    stiffness = matrix[np.ix_(retained,retained)] - cross@np.linalg.solve(
+        matrix[np.ix_(eliminated,eliminated)],cross.T)
+    return (stiffness+stiffness.T)/2
+
+
+def lowest_modes(matrix, free, nodal_mass, mount_node, offset_y=0.):
     translation = np.array([dof for dof in free if dof < 6*len(nodal_mass) and dof%6 < 3])
-    rotation = np.setdiff1d(free, translation)
-    cross = matrix[np.ix_(translation,rotation)]
-    stiffness = matrix[np.ix_(translation,translation)] - cross@np.linalg.solve(
-        matrix[np.ix_(rotation,rotation)],cross.T)
-    stiffness = (stiffness+stiffness.T)/2
     nodes = translation//6
     at_mount = nodes==mount_node
+    arm_translation = np.eye(len(translation))[at_mount]
+    retained = translation
+    if offset_y:
+        mount_dof = 6*mount_node
+        retained = np.r_[translation,mount_dof+3,mount_dof+5]
+        # For a lever along Y, theta X moves the point along Z and theta Z along -X.
+        lever = np.array([[0.,-offset_y],[0.,0.],[offset_y,0.]])
+        arm_translation = np.column_stack((arm_translation,lever))
+    stiffness = _condensed_stiffness(matrix,retained,free)
+    if offset_y:
+        flexibility = np.linalg.solve(stiffness,np.eye(len(retained)))
+        shell_mass = np.diag(np.r_[nodal_mass[nodes],0.,0.])/1000.
     modes = []
     for payload in (0.,.05):
-        mass = nodal_mass[nodes] + (ROBOT_MASS_KG+payload)*at_mount
+        arm_mass = ROBOT_MASS_KG+payload
         # Newtons and millimetres use kg / 1000 as the compatible mass unit.
-        scale = np.sqrt(mass/1000.)
-        squared,vectors = np.linalg.eigh(stiffness/scale[:,None]/scale[None,:])
+        if offset_y:
+            mass = shell_mass + arm_mass/1000.*(arm_translation.T@arm_translation)
+            factor = np.linalg.cholesky(mass)
+            weighted = factor.T@flexibility@factor
+            inverse_squared,vectors = np.linalg.eigh((weighted+weighted.T)/2)
+            if inverse_squared[-4] <= 0.:
+                raise ValueError("Il modello modale eccentrico ha una frequenza non valida.")
+            squared = 1./inverse_squared[-1:-5:-1]
+            shapes = flexibility@factor@vectors[:,-1:-5:-1]
+        else:
+            scale = np.sqrt((nodal_mass[nodes] + arm_mass*at_mount)/1000.)
+            squared,vectors = np.linalg.eigh(stiffness/scale[:,None]/scale[None,:])
+            squared = squared[:4]
+            shapes = vectors[:,:4]/scale[:,None]
         if squared[0] <= 0.:
             raise ValueError("Il modello modale ideale ha un modo senza rigidezza positiva.")
-        displacements = vectors[:,:4]/scale[:,None]
+        displacements = shapes[:len(translation)]
         peak = np.linalg.norm(displacements.reshape(-1,3,4),axis=1).max(axis=0)
-        mount = np.linalg.norm(displacements[at_mount],axis=0)
+        mount = np.linalg.norm(arm_translation@shapes,axis=0)
+        peak = np.maximum(peak,mount)
         modes.append({"hypothetical_payload_kg":payload,
-                      "frequencies_hz":(np.sqrt(squared[:4])/(2*pi)).tolist(),
+                      "frequencies_hz":(np.sqrt(squared)/(2*pi)).tolist(),
                       "mount_to_max_displacement":(mount/peak).tolist()})
     return modes
 
@@ -111,6 +143,9 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     points = {}
     segments = []
     lines = centerlines(frame)
+    mount = _mount_station(frame)
+    eccentricity = np.array([0.,round(frame.offset_y,8),0.])
+    load_point = np.asarray(mount)+eccentricity
     splices = {tuple(round(value,8) for value in position):axis
                for position,axis in splice_centers(frame)} if splice_stiffness is not None else {}
     for a,b in lines:
@@ -118,6 +153,8 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
                     for i in range(elements_per_member+1)}
         changing = [axis for axis in range(3) if a[axis] != b[axis]]
         axis = changing[0]
+        if changing==[0] and tuple(round(value,8) for value in a[1:])==mount[1:] and a[0]<mount[0]<b[0]:
+            stations.add(mount)
         if len(changing)==1:
             stations.update(point for point,splice_axis in splices.items() if splice_axis==axis
                             and a[axis] < point[axis] < b[axis]
@@ -162,7 +199,6 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
         rotation_pair = [*range(shared,shared+3),*range(split,split+3)]
         matrix[np.ix_(rotation_pair,rotation_pair)] += splice_stiffness*np.kron(
             [[1.,-1.],[-1.,1.]],np.eye(3))
-    mount = (250.,250.,round(axes(frame)[-1],8))
     _check_splice_mount(mount, extra)
     base_axis = points[mount]*6
     loads = np.zeros((n,len(cases)))
@@ -170,14 +206,14 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
         if self_weight:
             loads[2:physical_dofs:6,column] = -nodal_mass*GRAVITY
         loads[base_axis:base_axis+3,column] += force
-        loads[base_axis+3:base_axis+6,column] += moment
+        loads[base_axis+3:base_axis+6,column] += moment+np.cross(eccentricity,force)
     floor = {index*6+dof for xyz,index in points.items() if xyz[2] == -frame.board_thickness for dof in range(6)}
     free = [i for i in range(n) if i not in floor]
     displacements = np.zeros_like(loads)
     # LAPACK factors the constrained matrix once for all load vectors.
     displacements[free] = np.linalg.solve(matrix[np.ix_(free,free)],loads[free])
     reactions = matrix@displacements-loads
-    arms = np.asarray(list(points)) - mount
+    arms = np.asarray(list(points)) - load_point
     total_length = sum(dist(a,b) for a,b in lines)
 
     def resultant_moment(load):
@@ -188,7 +224,9 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     for displacement,reaction,load in zip(displacements.T,reactions[:physical_dofs].T,loads[:physical_dofs].T):
         reports.append({
             "elements":len(segments),"rigid_nodes":len(points),"total_member_mm":total_length,
-            "mount_delta_mm":displacement[base_axis:base_axis+3].tolist(),
+            "beam_load_node_mm":list(mount),"mount_load_point_mm":load_point.tolist(),
+            "mount_delta_mm":(displacement[base_axis:base_axis+3] +
+                              np.cross(displacement[base_axis+3:base_axis+6],eccentricity)).tolist(),
             "mount_rotation_rad":displacement[base_axis+3:base_axis+6].tolist(),
             "support_force_n":reaction.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
             "loaded_force_n":load.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
@@ -206,7 +244,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
             reports[-1].update(splices=len(splices),splice_rotations=joint_response,
                                max_splice_rotation_rad=max((joint["norm_rad"] for joint in joint_response),default=0.))
     if modal:
-        reports[0]["modal"] = lowest_modes(matrix,free,nodal_mass,base_axis//6)
+        reports[0]["modal"] = lowest_modes(matrix,free,nodal_mass,base_axis//6,eccentricity[1])
     return reports
 
 
@@ -225,7 +263,7 @@ def study(frame):
             "diagonals":"Solid rectangular weak-axis screen, reduced laps and eccentric anchors not modeled",
             "modal_scenario":{"nominal_robot_kg":ROBOT_MASS_KG,
                               "material_density_kg_m3":MATERIAL_DENSITY[frame.material]*1000.,
-                              "scope":"Undamped; beam mass lumped at nodes and centered mount mass; rotational inertia, compliant joints and motor excitation omitted"},
+                              "scope":"Undamped; beam mass at nodes and nominal arm mass at the virtual mount; intrinsic arm inertia, compliant joints and motor excitation omitted"},
             "unit_moment_scenario":"1 N m about each global axis in isolation at the central mount; no force or self-weight",
             "fixed_feet":True,"rigid_joints":True,"loads":"9.5468 N vertical, 3 N hypothetical lateral and shell self-weight",
             "architectures":alt}
@@ -234,8 +272,7 @@ def study(frame):
 def splice_study(frame, reference_stiffness=None):
     """Sweep idealized internal splices on one configuration, with unchanged fixed feet."""
     locations = [point for point,_ in splice_centers(frame)]
-    mount = (250.,250.,round(axes(frame)[-1],8))
-    _check_splice_mount(mount, {tuple(round(value,8) for value in point) for point in locations})
+    _check_splice_mount(_mount_station(frame), {tuple(round(value,8) for value in point) for point in locations})
     moment = (0.,0.,1000.)
     cases = (((0.,3.,-9.5468),(0.,0.,0.),True),((0.,0.,0.),moment,False))
     inertia = (frame.section**4-(frame.section-2*frame.wall)**4)/12.
@@ -254,6 +291,7 @@ def splice_study(frame, reference_stiffness=None):
         configurations.append({"stiffness_ratio":ratio,
                                "stiffness_nmm_rad":None if ratio is None else stiffness,"samples":samples})
     return {"architecture":frame.architecture,"height_mm":frame.height,"central_span_mm":central_span,
+            "mount_offset_xy_mm":[frame.offset_x,frame.offset_y],
             "reference_nmm_rad":reference_stiffness,"splice_centers_mm":locations,
-            "scope":"Hypothetical linear rotational springs at CAD splices; continuous translations, rigid corner joints and fixed feet.",
+            "scope":"Hypothetical linear rotational springs at CAD splices; continuous translations, rigid corner joints and fixed feet. The load point follows X and Y offsets at beam-axis elevation.",
             "scenarios":configurations}

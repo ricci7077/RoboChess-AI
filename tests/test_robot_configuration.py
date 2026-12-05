@@ -175,7 +175,8 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
                 return structural_display(frame)
 
             monkeypatch.setattr("robochess.robotics.web.structural_display",gated_report)
-            form = urlencode({"operation": "struttura", "frame": "{}", "token": token}).encode()
+            form = urlencode({"operation":"struttura","frame":'{"offset_x":5,"offset_y":-5}',
+                              "token":token}).encode()
             try:
                 code, page = fetch(Request(web.url, form, headers={"Origin": web.url.rstrip("/")}))
                 assert code == 200 and "Analisi strutturale in corso" in page
@@ -195,6 +196,9 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             assert code == 200
             report = json.loads(payload)
             assert len(report["splice_sensitivity"]["scenarios"]) == 4
+            assert report["splice_sensitivity"]["mount_offset_xy_mm"] == [5,-5]
+            service = report["splice_sensitivity"]["scenarios"][0]["samples"][-1]["service"]
+            assert service["mount_load_point_mm"][:2] == [255,245]
             assert report["spaceframe"]["rigid_joints"] and report["spaceframe"]["unit_moment_scenario"]
             assert fetch(web.url+"?rapporto=errato")[0] == 404
             form = urlencode({"operation":"struttura","frame":'{"segment":300,"width":740}',

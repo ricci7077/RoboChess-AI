@@ -178,6 +178,35 @@ def test_splice_screen_keeps_cad_locations_and_balances_service_and_torsion():
                 [-nmm for nmm in load["loaded_moment_about_mount_nmm"]], abs=1e-5)
 
 
+def test_spaceframe_respects_configured_mount_offsets_and_load_equilibrium():
+    from robochess.robotics.printed_spaceframe import solve
+
+    frame = Frame.ribbed_candidate()
+    force = (0.,0.,-9.5468)
+    center = solve(frame,4,force,self_weight=False,modal=True)
+    positive = replace(frame,offset_x=5.,offset_y=25.)
+    negative = replace(positive,offset_y=-25.)
+    plus = solve(positive,4,force,self_weight=False,modal=True)
+    minus = solve(negative,4,force,self_weight=False,modal=True)
+    assert plus["beam_load_node_mm"][:2] == [255.,250.]
+    assert plus["mount_load_point_mm"][:2] == list(printed_profile(positive).arm_origin[:2])
+    assert minus["mount_load_point_mm"][:2] == [255.,225.]
+    assert plus["support_force_n"] == pytest.approx((0.,0.,9.5468),abs=1e-8)
+    assert plus["loaded_moment_about_mount_nmm"] == pytest.approx((0.,0.,0.),abs=1e-8)
+    assert plus["support_moment_about_mount_nmm"] == pytest.approx((0.,0.,0.),abs=1e-6)
+    assert plus["mount_rotation_rad"][0] == pytest.approx(-minus["mount_rotation_rad"][0],abs=1e-9)
+    assert plus["mount_rotation_rad"][0] < -1e-6
+    equivalent = solve(replace(positive,offset_y=0.),4,force,self_weight=False,
+                       point_moment=(25.*force[2],0.,0.))
+    assert plus["mount_rotation_rad"] == pytest.approx(equivalent["mount_rotation_rad"],abs=1e-9)
+    theta_x,_,theta_z = equivalent["mount_rotation_rad"]
+    dx,dy,dz = equivalent["mount_delta_mm"]
+    assert plus["mount_delta_mm"] == pytest.approx((dx-25.*theta_z,dy,dz+25.*theta_x),abs=1e-9)
+    assert plus["mount_delta_mm"][2] == pytest.approx(minus["mount_delta_mm"][2],abs=1e-8)
+    assert plus["modal"][0]["frequencies_hz"] == pytest.approx(minus["modal"][0]["frequencies_hz"],rel=1e-7)
+    assert plus["modal"][0]["frequencies_hz"][0] < center["modal"][0]["frequencies_hz"][0]
+
+
 def test_portal_exports_the_geometry_used_for_simulation(tmp_path):
     pytest.importorskip("cadquery")
     frame = replace(Frame.ribbed_candidate(), architecture="Portale")

@@ -50,7 +50,8 @@ class StructuralDisplay:
 def structural_display(frame):
     report = structural_report(frame)
     sensitivity = json.loads(report)["splice_sensitivity"]
-    title = f"Sensibilità dei manicotti · {frame.architecture} · H {frame.height:g} mm".replace(".",",")
+    title = (f"Sensibilità dei manicotti · {frame.architecture} · H {frame.height:g} mm · "
+             f"scostamento X {frame.offset_x:g} mm, Y {frame.offset_y:g} mm").replace(".",",")
     if "unavailable" in sensitivity:
         rows = [sensitivity["unavailable"]]
     else:

@@ -121,3 +121,5 @@ La suite Windows ha completato 329 test. Verificata anche la riesportazione geom
 Il FEM 3D considera la cedevolezza rotazionale ipotetica nelle sedi CAD dei manicotti. Con la stessa rigidezza assoluta alle giunzioni, il nervato conserva minore freccia verticale e un primo modo più alto del riferimento nei quattro casi simulati. [Analisi strutturale](OVERHEAD_STRUCTURAL_ANALYSIS.md)
 
 Il configuratore Qt e web mostra il riepilogo numerico dei manicotti dopo **Analizza struttura**. I dettagli restano nel rapporto JSON. La coincidenza fra staffa e manicotto viene segnalata mantenendo disponibile il rapporto a giunti rigidi. [Analisi strutturale](OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
+Gli scostamenti X/Y del robot virtuale ora definiscono anche il punto di carico nel FEM. La scansione del nervato comprende nove posizioni e verifica l'equilibrio delle reazioni in tutte le combinazioni di rigidezza e discretizzazione. [Rapporto](OVERHEAD_STRUCTURAL_ANALYSIS.md)

@@ -100,3 +100,13 @@ Le rigidezze dei manicotti e dei pezzi stampati richiedono misure. Il modello no
 ### Risultati nel configuratore
 
 In **Hardware → Overhead — Struttura 100% stampata in 3D**, il comando **Analizza struttura** calcola anche la sensibilità dei manicotti per i parametri e l'architettura selezionati. Il riepilogo riporta la freccia verticale, la prima frequenza propria e la rotazione per il momento unitario Z. Il calcolo procede in background. Sul web locale usare **Aggiorna stato** e usare **Scarica dati del rapporto (JSON)** per salvare le serie complete. Nel pannello Qt i dettagli seguono il riepilogo. Se il centro della staffa cade su un manicotto, il rapporto spiega perché la sensibilità locale richiede un modello di attacco distribuito. Resta disponibile il confronto con nodi rigidi.
+
+
+## Posizione del carico virtuale
+
+I parametri `offset_x` e `offset_y` indicano lo scostamento orizzontale del robot rispetto al centro della scacchiera, in millimetri. Il configuratore mostra la coppia X/Y sopra il riepilogo. Nel FEM la coordinata X individua una stazione sulla traversa, mentre Y rappresenta un braccio rigido trasversale. Il momento equivalente comprende il prodotto vettoriale fra tale braccio e la forza. Anche il calcolo modale colloca la massa concentrata all'estremo del braccio virtuale. L'altezza del carico coincide con l'asse della trave in questo modello. La staffa reale, il dislivello del baricentro e l'inerzia propria del robot richiedono dati ulteriori.
+
+Il bilancio delle reazioni viene calcolato attorno al punto di carico eccentrico. Nei casi con uno scostamento lungo Y, il modello condensa le rotazioni prive di massa e mantiene quelle coinvolte nel moto del punto di carico. Il rapporto JSON espone `beam_load_node_mm` e `mount_load_point_mm` per consentire di verificare le due posizioni. Le grandezze usate per il dimensionamento fisico richiedono comunque una caratterizzazione della staffa e dei giunti.
+
+
+Per il nervato a H 567,5 mm lo studio comprende il centro, i quattro scostamenti separati di ±5 mm e le quattro diagonali a ±30 mm del campo configurabile. Sono 54 calcoli di servizio su tre rigidezze e due discretizzazioni. Nel caso a 0,1 k₀ la freccia al centro è circa 0,3005 mm e sale fino a 0,3010 mm negli scostamenti singoli da 5 mm. Nelle quattro diagonali da 30 mm arriva a 0,3208 mm e la rotazione attorno a X arriva a 0,0306°. Il residuo massimo di equilibrio è 1,01×10⁻⁸ N sulle forze e 4,97×10⁻⁶ N·mm sui momenti. La prova cinematica precedente a ±5 mm rimane un'evidenza distinta. Per le diagonali da 30 mm è qui documentata la sola risposta del modello strutturale. [Rapporto numerico](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/mount_offset_screen.json)
