@@ -115,3 +115,5 @@ Il controllo delle sezioni degli STL conferma che i 13 piatti sono il minimo geo
 Aggiunti i 26 piatti 3MF rigenerabili dal layout per le due varianti, con 244 copie complessive verificate da Lib3MF. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md)
 
 Reso l'XML dei piatti compatibile con OrcaSlicer. L'importazione CLI con riordino disattivato conferma coordinate e triangoli di tutte le 244 copie. La verifica rigorosa Lib3MF è stata ripetuta sull'export aggiornato. [Rapporto](OVERHEAD_TEST_REPORT.md)
+
+La suite Windows ha completato 329 test. Verificata anche la riesportazione geometrica dei due piatti A1 Mini con Bambu Studio. Il fascicolo distingue il calcolo nominale di tutti i piatti, il difetto del preset OrcaSlicer K2 e le prove fisiche ancora necessarie. [Rapporto](OVERHEAD_TEST_REPORT.md)

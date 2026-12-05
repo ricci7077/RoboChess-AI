@@ -174,3 +174,5 @@ Misure locali indicative: avvio fino al primo paint 471 ms. Preflight di e2e4 me
 | Controlli statici | Ruff E9/F e `git diff --check` superati |
 
 Comandi riproducibili in README.md. Le partite con calcolo limitato in secondi possono differire nel numero di semimosse. Le prove meccaniche e ottiche sul banco reale sono in attesa di hardware.
+
+La suite nativa Windows avviata sul commit `5d4e985` supera **329 test** in 2.068,57 s, con zero errori, fallimenti e casi saltati. Passano anche quattro test di layout e rigenerazione 3MF sull'export compatibile con OrcaSlicer. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
