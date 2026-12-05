@@ -109,3 +109,5 @@ Tutti i dieci prefissi registrati completano il rigioco sulla stessa revisione 5
 Il profilo sperimentale conserva 64 caselle statiche per ciascuno dei quattro scostamenti noti di ±5 mm. Le quattro coppie campionate per scostamento completano 96 trasferimenti dal parcheggio. [Misure](OVERHEAD_HEIGHT_OPTIMIZATION.md)
 
 Completata la suite da 327 test della revisione cinematica. La disposizione geometrica riproducibile dagli STL riduce da 14 a 13 i piatti stimati per entrambe le configurazioni nervate. [Distinta e coordinate](OVERHEAD_BILL_OF_MATERIALS.md)
+
+Il controllo delle sezioni degli STL conferma che i 13 piatti sono il minimo geometrico per entrambe le configurazioni, a parità di assegnazioni, rotazioni e distanze. [Distinta e prova](OVERHEAD_BILL_OF_MATERIALS.md)
