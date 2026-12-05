@@ -1052,6 +1052,38 @@ def test_inventory_clearance_covers_tall_obstacles_and_carried_piece():
     assert same_height[1].steps[0].target[:2] == taller.home_xyz[:2]
 
 
+def test_fixed_joint_mount_replay_keeps_reference_contact_in_board_coordinates():
+    from types import SimpleNamespace
+
+    from robochess.articulated import obstacle_check
+    from robochess.kinematics import ArmModel
+    from robochess.motion import MotionPlan, Step
+    from scripts.check_printed_mount_error import replay
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    model = ArmModel.from_profile(profile)
+    site = "d4"
+    piece = chess.Piece(chess.QUEEN,chess.WHITE)
+    x,y,z = profile.site_xyz(site)
+    target = (x,y,z+profile.grip_heights[piece.piece_type-1])
+    clear = obstacle_check(profile,{site:piece})
+    before = model.inverse(target,grip=profile.arm.limits[5][0],pitch_window=0.,
+                           is_clear=lambda pose:clear(pose,site))
+    grip = model.grip_angle(2*profile.radii[piece.piece_type-1])
+    pick = Step("pick",target,"Presa",site,piece)
+    plan = MotionPlan((pick,),target,((site,piece),),(),configuration="OVERHEAD")
+    samples = (before.joints,(*before.joints[:5],grip))
+    run = SimpleNamespace(plan=plan,samples={id(pick):samples})
+    nominal, small, outside = (replay(profile,run,dx,dy) for dx,dy in ((0.,0.),(1.,1.),(5.,0.)))
+    assert nominal["contacts"][0]["error_mm"] == pytest.approx(0.,abs=1e-8)
+    assert nominal["conditional_collision"] is None
+    assert small["contacts"][0]["error_mm"] == pytest.approx(2**.5)
+    assert small["contacts"][0]["in_position"]
+    assert outside["contacts"][0]["error_mm"] == pytest.approx(5.)
+    assert not outside["contacts"][0]["in_position"]
+    assert plan.start_inventory == ((site,piece),) and run.samples[id(pick)] == samples
+
+
 @pytest.mark.parametrize(("variant", "quantity"), [("nervato", 116), ("vassoi_due_quote", 128)])
 def test_published_plate_layout_covers_the_bom_without_overlaps(variant, quantity):
     import csv
