@@ -193,3 +193,7 @@ Il punto di carico FEM coincide in pianta con l'origine configurata del robot vi
 Cinque test nativi Windows verificano il configuratore Qt e web, compresi i campi nominati. È verificata la precedenza dei campi sul JSON con virgola decimale, il rifiuto di uno scostamento oltre il limite, il mantenimento della bozza web durante il calcolo e la separazione fra analisi e profilo attivo.
 
 Tre test mirati verificano il rigioco con errore della base e la regressione delle matrici. Il rigioco controlla il contatto nominale, uno scostamento diagonale di circa 1,41 mm e uno scostamento di 5 mm con gli stessi giunti comandati. La tolleranza del profilo è verificata nel riferimento della scacchiera. [Metodo](OVERHEAD_HEIGHT_OPTIMIZATION.md)
+
+La suite nativa Windows avviata sul commit `a3203ee` con un thread OpenBLAS supera **333 test** in 1.225,31 s. Il JUnit registra zero errori, fallimenti e casi saltati. Le integrazioni successive dei campi Qt e web e dello strumento di rigioco sono verificate dalle prove mirate riportate sopra.
+
+La campagna a giunti fissi copre 408 rigioghi e 257.499 pose. I 96 scostamenti da 5 mm portano entrambi i contatti fuori soglia. I 312 casi rimanenti rientrano nella soglia numerica. Nessun campione ha segnalato una collisione nel modello condizionale a presa e deposito ideali. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md)
