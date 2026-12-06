@@ -124,6 +124,39 @@ def test_overhead_scene_renders_the_calibrated_arm_and_carried_piece():
     assert distance.max() == pytest.approx(profile.heights[held.piece_type-1]-grasp)
 
 
+def test_printed_overhead_views_use_the_two_tray_deck_heights(monkeypatch):
+    from robochess.robotics import printed_cad
+    from robochess.robotics.overhead import printed_profile, tray_plate_surfaces
+    from robochess.robotics.printed_frame import Frame
+    from robochess.virtual_camera import VirtualCamera
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    surfaces = list(tray_plate_surfaces(profile))
+    assert sorted(surface[0][2] for surface,_ in surfaces) == [77.,77.,77.,77.,87.,87.]
+    for surface,sites in surfaces:
+        assert all(point[2] == profile.site_xyz(sites[0])[2]+2. for point in surface)
+
+    monkeypatch.setattr(printed_cad,"assembly_triangles",lambda _: ())
+    mesh,markings,_,_ = bench_mesh(profile)
+    for surface,_ in surfaces:
+        assert np.any(np.all(np.isclose(mesh.faces,surface),axis=(1,2)))
+    assert sum(np.all(np.isclose(markings.faces[:,:,2],87.1),axis=1)) == 10
+    assert sum(np.all(np.isclose(markings.faces[:,:,2],77.1),axis=1)) == 20
+
+    projected = []
+    project = VirtualCamera.project
+
+    def observe(camera, points):
+        if points.shape == (4,3):
+            projected.append(points.copy())
+        return project(camera,points)
+
+    monkeypatch.setattr(VirtualCamera,"project",observe)
+    VirtualCamera(profile)
+    for surface,_ in surfaces:
+        assert any(np.allclose(polygon,surface) for polygon in projected)
+
+
 def test_viewport_follows_pick_capture_paths_and_collision(application, monkeypatch):
     game = Game(chess.Board("7k/8/8/8/3pP3/8/8/K7 b - e3 0 1"))
     session = Session(game)

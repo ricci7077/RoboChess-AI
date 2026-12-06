@@ -165,3 +165,5 @@ Il confronto modale con le masse STEP abbassa da 29,47 a 22,60 Hz la prima frequ
 Masse STEP e manicotti direzionali confrontati in 90 calcoli sul telaio originale, portale, nervato a due quote e reticolare. L'ultimo è verificato fino a 24 suddivisioni per asse FEM. [Risultati](OVERHEAD_STRUCTURAL_ANALYSIS.md#massa-step-e-manicotti-cedevoli)
 
 La geometria visiva del braccio Overhead segue inclinazione e quota di base usate dalla cinematica. Verificate vista 3D, posizione del pezzo in presa e telecamera virtuale. [Test](OVERHEAD_TEST_REPORT.md)
+
+La vista 3D e la telecamera virtuale mostrano distintamente le sei piastre nelle posizioni CAD. Per il candidato a due quote sono verificate le superfici superiori a 77 e 87 mm. La regressione Windows della revisione `5b792e5` termina con 347 test superati. [Test](OVERHEAD_TEST_REPORT.md)

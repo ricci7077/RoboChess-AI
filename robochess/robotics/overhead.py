@@ -9,7 +9,8 @@ from ..geometry import MotionProfile, Point
 from ..kinematics import ArmModel, ArmPose, JointPose, rotate
 from .printed_mount import MountCorrection
 from .printed_frame import (
-    TRAY_BASE_BELOW_SEAT, TRAY_STAND_LENGTH, TRAY_STAND_SPACING, TRAY_STAND_WIDTH, Frame, bounds,
+    TRAY_BASE_BELOW_SEAT, TRAY_PLATE_LENGTH, TRAY_PLATE_THICKNESS, TRAY_PLATE_WIDTH,
+    TRAY_STAND_LENGTH, TRAY_STAND_SPACING, TRAY_STAND_WIDTH, Frame, bounds,
 )
 
 
@@ -116,15 +117,23 @@ def tray_plate_centers(profile: MotionProfile):
     sites = profile.deposit_sites
     for start in range(0, len(sites), 5):
         x, y, z = profile.site_xyz(sites[start + 2])
-        plates.append(((x, y, z - 1.5), sites[start:start + 5]))
+        plates.append(((x,y,z-TRAY_BASE_BELOW_SEAT+TRAY_PLATE_THICKNESS/2),sites[start:start+5]))
     return plates
+
+
+def tray_plate_surfaces(profile: MotionProfile):
+    """Top of each printed plate, with its own CAD elevation and sites."""
+    dx,dy = TRAY_PLATE_WIDTH/2,TRAY_PLATE_LENGTH/2
+    for (x,y,z),sites in tray_plate_centers(profile):
+        top = z+TRAY_PLATE_THICKNESS/2
+        yield ((x-dx,y-dy,top),(x+dx,y-dy,top),(x+dx,y+dy,top),(x-dx,y+dy,top)),sites
 
 
 def tray_stands(profile: MotionProfile):
     floor = -profile.printed_frame.board_thickness
     stands = []
     for (x,y,mid),_ in tray_plate_centers(profile):
-        underside = mid+1.5-TRAY_BASE_BELOW_SEAT
+        underside = mid-TRAY_PLATE_THICKNESS/2
         height = underside-floor
         for offset in (-TRAY_STAND_SPACING,TRAY_STAND_SPACING):
             stands.append(((x,y+offset,floor+height/2),height))
@@ -144,7 +153,7 @@ def tray_support_conflicts(profile: MotionProfile):
     boxes = support_boxes(profile)
     conflicts = []
     for center, sites in tray_plate_centers(profile):
-        half = (19.5, 97.5, 3.5)
+        half = (TRAY_PLATE_WIDTH/2,TRAY_PLATE_LENGTH/2,TRAY_PLATE_THICKNESS/2)
         if any(all(a < c+h and b > c-h for a,b,c,h in zip(low,high,center,half)) for low,high in boxes):
             conflicts.append(sites)
     return conflicts

@@ -79,13 +79,19 @@ class VirtualCamera:
     def _render_background(self) -> Frame:
         cfg = self.settings
         image = np.full((cfg.height,cfg.width,3),(48,59,64),np.uint8)
-        for origin,_,count,cols,sign in self.profile.trays:
+        for origin,_,count,cols,sign in self.profile.trays if self.profile.printed_frame is None else ():
             rows = (count+cols-1)//cols
             xy,_ = self.project(np.asarray([
                 self.profile.tray_xyz(origin,x,y,sign)
                 for x,y in ((-.5,-.5),(cols-.5,-.5),(cols-.5,rows-.5),(-.5,rows-.5))
             ]))
             cv2.fillConvexPoly(image,np.int32(np.rint(xy)),(113,125,133),cv2.LINE_AA)
+        if self.profile.printed_frame is not None:
+            from .robotics.overhead import tray_plate_surfaces
+
+            surfaces = [self.project(np.asarray(surface)) for surface,_ in tray_plate_surfaces(self.profile)]
+            for xy,_ in sorted(surfaces,key=lambda view:view[1].mean(),reverse=True):
+                cv2.fillConvexPoly(image,np.int32(np.rint(xy)),(113,125,133),cv2.LINE_AA)
         for sample in self.slots().values():
             x,y = map(round,sample.center)
             cv2.circle(image,(x,y),max(2,round(sample.radius*1.35)),(84,96,107),1,cv2.LINE_AA)

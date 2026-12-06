@@ -225,6 +225,25 @@ def chessboard_coordinates(profile: MotionProfile, col: float, row: float) -> np
                                      col * profile.file_rise_mm + row * profile.rank_rise_mm)
 
 
+def printed_tray_mesh(profile, bases, markings, frame, labels):
+    from .robotics.overhead import tray_plate_surfaces
+    from .robotics.printed_frame import TRAY_PLATE_THICKNESS
+
+    labels_by_site = {f"C{start}":number for number,(_,start,_,_,_) in enumerate(profile.trays,1)}
+    for surface,sites in tray_plate_surfaces(profile):
+        bases.slab(surface,TRAY_PLATE_THICKNESS,(49,67,87),(44,56,72))
+        frame.append(np.asarray(surface))
+        if sites[0] in labels_by_site:
+            x,y,z = surface[0]
+            labels.append((f"Deposito {labels_by_site[sites[0]]}",np.array((x-14.,y,z))))
+        radius = .38*profile.tray_pitch_mm
+        for site in sites:
+            x,y,_ = profile.site_xyz(site)
+            top = surface[0][2]+.1
+            tile = [(x+dx*radius,y+dy*radius,top) for dx,dy in ((-1,-1),(1,-1),(1,1),(-1,1))]
+            markings.faces([tile],(42,55,73) if int(site[1:])%2 else (45,59,78))
+
+
 @lru_cache(maxsize=8)
 def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
     bases, markings = MeshBuilder(), MeshBuilder()
@@ -247,7 +266,8 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
             labels.extend(((chr(97 + i), chessboard_coordinates(profile, i, edge) + .2 * UP),
                            (str(i + 1), chessboard_coordinates(profile, edge, i) + .2 * UP)))
     frame = [board, board - thickness * UP]
-    for number,(origin,start,count,columns,direction) in enumerate(profile.trays,1):
+    for number,(origin,start,count,columns,direction) in enumerate(
+            profile.trays if profile.printed_frame is None else (),1):
         rows = (count+columns-1)//columns
         indices = [(-.5,-.5),(columns-.5,-.5),(columns-.5,rows-.5),(-.5,rows-.5)]
         # La normale deve puntare verso l'alto anche quando il vassoio si estende a sud.
@@ -265,6 +285,8 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
                 offsets.reverse()
             tile = [np.asarray(profile.tray_xyz(origin,col+x,row+y,direction)) + .1*UP for x,y in offsets]
             markings.faces([tile],(42,55,73) if (start+i)%2 else (45,59,78))
+    if profile.printed_frame is not None:
+        printed_tray_mesh(profile,bases,markings,frame,labels)
     if profile.configuration == "OVERHEAD":
         from .robotics.overhead import camera_candidates, support_boxes
 
