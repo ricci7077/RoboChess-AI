@@ -1,4 +1,4 @@
-"""Compara il peso delle aste ideali con quello dei solidi del telaio STEP."""
+"""Confronta peso proprio e frequenze ideali usando le masse dei solidi STEP."""
 import argparse
 from dataclasses import asdict
 from hashlib import sha256
@@ -30,7 +30,7 @@ def compare(project):
     center = [sum(weight*point[i] for weight,point in masses)/mass for i in range(3)]
     scenarios = []
     for subdivisions in (4,8):
-        opts = {"point_force":(0.,3.,-9.5468),"splice_stiffness":inf,"member_actions":True}
+        opts = {"point_force":(0.,3.,-9.5468),"splice_stiffness":inf,"member_actions":True,"modal":True}
         scenarios.append({"subdivisions_per_centerline":subdivisions,
                           "ideal_member_weight":solve(frame,subdivisions,**opts),
                           "step_frame_weight":solve(frame,subdivisions,**opts,cad_masses=masses)})
@@ -40,7 +40,7 @@ def compare(project):
                          ASSEMBLY.as_posix():sha256(assembly_path.read_bytes()).hexdigest()},
         "step_body_count":len(solids), "step_mass_kg":mass, "step_center_of_mass_mm":center,
         "step_weight_n":mass*GRAVITY,
-        "scope":"Static gravity from positioned frame STEP solids; virtual robot point load; rigid joints and fixed feet. Trays and any parts outside this assembly are excluded.",
+        "scope":"Gravity and undamped modes from point masses at positioned STEP solid centers. Solid intrinsic inertia is excluded. Virtual robot point mass, rigid joints and fixed feet. Trays and parts outside the frame STEP are excluded.",
         "scenarios":scenarios,
     }
 

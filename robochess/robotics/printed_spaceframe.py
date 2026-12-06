@@ -189,25 +189,56 @@ def _action_peaks(elements, displacement):
     return peaks
 
 
-def _project_cad_gravity(masses, elements, dof_count):
-    """Conserve force and moment when moving solid weights to beam elements."""
+def _point_translation(offset):
+    x,y,z = offset
+    return np.column_stack((np.eye(3), ((0.,z,-y),(-z,0.,x),(y,-x,0.))))
+
+
+def _cad_point_motion(masses, elements, dof_count):
+    """Interpolate beam motion, including the offset of each CAD mass center."""
     starts = np.asarray([a for a,_,_ in elements])
     vectors = np.asarray([b for _,b,_ in elements]) - starts
     squared_lengths = np.sum(vectors**2,axis=1)
-    weights = np.zeros(dof_count)
+    xyz_motion = np.zeros((len(masses),3,dof_count))
     gaps = []
-    for mass,center in masses:
+    for row,(_,center) in enumerate(masses):
         relative = np.subtract(center,starts)
         fraction = np.clip(np.sum(relative*vectors,axis=1)/squared_lengths,0.,1.)
         offsets = relative-fraction[:,None]*vectors
         distances = np.sum(offsets**2,axis=1)
         index = int(np.argmin(distances))
-        force = np.array((0.,0.,-mass*GRAVITY))
-        wrench = np.r_[force,np.cross(offsets[index],force)]
+        motion = _point_translation(offsets[index])
         dofs = elements[index][2]
-        weights[dofs] += np.r_[(1.-fraction[index])*wrench,fraction[index]*wrench]
+        xyz_motion[row][:,dofs] = np.column_stack(((1.-fraction[index])*motion,fraction[index]*motion))
         gaps.append(float(np.sqrt(distances[index])))
-    return weights,max(gaps)
+    return xyz_motion,max(gaps)
+
+
+def _cad_point_modes(matrix, free, motion, masses, mount_dof, eccentricity, physical_dofs):
+    """Solve in the mass-point space, including stiffness at massless DOFs."""
+    mount_motion = np.zeros((3,matrix.shape[0]))
+    mount_motion[:,mount_dof:mount_dof+6] = _point_translation(eccentricity)
+    weighted_cad = motion[:, :, free] * np.sqrt(np.asarray(masses)[:,None,None]/1000.)
+    unscaled = np.vstack((weighted_cad.reshape(-1,len(free)),mount_motion[:,free]))
+    compliance = np.linalg.solve(matrix[np.ix_(free,free)],unscaled.T)
+    flexibility = unscaled@compliance
+    scales = np.ones(len(unscaled))
+    modes = []
+    for payload in (0.,.05):
+        scales[-3:] = np.sqrt((ROBOT_MASS_KG+payload)/1000.)
+        weighted = scales[:,None]*flexibility*scales
+        inverse_squared,vectors = np.linalg.eigh((weighted+weighted.T)/2.)
+        if inverse_squared[-4] <= 0.:
+            raise ValueError("Il modello modale CAD ha meno di quattro modi con massa positiva.")
+        shape = np.zeros((matrix.shape[0],4))
+        shape[free] = compliance @ (scales[:,None]*vectors[:,-1:-5:-1])
+        node_motion = shape[:physical_dofs].reshape(-1,6,4)[:,:3]
+        peak = np.linalg.norm(node_motion,axis=1).max(axis=0)
+        mount = np.linalg.norm(mount_motion@shape,axis=0)
+        modes.append({"hypothetical_payload_kg":payload,
+                      "frequencies_hz":(1./(2*pi*np.sqrt(inverse_squared[-1:-5:-1]))).tolist(),
+                      "mount_to_max_displacement":(mount/np.maximum(peak,mount)).tolist()})
+    return modes
 
 
 def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=None,
@@ -216,8 +247,8 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
         raise ValueError("Usa almeno due elementi per asta e un numero pari.")
     if splice_stiffness is not None and not isinstance(splice_stiffness,SpliceStiffness) and not splice_stiffness>0.:
         raise ValueError("La rigidezza rotazionale delle giunzioni deve essere positiva.")
-    if cad_masses is not None and (modal or not cad_masses):
-        raise ValueError("Il peso proprio CAD richiede solidi e un'analisi statica.")
+    if cad_masses is not None and not cad_masses:
+        raise ValueError("Il peso proprio CAD richiede solidi.")
     points = {}
     segments = []
     lines = centerlines(frame)
@@ -298,7 +329,10 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     base_axis = points[mount]*6
     loads = np.zeros((n,len(cases)))
     if cad_masses is not None:
-        cad_gravity,max_projection = _project_cad_gravity(cad_masses,load_paths,n)
+        cad_motion,max_projection = _cad_point_motion(cad_masses,load_paths,n)
+        masses = [mass for mass,_ in cad_masses]
+        # Virtual work maps each force at its CAD center to the beam DOFs.
+        cad_gravity = -GRAVITY * (np.asarray(masses) @ cad_motion[:,2,:])
     for column,(force,moment,self_weight) in enumerate(cases):
         if self_weight:
             if cad_masses is None:
@@ -353,7 +387,10 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
             reports[-1].update(splices=len(splices),splice_rotations=joint_response,
                                max_splice_rotation_rad=max((joint["norm_rad"] for joint in joint_response),default=0.))
     if modal:
-        reports[0]["modal"] = lowest_modes(matrix,free,nodal_mass,base_axis//6,eccentricity[1])
+        reports[0]["modal"] = (
+            lowest_modes(matrix,free,nodal_mass,base_axis//6,eccentricity[1]) if cad_masses is None
+            else _cad_point_modes(matrix,free,cad_motion,masses,base_axis,eccentricity,physical_dofs)
+        )
     return reports
 
 

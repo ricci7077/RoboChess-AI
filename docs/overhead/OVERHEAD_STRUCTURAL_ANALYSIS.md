@@ -168,3 +168,14 @@ Il confronto usa il peso dei solidi posizionati nei due STEP del telaio pubblica
 I risultati usano la discretizzazione più fitta. La variazione di freccia con peso STEP fra le due discretizzazioni è inferiore allo 0,2% per entrambi i telai. Il picco flettente delle traverse nel nervato aumenta da 1,791 a 2,180 N·m. La massa STEP esclude provini, chiavette prive di posizionamento nello STEP, vassoi, piedistalli e accessori separati. La distinta dell'assieme completo resta il riferimento per lo scenario di produzione. Il carico del robot usa la forza nominale del modello. Per dinamica, arresti, massa effettiva del robot e dei pezzi, dati del materiale stampato e tensioni locali servono verifiche separate.
 
 Usare `python -m scripts.printed_cad_weight --project CARTELLA_VARIANTE --out RISULTATO.json`. Il JSON conserva gli hash dello STEP e dei parametri, il numero di solidi, il baricentro e i risultati per entrambe le discretizzazioni. [Telaio originale](../../hardware/overhead/full_3d_printed/structural_analysis/cad_weight_screen.json) · [Nervato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/cad_weight_screen.json)
+
+### Frequenze con masse CAD
+
+Lo studio modale non smorzato rappresenta ogni solido con una massa puntiforme nel suo baricentro. Lo spostamento del baricentro deriva dalle traslazioni e rotazioni delle due estremità dell'elemento di trave su cui è proiettato. Il calcolo include la distanza fra baricentro e asse della trave. I gradi privi di massa partecipano attraverso la cedevolezza elastica. La massa nominale del robot è puntiforme e il confronto include un secondo caso con 50 g aggiuntivi.
+
+| Telaio pubblicato | Primo modo con masse delle aste (Hz) | Primo modo con masse CAD (Hz) | Primo modo con masse CAD e 50 g (Hz) |
+|---|---:|---:|---:|
+| Originale a 575 mm | 23,11 | 20,16 | 20,12 |
+| Nervato a due quote a 567,5 mm | 29,47 | 22,60 | 22,55 |
+
+Con le masse CAD, le prime quattro frequenze variano al massimo dello 0,141% fra le due discretizzazioni. Lo studio conserva le stesse ipotesi su rigidezza, incastri e componenti inclusi del confronto statico. Le inerzie intrinseche dei solidi e del braccio, lo smorzamento, l'eccitazione dei motori e gli effetti locali dei manicotti restano fuori da questa simulazione. La vicinanza fra le due discretizzazioni misura la stabilità del calcolo, mentre le frequenze della struttura stampata richiedono riscontri al banco.

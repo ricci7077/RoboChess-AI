@@ -254,11 +254,12 @@ def test_member_end_actions_match_an_analytical_cantilever():
 def test_cad_weight_projection_replaces_gravity_and_preserves_its_eccentric_moment():
     import numpy as np
 
-    from robochess.robotics.printed_spaceframe import GRAVITY, SpliceStiffness, _project_cad_gravity, solve
+    from robochess.robotics.printed_spaceframe import GRAVITY, SpliceStiffness, _cad_point_motion, solve
 
     mass, center = 2., (25.,10.,5.)
     a,b = (0.,0.,0.),(100.,0.,0.)
-    loads,gap = _project_cad_gravity(((mass,center),),((a,b,list(range(12))),),12)
+    motion,gap = _cad_point_motion(((mass,center),),((a,b,list(range(12))),),12)
+    loads = -mass*GRAVITY*motion[0,2,:]
     ends = loads.reshape(2,6)
     weight = (0.,0.,-mass*GRAVITY)
     assert gap == pytest.approx((10.**2+5.**2)**.5)
@@ -274,6 +275,24 @@ def test_cad_weight_projection_replaces_gravity_and_preserves_its_eccentric_mome
     assert result["loaded_force_n"] == pytest.approx((0.,0.,-4.*GRAVITY))
     assert result["loaded_moment_about_mount_nmm"] == pytest.approx(moment)
     assert result["support_moment_about_mount_nmm"] == pytest.approx(-moment,abs=1.e-6)
+
+
+def test_cad_modal_solver_matches_point_masses_with_massless_rotations():
+    from math import pi
+
+    import numpy as np
+
+    from robochess.robotics.printed_spaceframe import ROBOT_MASS_KG, _cad_point_modes
+
+    diagonal = np.array((1.,4.,9.,10.,10.,10.,3.,5.,8.,10.,10.,10.))
+    motion = np.zeros((1,3,12))
+    motion[0,:,:3] = np.eye(3)
+    modes = _cad_point_modes(np.diag(diagonal),list(range(12)),motion,[2.],6,np.zeros(3),12)
+    for mode in modes:
+        robot_mass = ROBOT_MASS_KG + mode["hypothetical_payload_kg"]
+        expected = np.sort(np.r_[diagonal[:3]*500.,diagonal[6:9]*1000./robot_mass])
+        assert mode["frequencies_hz"] == pytest.approx(np.sqrt(expected[:4])/(2*pi))
+        assert all(0. <= ratio <= 1. for ratio in mode["mount_to_max_displacement"])
 
 
 def test_spaceframe_respects_configured_mount_offsets_and_load_equilibrium():
