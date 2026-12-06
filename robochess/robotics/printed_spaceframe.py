@@ -71,14 +71,18 @@ def centerlines(frame):
     return lines
 
 
-def element(a, b, e, g, area, inertia, torsion):
+def _element_basis(a, b):
     direction = np.subtract(b,a)
     length = np.linalg.norm(direction)
     ex = direction/length
     reference = (0.,0.,1.) if abs(ex[2]) < .9 else (0.,1.,0.)
     ey = np.cross(reference,ex)
     ey /= np.linalg.norm(ey)
-    orientation = np.stack((ex,ey,np.cross(ex,ey)))
+    return np.stack((ex,ey,np.cross(ex,ey))),length
+
+
+def element(a, b, e, g, area, inertia, torsion):
+    orientation,length = _element_basis(a,b)
     rotate = np.kron(np.eye(4),orientation)
     stiffness = np.zeros((12,12))
     simple = np.array([[1.,-1.],[-1.,1.]])
@@ -148,12 +152,44 @@ def lowest_modes(matrix, free, nodal_mass, mount_node, offset_y=0.):
 
 
 def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *,
-          self_weight=True, modal=False, point_moment=(0.,0.,0.), splice_stiffness=None):
+          self_weight=True, modal=False, point_moment=(0.,0.,0.), splice_stiffness=None,
+          member_actions=False):
     return _solve_cases(frame,elements_per_member,((point_force,point_moment,self_weight),),
-                        modal=modal,splice_stiffness=splice_stiffness)[0]
+                        modal=modal,splice_stiffness=splice_stiffness,member_actions=member_actions)[0]
 
 
-def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=None):
+def _member_end_actions(a, b, reactions, area, inertia, outer_fiber):
+    basis,_ = _element_basis(a,b)
+    ends = []
+    for sign, xyz, nodal in zip((-1.,1.),(a,b),reactions.reshape(2,6),strict=True):
+        axial, shear_y, shear_z = basis @ nodal[:3]
+        torsion, bending_y, bending_z = basis @ nodal[3:]
+        actions = {
+            "axial_force_n": float(sign*axial), "shear_force_n": float(np.hypot(shear_y,shear_z)),
+            "torsion_nmm": float(abs(torsion)), "bending_nmm": float(np.hypot(bending_y,bending_z)),
+        }
+        if outer_fiber:
+            actions["nominal_normal_stress_bound_mpa"] = float(
+                abs(axial)/area + (abs(bending_y)+abs(bending_z))*outer_fiber/inertia)
+        ends.append((xyz,actions))
+    return ends
+
+
+def _action_peaks(elements, displacement):
+    peaks = {}
+    for a,b,diagonal,axis,stiffness,dofs,area,inertia,outer_fiber in elements:
+        family = "braces" if diagonal else "posts" if axis==2 else "crossbeams"
+        values = peaks.setdefault(family,{})
+        reactions = stiffness @ displacement[dofs]
+        for xyz,actions in _member_end_actions(a,b,reactions,area,inertia,outer_fiber):
+            for name,value in actions.items():
+                if name not in values or abs(value)>abs(values[name]["value"]):
+                    values[name] = {"value":value,"end_mm":xyz,"element_mm":(a,b)}
+    return peaks
+
+
+def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=None,
+                 member_actions=False):
     if elements_per_member < 2 or elements_per_member % 2:
         raise ValueError("Usa almeno due elementi per asta e un numero pari.")
     if splice_stiffness is not None and not isinstance(splice_stiffness,SpliceStiffness) and not splice_stiffness>0.:
@@ -210,6 +246,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     matrix = np.zeros((n,n))
     nodal_mass = np.zeros(len(points))
     element_lengths = []
+    element_actions = []
     for a,b,diagonal,axis in segments:
         a_section,i_section,j_section = brace_section if diagonal else (area,inertia,torsion)
         local,length = element(a,b,e,g,a_section,i_section,j_section)
@@ -219,6 +256,9 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
         if not diagonal and a in extra and splices[a]==axis:
             dofs[3:6] = range(extra[a],extra[a]+3)
         matrix[np.ix_(dofs,dofs)] += local
+        if member_actions:
+            element_actions.append((a,b,diagonal,axis,local,dofs,a_section,i_section,
+                                    0. if diagonal else frame.section/2))
         half_mass = a_section*length*density/2
         nodal_mass[[points[a],points[b]]] += half_mass
     for point,split in extra.items():
@@ -263,6 +303,9 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
             "support_moment_about_mount_nmm":resultant_moment(reaction),
             "loaded_moment_about_mount_nmm":resultant_moment(load),
         })
+        if member_actions:
+            reports[-1].update(member_action_peaks=_action_peaks(element_actions,displacement),
+                               modeled_member_mass_kg=float(nodal_mass.sum()))
         if splice_stiffness is not None:
             joint_response = []
             for point,split in extra.items():
@@ -371,3 +414,25 @@ def directional_splice_study(frame, reference_stiffness=None):
             "scope": "Hypothetical spring stiffness separately along and across each member axis; fixed feet and rigid corner nodes.",
             "service_force_n": _SERVICE_FORCE, "unit_moment_cases_nmm": _UNIT_MOMENTS,
             "scenarios": configurations}
+
+
+def member_action_study(frame, reference_stiffness=None):
+    """Locate nominal section demands with different hypothetical splice constraints."""
+    reference = _splice_reference(frame, reference_stiffness)
+    cases = ((_SERVICE_FORCE, (0., 0., 0.), True),
+             *(((0., 0., 0.), moment, False) for moment in _UNIT_MOMENTS))
+    labels = ("service", "unit_moment_x", "unit_moment_y", "unit_moment_z")
+    scenarios = []
+    for name,stiffness in (("rigid",inf), ("reference",SpliceStiffness(reference,reference)),
+                           ("soft_torsion",SpliceStiffness(reference,.1*reference))):
+        samples = []
+        for elements in (4,8):
+            reports = _solve_cases(frame,elements,cases,modal=False,splice_stiffness=stiffness,member_actions=True)
+            samples.append({"subdivisions_per_centerline":elements,
+                            "cases":dict(zip(labels,reports,strict=True))})
+        scenarios.append({"joints":name,"samples":samples})
+    return {
+        "reference_nmm_rad": reference, "service_force_n": _SERVICE_FORCE, "unit_moment_cases_nmm": _UNIT_MOMENTS,
+        "scope": "Nominal linear beam end actions. Gravity is lumped at nodes. No local joint or hole stress.",
+        "scenarios": scenarios,
+    }

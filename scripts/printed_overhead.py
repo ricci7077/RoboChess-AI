@@ -21,7 +21,7 @@ from robochess.reachability import DEPOSIT_OCCUPANCY, check_cell, check_deposit,
 from robochess.robotics.overhead import camera_visibility, printed_profile
 from robochess.robotics.printed_cad import export_project, layout_summary
 from robochess.robotics.printed_frame import Frame
-from robochess.robotics.printed_spaceframe import directional_splice_study, splice_study, study
+from robochess.robotics.printed_spaceframe import directional_splice_study, member_action_study, splice_study, study
 
 
 def full_site(task):
@@ -349,7 +349,7 @@ def measure(task, full_results=None):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("operation",choices=("export","heights","full","structure","joint-sensitivity","joint-directional","sensitivity","trays","anchors",
+    cli.add_argument("operation",choices=("export","heights","full","structure","joint-sensitivity","joint-directional","member-actions","sensitivity","trays","anchors",
                                          "deposit-contacts","deposit-elevations","deposits","deposit-direction","deposit-matrix","deposit-retrace",
                                          "board-matrix"))
     cli.add_argument("--config",type=Path)
@@ -372,8 +372,8 @@ def main():
     cli.add_argument("--occupancy",choices=tuple(DEPOSIT_OCCUPANCY))
     cli.add_argument("--direction",choices=("store","retrieve"))
     args=cli.parse_args()
-    if args.joint_reference is not None and args.operation not in ("joint-sensitivity","joint-directional"):
-        cli.error("--joint-reference richiede joint-sensitivity o joint-directional")
+    if args.joint_reference is not None and args.operation not in ("joint-sensitivity","joint-directional","member-actions"):
+        cli.error("--joint-reference richiede joint-sensitivity, joint-directional o member-actions")
     if args.operation=="deposit-direction":
         if len(args.slot or ())!=1 or args.occupancy is None or args.direction is None:
             cli.error("deposit-direction richiede una sola --slot, --occupancy e --direction")
@@ -394,6 +394,8 @@ def main():
         write_json(args.out,{"frame":asdict(frame),**splice_study(frame,args.joint_reference)})
     elif args.operation=="joint-directional":
         write_json(args.out,{"frame":asdict(frame),**directional_splice_study(frame,args.joint_reference)})
+    elif args.operation=="member-actions":
+        write_json(args.out,{"frame":asdict(frame),**member_action_study(frame,args.joint_reference)})
     elif args.operation=="trays":
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             write_json(args.out, tray_layouts(frame, pool, args.alternatives))

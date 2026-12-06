@@ -153,3 +153,5 @@ La scheda Stampa espone il volume effettivo, il limite dell'ugello, la camera e 
 I CSV delle due varianti nervate collegano tutte le 244 copie ai rispettivi piatti e ai parametri del calcolo nominale offline. [Tracciabilità](OVERHEAD_PRINTING_GUIDE.md#distinta-dei-parametri-nominali-per-copia)
 
 Rigenerate pianta, prospetto e vista esplosa delle sette configurazioni. Il manuale del candidato a due quote riunisce le immagini, i componenti della distinta e i controlli STEP. [Manuale](OVERHEAD_ASSEMBLY_GUIDE.md#lettura-dellassieme-nervato-con-vassoi-a-due-quote)
+
+Il FEM esporta i picchi di azione interna e le loro coordinate. Sulle sezioni del telaio originale e del nervato, la variazione massima dell'inviluppo di tensione nominale fra due discretizzazioni è 0,293%. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#azioni-interne-e-sezioni-da-verificare)

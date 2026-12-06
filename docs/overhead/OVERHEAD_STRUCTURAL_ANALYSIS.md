@@ -136,3 +136,21 @@ Il CSV usa il punto decimale e le colonne `mode,run,moment_nmm,relative_deg`. `m
 Il programma stima la pendenza del momento rispetto alla rotazione in radianti con intercetta libera. Il JSON riporta l'intervallo osservato, l'intercetta e il residuo quadratico medio per ciascuna serie. La mediana delle pendenze di ciascun modo alimenta tutte le sedi dei manicotti nel FEM. Il modello applica lo stesso valore di flessione su entrambi gli assi trasversali. La stima è lineare nell'intervallo osservato. Giochi, scorrimenti, creep, fatica, smorzamento e differenze fra sedi o assi trasversali richiedono evidenze separate.
 
 L'esempio distribuito usa `--source synthetic`. Il programma recupera 3.000.000 N·mm/rad in flessione e 300.000 N·mm/rad in torsione. Sul telaio originale a H 567,5 mm il modello produce circa 0,269 mm di freccia verticale e un primo modo a 17,74 Hz con la discretizzazione più fitta. L'origine è dichiarata da chi esegue il comando e il rapporto mantiene `hardware_qualified: false`. Per eventuali letture reali usare l'area locale del progetto secondo AGENTS.md. [CSV sintetico](../../hardware/overhead/full_3d_printed/structural_analysis/splice_measurements_synthetic.csv) · [Risultato](../../hardware/overhead/full_3d_printed/structural_analysis/splice_measurements_synthetic.json)
+## Azioni interne e sezioni da verificare
+
+Lo studio ricava le azioni locali a entrambe le estremità di ogni elemento. Riporta forza assiale con trazione positiva, risultante del taglio, momento torcente in valore assoluto e risultante dei momenti flettenti. Per ciascuna famiglia di aste salva il picco di ogni grandezza e le coordinate dell'estremità e dell'elemento. Nelle sezioni cave quadrate calcola anche l'inviluppo della tensione normale nominale come somma di \(|N|/A\) e \((|M_y|+|M_z|)c/I\). Il peso proprio viene applicato alle stazioni FEM. Il calcolo riguarda le sezioni alle estremità degli elementi.
+
+Il caso di servizio combina il peso proprio delle aste con la forza virtuale di 3 N in Y e −9,5468 N in Z sul supporto del robot. Gli altri casi applicano separatamente 1 N·m attorno a X, Y o Z, senza gravità. I piedi sono incastrati idealmente e i nodi angolari sono rigidi. I manicotti sono confrontati come rigidi, elastici con \(k_0\) uguale in flessione e torsione e con la sola torsione ridotta a \(0{,}1k_0\). Per entrambe le strutture, \(k_0\) è 3.028.137,38 N·mm/rad.
+
+| Telaio | Manicotti | Picco di flessione nelle traverse (N·m) | Posizione del picco | Inviluppo nominale nei montanti (MPa) |
+|---|---|---:|---|---:|
+| Originale | Rigidi | 2,166 | Centro della traversa | 0,0614 |
+| Originale | Riferimento | 1,828 | Centro della traversa | 0,0759 |
+| Originale | Torsione a 0,1 del riferimento | 2,433 | Centro della traversa | 0,0701 |
+| Nervato a due quote | Rigidi | 1,791 | Centro della traversa | 0,0515 |
+| Nervato a due quote | Riferimento | 1,477 | Estremità sinistra della traversa centrale | 0,0583 |
+| Nervato a due quote | Torsione a 0,1 del riferimento | 1,477 | Estremità sinistra della traversa centrale | 0,0583 |
+
+I risultati della tabella provengono dalla discretizzazione più fitta. Nei 48 confronti di tensione nominale fra le due discretizzazioni, la variazione massima è 0,293%. I residui massimi di equilibrio sono inferiori a 1,64×10⁻¹⁰ N e 4,67×10⁻⁸ N·mm. Le masse di 12,06 kg per l'originale e 7,84 kg per il nervato sono quelle delle sole aste ideali del modello. Le masse di produzione dell'assieme completo sono nella distinta.
+
+Questi picchi indicano dove approfondire il modello, in particolare al centro e presso i collegamenti della traversa. Fori, nervature reali, intagli, gioco, contatto, anisotropia FDM e carichi dinamici locali richiedono dati e modelli specifici. I valori nominali non assegnano un limite di carico ai componenti stampati. Per riprodurre usare `python -m scripts.printed_overhead member-actions --config FRAME.json --joint-reference 3028137.383449883 --out RISULTATO.json`. [Riferimento originale](../../hardware/overhead/full_3d_printed/structural_analysis/member_actions_reference.json) · [Nervato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/member_actions_screen.json)

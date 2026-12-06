@@ -224,6 +224,33 @@ def test_splice_directional_stiffness_follows_member_axis_and_preserves_equilibr
         SpliceStiffness(k,0.)
 
 
+def test_member_end_actions_match_an_analytical_cantilever():
+    import numpy as np
+
+    from robochess.robotics.printed_spaceframe import _member_end_actions, element, solve
+
+    base, tip = (0.,0.,0.), (100.,0.,0.)
+    stiffness, length = element(base, tip, 1000., 400., 25., 50., 75.)
+    displacement = np.zeros(12)
+    displacement[6:] = np.linalg.solve(stiffness[6:,6:], (10.,5.,0.,100.,0.,0.))
+    root, free_end = _member_end_actions(base,tip,stiffness@displacement,25.,50.,5.)
+    assert root[0] == base and free_end[0] == tip
+    expected = {"axial_force_n":10., "shear_force_n":5., "torsion_nmm":100.,
+                "bending_nmm":5.*length, "nominal_normal_stress_bound_mpa":50.4}
+    assert root[1] == pytest.approx(expected)
+    assert free_end[1]["bending_nmm"] == pytest.approx(0.,abs=1.e-10)
+    assert free_end[1]["axial_force_n"] == pytest.approx(10.)
+
+    frame = Frame.lattice_candidate()
+    detailed = solve(frame,4,member_actions=True)
+    peaks = detailed.pop("member_action_peaks")
+    assert detailed.pop("modeled_member_mass_kg") > 0.
+    assert detailed == solve(frame,4)
+    assert set(peaks) == {"posts","crossbeams","braces"}
+    assert "nominal_normal_stress_bound_mpa" not in peaks["braces"]
+    assert all(peak["end_mm"] in peak["element_mm"] for family in peaks.values() for peak in family.values())
+
+
 def test_spaceframe_respects_configured_mount_offsets_and_load_equilibrium():
     from robochess.robotics.printed_spaceframe import solve
 

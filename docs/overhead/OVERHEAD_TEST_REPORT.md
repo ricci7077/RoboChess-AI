@@ -233,3 +233,5 @@ Le sei verifiche Windows di configurazione e lettura del profilo passano anche c
 Quattro test verificano il layout e la rigenerazione dei CSV per copia. Il controllo collega 244 copie ai 26 piatti analizzati tramite hash del 3MF, identificatore dell'oggetto e distinta. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md#distinta-dei-parametri-nominali-per-copia)
 
 Le tavole delle sette configurazioni sono state rigenerate dai parametri versionati. Il test confronta entrambe le immagini con gli SVG distribuiti e verifica che moduli, nodi, controventi e spessori dei tratti rientrino nell'inquadratura dello schema esploso. [Manuale illustrato](OVERHEAD_ASSEMBLY_GUIDE.md#lettura-dellassieme-nervato-con-vassoi-a-due-quote)
+
+Dieci test mirati superati per il telaio, i manicotti e l'ingestione CSV. Il nuovo test confronta le azioni terminali con la soluzione analitica di una mensola e verifica che la richiesta dei picchi lasci invariati i risultati globali. I rapporti usano tre scenari di giunzione e quattro carichi per ciascuna di due discretizzazioni e due strutture. [Verifica FEM](OVERHEAD_STRUCTURAL_ANALYSIS.md#azioni-interne-e-sezioni-da-verificare)
