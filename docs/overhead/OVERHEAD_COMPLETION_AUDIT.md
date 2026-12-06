@@ -39,3 +39,5 @@ Per il punto 14, il modello a travi localizza i picchi di azione assiale, taglio
 Un secondo confronto per il punto 14 importa il peso proprio dei solidi STEP posizionati, preservando la forza e il momento globali. Sono distinti il peso del telaio STEP, la massa di produzione della distinta e il carico nominale del robot. [Peso proprio](OVERHEAD_STRUCTURAL_ANALYSIS.md#peso-proprio-dai-solidi-step)
 
 Sempre per il punto 14, il confronto modale include le masse CAD ai loro baricentri e la loro eccentricità rispetto alle aste. I rapporti riportano le prime quattro frequenze non smorzate su due discretizzazioni. Frequenze e smorzamento reali, inerzie intrinseche e risposta a eccitazioni misurate restano da verificare. [Frequenze](OVERHEAD_STRUCTURAL_ANALYSIS.md#frequenze-con-masse-cad)
+
+Per i punti 8 e 14, il confronto combinato usa il peso dei quattro STEP e la stessa griglia di rigidezze ipotetiche dei manicotti. Il reticolare è stato ricontrollato fino a 24 suddivisioni. Restano da misurare giunzioni, attacchi, proprietà FDM e risposta sotto carico reale. [Confronto](OVERHEAD_STRUCTURAL_ANALYSIS.md#massa-step-e-manicotti-cedevoli)

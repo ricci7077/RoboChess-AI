@@ -194,11 +194,15 @@ def _point_translation(offset):
     return np.column_stack((np.eye(3), ((0.,z,-y),(-z,0.,x),(y,-x,0.))))
 
 
-def _cad_point_motion(masses, elements, dof_count):
+def _cad_point_motion(masses, lines, elements, dof_count):
     """Interpolate beam motion, including the offset of each CAD mass center."""
-    starts = np.asarray([a for a,_,_ in elements])
-    vectors = np.asarray([b for _,b,_ in elements]) - starts
+    starts = np.asarray([a for a,_ in lines])
+    vectors = np.asarray([b for _,b in lines]) - starts
     squared_lengths = np.sum(vectors**2,axis=1)
+    stations = [
+        np.sum((np.asarray([b for _,b,_ in group])-start)*vector,axis=1)/squared
+        for start,vector,squared,group in zip(starts,vectors,squared_lengths,elements,strict=True)
+    ]
     xyz_motion = np.zeros((len(masses),3,dof_count))
     gaps = []
     for row,(_,center) in enumerate(masses):
@@ -206,10 +210,15 @@ def _cad_point_motion(masses, elements, dof_count):
         fraction = np.clip(np.sum(relative*vectors,axis=1)/squared_lengths,0.,1.)
         offsets = relative-fraction[:,None]*vectors
         distances = np.sum(offsets**2,axis=1)
-        index = int(np.argmin(distances))
+        # Choose a full CAD centerline before locating the finite element on it.
+        index = int(np.flatnonzero(distances <= distances.min()+1.e-8)[0])
+        ends = stations[index]
+        member = min(int(np.searchsorted(ends,fraction[index]-1.e-10)),len(ends)-1)
+        start = ends[member-1] if member else 0.
+        share = np.clip((fraction[index]-start)/(ends[member]-start),0.,1.)
         motion = _point_translation(offsets[index])
-        dofs = elements[index][2]
-        xyz_motion[row][:,dofs] = np.column_stack(((1.-fraction[index])*motion,fraction[index]*motion))
+        dofs = elements[index][member][2]
+        xyz_motion[row][:,dofs] = np.column_stack(((1.-share)*motion,share*motion))
         gaps.append(float(np.sqrt(distances[index])))
     return xyz_motion,max(gaps)
 
@@ -257,7 +266,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     load_point = np.asarray(mount)+eccentricity
     splices = {tuple(round(value,8) for value in position):axis
                for position,axis in splice_centers(frame)} if splice_stiffness is not None else {}
-    for a,b in lines:
+    for line_index,(a,b) in enumerate(lines):
         changing = [axis for axis in range(3) if a[axis] != b[axis]]
         axis = changing[0]
         locations = {tuple(round(value,8) for value in a),tuple(round(value,8) for value in b)}
@@ -280,7 +289,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
             if xyz not in points:
                 points[xyz]=len(points)
         diagonal = len(changing)>1
-        segments.extend((first,second,diagonal,axis) for first,second in zip(ordered,ordered[1:]))
+        segments.extend((first,second,diagonal,axis,line_index) for first,second in zip(ordered,ordered[1:]))
     if not splices.keys() <= points.keys():
         raise ValueError("Una giunzione CAD non ricade sugli assi del modello FEM.")
 
@@ -302,8 +311,8 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     nodal_mass = np.zeros(len(points))
     element_lengths = []
     element_actions = []
-    load_paths = []
-    for a,b,diagonal,axis in segments:
+    load_paths = [[] for _ in lines]
+    for a,b,diagonal,axis,line_index in segments:
         a_section,i_section,j_section = brace_section if diagonal else (area,inertia,torsion)
         local,length = element(a,b,e,g,a_section,i_section,j_section)
         element_lengths.append(length)
@@ -316,7 +325,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
             element_actions.append((a,b,diagonal,axis,local,dofs,a_section,i_section,
                                     0. if diagonal else frame.section/2))
         if cad_masses is not None:
-            load_paths.append((a,b,dofs))
+            load_paths[line_index].append((a,b,dofs))
         half_mass = a_section*length*density/2
         nodal_mass[[points[a],points[b]]] += half_mass
     for point,split in extra.items():
@@ -329,7 +338,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     base_axis = points[mount]*6
     loads = np.zeros((n,len(cases)))
     if cad_masses is not None:
-        cad_motion,max_projection = _cad_point_motion(cad_masses,load_paths,n)
+        cad_motion,max_projection = _cad_point_motion(cad_masses,lines,load_paths,n)
         masses = [mass for mass,_ in cad_masses]
         # Virtual work maps each force at its CAD center to the beam DOFs.
         cad_gravity = -GRAVITY * (np.asarray(masses) @ cad_motion[:,2,:])
@@ -454,13 +463,14 @@ _SERVICE_FORCE = (0., 3., -9.5468)
 _UNIT_MOMENTS = ((1000., 0., 0.), (0., 1000., 0.), (0., 0., 1000.))
 
 
-def directional_splice_response(frame, stiffness):
+def directional_splice_response(frame, stiffness, *, cad_masses=None, subdivisions=(4,8)):
     """Solve the same service and unit moment cases for a chosen stiffness pair."""
     cases = ((_SERVICE_FORCE, (0., 0., 0.), True),
              *(((0., 0., 0.), moment, False) for moment in _UNIT_MOMENTS))
     samples = []
-    for elements in (4,8):
-        service,*unit_moments = _solve_cases(frame,elements,cases,modal=True,splice_stiffness=stiffness)
+    for elements in subdivisions:
+        service,*unit_moments = _solve_cases(frame,elements,cases,modal=True,splice_stiffness=stiffness,
+                                            cad_masses=cad_masses)
         balance = []
         for result in (service,*unit_moments):
             force = np.add(result["support_force_n"],result["loaded_force_n"])
@@ -476,13 +486,13 @@ def directional_splice_response(frame, stiffness):
             "samples": samples}
 
 
-def directional_splice_study(frame, reference_stiffness=None):
+def directional_splice_study(frame, reference_stiffness=None, *, cad_masses=None, subdivisions=(4,8)):
     """Screen the independently adjustable effective spring constants at CAD splices."""
     reference = _splice_reference(frame, reference_stiffness)
     configurations = []
     for bending, twisting in product((.1, 1., 10.), repeat=2):
         stiffness = SpliceStiffness(bending * reference, twisting * reference)
-        response = directional_splice_response(frame, stiffness)
+        response = directional_splice_response(frame, stiffness, cad_masses=cad_masses,subdivisions=subdivisions)
         configurations.append({"bending_ratio": bending, "twisting_ratio": twisting,
                                "samples": response["samples"]})
     return {"reference_nmm_rad": reference, "height_mm": frame.height, "splices": len(splice_centers(frame)),

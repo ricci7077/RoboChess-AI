@@ -258,7 +258,7 @@ def test_cad_weight_projection_replaces_gravity_and_preserves_its_eccentric_mome
 
     mass, center = 2., (25.,10.,5.)
     a,b = (0.,0.,0.),(100.,0.,0.)
-    motion,gap = _cad_point_motion(((mass,center),),((a,b,list(range(12))),),12)
+    motion,gap = _cad_point_motion(((mass,center),),((a,b),),(((a,b,list(range(12))),),),12)
     loads = -mass*GRAVITY*motion[0,2,:]
     ends = loads.reshape(2,6)
     weight = (0.,0.,-mass*GRAVITY)
@@ -293,6 +293,43 @@ def test_cad_modal_solver_matches_point_masses_with_massless_rotations():
         expected = np.sort(np.r_[diagonal[:3]*500.,diagonal[6:9]*1000./robot_mass])
         assert mode["frequencies_hz"] == pytest.approx(np.sqrt(expected[:4])/(2*pi))
         assert all(0. <= ratio <= 1. for ratio in mode["mount_to_max_displacement"])
+
+
+def test_cad_projection_keeps_the_same_line_when_beam_mesh_changes():
+    from robochess.robotics.printed_spaceframe import _cad_point_motion
+
+    a,b,c,d = (0.,0.,0.),(100.,0.,0.),(0.,0.,2.),(100.,0.,2.)
+    middle = (50.,0.,2.)
+    lines = ((a,b),(c,d))
+    coarse = (((a,b,list(range(12))),),((c,d,list(range(12,24))),))
+    fine = (((a,b,list(range(12))),),
+            ((c,middle,list(range(12,18))+list(range(24,30))),
+             (middle,d,list(range(24,30))+list(range(18,24)))))
+    for model in (coarse,fine):
+        motion,distance = _cad_point_motion(((1.,(30.,0.,1.)),),lines,model,30)
+        assert distance == pytest.approx(1.)
+        assert not motion[:,:,12:].any()
+        assert motion[0,2,2] == pytest.approx(.7)
+        assert motion[0,2,8] == pytest.approx(.3)
+
+
+def test_cad_splice_sweep_combines_elastic_joints_and_step_mass():
+    from robochess.robotics.printed_spaceframe import directional_splice_study
+
+    frame = Frame.stepped_tray_candidate()
+    masses = ((2.,(50.,563.,640.)),(3.,(340.,245.,592.)))
+    result = directional_splice_study(frame,3.e6,cad_masses=masses)
+    modes = {(row["bending_ratio"],row["twisting_ratio"]):row["samples"][-1]["frequencies_hz"]
+             for row in result["scenarios"]}
+    assert len(modes) == 9
+    for mode in modes.values():
+        assert len(mode) == 4 and 0. < mode[0] <= mode[-1]
+    for bending in (.1,1.,10.):
+        assert modes[bending,.1][0] <= modes[bending,1.][0] + 1.e-8
+        assert modes[bending,1.][0] <= modes[bending,10.][0] + 1.e-8
+    for sample in (item for row in result["scenarios"] for item in row["samples"]):
+        assert sample["max_force_residual_n"] < 1.e-8
+        assert sample["max_moment_residual_nmm"] < 1.e-5
 
 
 def test_spaceframe_respects_configured_mount_offsets_and_load_equilibrium():

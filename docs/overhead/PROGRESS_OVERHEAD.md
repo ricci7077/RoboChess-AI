@@ -161,3 +161,5 @@ Il configuratore mostra il picco di flessione nominale in Qt e sul web locale e 
 Il peso dei solidi STEP posizionati è ora confrontato con quello delle aste ideali. Nel nervato la freccia verticale simulata di servizio passa da 0,0651 a 0,0917 mm. La verifica conserva forza e momento del peso CAD. [Calcolo](OVERHEAD_STRUCTURAL_ANALYSIS.md#peso-proprio-dai-solidi-step)
 
 Il confronto modale con le masse STEP abbassa da 29,47 a 22,60 Hz la prima frequenza simulata del nervato a giunti rigidi. Quattro modi verificati su due discretizzazioni. [Frequenze](OVERHEAD_STRUCTURAL_ANALYSIS.md#frequenze-con-masse-cad)
+
+Masse STEP e manicotti direzionali confrontati in 90 calcoli sul telaio originale, portale, nervato a due quote e reticolare. L'ultimo è verificato fino a 24 suddivisioni per asse FEM. [Risultati](OVERHEAD_STRUCTURAL_ANALYSIS.md#massa-step-e-manicotti-cedevoli)

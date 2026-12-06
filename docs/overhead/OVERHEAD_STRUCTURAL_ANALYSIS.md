@@ -158,7 +158,7 @@ I risultati della tabella provengono dalla discretizzazione più fitta. Nei 48 c
 Questi picchi indicano dove approfondire il modello, in particolare al centro e presso i collegamenti della traversa. Fori, nervature reali, intagli, gioco, contatto, anisotropia FDM e carichi dinamici locali richiedono dati e modelli specifici. I valori nominali non assegnano un limite di carico ai componenti stampati. Per riprodurre usare `python -m scripts.printed_overhead member-actions --config FRAME.json --joint-reference 3028137.383449883 --out RISULTATO.json`. [Riferimento originale](../../hardware/overhead/full_3d_printed/structural_analysis/member_actions_reference.json) · [Nervato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/member_actions_screen.json)
 ## Peso proprio dai solidi STEP
 
-Il confronto usa il peso dei solidi posizionati nei due STEP del telaio pubblicato. Per ogni solido il calcolo usa il volume e il baricentro geometrici e la densità ASA dello scenario. La sua forza peso viene proiettata sull'elemento di trave più vicino. La ripartizione tra le estremità e il momento dovuto all'eccentricità conservano la forza e il momento globali. Il peso STEP sostituisce quello delle aste ideali mantenendo rigidezza, incastri e forza virtuale del robot del modello di riferimento.
+Il confronto usa il peso dei solidi posizionati negli STEP dei telai pubblicati. Per ogni solido il calcolo usa il volume e il baricentro geometrici e la densità ASA dello scenario. La proiezione sceglie l'asse continuo più vicino prima di individuare l'elemento nella discretizzazione. La ripartizione tra le estremità e il momento dovuto all'eccentricità conservano la forza e il momento globali. Il peso STEP sostituisce quello delle aste ideali mantenendo rigidezza, incastri e forza virtuale del robot del modello di riferimento.
 
 | Telaio pubblicato | Solidi nello STEP | Massa modellata delle aste (kg) | Massa STEP (kg) | Freccia verticale con aste / STEP (mm) |
 |---|---:|---:|---:|---:|
@@ -179,3 +179,20 @@ Lo studio modale non smorzato rappresenta ogni solido con una massa puntiforme n
 | Nervato a due quote a 567,5 mm | 29,47 | 22,60 | 22,54 |
 
 Con le masse CAD, le prime quattro frequenze variano al massimo dello 0,141% fra le due discretizzazioni. Lo studio conserva le stesse ipotesi su rigidezza, incastri e componenti inclusi del confronto statico. Le inerzie intrinseche dei solidi e del braccio, lo smorzamento, l'eccitazione dei motori e gli effetti locali dei manicotti restano fuori da questa simulazione. La vicinanza fra le due discretizzazioni misura la stabilità del calcolo, mentre le frequenze della struttura stampata richiedono riscontri al banco.
+
+### Massa STEP e manicotti cedevoli
+
+Il confronto combina i baricentri STEP con nove coppie di rigidezza dei manicotti. Le due componenti, flessione e torsione, variano ciascuna tra 0,1, 1 e 10 volte lo stesso riferimento di 3.028.137,38 N·mm/rad. I piedi restano idealmente incastrati e i nodi angolari sono rigidi. La tabella usa la stessa discretizzazione a otto suddivisioni per asse FEM e la rigidezza di riferimento in entrambe le direzioni.
+
+| Telaio | Massa STEP (kg) | Spostamento Y (mm) | Freccia verticale (mm) | Prima frequenza (Hz) |
+|---|---:|---:|---:|---:|
+| Originale a 575 mm | 16,053 | 0,0342 | 0,227 | 15,27 |
+| Portale a 567,5 mm | 4,987 | 0,2212 | 0,081 | 10,21 |
+| Nervato a due quote a 567,5 mm | 14,147 | 0,0248 | 0,156 | 18,20 |
+| Reticolare a 567,5 mm | 15,653 | 0,0022 | 0,155 | 23,03 |
+
+Il portale è il più leggero di questo confronto e ha circa nove volte lo spostamento laterale del nervato lungo Y. Il reticolare ha meno spostamento lungo Y e mostra anche una componente X di circa 0,015 mm con il carico applicato. Nel nervato, ridurre la sola rigidezza torsionale di dieci volte aumenta la rotazione per 1 N·m attorno a X da 0,0203° a 0,1055°. La graduatoria dipende dalla direzione del carico, dalle ipotesi sui giunti e dal percorso di carico dei controventi. Questi risultati non qualificano il telaio stampato.
+
+Nel reticolare, alcune frequenze cambiano fino all'8,07% passando da quattro a otto suddivisioni. Per tutte le nove coppie sono state quindi analizzate anche discretizzazioni con 16 e 24 suddivisioni. La variazione massima è dello 0,0047% fra otto e ventiquattro e dello 0,00086% fra sedici e ventiquattro. Nei 90 calcoli complessivi, ciascuno con il caso di servizio e i tre momenti unitari, i residui massimi di equilibrio sono inferiori a 9,0×10⁻⁸ N e 1,47×10⁻⁵ N·mm.
+
+Il comando accetta `--joint-reference` per usare lo stesso valore sui quattro STEP e `--elements` ripetibile per scegliere le suddivisioni. [Originale](../../hardware/overhead/full_3d_printed/structural_analysis/cad_weight_screen.json) · [Portale](../../hardware/overhead/full_3d_printed/variants/portale/structural_analysis/cad_weight_screen.json) · [Nervato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/cad_weight_screen.json) · [Reticolare](../../hardware/overhead/full_3d_printed/variants/reticolare/structural_analysis/cad_weight_screen.json)
