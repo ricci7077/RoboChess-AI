@@ -343,19 +343,22 @@ def diagram(frame, path):
            f'<text x="26" y="34" font-size="18" font-family="sans-serif">{WARNING}</text>']
     portal = frame.architecture == "Portale"
     depth = frame.section if portal else frame.depth
+    boxes = bounds(frame)
+    span = [max(high[i] for _,high in boxes) - min(low[i] for low,_ in boxes) for i in range(3)]
     svg += [rect(28,68+(frame.depth-depth)/4,frame.width/2,depth/2,"#cad6e5"),
             rect(28+(frame.width-500)/4,68+(frame.depth-500)/4,250,250,"#d6b395"),
             rect(530,70,frame.width/2,frame.section/2,"#8398b2"),
             rect(530,70+frame.section/2,frame.section/2,(frame.height+frame.board_thickness)/2,"#8398b2"),
             rect(530+(frame.width-frame.section)/2,70+frame.section/2,frame.section/2,(frame.height+frame.board_thickness)/2,"#8398b2"),
             f'<text x="28" y="468" font-family="sans-serif">Pianta profili · {frame.architecture} · {frame.width:g} × {depth:g} mm</text>',
-            f'<text x="530" y="468" font-family="sans-serif">Prospetto · H {frame.height:g} mm · Totale {frame.height+frame.section+frame.board_thickness+5:g} mm</text>',
+            f'<text x="530" y="468" font-family="sans-serif">Prospetto · H {frame.height:g} mm sopra il piano di gioco</text>',
+            f'<text x="530" y="496" font-family="sans-serif">Involucro L × P × H · {span[0]:g} × {span[1]:g} × {span[2]:g} mm</text>',
             '</svg>']
     path.write_text("".join(svg),encoding="utf-8")
 
 
 def exploded_diagram(frame, path):
-    elements = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720">',
+    elements = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">',
                 '<rect width="960" height="720" fill="#edf1f5"/>',
                 f'<text x="20" y="30" font-size="17" font-family="sans-serif">{WARNING}</text>']
 
@@ -374,18 +377,25 @@ def exploded_diagram(frame, path):
             b=tuple(v+h+d for v,h,d in zip(center,half,shift))
             points.append((*project(a),*project(b)))
         color = "#477294" if run.axis == 2 else "#6885a4"
-        for a,b,c,d in points:
-            paths.append(f'<line x1="{a:.1f}" y1="{b:.1f}" x2="{c:.1f}" y2="{d:.1f}" stroke="{color}" stroke-width="21"/>')
-    elements.extend(paths)
+        paths.extend((a,b,c,d,color,21) for a,b,c,d in points)
     if frame.architecture == "Reticolare":
         for brace in brace_layout(frame):
             for i in range(brace.count):
                 a,b = project(brace.station(i))
                 c,d = project(brace.station(i+1))
-                elements.append(f'<line x1="{a:.1f}" y1="{b:.1f}" x2="{c:.1f}" y2="{d:.1f}" stroke="#794c89" stroke-width="7"/>')
-    for n in nodes(frame):
-        a,b=project((n[0],n[1],n[2]+37))
+                paths.append((a,b,c,d,"#794c89",7))
+    markers = [project((x,y,z+37)) for x,y,z in nodes(frame)]
+    projected = [(a,b) for a,b,_,_,_,_ in paths] + [(c,d) for _,_,c,d,_,_ in paths] + markers
+    xs, ys = zip(*projected)
+    # Reserve room for strokes, node markers, the warning and the legend.
+    scale = min(880./(max(xs)-min(xs)+24.), 610./(max(ys)-min(ys)+24.))
+    cx, cy = (max(xs)+min(xs))/2, (max(ys)+min(ys))/2
+    elements.append(f'<g transform="translate(480 355) scale({scale:.6f}) translate({-cx:.4f} {-cy:.4f})">')
+    for a,b,c,d,color,width in paths:
+        elements.append(f'<line x1="{a:.1f}" y1="{b:.1f}" x2="{c:.1f}" y2="{d:.1f}" stroke="{color}" stroke-width="{width}"/>')
+    for a,b in markers:
         elements.append(f'<rect x="{a-10:.1f}" y="{b-10:.1f}" width="20" height="20" fill="#cc914c"/>')
+    elements.append('</g>')
     legend = "Moduli in blu · Nodi in ocra"
     if frame.architecture == "Reticolare":
         legend += " · Controventi in viola"

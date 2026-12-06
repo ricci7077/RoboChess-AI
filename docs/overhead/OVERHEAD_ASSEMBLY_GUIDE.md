@@ -4,6 +4,23 @@ Aprire lo STEP dell'assieme e la vista esplosa. Il telaio include quattro gambe,
 
 I provini di accoppiamento servono a identificare gioco, sbavature, usura e sfilamento. Le due dime permettono di verificare contorno e geometria dei fori contro il dispositivo appoggiato. La mensola webcam originale è una dima. Nel candidato nervato è affiancata dal provino indicizzato descritto sotto. [Vista esplosa](../../hardware/overhead/full_3d_printed/assembly/vista_esplosa.svg) · [Disegno quotato](../../hardware/overhead/full_3d_printed/drawings/schema_quotato.svg)
 
+## Lettura dell'assieme nervato con vassoi a due quote
+
+La tavola mostra i moduli dei montanti in blu scuro, le traverse in blu chiaro e i nodi in ocra. È uno schema di riferimento per confrontare i file digitali. Il montaggio sospeso richiede ancora le verifiche di sicurezza.
+
+![Vista esplosa del telaio sperimentale, con montanti, traverse e nodi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/assembly/vista_esplosa.svg)
+
+| Gruppo | Identificazione nella distinta | Controllo nel CAD |
+|---|---|---|
+| Quattro montanti e quattro piedi | 8 moduli `montante-1` da 200 mm, 4 moduli `montante-2` da 185,5 mm e 4 `piedino` | Ogni montante ha due moduli standard e un modulo superiore. Il piede chiude l'estremità inferiore |
+| Traverse e nodi | 4 `traversa_laterale-3`, 6 `traversa_periferica-4`, 3 `traversa_centrale-5` e 6 solidi della serie `nodo` | La traversa centrale attraversa la mezzeria sopra la scacchiera. Usare lo STEP per distinguere i sei nodi e seguire le direzioni di accoppiamento |
+| Collegamenti | 14 `manicotto_stampa` e 46 `chiavetta_prototipo` | Confrontare le sedi intermedie e le battute con lo STEP. Le chiavette di questa variante sono nella distinta e nei file singoli |
+| Accessori e depositi | 6 piastre da 5 sedi, 12 piedistalli, 8 guide cavo, 4 centratori e 3 riferimenti | L'assieme STEP dei vassoi contiene 18 solidi e il controllo CAD registra zero intersezioni di volume positivo |
+
+Il prospetto distingue la quota **H = 567,5 mm** sopra il piano di gioco dall'involucro esterno del telaio, **768 × 728 × 684,5 mm**. Nella variante a due quote, le quattro piastre interne e intermedie hanno il fondo delle sedi a 75 mm e le due piastre esterne a 85 mm. La faccia superiore delle piastre si trova rispettivamente a 77 e 87 mm nello STEP. La distinta conta 128 componenti della configurazione e identifica a parte i nove provini e dime. [STEP telaio](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/assembly/SPERIMENTALE_telaio_virtuale.step) · [STEP vassoi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/assembly/SPERIMENTALE_vassoi_posizionati.step) · [Controllo vassoi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/positioned_tray_step_verification.json) · [Distinta](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/bill_of_materials/parts.csv)
+
+![Pianta e prospetto del candidato Overhead con altezza di montaggio e involucro esterno](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/drawings/schema_quotato.svg)
+
 
 ## Altezza modulare e giunzioni
 

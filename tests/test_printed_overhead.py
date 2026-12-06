@@ -1328,6 +1328,36 @@ def test_nominal_slicing_trace_matches_published_csv(variant, quantity):
         assert list(csv.DictReader(file)) == [{key: str(value) for key, value in row.items()} for row in rows]
 
 
+def test_published_overhead_drawings_include_geometry_within_their_viewport(tmp_path):
+    from pathlib import Path
+    import re
+
+    from robochess.robotics.printed_cad import diagram, exploded_diagram
+
+    root = Path(__file__).resolve().parents[1] / "hardware/overhead/full_3d_printed"
+    svg = "{http://www.w3.org/2000/svg}"
+    projects = (root, *sorted((root / "variants").iterdir()))
+    for folder in projects:
+        frame = Frame(**json.loads((folder / "cad/source/parameters.json").read_bytes()))
+        generated = tmp_path / "drawing.svg"
+        diagram(frame, generated)
+        assert generated.read_bytes() == (folder / "drawings/schema_quotato.svg").read_bytes()
+        exploded_diagram(frame, generated)
+        assert generated.read_bytes() == (folder / "assembly/vista_esplosa.svg").read_bytes()
+        group = ET.parse(generated).getroot().find(f"{svg}g")
+        x0,y0,scale,x1,y1 = map(float, re.findall(r"-?\d+(?:\.\d+)?", group.get("transform")))
+        for item in group:
+            if item.tag == f"{svg}line":
+                xs = [float(item.get(axis)) for axis in ("x1", "x2")]
+                ys = [float(item.get(axis)) for axis in ("y1", "y2")]
+                padding = float(item.get("stroke-width")) / 2
+            else:
+                x, y = float(item.get("x")), float(item.get("y"))
+                xs, ys, padding = [x, x + float(item.get("width"))], [y, y + float(item.get("height"))], 0.
+            assert 20 <= x0 + (min(xs) + x1 - padding)*scale <= x0 + (max(xs) + x1 + padding)*scale <= 940
+            assert 40 <= y0 + (min(ys) + y1 - padding)*scale <= y0 + (max(ys) + y1 + padding)*scale <= 670
+
+
 @pytest.mark.parametrize(("variant", "quantity"), [("nervato", 116), ("vassoi_due_quote", 128)])
 def test_published_plate_layout_covers_the_bom_without_overlaps(variant, quantity):
     import csv
