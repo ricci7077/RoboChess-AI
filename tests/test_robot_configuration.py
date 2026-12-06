@@ -148,6 +148,10 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
         height.setText("562,5")
         tabs.findChild(QLineEdit,"offset_x").setText("-5,25")
         tabs.findChild(QLineEdit,"arm_yaw_deg").setText("-0,25")
+        tabs.findChild(QLineEdit,"tilt_deg").setText("0,1")
+        tabs.findChild(QLineEdit,"axis_azimuth_deg").setText("45")
+        tabs.findChild(QLineEdit,"height_offset_mm").setText("-0,5")
+        tabs.findChild(QLineEdit,"grip_lift_mm").setText("0,5")
         tabs.findChild(QLineEdit,"camera_y").setText("-310")
         tabs.findChild(QLineEdit,"tray_distance").setText("42")
         printer = tabs.findChild(QComboBox,"printer")
@@ -160,7 +164,7 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
     try:
         QTimer.singleShot(0,fill_dialog)
         window.show_printed_frame()
-        assert states[:2] == [("Telaio","Posizioni","Stampa","Profilo JSON"),"560"]
+        assert states[:2] == [("Telaio","Posizioni","Base virtuale","Stampa","Profilo JSON"),"560"]
         assert "Profilo del telaio stampato applicato" in states[-1]
         simulation = window.session.sim.profile
         frame = simulation.printed_frame
@@ -168,6 +172,10 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
         assert simulation.arm_origin[:2] == (244.75,250.)
         assert simulation.arm_yaw_deg == frame.arm_yaw_deg == -.25
         assert simulation.board_thickness_mm == 22
+        assert simulation.mount_correction is not None
+        assert (simulation.mount_correction.tilt_deg, simulation.mount_correction.axis_azimuth_deg,
+                simulation.mount_correction.height_offset_mm, simulation.mount_correction.grip_lift_mm) == (.1, 45., -.5, .5)
+        assert window.hardware.read().mount_correction == simulation.mount_correction
     finally:
         window.close()
 
@@ -206,13 +214,21 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             assert window.robot_configuration.currentData() == "OVERHEAD"
             assert "Struttura 100% stampata" in page
             assert 'name="offset_x"' in page and 'name="arm_yaw_deg"' in page and "Profilo JSON" in page
+            assert "Base virtuale" in page and 'name="grip_lift_mm"' in page
             form = urlencode({"operation":"applica","frame":'{"height":560,"fit":0.33}',
-                              "height":"562,5","arm_yaw_deg":"0,25","token":token}).encode()
+                              "height":"562,5","arm_yaw_deg":"0,25","tilt_deg":"0,1","axis_azimuth_deg":"45",
+                              "height_offset_mm":"-0,5","grip_lift_mm":"0,5","token":token}).encode()
             code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
             assert code == 200 and "Profilo del telaio stampato applicato" in page
             frame = window.session.sim.profile.printed_frame
             assert (frame.height,frame.fit) == (562.5,.33)
             assert window.session.sim.profile.arm_yaw_deg == frame.arm_yaw_deg == .25
+            assert window.session.sim.profile.mount_correction.grip_lift_mm == .5
+            assert 'placeholder="0,5"' in page
+            calibration = window.session.sim.profile.mount_correction
+            invalid_lift = urlencode({"operation":"applica","frame":"{}","grip_lift_mm":"2,1","token":token}).encode()
+            code, _ = fetch(Request(web.url,invalid_lift,headers={"Origin":web.url.rstrip("/")}))
+            assert code == 409 and window.session.sim.profile.mount_correction == calibration
             invalid = urlencode({"operation":"applica","frame":"{}","height":"480",
                                  "offset_x":"31","token":token}).encode()
             code, _ = fetch(Request(web.url,invalid,headers={"Origin":web.url.rstrip("/")}))

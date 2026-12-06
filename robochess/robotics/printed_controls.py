@@ -10,10 +10,27 @@ from pathlib import Path
 from .overhead import camera_visibility, printed_profile, tray_support_conflicts
 from .printed_cad import CAD_DIR, export_project, layout_summary
 from .printed_frame import KEY_RETAINED, KEY_STANDARD, MATERIAL_DENSITY, PRINTERS, PRINTED_PRESET, Frame
+from .printed_mount import MountCorrection
 
 
-def current_frame(window):
-    return window.session.sim.profile.printed_frame or Frame()
+@dataclass(frozen=True)
+class PrintedSettings:
+    frame: Frame
+    correction: MountCorrection | None = None
+
+    def values(self):
+        return {**asdict(self.frame), **asdict(self.correction or MountCorrection())}
+
+    def to_json(self):
+        data = asdict(self.frame)
+        if self.correction is not None:
+            data["mount_correction"] = asdict(self.correction)
+        return json.dumps(data, ensure_ascii=False, indent=2)
+
+
+def current_settings(window):
+    profile = window.session.sim.profile
+    return PrintedSettings(profile.printed_frame or Frame(), profile.mount_correction)
 
 
 @dataclass(frozen=True)
@@ -34,6 +51,13 @@ def named_choices(values):
     return tuple((value,value) for value in values)
 
 
+MOUNT_FIELDS = (
+    FrameField("tilt_deg", "Inclinazione della base (°)"),
+    FrameField("axis_azimuth_deg", "Direzione dell’asse da +X verso +Y (°)"),
+    FrameField("height_offset_mm", "Correzione verticale della base (mm)"),
+    FrameField("grip_lift_mm", "Rialzo di presa sperimentale (mm)"),
+)
+MOUNT_KEYS = {field.key for field in MOUNT_FIELDS}
 FRAME_FIELD_GROUPS = (
     ("Telaio", (
         FrameField("architecture","Montanti e architettura",(
@@ -60,6 +84,7 @@ FRAME_FIELD_GROUPS = (
         FrameField("tray_y","Posizione Y dei depositi (mm)"),
         FrameField("tray_z","Quota dei depositi (mm)"),
     )),
+    ("Base virtuale", MOUNT_FIELDS),
     ("Stampa", (
         FrameField("printer","Stampante",named_choices(PRINTERS)),
         FrameField("material","Materiale",named_choices(MATERIAL_DENSITY)),
@@ -70,10 +95,14 @@ FRAME_FIELD_GROUPS = (
 FRAME_FIELDS = {field.key:field for _,fields in FRAME_FIELD_GROUPS for field in fields}
 
 
-def decode_frame(value, overrides=None):
+def decode_settings(value, overrides=None):
     data = json.loads(value)
     if not isinstance(data,dict):
         raise ValueError("Il profilo stampato deve essere un oggetto JSON.")
+    mount = data.pop("mount_correction", None)
+    if mount is not None and not isinstance(mount, dict):
+        raise ValueError("La correzione della base deve essere un oggetto JSON.")
+    mount = mount or {}
     for key,raw in (overrides or {}).items():
         field = FRAME_FIELDS[key]
         token = raw.strip()
@@ -85,11 +114,13 @@ def decode_frame(value, overrides=None):
             data[key] = (token=="true") if key=="ribbed" else token
         else:
             try:
-                data[key] = float(token.replace(",","."))
+                target = mount if key in MOUNT_KEYS else data
+                target[key] = float(token.replace(",","."))
             except ValueError as error:
                 raise ValueError(f"Inserisci un numero per {field.label}.") from error
     try:
-        return Frame(**data)
+        correction = MountCorrection(**mount)
+        return PrintedSettings(Frame(**data), correction if correction != MountCorrection() else None)
     except TypeError as error:
         raise ValueError(f"Parametri della struttura non validi: {error}") from error
 
@@ -149,13 +180,14 @@ def export_report(operation, frame, output=None):
     return f"Esportati in {output.resolve()}. Componenti stimati {result['parts']}."
 
 
-def control(window, operation, frame, output=None):
+def control(window, operation, settings, output=None):
     if window.session.sim.profile.configuration != "OVERHEAD":
         raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
+    frame = settings.frame
     if operation == "analizza":
         from ..session import Session
 
-        virtual = Session(profile=printed_profile(frame))
+        virtual = Session(profile=replace(printed_profile(frame), mount_correction=settings.correction))
         visibility = camera_visibility(virtual.sim.profile,virtual.arm_pose,frame.camera)
         summary = layout_summary(frame)
         clashes = tray_support_conflicts(virtual.sim.profile)
@@ -167,7 +199,7 @@ def control(window, operation, frame, output=None):
     if operation in ("applica","altezza","raggiungibilita","collisioni"):
         if window.hardware.future is not None or window.calibrating_robot or window.physical or window.autonomy:
             raise ValueError("Termina l'analisi, la calibrazione o la partita assistita prima di applicare.")
-        profile = printed_profile(frame)
+        profile = replace(printed_profile(frame), mount_correction=settings.correction)
         window.apply_profile(profile)
         if operation != "applica":
             window.hardware.analyse(mounts=operation=="altezza")
@@ -212,7 +244,7 @@ def show_panel(window):
     layout = QVBoxLayout(dialog)
     layout.addWidget(QLabel("I campi vuoti usano il profilo selezionato. Modello sperimentale."))
     presets = QComboBox()
-    presets.addItem("Profilo corrente",current_frame(window))
+    presets.addItem("Profilo corrente",current_settings(window))
     presets.addItem("Riferimento · 575 mm",Frame())
     presets.addItem("Nervato sperimentale · 567,5 mm",Frame.ribbed_candidate())
     presets.addItem("Nervato con fermi · 567,5 mm",replace(Frame.ribbed_candidate(), joint=KEY_RETAINED))
@@ -244,7 +276,7 @@ def show_panel(window):
 
     def refresh_hints():
         try:
-            values = asdict(decode_frame(params.toPlainText()))
+            values = decode_settings(params.toPlainText()).values()
         except ValueError:
             return
         for key,editor in inputs.items():
@@ -260,7 +292,9 @@ def show_panel(window):
                 editor.setCurrentIndex(0)
             else:
                 editor.clear()
-        params.setPlainText(json.dumps(asdict(presets.currentData()),ensure_ascii=False,indent=2))
+        selected = presets.currentData()
+        settings = PrintedSettings(selected) if isinstance(selected, Frame) else selected
+        params.setPlainText(settings.to_json())
 
     params.textChanged.connect(refresh_hints)
     presets.currentIndexChanged.connect(select_preset)
@@ -297,7 +331,8 @@ def show_panel(window):
         try:
             overrides = {key:editor.currentData() if isinstance(editor,QComboBox) else editor.text()
                          for key,editor in inputs.items()}
-            frame = decode_frame(params.toPlainText(),overrides)
+            settings = decode_settings(params.toPlainText(),overrides)
+            frame = settings.frame
             if name=="struttura" or name in EXPORT_FORMATS:
                 if window.session.sim.profile.configuration!="OVERHEAD":
                     raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
@@ -312,7 +347,7 @@ def show_panel(window):
                     message = "Esportazione in corso."
                 timer.start()
             else:
-                message = control(window,name,frame)
+                message = control(window,name,settings)
         except (ValueError,OSError,RuntimeError) as error:
             message = str(error)
         result.setPlainText(message)

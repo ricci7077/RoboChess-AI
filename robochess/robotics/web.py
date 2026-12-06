@@ -4,12 +4,9 @@ from __future__ import annotations
 from concurrent.futures import Future, TimeoutError
 from gzip import compress
 from html import escape
-from dataclasses import asdict
-import json
-
 from .printed_controls import (
-    EXPORT_FORMATS, FRAME_FIELD_GROUPS, FRAME_FIELDS, OPERATIONS, StructuralDisplay, control, current_frame, decode_frame,
-    export_report, structural_display,
+    EXPORT_FORMATS, FRAME_FIELD_GROUPS, FRAME_FIELDS, OPERATIONS, PrintedSettings, StructuralDisplay, control,
+    current_settings, decode_settings, export_report, structural_display,
 )
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from secrets import compare_digest, token_urlsafe
@@ -20,7 +17,7 @@ from PySide6.QtCore import QObject, Qt, Signal
 
 
 def frame_editors(config):
-    values = json.loads(config)
+    values = decode_settings(config).values()
     groups = []
     for title,fields in FRAME_FIELD_GROUPS:
         opened = " open" if not groups else ""
@@ -185,7 +182,8 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
             try:
                 if isinstance(mode,tuple):
                     operation, parameters, overrides = mode
-                    frame = decode_frame(parameters,overrides)
+                    settings = decode_settings(parameters,overrides)
+                    frame = settings.frame
                     if operation=="struttura" or operation in EXPORT_FORMATS:
                         if self.window.session.sim.profile.configuration != "OVERHEAD":
                             raise ValueError("Seleziona Overhead prima di eseguire l'operazione.")
@@ -199,9 +197,9 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                             self.printed_pending = "Esportazione in corso."
                         message = self.printed_pending + " Aggiorna stato per vedere il risultato."
                     else:
-                        message = control(self.window,operation,frame)
-                    applied = current_frame(self.window)
-                    self.printed_draft = (applied,frame) if applied!=frame else None
+                        message = control(self.window,operation,settings)
+                    applied = current_settings(self.window)
+                    self.printed_draft = (applied,settings) if applied!=settings else None
                 else:
                     if self.window.session.game.board.move_stack:
                         raise ValueError("Termina la partita aperta nella finestra desktop prima del cambio.")
@@ -217,11 +215,11 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
             else:
                 message = self.printed_pending
         active = self.window.session.sim.profile.configuration
-        form_frame = current_frame(self.window)
+        form_settings = current_settings(self.window)
         if self.printed_draft is not None:
             applied,draft = self.printed_draft
-            if active=="OVERHEAD" and applied==form_frame:
-                form_frame = draft
+            if active=="OVERHEAD" and applied==form_settings:
+                form_settings = draft
             else:
                 self.printed_draft = None
         analysis = ""
@@ -236,10 +234,10 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                 height = f" · altezza del telaio {frame.height:g} mm" if frame else ""
                 analysis += (f"\nSequenze complete su {cells}/{len(survey.cells)} caselle · "
                              f"{deposits}/{len(survey.deposits)} depositi bidirezionali{height}.")
-                if frame is not None and frame != form_frame:
-                    form_frame = frame
+                if frame is not None and frame != form_settings.frame:
+                    form_settings = PrintedSettings(frame, survey.profile.mount_correction)
                     analysis += "\nIl modulo contiene il profilo suggerito. Applica al simulatore per usarlo."
-        config = json.dumps(asdict(form_frame),ensure_ascii=False,indent=2)
+        config = form_settings.to_json()
         result.set_result((active,message,config,analysis))
 
     def close(self):

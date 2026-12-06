@@ -14,7 +14,7 @@ from robochess.reachability import layout_candidates
 from robochess.robotics.overhead import printed_profile, support_boxes, tray_support_conflicts
 from robochess.robotics.printed_beam import midpoint_deflection
 from robochess.robotics.printed_cad import assembly_interference, assembly_triangles, export_project, layout_summary, retained_fasteners
-from robochess.robotics.printed_controls import decode_frame
+from robochess.robotics.printed_controls import decode_settings
 from robochess.robotics.printed_frame import KEY_RETAINED, Frame, PRINTERS, bounds, locking_sites, modules, runs
 from robochess.session import Session
 
@@ -26,7 +26,7 @@ def test_printed_profile_roundtrips_and_uses_same_geometry():
     assert p.arm_origin == (250.,250.,574.)
     assert support_boxes(p) == bounds(frame)
     assert MotionProfile.from_mapping(asdict(p)) == p
-    assert decode_frame(json.dumps(asdict(frame))) == frame
+    assert decode_settings(json.dumps(asdict(frame))).frame == frame
     assert all(candidate.arm_origin[2] == candidate.printed_frame.height-1
                and support_boxes(candidate) == bounds(candidate.printed_frame) for candidate in layout_candidates(p))
     with pytest.raises(MotionError,match="Overhead"):

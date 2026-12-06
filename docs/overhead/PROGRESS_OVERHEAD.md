@@ -145,3 +145,5 @@ Il rigioco rigido di quota e inclinazione verifica 769.008 pose in 560 casi. Con
 La correzione di base nota recupera tutti i 16 casi pilota di sola quota. Tutti i 16 casi con inclinazione restano bloccati. Il riscontro statico su b2 quantifica la sovrapposizione di circa 0,017 mm fra il cilindro del pezzo e il piano nel migliore assetto trovato. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md#ripianificazione-con-quota-e-inclinazione-note)
 
 Il pilota con rialzo di 0,5 mm recupera otto casi inclinati. Dopo l'allineamento dei vincoli angolari, la campagna estesa ha ripreso dai 288 casi salvati e validati dal checkpoint, su 373 previsti. [Metodo](OVERHEAD_HEIGHT_OPTIMIZATION.md#compensazione-sperimentale-della-quota-di-presa)
+
+Qt e web locale espongono i quattro parametri della Base virtuale. La stessa validazione prepara il profilo usato dal simulatore e dall'analisi di raggiungibilità. [Guida](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
