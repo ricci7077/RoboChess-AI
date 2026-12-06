@@ -1311,6 +1311,24 @@ def test_fixed_joint_mount_replay_keeps_reference_contact_in_board_coordinates()
 
 
 @pytest.mark.parametrize(("variant", "quantity"), [("nervato", 116), ("vassoi_due_quote", 128)])
+def test_nominal_slicing_trace_matches_published_csv(variant, quantity):
+    import csv
+    from pathlib import Path
+
+    from scripts.printed_slicing_trace import trace_rows
+
+    project = (Path(__file__).resolve().parents[1]
+               / "hardware/overhead/full_3d_printed/variants" / variant)
+    rows = trace_rows(project)
+    assert len(rows) == quantity
+    assert len({row["plate_3mf"] for row in rows}) == 13
+    assert {row["printer"] for row in rows if row["plate_diagnostic"]} == {"Creality K2"}
+    assert all(row["nominal_layer_mm"] == .2 and not row["nominal_supports"] for row in rows)
+    with (project / "bill_of_materials/nominal_slicing_by_copy.csv").open(newline="", encoding="utf-8-sig") as file:
+        assert list(csv.DictReader(file)) == [{key: str(value) for key, value in row.items()} for row in rows]
+
+
+@pytest.mark.parametrize(("variant", "quantity"), [("nervato", 116), ("vassoi_due_quote", 128)])
 def test_published_plate_layout_covers_the_bom_without_overlaps(variant, quantity):
     import csv
     from collections import Counter

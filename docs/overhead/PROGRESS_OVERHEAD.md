@@ -149,3 +149,5 @@ Il pilota con rialzo di 0,5 mm recupera otto casi inclinati. Dopo l'allineamento
 Qt e web locale espongono i quattro parametri della Base virtuale. La stessa validazione prepara il profilo usato dal simulatore e dall'analisi di raggiungibilità. [Guida](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
 
 La scheda Stampa espone il volume effettivo, il limite dell'ugello, la camera e i materiali dichiarati della macchina scelta. I campi Qt e web usano gli stessi parametri già disponibili nel profilo JSON. [Compatibilità](OVERHEAD_PRINTER_COMPATIBILITY.md)
+
+I CSV delle due varianti nervate collegano tutte le 244 copie ai rispettivi piatti e ai parametri del calcolo nominale offline. [Tracciabilità](OVERHEAD_PRINTING_GUIDE.md#distinta-dei-parametri-nominali-per-copia)

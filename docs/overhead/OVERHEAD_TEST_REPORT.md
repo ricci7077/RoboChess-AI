@@ -229,3 +229,5 @@ La suite nativa Windows sulla revisione con il primo rialzo di presa supera **34
 Passano 18 test Windows di configurazione Qt e web locale, profilo e cinematica con la scheda Base virtuale. Le prove inviano valori con virgola decimale, verificano il profilo applicato e il mantenimento della correzione attraverso l'editor hardware. Il web locale respinge un rialzo superiore alla tolleranza conservando il profilo attivo. [Configuratori](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
 
 Le sei verifiche Windows di configurazione e lettura del profilo passano anche con i nuovi campi Stampa. I test applicano valori personalizzati su K2 in Qt e Voron sul web locale, verificano il profilo effettivo e controllano il ripristino dei valori da preset. [Compatibilità stampanti](OVERHEAD_PRINTER_COMPATIBILITY.md)
+
+Quattro test verificano il layout e la rigenerazione dei CSV per copia. Il controllo collega 244 copie ai 26 piatti analizzati tramite hash del 3MF, identificatore dell'oggetto e distinta. [Guida di stampa](OVERHEAD_PRINTING_GUIDE.md#distinta-dei-parametri-nominali-per-copia)
