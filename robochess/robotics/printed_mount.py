@@ -8,11 +8,12 @@ class MountCorrection:
     tilt_deg: float = 0.
     axis_azimuth_deg: float = 0.
     height_offset_mm: float = 0.
+    grip_lift_mm: float = 0.
 
     def __post_init__(self):
         if (not all(type(v) in (float, int) and isfinite(v)
-                    for v in (self.tilt_deg, self.axis_azimuth_deg, self.height_offset_mm))
-                or not 0. <= self.tilt_deg < 90.):
+                    for v in (self.tilt_deg, self.axis_azimuth_deg, self.height_offset_mm, self.grip_lift_mm))
+                or not 0. <= self.tilt_deg < 90. or self.grip_lift_mm < 0.):
             raise ValueError("Correzione virtuale della base Overhead non valida.")
 
     def transforms(self, origin):

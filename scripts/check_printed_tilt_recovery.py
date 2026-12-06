@@ -3,6 +3,7 @@ import argparse
 from dataclasses import replace
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 
 import chess
@@ -18,18 +19,20 @@ from scripts.printed_overhead import _campaign_results
 
 def passes(case):
     return (len(case["contacts"]) == 2 and case["conditional_collision"] is None
-            and all(c["in_position"] and c["angle_in_tolerance"] for c in case["contacts"]))
+            and all(c["in_position"] and c["angle_in_tolerance"] and c.get("nominal_position_in_tolerance", True)
+                    for c in case["contacts"]))
 
 
 def recover(task):
-    key, profile, route, case, alternatives = task
+    key, profile, route, case, alternatives, lift = task
     axes = case["tilt_deg"], case["axis_azimuth_deg"], case["height_error_mm"]
-    corrected = replace(profile, mount_correction=MountCorrection(*axes))
+    lift = lift if case["tilt_deg"] else 0.
     source, target = route["source"], route["target"]
     inventory, _ = yaw.route_inventory(profile, source, target, chess.PIECE_NAMES.index(route["piece"]))
     evidence = {"key": key, "route": route["key"], "scene": route["scene"], "axes": axes,
-                "prior_collision": case["conditional_collision"]}
+                "prior_collision": case["conditional_collision"], "grip_lift_mm": lift}
     try:
+        corrected = replace(profile, mount_correction=MountCorrection(*axes, grip_lift_mm=lift))
         run = fixed.route_from_parking(corrected, source, target, inventory, alternatives)
         verification = tilt.replay(profile, run, *axes)
     except MotionError as error:
@@ -46,6 +49,7 @@ def main():
     parser.add_argument("--checkpoints", type=Path)
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--alternatives", type=int, default=5)
+    parser.add_argument("--grip-lift-mm", type=float, default=0., help="Compensazione sperimentale per i casi inclinati.")
     parser.add_argument("--pilot", action="store_true", help="Prova per ogni percorso un caso di quota e uno di inclinazione.")
     args = parser.parse_args()
     if args.out.resolve() in (args.profile.resolve(), args.replays.resolve()):
@@ -58,6 +62,8 @@ def main():
     if (profile.printed_frame is None or profile.mount_correction is not None
             or previous["profile_sha256"] != signature):
         parser.error("Serve il profilo nominale originario della campagna Overhead.")
+    if not isfinite(args.grip_lift_mm) or not 0. <= args.grip_lift_mm <= profile.position_tolerance_mm:
+        parser.error("La compensazione deve essere compresa fra 0 e la tolleranza del profilo.")
     tasks = {}
     for route in previous["routes"]:
         seen = set()
@@ -69,12 +75,12 @@ def main():
                 continue
             seen.add(group)
             key = f"{route['key']}-{index:02d}"
-            tasks[key] = (key, profile, route, case, args.alternatives)
+            tasks[key] = (key, profile, route, case, args.alternatives, args.grip_lift_mm)
     if not tasks:
         parser.error("Il rapporto fornito non contiene casi da ripianificare.")
     scope = {
         "profile_sha256": signature, "replays_sha256": sha256(raw_replay).hexdigest(),
-        "alternatives": args.alternatives, "pilot": args.pilot,
+        "alternatives": args.alternatives, "pilot": args.pilot, "requested_grip_lift_mm": args.grip_lift_mm,
         "source_sha256": {file.name: sha256(file.read_bytes()).hexdigest()
                           for file in (Path(__file__), Path(fixed.__file__), Path(tilt.__file__), Path(yaw.__file__))},
     }

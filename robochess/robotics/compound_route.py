@@ -253,14 +253,15 @@ def _transfer_columns(profile, reference, down, up, empty_scene, carrying_scene,
     grip = model.grip_angle(2*profile.radii[piece.piece_type-1])
     empty_clear = obstacle_check(profile,empty_scene)
     carrying_clear = obstacle_check(profile,carrying_scene)
+    window = reference._pitch_window(profile, down, up.target)(down.target[2])
     for roll in (0,-45,45,-90,90,-135,135,-180,180):
-        for joints in sorted(set(model.solutions(down.target,grip=opened,roll=radians(roll),pitch_window=0.))):
+        for joints in sorted(set(model.solutions(down.target,grip=opened,roll=radians(roll),pitch_window=window))):
             _check_cancelled(cancelled)
             if contact_bearings and all(abs(joints[0] - bearing) >= .65 for bearing in contact_bearings):
                 continue
             open_pose = model.forward(joints)
             held_pose = model.forward((*joints[:5],grip))
-            if not empty_clear(open_pose,up.site) or not carrying_clear(held_pose,up.site,piece):
+            if open_pose.tilt > window + 1.e-8 or not empty_clear(open_pose,up.site) or not carrying_clear(held_pose,up.site,piece):
                 continue
             try:
                 empty = reference._move(profile,up,down.target,open_pose,empty_clear,None,cancelled,

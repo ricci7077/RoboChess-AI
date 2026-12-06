@@ -329,9 +329,8 @@ class ArticulatedRun:
                     continue
                 if step.kind not in ("pick", "place") or position != step.target or step.piece is None:
                     raise MotionError("Pinza fuori posizione o pezzo non specificato.")
-                expected = profile.site_xyz(step.site)
                 piece_index = step.piece.piece_type - 1
-                if dist(position, (*expected[:2], expected[2] + profile.grip_heights[piece_index])) > 1e-6:
+                if dist(position, profile.grip_target(step.site, step.piece.piece_type)) > 1e-6:
                     raise MotionError("La quota di contatto non corrisponde alla presa configurata.")
                 if pose.tilt > radians(profile.grip_tilt_deg) + 1e-8:
                     raise MotionError("Inclinazione della pinza oltre la tolleranza di presa.")
@@ -399,6 +398,8 @@ class ArticulatedRun:
                     return pose,"collisione nella posa"
                 if dist(pose.tcp,target) > 1e-5:
                     return pose,"residuo cartesiano"
+                if profile.mount_correction is not None and pose.tilt > window + 1.e-8:
+                    return pose,"inclinazione della pinza"
                 return pose,""
 
             for cost, previous, path in beam:
@@ -437,7 +438,9 @@ class ArticulatedRun:
             return lambda z: pi
         if profile.configuration == "OVERHEAD":
             contact_z = min(start[2],step.target[2])
-            return lambda z: min(pi,radians(max(0.,z-contact_z)*1.3))
+            correction = profile.mount_correction
+            minimum = radians(min(correction.tilt_deg, profile.grip_tilt_deg)) if correction is not None else 0.
+            return lambda z: min(pi,max(minimum,radians(max(0.,z-contact_z)*1.3)))
         site_z = profile.site_xyz(step.site)[2]
         tilt = radians(profile.grip_tilt_deg)
         return lambda z: min(pi,tilt+radians(max(0.,z-site_z-45.)))

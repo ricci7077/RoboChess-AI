@@ -143,3 +143,5 @@ Calcolati gli errori geometrici alle quote di presa per 534 contatti con inclina
 Il rigioco rigido di quota e inclinazione verifica 769.008 pose in 560 casi. Con inclinazione di 0,10° ed errore verticale di ±0,5 mm, 256/256 casi mantengono i contatti entro 2 mm e 147/256 mostrano un'interferenza campionata. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md#rigioco-a-comandi-articolari-invariati-con-quota-e-inclinazione-ignote)
 
 La correzione di base nota recupera tutti i 16 casi pilota di sola quota. Tutti i 16 casi con inclinazione restano bloccati. Il riscontro statico su b2 quantifica la sovrapposizione di circa 0,017 mm fra il cilindro del pezzo e il piano nel migliore assetto trovato. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md#ripianificazione-con-quota-e-inclinazione-note)
+
+Il pilota con rialzo di 0,5 mm recupera otto casi inclinati. Dopo l'allineamento dei vincoli angolari, la campagna estesa ha ripreso dai 288 casi salvati e validati dal checkpoint, su 373 previsti. [Metodo](OVERHEAD_HEIGHT_OPTIMIZATION.md#compensazione-sperimentale-della-quota-di-presa)

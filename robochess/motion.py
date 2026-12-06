@@ -212,12 +212,12 @@ def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,
         if src not in scene or dst in scene or src == dst:
             raise MotionError("Origine o destinazione del trasferimento non valida.")
         piece = scene[src]
-        grip_z = profile.grip_heights[piece.piece_type - 1]
         radius = profile.radii[piece.piece_type - 1]
         if not profile.arm.jaw_closed_mm <= 2*radius <= profile.arm.jaw_open_mm:
             raise MotionError(f"Corsa della pinza insufficiente per il pezzo in {src}.")
         for site, action in ((src, "pick"), (dst, "place")):
             x, y, z = profile.site_xyz(site)
+            grip = profile.grip_target(site, piece.piece_type)
             for other, obstacle in scene.items():
                 if other == site:
                     continue
@@ -227,9 +227,8 @@ def transfer_plan(profile: MotionProfile, start: Point, inventory: Inventory,
                     dist((x,y),xyz[:2]) < required + profile.arm.jaw_thickness_mm - 1e-8
                 ):
                     raise MotionError(f"Spazio per le dita insufficiente fra {site} e {other}.",
-                                      target=(x,y,z+grip_z))
+                                      target=grip)
             safe = (x, y, altitude)
-            grip = (x, y, z + grip_z)
             for step in (Step("move", safe, f"Trasferimento sopra {site}",inventory_clearance=local_flight),
                          Step("move", grip, f"Discesa su {site}", site),
                          Step(action, grip, f"{'Presa' if action == 'pick' else 'Deposito'} in {site}", site, piece),

@@ -4,7 +4,7 @@ from dataclasses import replace
 from hashlib import sha256
 from itertools import product
 import json
-from math import atan2, cos, degrees, hypot, radians, sin
+from math import atan2, cos, degrees, dist, hypot, radians, sin
 from pathlib import Path
 
 import chess
@@ -64,7 +64,10 @@ def replay(profile, run, tilt_deg, azimuth_deg, dz):
         pose = forward(run.samples[id(step)][-1])
         x, y, z = (end - start for end, start in zip(pose.tcp, pose.origins[-2], strict=True))
         angle = degrees(atan2(hypot(x, y), -z))
-        contact.update(grip_angle_deg=round(angle, 8), angle_in_tolerance=angle <= profile.grip_tilt_deg + 1.e-8)
+        nominal_error = dist(pose.tcp, profile.grip_target(step.site, step.piece.piece_type))
+        contact.update(grip_angle_deg=round(angle, 8), angle_in_tolerance=angle <= profile.grip_tilt_deg + 1.e-8,
+                       nominal_error_mm=round(nominal_error, 8),
+                       nominal_position_in_tolerance=nominal_error <= profile.position_tolerance_mm + 1.e-8)
     return {"tilt_deg": tilt_deg, "axis_azimuth_deg": azimuth_deg, "height_error_mm": dz, **result}
 
 

@@ -1184,6 +1184,43 @@ def test_known_mount_correction_keeps_printed_geometry_and_targets_fixed():
     assert corrected.tilt == pytest.approx(atan2(hypot(x, y), -z), abs=1.e-10)
 
 
+def test_known_mount_grip_lift_preserves_physical_piece_clearance():
+    from math import radians
+
+    from robochess.articulated import ArticulatedRun, obstacle_check
+    from robochess.geometry import MotionError
+    from robochess.kinematics import ArmModel
+    from robochess.motion import transfer_plan
+    from robochess.robotics.printed_mount import MountCorrection
+
+    nominal = printed_profile(Frame.stepped_tray_candidate())
+    calibrated = replace(nominal, mount_correction=MountCorrection(.1, 0., 0.))
+    compensated = replace(calibrated, mount_correction=MountCorrection(.1, 0., 0., .5))
+    with pytest.raises(MotionError, match="compensazione"):
+        replace(nominal, mount_correction=MountCorrection(.1, 0., 0., 2.1))
+    target = nominal.grip_target("b2", chess.QUEEN)
+    lifted = compensated.grip_target("b2", chess.QUEEN)
+    assert lifted == (*target[:2], target[2] + .5)
+    assert compensated.grip_heights == nominal.grip_heights
+    assert compensated.surface_z(lifted) == nominal.surface_z(target)
+
+    piece = chess.Piece(chess.QUEEN, chess.WHITE)
+    model = ArmModel.from_profile(compensated)
+    clearance = obstacle_check(compensated, {})
+    assert not clearance(model.inverse(target), "b2", piece)
+    assert clearance(model.inverse(lifted), "b2", piece)
+
+    scene = {"d4": piece}
+    plan = transfer_plan(compensated, compensated.home_xyz, scene, [("d4", "b2")])
+    assert [step.target for step in plan.steps if step.kind in ("pick", "place")] == [
+        compensated.grip_target("d4", chess.QUEEN), lifted
+    ]
+    descent = next(step for step in plan.steps if step.kind == "move" and step.site == "d4")
+    above = (*descent.target[:2], compensated.safe_z)
+    assert ArticulatedRun._pitch_window(compensated, descent, above)(descent.target[2]) == pytest.approx(radians(.1))
+    assert ArticulatedRun._pitch_window(nominal, descent, above)(descent.target[2]) == 0.
+
+
 def test_grouped_stl_preserves_k2_part_placement_and_triangle_counts():
     from pathlib import Path
     from struct import iter_unpack, unpack_from

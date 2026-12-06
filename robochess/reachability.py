@@ -122,7 +122,12 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
     evidence = []
     opened = profile.arm.limits[5][0]
     clear = obstacle_check(profile, neighbors)
-    max_tilt = 0. if profile.configuration == "OVERHEAD" else radians(min(VERTICAL_LIMIT, profile.grip_tilt_deg))
+    upright_overhead = (profile.configuration == "OVERHEAD"
+                        and (profile.mount_correction is None or profile.mount_correction.tilt_deg == 0.))
+    max_tilt = 0. if upright_overhead else radians(min(VERTICAL_LIMIT, profile.grip_tilt_deg))
+
+    def clear_grasp(pose):
+        return pose.tilt <= max_tilt + 1.e-8 and clear(pose)
     try:
         above = model.inverse(away, grip=opened, is_clear=clear)
     except MotionError as exc:
@@ -130,10 +135,10 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
                           None, False, (*notes, str(exc)))
     for index, kind in enumerate(chess.PIECE_TYPES):
         piece = chess.Piece(kind, chess.WHITE)
-        target = (x,y,plane+profile.grip_heights[index])
+        target = profile.grip_target(site, kind)
         # La presa statica verifica l'IK e gli ostacoli anche a quote diverse.
         try:
-            grasp = model.inverse(target, previous=above, grip=opened, pitch_window=max_tilt, is_clear=clear)
+            grasp = model.inverse(target, previous=above, grip=opened, pitch_window=max_tilt, is_clear=clear_grasp)
         except MotionError as exc:
             notes.append(f"{PIECES[index].capitalize()} · {exc}")
             continue
@@ -152,7 +157,7 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
     rerouted = 0
     if pose is not None:
         target = pose.tcp
-        robust = all(any(clear(model.forward(q)) for q in model.solutions(
+        robust = all(any(clear_grasp(model.forward(q)) for q in model.solutions(
             (target[0]+dx, target[1]+dy, target[2]+dz), grip=opened, pitch_window=max_tilt, increments=8))
             for dx,dy,dz in ((SENSITIVITY_MM,0,0),(-SENSITIVITY_MM,0,0),(0,SENSITIVITY_MM,0),
                              (0,-SENSITIVITY_MM,0),(0,0,SENSITIVITY_MM),(0,0,-SENSITIVITY_MM)))

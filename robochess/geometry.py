@@ -218,6 +218,10 @@ class MotionProfile:
         if self.table_z is not None and self.table_z > min([board_bottom,*(origin[2] for origin in self.deposit_origins)]):
             raise MotionError("Il piano di lavoro interseca la tavola o un vassoio.")
         above_grip = max(h - g for h, g in zip(self.heights, self.grip_heights))
+        if self.mount_correction is not None:
+            lift = self.mount_correction.grip_lift_mm
+            if lift > self.position_tolerance_mm or lift >= min(h-g for h,g in zip(self.heights,self.grip_heights)):
+                raise MotionError("La compensazione della presa supera la tolleranza o l'altezza del pezzo.")
         if not highest + max(self.grip_heights) + self.clearance_mm <= self.safe_z <= self.high[2] - above_grip:
             raise MotionError("Quota di sicurezza insufficiente o fuori limite per un pezzo in presa.")
 
@@ -302,6 +306,11 @@ class MotionProfile:
         if row == 2 and self.printed_frame is not None and self.printed_frame.outer_tray_z is not None:
             z = self.printed_frame.outer_tray_z
         return x, y, z
+
+    def grip_target(self, site: str, piece_type: chess.PieceType) -> Point:
+        x, y, z = self.site_xyz(site)
+        lift = self.mount_correction.grip_lift_mm if self.mount_correction is not None else 0.
+        return x, y, z + self.grip_heights[piece_type - 1] + lift
 
     @property
     def deposit_sites(self) -> tuple[str,...]:
