@@ -157,3 +157,5 @@ Rigenerate pianta, prospetto e vista esplosa delle sette configurazioni. Il manu
 Il FEM esporta i picchi di azione interna e le loro coordinate. Sulle sezioni del telaio originale e del nervato, la variazione massima dell'inviluppo di tensione nominale fra due discretizzazioni è 0,293%. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#azioni-interne-e-sezioni-da-verificare)
 
 Il configuratore mostra il picco di flessione nominale in Qt e sul web locale e include le altre azioni terminali nel JSON. La prova verifica lo scenario con manicotti e il ripiego a rotazioni continue quando la staffa coincide con una giunzione. [Rapporto nel configuratore](OVERHEAD_STRUCTURAL_ANALYSIS.md#risultati-nel-configuratore)
+
+Il peso dei solidi STEP posizionati è ora confrontato con quello delle aste ideali. Nel nervato la freccia verticale simulata di servizio passa da 0,0651 a 0,0917 mm. La verifica conserva forza e momento del peso CAD. [Calcolo](OVERHEAD_STRUCTURAL_ANALYSIS.md#peso-proprio-dai-solidi-step)

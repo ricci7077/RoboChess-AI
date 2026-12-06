@@ -251,6 +251,31 @@ def test_member_end_actions_match_an_analytical_cantilever():
     assert all(peak["end_mm"] in peak["element_mm"] for family in peaks.values() for peak in family.values())
 
 
+def test_cad_weight_projection_replaces_gravity_and_preserves_its_eccentric_moment():
+    import numpy as np
+
+    from robochess.robotics.printed_spaceframe import GRAVITY, SpliceStiffness, _project_cad_gravity, solve
+
+    mass, center = 2., (25.,10.,5.)
+    a,b = (0.,0.,0.),(100.,0.,0.)
+    loads,gap = _project_cad_gravity(((mass,center),),((a,b,list(range(12))),),12)
+    ends = loads.reshape(2,6)
+    weight = (0.,0.,-mass*GRAVITY)
+    assert gap == pytest.approx((10.**2+5.**2)**.5)
+    assert ends[:,2] == pytest.approx((weight[2]*.75,weight[2]*.25))
+    assert (ends[:,3:] + np.cross((a,b),ends[:,:3])).sum(axis=0) == pytest.approx(np.cross(center,weight))
+
+    frame = Frame.stepped_tray_candidate()
+    masses = ((1.,(50.,563.,640.)),(3.,(340.,245.,592.)))
+    result = solve(frame,4,point_force=(0.,0.,0.),splice_stiffness=SpliceStiffness(3.e6,1.e6),cad_masses=masses)
+    moment = sum(np.cross(np.subtract(point,result["mount_load_point_mm"]),(0.,0.,-kg*GRAVITY))
+                 for kg,point in masses)
+    assert result["cad_body_mass_kg"] == 4.
+    assert result["loaded_force_n"] == pytest.approx((0.,0.,-4.*GRAVITY))
+    assert result["loaded_moment_about_mount_nmm"] == pytest.approx(moment)
+    assert result["support_moment_about_mount_nmm"] == pytest.approx(-moment,abs=1.e-6)
+
+
 def test_spaceframe_respects_configured_mount_offsets_and_load_equilibrium():
     from robochess.robotics.printed_spaceframe import solve
 

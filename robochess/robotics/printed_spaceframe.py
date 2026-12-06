@@ -153,9 +153,10 @@ def lowest_modes(matrix, free, nodal_mass, mount_node, offset_y=0.):
 
 def solve(frame, elements_per_member, point_force=(0.,0.,-9.5468), *,
           self_weight=True, modal=False, point_moment=(0.,0.,0.), splice_stiffness=None,
-          member_actions=False):
+          member_actions=False, cad_masses=None):
     return _solve_cases(frame,elements_per_member,((point_force,point_moment,self_weight),),
-                        modal=modal,splice_stiffness=splice_stiffness,member_actions=member_actions)[0]
+                        modal=modal,splice_stiffness=splice_stiffness,member_actions=member_actions,
+                        cad_masses=cad_masses)[0]
 
 
 def _member_end_actions(a, b, reactions, area, inertia, outer_fiber):
@@ -188,12 +189,35 @@ def _action_peaks(elements, displacement):
     return peaks
 
 
+def _project_cad_gravity(masses, elements, dof_count):
+    """Conserve force and moment when moving solid weights to beam elements."""
+    starts = np.asarray([a for a,_,_ in elements])
+    vectors = np.asarray([b for _,b,_ in elements]) - starts
+    squared_lengths = np.sum(vectors**2,axis=1)
+    weights = np.zeros(dof_count)
+    gaps = []
+    for mass,center in masses:
+        relative = np.subtract(center,starts)
+        fraction = np.clip(np.sum(relative*vectors,axis=1)/squared_lengths,0.,1.)
+        offsets = relative-fraction[:,None]*vectors
+        distances = np.sum(offsets**2,axis=1)
+        index = int(np.argmin(distances))
+        force = np.array((0.,0.,-mass*GRAVITY))
+        wrench = np.r_[force,np.cross(offsets[index],force)]
+        dofs = elements[index][2]
+        weights[dofs] += np.r_[(1.-fraction[index])*wrench,fraction[index]*wrench]
+        gaps.append(float(np.sqrt(distances[index])))
+    return weights,max(gaps)
+
+
 def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=None,
-                 member_actions=False):
+                 member_actions=False, cad_masses=None):
     if elements_per_member < 2 or elements_per_member % 2:
         raise ValueError("Usa almeno due elementi per asta e un numero pari.")
     if splice_stiffness is not None and not isinstance(splice_stiffness,SpliceStiffness) and not splice_stiffness>0.:
         raise ValueError("La rigidezza rotazionale delle giunzioni deve essere positiva.")
+    if cad_masses is not None and (modal or not cad_masses):
+        raise ValueError("Il peso proprio CAD richiede solidi e un'analisi statica.")
     points = {}
     segments = []
     lines = centerlines(frame)
@@ -247,6 +271,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     nodal_mass = np.zeros(len(points))
     element_lengths = []
     element_actions = []
+    load_paths = []
     for a,b,diagonal,axis in segments:
         a_section,i_section,j_section = brace_section if diagonal else (area,inertia,torsion)
         local,length = element(a,b,e,g,a_section,i_section,j_section)
@@ -259,6 +284,8 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
         if member_actions:
             element_actions.append((a,b,diagonal,axis,local,dofs,a_section,i_section,
                                     0. if diagonal else frame.section/2))
+        if cad_masses is not None:
+            load_paths.append((a,b,dofs))
         half_mass = a_section*length*density/2
         nodal_mass[[points[a],points[b]]] += half_mass
     for point,split in extra.items():
@@ -270,9 +297,14 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     _check_splice_mount(mount, extra)
     base_axis = points[mount]*6
     loads = np.zeros((n,len(cases)))
+    if cad_masses is not None:
+        cad_gravity,max_projection = _project_cad_gravity(cad_masses,load_paths,n)
     for column,(force,moment,self_weight) in enumerate(cases):
         if self_weight:
-            loads[2:physical_dofs:6,column] = -nodal_mass*GRAVITY
+            if cad_masses is None:
+                loads[2:physical_dofs:6,column] = -nodal_mass*GRAVITY
+            else:
+                loads[:,column] = cad_gravity
         loads[base_axis:base_axis+3,column] += force
         loads[base_axis+3:base_axis+6,column] += moment+np.cross(eccentricity,force)
     floor = {index*6+dof for xyz,index in points.items() if xyz[2] == -frame.board_thickness for dof in range(6)}
@@ -286,11 +318,12 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     total_length = sum(dist(a,b) for a,b in lines)
 
     def resultant_moment(load):
-        nodal = load.reshape((-1,6))
-        return (nodal[:,3:] + np.cross(arms,nodal[:,:3])).sum(axis=0).tolist()
+        nodal = load[:physical_dofs].reshape((-1,6))
+        split_moments = load[physical_dofs:].reshape((-1,3)).sum(axis=0)
+        return ((nodal[:,3:] + np.cross(arms,nodal[:,:3])).sum(axis=0) + split_moments).tolist()
 
     reports = []
-    for displacement,reaction,load in zip(displacements.T,reactions[:physical_dofs].T,loads[:physical_dofs].T):
+    for displacement,reaction,load in zip(displacements.T,reactions.T,loads.T):
         reports.append({
             "elements":len(segments),"rigid_nodes":len(points),"total_member_mm":total_length,
             "minimum_element_mm":min(element_lengths),
@@ -298,14 +331,17 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
             "mount_delta_mm":(displacement[base_axis:base_axis+3] +
                               np.cross(displacement[base_axis+3:base_axis+6],eccentricity)).tolist(),
             "mount_rotation_rad":displacement[base_axis+3:base_axis+6].tolist(),
-            "support_force_n":reaction.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
-            "loaded_force_n":load.reshape((-1,6))[:,:3].sum(axis=0).tolist(),
+            "support_force_n":reaction[:physical_dofs].reshape((-1,6))[:,:3].sum(axis=0).tolist(),
+            "loaded_force_n":load[:physical_dofs].reshape((-1,6))[:,:3].sum(axis=0).tolist(),
             "support_moment_about_mount_nmm":resultant_moment(reaction),
             "loaded_moment_about_mount_nmm":resultant_moment(load),
         })
         if member_actions:
             reports[-1].update(member_action_peaks=_action_peaks(element_actions,displacement),
                                modeled_member_mass_kg=float(nodal_mass.sum()))
+        if cad_masses is not None:
+            reports[-1].update(cad_body_count=len(cad_masses),cad_body_mass_kg=sum(mass for mass,_ in cad_masses),
+                               max_cad_center_projection_mm=max_projection)
         if splice_stiffness is not None:
             joint_response = []
             for point,split in extra.items():

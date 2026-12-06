@@ -16,7 +16,7 @@ def deliver(output: Path) -> int:
     paths.extend((REPOSITORY / "docs/overhead").glob("*.md"))
     scripts = ("printed_overhead.py", "check_printed_exports.py", "compare_printed_frames.py",
                "printed_joint_coupon.py", "printed_joint_measurements.py", "printed_camera_coupon.py", "printed_plate_layout.py",
-               "printed_plate_3mf.py", "printed_plate_stl.py", "printed_slicing_trace.py",
+               "printed_plate_3mf.py", "printed_plate_stl.py", "printed_slicing_trace.py", "printed_cad_weight.py",
                "check_printed_plates_orca.py", "check_printed_mount_error.py", "check_printed_mount_yaw.py",
                "check_printed_yaw_routes.py", "check_printed_yaw_recovery.py", "check_printed_mount_tilt.py",
                "check_printed_tilt_routes.py", "check_printed_tilt_recovery.py", "package_printed.py", "verify_robotics.py")
