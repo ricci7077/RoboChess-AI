@@ -227,3 +227,5 @@ La regressione nativa Windows avviata sulla revisione del rigioco con base ignot
 La suite nativa Windows sulla revisione con il primo rialzo di presa supera **347 test** in 1.217,89 s, con zero errori, fallimenti e casi saltati. La revisione successiva della finestra angolare supera 19 test mirati di cinematica e profilo. [Compensazione sperimentale](OVERHEAD_HEIGHT_OPTIMIZATION.md#compensazione-sperimentale-della-quota-di-presa)
 
 Passano 18 test Windows di configurazione Qt e web locale, profilo e cinematica con la scheda Base virtuale. Le prove inviano valori con virgola decimale, verificano il profilo applicato e il mantenimento della correzione attraverso l'editor hardware. Il web locale respinge un rialzo superiore alla tolleranza conservando il profilo attivo. [Configuratori](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
+
+Le sei verifiche Windows di configurazione e lettura del profilo passano anche con i nuovi campi Stampa. I test applicano valori personalizzati su K2 in Qt e Voron sul web locale, verificano il profilo effettivo e controllano il ripristino dei valori da preset. [Compatibilità stampanti](OVERHEAD_PRINTER_COMPATIBILITY.md)

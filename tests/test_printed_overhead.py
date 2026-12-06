@@ -27,6 +27,11 @@ def test_printed_profile_roundtrips_and_uses_same_geometry():
     assert support_boxes(p) == bounds(frame)
     assert MotionProfile.from_mapping(asdict(p)) == p
     assert decode_settings(json.dumps(asdict(frame))).frame == frame
+    printer = decode_settings('{"printer":"Creality K2","printer_z":235,"supported_materials":["PA"]}',
+                              {"printer_z":"auto","supported_materials":"PETG, ASA","actual_enclosure":"auto"}).frame
+    assert printer.printer_settings.volume == (260, 260, 260)
+    assert printer.printer_settings.enclosure == "chiusa"
+    assert printer.printer_settings.materials == ("PETG", "ASA")
     assert all(candidate.arm_origin[2] == candidate.printed_frame.height-1
                and support_boxes(candidate) == bounds(candidate.printed_frame) for candidate in layout_candidates(p))
     with pytest.raises(MotionError,match="Overhead"):

@@ -156,6 +156,11 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
         tabs.findChild(QLineEdit,"tray_distance").setText("42")
         printer = tabs.findChild(QComboBox,"printer")
         printer.setCurrentIndex(printer.findData("Creality K2"))
+        tabs.findChild(QLineEdit,"printer_z").setText("245")
+        tabs.findChild(QLineEdit,"max_nozzle_c").setText("285")
+        tabs.findChild(QLineEdit,"supported_materials").setText("petg, asa")
+        enclosure = tabs.findChild(QComboBox,"actual_enclosure")
+        enclosure.setCurrentIndex(enclosure.findData("chiusa"))
         button = next(b for b in dialog.findChildren(QPushButton) if b.text()=="Applica al simulatore")
         button.click()
         states.append(next(e.toPlainText() for e in dialog.findChildren(QPlainTextEdit) if e.isReadOnly()))
@@ -176,6 +181,10 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
         assert (simulation.mount_correction.tilt_deg, simulation.mount_correction.axis_azimuth_deg,
                 simulation.mount_correction.height_offset_mm, simulation.mount_correction.grip_lift_mm) == (.1, 45., -.5, .5)
         assert window.hardware.read().mount_correction == simulation.mount_correction
+        assert frame.printer_settings.volume == (260, 260, 245.)
+        assert frame.printer_settings.temperature_limit == 285.
+        assert frame.printer_settings.enclosure == "chiusa"
+        assert frame.printer_settings.materials == ("PETG", "ASA")
     finally:
         window.close()
 
@@ -214,16 +223,20 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             assert window.robot_configuration.currentData() == "OVERHEAD"
             assert "Struttura 100% stampata" in page
             assert 'name="offset_x"' in page and 'name="arm_yaw_deg"' in page and "Profilo JSON" in page
-            assert "Base virtuale" in page and 'name="grip_lift_mm"' in page
+            assert "Base virtuale" in page and 'name="grip_lift_mm"' in page and 'name="supported_materials"' in page
             form = urlencode({"operation":"applica","frame":'{"height":560,"fit":0.33}',
                               "height":"562,5","arm_yaw_deg":"0,25","tilt_deg":"0,1","axis_azimuth_deg":"45",
-                              "height_offset_mm":"-0,5","grip_lift_mm":"0,5","token":token}).encode()
+                              "height_offset_mm":"-0,5","grip_lift_mm":"0,5","printer_z":"240",
+                              "actual_enclosure":"aperta","supported_materials":"PETG","token":token}).encode()
             code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
             assert code == 200 and "Profilo del telaio stampato applicato" in page
             frame = window.session.sim.profile.printed_frame
             assert (frame.height,frame.fit) == (562.5,.33)
             assert window.session.sim.profile.arm_yaw_deg == frame.arm_yaw_deg == .25
             assert window.session.sim.profile.mount_correction.grip_lift_mm == .5
+            assert frame.printer_settings.volume == (350, 350, 240.)
+            assert frame.printer_settings.enclosure == "aperta"
+            assert frame.printer_settings.materials == ("PETG",)
             assert 'placeholder="0,5"' in page
             calibration = window.session.sim.profile.mount_correction
             invalid_lift = urlencode({"operation":"applica","frame":"{}","grip_lift_mm":"2,1","token":token}).encode()

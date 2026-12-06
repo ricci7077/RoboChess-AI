@@ -147,3 +147,5 @@ La correzione di base nota recupera tutti i 16 casi pilota di sola quota. Tutti 
 Il pilota con rialzo di 0,5 mm recupera otto casi inclinati. Dopo l'allineamento dei vincoli angolari, la campagna estesa ha ripreso dai 288 casi salvati e validati dal checkpoint, su 373 previsti. [Metodo](OVERHEAD_HEIGHT_OPTIMIZATION.md#compensazione-sperimentale-della-quota-di-presa)
 
 Qt e web locale espongono i quattro parametri della Base virtuale. La stessa validazione prepara il profilo usato dal simulatore e dall'analisi di raggiungibilità. [Guida](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
+
+La scheda Stampa espone il volume effettivo, il limite dell'ugello, la camera e i materiali dichiarati della macchina scelta. I campi Qt e web usano gli stessi parametri già disponibili nel profilo JSON. [Compatibilità](OVERHEAD_PRINTER_COMPATIBILITY.md)

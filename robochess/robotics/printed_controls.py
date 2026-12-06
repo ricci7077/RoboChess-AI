@@ -41,6 +41,10 @@ class FrameField:
 
     def suggestion(self, values):
         value = values[self.key]
+        if value is None:
+            return "Preset stampante"
+        if self.key == "supported_materials":
+            return ", ".join(value) or "Elenco vuoto"
         if self.choices:
             token = str(value).lower() if isinstance(value,bool) else str(value)
             return dict(self.choices)[token]
@@ -58,6 +62,7 @@ MOUNT_FIELDS = (
     FrameField("grip_lift_mm", "Rialzo di presa sperimentale (mm)"),
 )
 MOUNT_KEYS = {field.key for field in MOUNT_FIELDS}
+PRINTER_OVERRIDE_KEYS = {"printer_x", "printer_y", "printer_z", "max_nozzle_c", "actual_enclosure", "supported_materials"}
 FRAME_FIELD_GROUPS = (
     ("Telaio", (
         FrameField("architecture","Montanti e architettura",(
@@ -90,6 +95,14 @@ FRAME_FIELD_GROUPS = (
         FrameField("material","Materiale",named_choices(MATERIAL_DENSITY)),
         FrameField("nozzle","Diametro dell’ugello (mm)"),
         FrameField("bed_margin","Margine sul piatto (mm)"),
+        FrameField("printer_x","Volume utile X (mm)"),
+        FrameField("printer_y","Volume utile Y (mm)"),
+        FrameField("printer_z","Volume utile Z (mm)"),
+        FrameField("max_nozzle_c","Limite temperatura dell’ugello (°C)"),
+        FrameField("actual_enclosure","Camera di stampa",(
+            ("auto","Ripristina preset"),("aperta","Aperta"),("chiusa","Chiusa"),("riscaldata","Riscaldata"),
+        )),
+        FrameField("supported_materials","Materiali dichiarati, separati da virgola"),
     )),
 )
 FRAME_FIELDS = {field.key:field for _,fields in FRAME_FIELD_GROUPS for field in fields}
@@ -107,6 +120,12 @@ def decode_settings(value, overrides=None):
         field = FRAME_FIELDS[key]
         token = raw.strip()
         if not token:
+            continue
+        if key in PRINTER_OVERRIDE_KEYS and token.lower() == "auto":
+            data[key] = None
+            continue
+        if key == "supported_materials":
+            data[key] = tuple(item.strip().upper() for item in token.split(","))
             continue
         if field.choices:
             if token not in dict(field.choices):

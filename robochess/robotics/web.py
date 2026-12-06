@@ -5,7 +5,7 @@ from concurrent.futures import Future, TimeoutError
 from gzip import compress
 from html import escape
 from .printed_controls import (
-    EXPORT_FORMATS, FRAME_FIELD_GROUPS, FRAME_FIELDS, OPERATIONS, PrintedSettings, StructuralDisplay, control,
+    EXPORT_FORMATS, FRAME_FIELD_GROUPS, FRAME_FIELDS, OPERATIONS, PRINTER_OVERRIDE_KEYS, PrintedSettings, StructuralDisplay, control,
     current_settings, decode_settings, export_report, structural_display,
 )
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -32,7 +32,8 @@ def frame_editors(config):
                 editor = (f'<select id="{name}" name="{name}"><option value="">Dal profilo · {suggestion}</option>'
                           f'{options}</select>')
             else:
-                editor = f'<input id="{name}" name="{name}" inputmode="decimal" placeholder="{suggestion}">'
+                inputmode = "text" if field.key in PRINTER_OVERRIDE_KEYS else "decimal"
+                editor = f'<input id="{name}" name="{name}" inputmode="{inputmode}" placeholder="{suggestion}">'
             editors.append(f'<label for="{name}">{label}</label>{editor}')
         groups.append(f'<details{opened}><summary>{escape(title)}</summary><div class="frame-fields">'
                       f'{"".join(editors)}</div></details>')
