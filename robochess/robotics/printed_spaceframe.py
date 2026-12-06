@@ -321,7 +321,7 @@ def _solve_cases(frame, elements_per_member, cases, *, modal, splice_stiffness=N
     return reports
 
 
-def study(frame):
+def study(frame, *, member_actions=False):
     alt = []
     for kind in ("Portale","Quattro montanti","Reticolare"):
         candidate = replace(frame,architecture=kind)
@@ -329,7 +329,8 @@ def study(frame):
         samples = [solve(candidate,n,service_load,modal=True) for n in (2,4)]
         moments = ((1000.,0.,0.),(0.,1000.,0.),(0.,0.,1000.))
         cases = ((service_load,(0.,0.,0.),True),*(((0.,0.,0.),moment,False) for moment in moments))
-        service, *torque = _solve_cases(candidate,8,cases,modal=True)
+        service, *torque = _solve_cases(candidate,8,cases,modal=True,
+                                         member_actions=member_actions and kind==frame.architecture)
         samples.append(service)
         alt.append({"architecture":kind,"samples":samples,"unit_moments":torque})
     return {"height_mm":frame.height,"material_scenario":"E=1000 MPa, nu=.35, homogeneous shell",
@@ -351,7 +352,7 @@ def _splice_reference(frame, reference_stiffness):
     return reference_stiffness
 
 
-def splice_study(frame, reference_stiffness=None):
+def splice_study(frame, reference_stiffness=None, *, member_actions=False):
     """Sweep idealized internal splices on one configuration, with unchanged fixed feet."""
     locations = [point for point,_ in splice_centers(frame)]
     _check_splice_mount(_mount_station(frame), {tuple(round(value,8) for value in point) for point in locations})
@@ -364,7 +365,8 @@ def splice_study(frame, reference_stiffness=None):
         stiffness = inf if ratio is None else ratio*reference_stiffness
         samples = []
         for elements in (4,8):
-            service,twist = _solve_cases(frame,elements,cases,modal=True,splice_stiffness=stiffness)
+            service,twist = _solve_cases(frame,elements,cases,modal=True,splice_stiffness=stiffness,
+                                       member_actions=member_actions and elements==8)
             samples.append({"subdivisions_per_centerline":elements,"service":service,"unit_torsion":twist})
         configurations.append({"stiffness_ratio":ratio,
                                "stiffness_nmm_rad":None if ratio is None else stiffness,"samples":samples})

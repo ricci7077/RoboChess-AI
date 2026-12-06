@@ -155,3 +155,5 @@ I CSV delle due varianti nervate collegano tutte le 244 copie ai rispettivi piat
 Rigenerate pianta, prospetto e vista esplosa delle sette configurazioni. Il manuale del candidato a due quote riunisce le immagini, i componenti della distinta e i controlli STEP. [Manuale](OVERHEAD_ASSEMBLY_GUIDE.md#lettura-dellassieme-nervato-con-vassoi-a-due-quote)
 
 Il FEM esporta i picchi di azione interna e le loro coordinate. Sulle sezioni del telaio originale e del nervato, la variazione massima dell'inviluppo di tensione nominale fra due discretizzazioni è 0,293%. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#azioni-interne-e-sezioni-da-verificare)
+
+Il configuratore mostra il picco di flessione nominale in Qt e sul web locale e include le altre azioni terminali nel JSON. La prova verifica lo scenario con manicotti e il ripiego a rotazioni continue quando la staffa coincide con una giunzione. [Rapporto nel configuratore](OVERHEAD_STRUCTURAL_ANALYSIS.md#risultati-nel-configuratore)

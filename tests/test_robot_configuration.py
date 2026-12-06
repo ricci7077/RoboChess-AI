@@ -117,8 +117,11 @@ def test_printed_desktop_reports_work_while_the_dialog_is_live(tmp_path,monkeypa
             summary, data = states[1].split("Dati del rapporto (JSON)\n",1)
             assert "Sensibilità dei manicotti" in summary and "0,1 ×" in summary
             assert "primo modo" in summary and "rotazione Z" in summary
+            assert "Flessione nominale massima in servizio" in summary
             report = json.loads(data)
             assert len(report["splice_sensitivity"]["scenarios"]) == 4
+            actions = report["splice_sensitivity"]["scenarios"][2]["samples"][-1]["service"]["member_action_peaks"]
+            assert actions["crossbeams"]["bending_nmm"]["value"] > 0.
             assert report["spaceframe"]["rigid_joints"]
         else:
             assert "Componenti stimati 1." in states[1]
@@ -271,6 +274,7 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
                 code, page = fetch(web.url)
                 assert code == 200
             assert "Sensibilità dei manicotti" in page and "0,1 ×" in page
+            assert "Flessione nominale massima in servizio" in page
             draft = json.loads(unescape(re.search(r'<textarea[^>]+>(.*?)</textarea>',page,re.S)[1]))
             assert (draft["offset_x"],draft["offset_y"]) == (5,-5)
             assert window.session.sim.profile.printed_frame.offset_x == 0.
@@ -283,6 +287,7 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             assert report["splice_sensitivity"]["mount_offset_xy_mm"] == [5,-5]
             service = report["splice_sensitivity"]["scenarios"][0]["samples"][-1]["service"]
             assert service["mount_load_point_mm"][:2] == [255,245]
+            assert service["member_action_peaks"]["posts"]["bending_nmm"]["value"] > 0.
             assert report["spaceframe"]["rigid_joints"] and report["spaceframe"]["unit_moment_scenario"]
             assert fetch(web.url+"?rapporto=errato")[0] == 404
             form = urlencode({"operation":"struttura","frame":'{"segment":300,"width":740}',
@@ -295,6 +300,7 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
                 code,page = fetch(web.url)
                 assert code == 200
             assert "staffa centrale coincide" in page
+            assert "Flessione nominale massima in servizio" in page and "(rotazioni continue)" in page
             code, payload = fetch(report_request)
             assert code==200 and json.loads(payload)["spaceframe"]["rigid_joints"]
             form = urlencode({"operation": "applica", "frame": "{}", "architecture": "Portale",

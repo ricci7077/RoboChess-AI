@@ -101,6 +101,8 @@ Le rigidezze dei manicotti e dei pezzi stampati richiedono misure. Il modello no
 
 In **Hardware → Overhead — Struttura 100% stampata in 3D**, il comando **Analizza struttura** calcola anche la sensibilità dei manicotti per i parametri e l'architettura selezionati. Il riepilogo riporta la freccia verticale, la prima frequenza propria e la rotazione per il momento unitario Z. Il calcolo procede in background. Sul web locale usare **Aggiorna stato** e usare **Scarica dati del rapporto (JSON)** per salvare le serie complete. Nel pannello Qt i dettagli seguono il riepilogo. Se il centro della staffa cade su un manicotto, il rapporto spiega perché la sensibilità locale richiede un modello di attacco distribuito. Resta disponibile il confronto con nodi rigidi.
 
+Il riepilogo di **Analizza struttura** mostra anche la flessione nominale massima per il caso di servizio, con famiglia dell'asta e coordinate. Usa lo scenario dei manicotti alla rigidezza di riferimento. Se la staffa coincide con un manicotto, il riepilogo usa lo scenario a rotazioni continue e ne riporta l'ipotesi. Il JSON conserva le altre azioni terminali della discretizzazione più fitta per ogni scenario disponibile. [Significato delle grandezze](#azioni-interne-e-sezioni-da-verificare)
+
 
 ## Posizione del carico virtuale
 

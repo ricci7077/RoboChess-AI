@@ -148,9 +148,9 @@ def structural_report(frame):
     from .printed_spaceframe import SpliceAtMountError, splice_study, study
 
     result = layout_summary(frame)
-    result["spaceframe"] = study(frame)
+    result["spaceframe"] = study(frame,member_actions=True)
     try:
-        result["splice_sensitivity"] = splice_study(frame)
+        result["splice_sensitivity"] = splice_study(frame,member_actions=True)
     except SpliceAtMountError as error:
         result["splice_sensitivity"] = {"unavailable":str(error)}
     return json.dumps(result,ensure_ascii=False,indent=2)
@@ -167,11 +167,16 @@ class StructuralDisplay:
 
 def structural_display(frame):
     report = structural_report(frame)
-    sensitivity = json.loads(report)["splice_sensitivity"]
+    data = json.loads(report)
+    sensitivity = data["splice_sensitivity"]
     title = (f"Sensibilità dei manicotti · {frame.architecture} · H {frame.height:g} mm · "
              f"scostamento X {frame.offset_x:g} mm, Y {frame.offset_y:g} mm").replace(".",",")
     if "unavailable" in sensitivity:
         rows = [sensitivity["unavailable"]]
+        architecture = next(item for item in data["spaceframe"]["architectures"]
+                            if item["architecture"]==frame.architecture)
+        action_service = architecture["samples"][-1]
+        action_label = "rotazioni continue"
     else:
         reference = f"{sensitivity['reference_nmm_rad']/1e6:.2f}".replace(".",",")
         rows = [f"{len(sensitivity['splice_centers_mm'])} giunzioni CAD · Riferimento ipotetico {reference} MN·mm/rad."]
@@ -184,6 +189,15 @@ def structural_display(frame):
             twist = degrees(sample["unit_torsion"]["mount_rotation_rad"][2])
             rows.append((f"{label} · freccia {abs(service['mount_delta_mm'][2]):.3f} mm · "
                          f"primo modo {frequency:.2f} Hz · rotazione Z {twist:.5f}° per 1 N·m").replace(".",","))
+        nominal = next(item for item in sensitivity["scenarios"] if item["stiffness_ratio"]==1.)
+        action_service = nominal["samples"][-1]["service"]
+        action_label = "manicotti alla rigidezza di riferimento"
+    families = {"posts":"montanti","crossbeams":"traverse","braces":"controventi"}
+    family, peak = max(action_service["member_action_peaks"].items(),key=lambda item:item[1]["bending_nmm"]["value"])
+    bending = peak["bending_nmm"]
+    coordinates = " · ".join(f"{axis} {value:.1f}".replace(".",",") for axis,value in zip("XYZ",bending["end_mm"]))
+    value = f"{bending['value']/1000.:.3f}".replace(".",",")
+    rows.append(f"Flessione nominale massima in servizio · {value} N·m · {families[family]} · {coordinates} mm ({action_label})")
     summary = "\n".join((title,*rows,"Studio numerico sperimentale. Montaggio sospeso da verificare."))
     return StructuralDisplay(summary,report)
 
