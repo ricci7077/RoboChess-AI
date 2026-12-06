@@ -176,6 +176,6 @@ Lo studio modale non smorzato rappresenta ogni solido con una massa puntiforme n
 | Telaio pubblicato | Primo modo con masse delle aste (Hz) | Primo modo con masse CAD (Hz) | Primo modo con masse CAD e 50 g (Hz) |
 |---|---:|---:|---:|
 | Originale a 575 mm | 23,11 | 20,16 | 20,12 |
-| Nervato a due quote a 567,5 mm | 29,47 | 22,60 | 22,55 |
+| Nervato a due quote a 567,5 mm | 29,47 | 22,60 | 22,54 |
 
 Con le masse CAD, le prime quattro frequenze variano al massimo dello 0,141% fra le due discretizzazioni. Lo studio conserva le stesse ipotesi su rigidezza, incastri e componenti inclusi del confronto statico. Le inerzie intrinseche dei solidi e del braccio, lo smorzamento, l'eccitazione dei motori e gli effetti locali dei manicotti restano fuori da questa simulazione. La vicinanza fra le due discretizzazioni misura la stabilità del calcolo, mentre le frequenze della struttura stampata richiedono riscontri al banco.
