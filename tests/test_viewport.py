@@ -93,6 +93,37 @@ def test_mesh_respects_calibrated_board_and_piece_sizes():
     assert len(set(outlines)) == 6
 
 
+def test_overhead_scene_renders_the_calibrated_arm_and_carried_piece():
+    from robochess.kinematics import ArmModel
+    from robochess.robotics.overhead import printed_profile
+    from robochess.robotics.printed_frame import Frame
+    from robochess.robotics.printed_mount import MountCorrection
+    from robochess.viewport import held_piece_mesh, roarm_mesh
+
+    profile = printed_profile(Frame.stepped_tray_candidate())
+    correction = MountCorrection(.2,45.,-.5,.5)
+    calibrated = replace(profile,mount_correction=correction)
+    arm = ArmModel.from_profile(profile)
+    command = arm.inverse(profile.home_xyz).joints
+    nominal_pose = arm.forward(command)
+    corrected_pose = ArmModel.from_profile(calibrated).forward(command)
+    nominal = roarm_mesh(nominal_pose,profile)
+    corrected = roarm_mesh(corrected_pose,calibrated)
+    forward,_ = correction.transforms(profile.arm_origin)
+    expected = np.asarray([forward(vertex) for vertex in nominal.faces.reshape(-1,3)])
+    np.testing.assert_allclose(corrected.faces.reshape(-1,3),expected,atol=1.e-8)
+    np.testing.assert_allclose(forward(nominal_pose.tcp),corrected_pose.tcp,atol=1.e-9)
+    np.testing.assert_allclose(np.linalg.norm(corrected.normals,axis=1),1.,atol=1.e-9)
+
+    held = chess.Piece(chess.QUEEN,chess.WHITE)
+    tcp = np.asarray(corrected_pose.tcp)
+    axis = np.subtract(corrected_pose.origins[-2],tcp)/calibrated.arm.tcp
+    distance = (held_piece_mesh(held,corrected_pose,calibrated).faces-tcp)@axis
+    grasp = profile.grip_heights[held.piece_type-1]
+    assert distance.min() == pytest.approx(-grasp)
+    assert distance.max() == pytest.approx(profile.heights[held.piece_type-1]-grasp)
+
+
 def test_viewport_follows_pick_capture_paths_and_collision(application, monkeypatch):
     game = Game(chess.Board("7k/8/8/8/3pP3/8/8/K7 b - e3 0 1"))
     session = Session(game)

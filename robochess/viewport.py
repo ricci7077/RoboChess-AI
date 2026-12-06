@@ -106,6 +106,9 @@ class Mesh:
     def translated(self, offset) -> Mesh:
         return Mesh(self.faces + offset, self.colors, self.normals)
 
+    def transformed(self, rotation, offset) -> Mesh:
+        return Mesh(self.faces @ rotation.T + offset, self.colors, self.normals @ rotation.T)
+
 
 class MeshBuilder:
     def __init__(self):
@@ -290,6 +293,19 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
 
 
 def roarm_mesh(pose: ArmPose, profile: MotionProfile) -> Mesh:
+    if profile.mount_correction is None:
+        return _roarm_surface(pose,profile)
+    from .robotics.overhead import OverheadArmModel
+
+    nominal = OverheadArmModel(profile.arm_origin,profile.arm,profile.arm_yaw_deg).forward(pose.joints)
+    forward,_ = profile.mount_correction.transforms(profile.arm_origin)
+    origin = np.asarray(profile.arm_origin)
+    shifted = np.asarray(forward(origin))
+    rotation = np.column_stack([np.asarray(forward(origin+axis))-shifted for axis in np.eye(3)])
+    return _roarm_surface(nominal,profile).transformed(rotation,shifted-rotation@origin)
+
+
+def _roarm_surface(pose: ArmPose, profile: MotionProfile) -> Mesh:
     mesh = MeshBuilder()
     origins = np.asarray(pose.origins)
     radii = profile.arm.link_radii
@@ -375,6 +391,20 @@ def inventory_mesh(profile: MotionProfile, inventory: tuple, detailed_trays: boo
                            detailed_trays or site in chess.SQUARE_NAMES)
         mesh.parts.append(model.translated(profile.site_xyz(site)))
     return mesh.build()
+
+
+def held_piece_mesh(piece: chess.Piece, pose: ArmPose, profile: MotionProfile) -> Mesh:
+    index = piece.piece_type-1
+    mesh = piece_mesh(piece.piece_type,piece.color,profile.heights[index],profile.radii[index])
+    tcp = np.asarray(pose.tcp)
+    grasp = profile.grip_heights[index]
+    if profile.configuration != "OVERHEAD":
+        return mesh.translated(tcp-grasp*UP)
+    up = np.subtract(pose.origins[-2],pose.tcp)/profile.arm.tcp
+    side = np.subtract(pose.jaws[1][0],pose.jaws[0][0])
+    side /= np.linalg.norm(side)
+    rotation = np.column_stack((side,np.cross(up,side),up))
+    return mesh.transformed(rotation,tcp-grasp*up)
 
 
 @lru_cache(maxsize=1024)
@@ -498,7 +528,7 @@ class BenchViewport(QWidget):
         board, markings, frame, labels = bench_mesh(profile)
         if self._frame_profile != profile:
             self._frame_profile = profile
-            origin = np.asarray(profile.arm_origin)
+            origin = np.asarray(arm.origins[0])
             self._arm_frame = np.concatenate((np.asarray(arm.origins[1:]) + (0., 0., 24.),
                                               [origin + (-42., -42., 0.), origin + (42., 42., 0.)]))
         bounds = np.array([(x, y, z) for z in (profile.low[2], profile.high[2])
@@ -554,9 +584,7 @@ class BenchViewport(QWidget):
         if pieces := inventory_mesh(profile, inventory, self.camera.zoom >= 1.6):
             stage.append(pieces)
         if held is not None:
-            i = held.piece_type - 1
-            piece = piece_mesh(held.piece_type, held.color, profile.heights[i], profile.radii[i])
-            stage.append(piece.translated(np.asarray(arm.tcp) - profile.grip_heights[i] * UP))
+            stage.append(held_piece_mesh(held,arm,profile))
         # Il sovracampionamento attenua i bordi senza aprire fessure tra facce adiacenti.
         factor = max(1.5, self.devicePixelRatioF())
         image = QImage(round(factor * self.width()), round(factor * self.height()),

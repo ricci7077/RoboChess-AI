@@ -8,7 +8,7 @@ import pytest
 
 from robochess.geometry import MotionProfile
 from robochess.optics import OpticalStability, OpticalState, SlotState, StabilitySettings
-from robochess.virtual_camera import VirtualCamera
+from robochess.virtual_camera import VirtualCamera, VirtualCameraSettings
 from robochess.vision import (AmbiguousMove, Calibration, CameraOptions, ImageSequence, VisionError,
                               colors, infer_move, load_profile, save_profile)
 
@@ -22,6 +22,25 @@ def virtual():
 
 def physical(board):
     return {chess.square_name(s):piece for s,piece in board.piece_map().items()}
+
+
+def test_virtual_camera_shows_calibrated_overhead_arm_without_moving_the_board():
+    from robochess.kinematics import ArmModel
+    from robochess.robotics.overhead import printed_profile
+    from robochess.robotics.printed_frame import Frame
+    from robochess.robotics.printed_mount import MountCorrection
+
+    nominal = printed_profile(Frame.stepped_tray_candidate())
+    calibrated = replace(nominal,mount_correction=MountCorrection(2.,45.,-.5))
+    settings = VirtualCameraSettings(width=480,height=360,y_offset=-190.,overlay_arm=True)
+    original_camera = VirtualCamera(nominal,settings)
+    corrected_camera = VirtualCamera(calibrated,settings)
+    arm = ArmModel.from_profile(nominal)
+    pose = arm.inverse(nominal.home_xyz)
+    corrected = ArmModel.from_profile(calibrated).forward(pose.joints)
+    inventory = physical(chess.Board())
+    np.testing.assert_array_equal(original_camera.render(inventory),corrected_camera.render(inventory))
+    assert np.any(original_camera.render(inventory,pose) != corrected_camera.render(inventory,corrected))
 
 
 def test_virtual_pixels_carry_geometry_types_and_altered_illumination(virtual):

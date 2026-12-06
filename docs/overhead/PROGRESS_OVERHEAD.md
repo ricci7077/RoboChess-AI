@@ -163,3 +163,5 @@ Il peso dei solidi STEP posizionati è ora confrontato con quello delle aste ide
 Il confronto modale con le masse STEP abbassa da 29,47 a 22,60 Hz la prima frequenza simulata del nervato a giunti rigidi. Quattro modi verificati su due discretizzazioni. [Frequenze](OVERHEAD_STRUCTURAL_ANALYSIS.md#frequenze-con-masse-cad)
 
 Masse STEP e manicotti direzionali confrontati in 90 calcoli sul telaio originale, portale, nervato a due quote e reticolare. L'ultimo è verificato fino a 24 suddivisioni per asse FEM. [Risultati](OVERHEAD_STRUCTURAL_ANALYSIS.md#massa-step-e-manicotti-cedevoli)
+
+La geometria visiva del braccio Overhead segue inclinazione e quota di base usate dalla cinematica. Verificate vista 3D, posizione del pezzo in presa e telecamera virtuale. [Test](OVERHEAD_TEST_REPORT.md)
