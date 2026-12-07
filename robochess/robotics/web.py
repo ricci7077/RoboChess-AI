@@ -4,6 +4,7 @@ from __future__ import annotations
 from concurrent.futures import Future, TimeoutError
 from gzip import compress
 from html import escape
+import json
 from .hybrid import CONFIGURATIONS, HYBRID, PRINTED, configuration_id, envelope_vertices, mount_heights
 from .hybrid_controls import DOCUMENTS, EXPERIMENTAL, FIELDS, FLAGS, camera_status, document_path, values as hybrid_values
 from .printed_controls import (
@@ -21,6 +22,7 @@ from ..teach import MAX_PROFILE_BYTES
 from ..teach_web import page as teach_page
 from ..protocol import ArmFault
 from ..robot_diagnostics_views import diagnostics_page
+from ..guided_calibration_views import guided_page
 
 
 def frame_editors(config):
@@ -191,6 +193,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 <input type="hidden" name="token" value="{token}"><button>Applica configurazione</button></form>
 {frame_form}<p><a href="/teach">Apprendimento manuale del robot — Teach &amp; Playback</a></p>
 <p><a href="/diagnostica">Connessione e diagnostica robot</a></p>
+<p><a href="/calibrazione">Calibrazione guidata intelligente</a></p>
 <p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
 
             def auxiliary_route(self, panel, action=None, fields=None):
@@ -205,11 +208,12 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     result.cancel()
                     self.respond(503, "RoboChess occupato.")
                     return
-                if panel == "teach" and action == "export" and status == 200:
+                if panel in ("teach", "calibration") and action == "export" and status == 200:
+                    name = "Teach" if panel == "teach" else "Calibrazione"
                     self.respond(200, message, "application/json; charset=utf-8",
-                                 attachment=f"Teach-{state['configuration']}.json")
+                                 attachment=f"{name}-{state['configuration']}.json")
                     return
-                render = teach_page if panel == "teach" else diagnostics_page
+                render = {"teach": teach_page, "diagnostics": diagnostics_page, "calibration": guided_page}[panel]
                 self.respond(status, render(state, token, message), "text/html; charset=utf-8")
 
             def do_GET(self):
@@ -218,6 +222,12 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     return
                 if self.path == "/diagnostica":
                     self.auxiliary_route("diagnostics")
+                    return
+                if self.path == "/calibrazione":
+                    self.auxiliary_route("calibration")
+                    return
+                if self.path == f"/calibrazione/export?token={token}":
+                    self.auxiliary_route("calibration", "export")
                     return
                 if self.path == f"/teach/export?token={token}":
                     self.auxiliary_route("teach", "export")
@@ -242,6 +252,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     size = int(self.headers.get("Content-Length", "0"))
                     teaching = self.path == "/teach"
                     diagnostics = self.path == "/diagnostica"
+                    calibrating = self.path == "/calibrazione"
                     if not 1 <= size <= (3*MAX_PROFILE_BYTES + 4096 if teaching else 4096):
                         raise ValueError
                     self.connection.settimeout(2)
@@ -249,7 +260,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     if self.headers.get("Host") != bridge.host or self.headers.get("Origin") != bridge.url.rstrip("/"):
                         self.respond(403, "Origine non autorizzata.")
                         return
-                    extra_page = teaching or diagnostics
+                    extra_page = teaching or diagnostics or calibrating
                     body = parse_qs(raw.decode("ascii"), strict_parsing=True, keep_blank_values=extra_page,
                                     errors="strict", max_num_fields=16 if extra_page else None)
                     sent, = body.get("token", ())
@@ -272,7 +283,10 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                         elif action == "deposit":
                             fields["site"] = fields["deposit"]
                             action = "select"
-                        self.auxiliary_route("teach", action, fields)
+                        elif calibrating and action == "select-deposit":
+                            fields["site"] = fields["deposit"]
+                            action = "select"
+                        self.auxiliary_route("calibration" if calibrating else "teach", action, fields)
                         return
                     if "hybrid" in body:
                         action, = body["hybrid"]
@@ -320,6 +334,10 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
         if isinstance(mode, tuple) and mode[0] == "teach":
             _, action, fields = mode
             result.set_result(self.process_teach(action, fields))
+            return
+        if isinstance(mode, tuple) and mode[0] == "calibration":
+            _, action, fields = mode
+            result.set_result(self.process_calibration(action, fields))
             return
         if isinstance(mode, tuple) and mode[0] == "diagnostics":
             _, action, fields = mode
@@ -418,6 +436,20 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
             return 200, controller.snapshot(), message
         except (ValueError, OSError, RuntimeError) as error:
             return 409, self.window.teach.snapshot() if state is not None else None, str(error)
+
+    def process_calibration(self, action, fields):
+        state = None
+        try:
+            state = self.window.guided_state()
+            if action is None:
+                return 200, state, ""
+            if action == "export":
+                mapping = self.window.guided_export(state["signature"])
+                return 200, state, json.dumps(mapping, ensure_ascii=False, indent=2, allow_nan=False)
+            message = self.window.run_guided(action, fields, web=True)
+            return 200, self.window.guided_state(), message
+        except (ValueError, OSError, RuntimeError) as error:
+            return 409, self.window.guided.snapshot() if state is not None else None, str(error)
 
     def close(self):
         self.server.shutdown()

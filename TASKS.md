@@ -15,6 +15,7 @@
 | HYBRID-002 | Overhead Hybrid · Fase 2 | Terzo profilo in Qt, web e simulatore 3D. Sette trasferimenti nominali verificati, uno con timeout | [Integrazione e test](hardware/overhead/hybrid/INTEGRAZIONE.md) | Ramo `codex/hybrid` |
 | HYBRID-003 | CORE · Fase 3 | Teach & Playback virtuale per Desktop, Printed e Hybrid in Qt e web locale | [Guida](docs/common/TEACH_PLAYBACK.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
 | HYBRID-004A | CORE · Fase 4A | Diagnostica emulata in Qt e web, acquisizione virtuale in Teach & Playback, USB di sola lettura predisposta | [Guida](docs/common/ROBOT_DIAGNOSTICS.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
+| HYBRID-004B | CORE · Fase 4B | Calibrazione virtuale guidata, stima dei 64 candidati, verifica individuale e salvataggio per geometria e configurazione | [Guida](docs/common/GUIDED_CALIBRATION.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
 
 
 ## 0.4.3 · Stabilità robotica

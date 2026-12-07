@@ -29,6 +29,7 @@ from .autonomy import AutonomousGame, Phase, RecognitionMode
 from .engine import BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, locate_engine, probe_engine
 from .game import Game, write_json
 from .geometry import Point
+from .guided_calibration import TITLE as GUIDED_TITLE, GuidedCalibration
 from .hardware_panel import HardwarePanel, show_report
 from .motion import MotionProfile
 from .optics import OpticalReading, OpticalStability, StabilitySettings, guard_neural_changes
@@ -114,6 +115,9 @@ class MainWindow(QMainWindow):
                                      emulated_feedback=lambda: self.robot_diagnostics.read(emulated_only=True))
         self.teach_dialog = None
         self.diagnostics_dialog = None
+        self.guided = GuidedCalibration((preferences.parent if preferences else Path(".local")) / "calibration",
+                                        self.teach, self.connect_guided_emulator)
+        self.guided_dialog = None
         self.robot_profiles = {"DESKTOP": MotionProfile(), PRINTED: overhead_profile(), HYBRID: nominal_profile()}
         self.robot_profiles[self.session.sim.profile.configuration] = self.session.sim.profile
         self.hybrid_display = DEFAULT_DISPLAY
@@ -296,6 +300,9 @@ class MainWindow(QMainWindow):
         diagnostics_button = QPushButton(DIAGNOSTICS_TITLE)
         diagnostics_button.clicked.connect(self.open_robot_diagnostics)
         self.hardware.layout().insertWidget(4, diagnostics_button)
+        guided_button = QPushButton(GUIDED_TITLE)
+        guided_button.clicked.connect(self.open_guided_calibration)
+        self.hardware.layout().insertWidget(5, guided_button)
         self.hybrid_button.setVisible(self.session.sim.profile.configuration == HYBRID)
         self.hardware.preset.setEnabled(self.session.sim.profile.configuration == "DESKTOP")
         self.inventory_page = self.make_inventory()
@@ -1468,6 +1475,50 @@ class MainWindow(QMainWindow):
         self.diagnostics_dialog.raise_()
         self.diagnostics_dialog.activateWindow()
 
+    def connect_guided_emulator(self):
+        diagnostics = self.robot_diagnostics
+        diagnostics.configure("emulator", diagnostics.port, "normal")
+        diagnostics.connect()
+
+    def guided_state(self):
+        self.bind_teach()
+        return self.guided.snapshot()
+
+    def check_guided_signature(self, signature):
+        self.bind_teach()
+        if signature != self.teach.signature:
+            raise ValueError("Configurazione o geometria cambiata. Aggiorna il pannello di calibrazione.")
+
+    def guided_export(self, signature):
+        self.check_guided_signature(signature)
+        if self.guided.draft.step is None:
+            raise ValueError("Inizia o riprendi la calibrazione.")
+        return self.guided.mapping(calibrated=self.guided.draft.saved)
+
+    def run_guided(self, action, fields, *, web=False):
+        self.check_guided_signature(fields.get("signature"))
+        if action == "configuration":
+            if web and self.session.game.board.move_stack:
+                raise ValueError("Termina la partita nel desktop prima del cambio di configurazione.")
+            self.switch_robot_configuration(fields.get("configuration", ""))
+            self.bind_teach()
+            return f"Configurazione attiva · {self.session.sim.profile.configuration}."
+        return self.guided.dispatch(action, fields)
+
+    def open_guided_calibration(self):
+        from .guided_calibration_views import GuidedCalibrationDialog
+
+        if self.guided_dialog is None:
+            try:
+                self.bind_teach()
+                self.guided_dialog = GuidedCalibrationDialog(self)
+            except ValueError as error:
+                self.notify(str(error), "Errore")
+                return
+        self.guided_dialog.show()
+        self.guided_dialog.raise_()
+        self.guided_dialog.activateWindow()
+
     def show_printed_frame(self) -> None:
         from .robotics.printed_controls import show_panel
 
@@ -2055,6 +2106,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.timer.stop()
+        if self.guided_dialog is not None:
+            self.guided_dialog.close()
         if self.diagnostics_dialog is not None:
             self.diagnostics_dialog.close()
         try:

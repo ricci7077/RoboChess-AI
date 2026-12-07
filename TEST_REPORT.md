@@ -1,5 +1,11 @@
 # Rapporto prove
 
+## Calibrazione guidata intelligente · Fase 4B
+
+Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **14 test mirati superati in 8,02 s**, zero falliti e zero saltati. I test acquisiscono i sei riferimenti nominali con feedback emulato su Desktop, Printed e Hybrid. Verificano la generazione di 64 candidate, il recupero di una griglia inclinata e ruotata, il rifiuto di riferimenti incoerenti, la correzione locale, la ripresa, le revisioni separate e la condivisione Qt/web. L'ispezione del pannello Qt ha confermato il passo corrente, l'evidenziazione della casella e i controlli di movimentazione.
+
+Le verifiche di posa e percorso sono limitate a riferimenti e casi rappresentativi. C0 è raggiungibile nella prova statica sui tre banchi. C29 è raggiungibile nella prova statica su Desktop e Hybrid e risulta fuori portata alla quota di riferimento nominale su Printed. Il rapporto conserva l'esito come posizione da controllare. Le misure fisiche saranno raccolte sul banco reale. [Procedura e limiti](docs/common/GUIDED_CALIBRATION.md)
+
 ## Connessione e diagnostica robot · Fase 4A
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **43 test mirati superati in 6,31 s**, zero falliti e zero saltati. La suite combina `tests/test_robot_diagnostics.py`, `tests/test_protocol.py` e `tests/test_teach.py`. Verifica i frame T105/T1051, ritardo emulato, timeout, JSON incompleto o invalido, perdita della connessione e riconnessione, selezione COM con elenco sintetico, blocco dei comandi diversi da T105 e blocco dell'attivazione USB da Qt e web. I test Teach verificano una lettura nuova prima dell'acquisizione, la persistenza e l'origine virtuale su tutti e tre i profili, il rifiuto dei dati incoerenti e la riproduzione nel simulatore. È stata ispezionata anche la finestra Qt con un campione emulato Hybrid.

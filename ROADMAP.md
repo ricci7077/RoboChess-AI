@@ -13,12 +13,12 @@
 - **Revisione e collaudo meccanico aperti.** Rilievo sul banco e sul M3-S, verifica dell'uso capovolto, dei fissaggi e della ritenuta indipendente, prove con carichi sostitutivi e verifica dei nuovi ingombri. [Condizioni di passaggio](hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md)
 - **Fase 3 · Teach & Playback virtuale.** Profili didattici indipendenti, controlli Qt e web, anteprima e riproduzione verificate nella scena del simulatore. [Guida](docs/common/TEACH_PLAYBACK.md)
 - **Fase 4A · Diagnostica emulata e predisposizione USB.** Feedback T1051 dal banco didattico, pannello Qt e web locale e trasporto USB di sola lettura verificato con doppi. Il collaudo USB e la verifica delle misure sono rinviati alla disponibilità del robot. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
+- **Fase 4B · Calibrazione guidata virtuale.** Riferimenti emulati, stima del piano e generazione delle posizioni candidate, correzioni individuali, ripresa e profili indipendenti in Qt e web. Le misure fisiche saranno effettuate sul banco supervisionato. [Guida](docs/common/GUIDED_CALIBRATION.md)
 
 ## Attività indipendenti dal robot fisico
 
 | Attività | Risultato previsto |
 |---|---|
-| Calibrazione guidata virtuale | Verificare riferimenti e salvataggio dei profili con scenari sintetici sui tre banchi |
 | Smart Chess Assistant | Analizzare la posizione confermata con Stockfish locale e mostrare spiegazioni e varianti su richiesta |
 | Assistente vocale italiano locale | Provare comandi e risposte offline su una partita digitale |
 | Archivio delle partite | Salvare, indicizzare e riaprire partite e metadati in locale |

@@ -87,3 +87,7 @@ In **Hardware** e nel web locale è disponibile la stessa sessione didattica. Il
 ## Connessione e diagnostica robot · Fase 4A
 
 Il pannello **Connessione e diagnostica robot** condivide stato e registro fra Qt e web locale. L'emulatore produce feedback T1051 dalla posa corrente del banco didattico e riproduce ritardo, timeout, risposta incompleta e perdita della connessione. Teach & Playback può salvare e riutilizzare queste pose con origine virtuale e metodo di acquisizione emulato. La modalità USB elenca le porte COM e rimane predisposta. Il trasporto futuro è limitato a T105, con prove condotte usando soltanto doppi seriali. [Avvio, specifiche e limiti](docs/common/ROBOT_DIAGNOSTICS.md) · [Prove](TEST_REPORT.md)
+
+## Calibrazione guidata intelligente · Fase 4B
+
+La procedura nella sezione **Hardware** e nel web locale acquisisce angoli, centri, depositi e riferimenti di servizio dall'emulatore. Stima un piano e una griglia dai riferimenti e prepara 64 caselle candidate. Registra le correzioni e verifica le transizioni su richiesta con il pianificatore di Teach. Lo stato si salva e si riprende per configurazione e geometria. Le revisioni virtuali si esportano con un rapporto di precisione sintetica e punti da controllare. [Guida e limiti](docs/common/GUIDED_CALIBRATION.md) · [Prove](TEST_REPORT.md)

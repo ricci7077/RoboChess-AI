@@ -199,7 +199,18 @@ class VirtualTeachingRobot:
             cursor = route.pose(1.)
         return routes
 
-    def cartesian(self, *targets):
+    def approach_targets(self, target):
+        start = self.arm_pose.tcp
+        floor = self.sim.profile.safe_z
+        targets = []
+        if dist(start[:2], target[:2]) > 1e-8:
+            if start[2] < floor - 1e-8:
+                targets.append((*start[:2], floor))
+            if target[2] < floor:
+                targets.append((*target[:2], floor))
+        return (*targets, target)
+
+    def plan_cartesian(self, *targets):
         scene = self.sim
         pieces = tuple(sorted(scene.inventory.items()))
         start = self.arm_pose.tcp
@@ -208,10 +219,25 @@ class VirtualTeachingRobot:
             start = (*start[:2], floor)  # Keep a nominal cruise pose despite FK roundoff.
         steps = tuple(Step("move", target, "Movimento didattico XYZ") for target in targets)
         plan = MotionPlan(steps, start, pieces, pieces, configuration=scene.profile.configuration)
-        run = ArticulatedRun(scene.profile, plan, self.arm_pose)
+        return ArticulatedRun(scene.profile, plan, self.arm_pose)
+
+    def cartesian(self, *targets):
+        run = self.plan_cartesian(*targets)
+        steps = run.plan.steps
         self._cartesian_elapsed = 0.
         self.planned = tuple(run.model.forward(q).tcp for step in steps for q in run.samples[id(step)])
         self._motions.extend((run, step) for step in steps)
+
+    def set_static_pose(self, target):
+        if self.busy:
+            raise MotionError("Arresta il movimento virtuale prima di impostare la posa.")
+        profile = self.sim.profile
+        profile.check_bounds(target)
+        pose = self.model.inverse(target, previous=self.arm_pose, grip=self.arm_pose.joints[5],
+                                  is_clear=self.clear)
+        self.arm_pose = checked_pose(self.model, profile, pose.joints, self.clear)
+        self.stop()
+        self.sim.trajectory.clear()
 
     @staticmethod
     def route_points(routes):
@@ -327,7 +353,22 @@ class TeachController:
         self.queue.clear()
         self.robot.planned = ()
 
-    def dispatch(self, action, fields):
+    def read_emulated_pose(self):
+        robot = self.robot
+        if robot.busy:
+            raise MotionError("Attendi il completamento del movimento prima di acquisire la posa.")
+        if self.emulated_feedback is None:
+            raise MotionError("Feedback emulato non disponibile.")
+        try:
+            feedback = self.emulated_feedback()
+        except (ArmFault, OSError) as error:
+            raise MotionError(str(error)) from error
+        pose = checked_pose(robot.model, self.profile, feedback.joints_rad, robot.clear)
+        if dist(pose.tcp, feedback.xyz_mm) > .001:
+            raise MotionError("Il feedback emulato è incoerente con la posa del banco attivo.")
+        return pose
+
+    def dispatch(self, action, fields, *, routed_jog=False):
         robot = self.robot
         if action == "stop":
             robot.stop()
@@ -348,7 +389,8 @@ class TeachController:
             if kind == "xyz":
                 target = list(robot.arm_pose.tcp)
                 target["xyz".index(axis)] += sign*self.mm
-                robot.cartesian(tuple(target))
+                destination = tuple(target)
+                robot.cartesian(*(robot.approach_targets(destination) if routed_jog else (destination,)))
             else:
                 target = list(robot.arm_pose.joints)
                 target[int(axis)] += sign*radians(self.deg)
@@ -361,7 +403,6 @@ class TeachController:
             return "Movimento virtuale della pinza in corso."
         if action in ("reference", "contact"):
             site = self.key.site
-            start = robot.arm_pose.tcp
             safe_z = self.profile.safe_z
             if site == "home":
                 target = self.profile.home_xyz
@@ -375,13 +416,7 @@ class TeachController:
                     target = self.profile.grip_target(site, chess.Piece.from_symbol(self.key.piece).piece_type)
                 else:
                     target = (*xyz[:2], safe_z)
-            targets = []
-            if dist(start[:2], target[:2]) > 1e-8:
-                if start[2] < safe_z - 1e-8:
-                    targets.append((*start[:2], safe_z))
-                if target[2] < safe_z:
-                    targets.append((*target[:2], safe_z))
-            robot.cartesian(*targets, target)
+            robot.cartesian(*robot.approach_targets(target))
             return "Avvicinamento virtuale avviato."
         poses, key = self.draft.poses, self.key
         if action in ("record", "update", "record-feedback", "update-feedback"):
@@ -389,23 +424,14 @@ class TeachController:
                 raise MotionError("Posa già registrata. Usa Aggiorna per sostituirla.")
             if action in ("update", "update-feedback") and key not in poses:
                 raise MotionError("Registra prima una posa per questo riferimento.")
-            feedback = None
-            if action.endswith("-feedback"):
-                if self.emulated_feedback is None:
-                    raise MotionError("Feedback emulato non disponibile.")
-                try:
-                    feedback = self.emulated_feedback()
-                except (ArmFault, OSError) as error:
-                    raise MotionError(str(error)) from error
-            joints = feedback.joints_rad if feedback else robot.arm_pose.joints
-            pose = checked_pose(robot.model, self.profile, joints, robot.clear)
-            if feedback and dist(pose.tcp, feedback.xyz_mm) > .001:
-                raise MotionError("Il feedback emulato è incoerente con la posa del banco attivo.")
-            method = "roarm-emulator" if feedback else "simulator"
+            emulated = action.endswith("-feedback")
+            pose = (self.read_emulated_pose() if emulated else
+                    checked_pose(robot.model, self.profile, robot.arm_pose.joints, robot.clear))
+            method = "roarm-emulator" if emulated else "simulator"
             poses[key] = TaughtPose.capture(key, pose, self.profile, method=method)
             robot.planned = ()
             return ("Posa virtuale registrata dal feedback emulato."
-                    if feedback else "Posa virtuale registrata nel profilo.")
+                    if emulated else "Posa virtuale registrata nel profilo.")
         if action == "delete":
             if key not in poses:
                 raise MotionError("Posa selezionata mancante.")
