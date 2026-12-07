@@ -179,3 +179,5 @@ Verificati 534 contatti ideali con 21 combinazioni simultanee di imbardata, incl
 Pedone, cavallo, alfiere e torre completano 64/64 direzioni aggiuntive fra a1 e h8 e i quattro depositi più lontani quando gli altri 29 posti sono occupati. Con la donna sono 80/80 direzioni nella scena piena. [Esiti](OVERHEAD_HEIGHT_OPTIMIZATION.md#depositi-estremi-da-a1-e-h8)
 
 Completati 272 rigioghi a comandi invariati con errori simultanei di montaggio. Il controllo ha verificato 376.534 pose e rilevato 169 interferenze. [Rigioco](OVERHEAD_HEIGHT_OPTIMIZATION.md#rigioco-a-comandi-invariati-con-errori-simultanei)
+
+Il pilota di ripianificazione con errori simultanei noti recupera 32/32 casi. La campagna dei 196 rigioghi respinti riusa i 32 checkpoint del pilota. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md#ripianificazione-pilota-con-errori-simultanei-noti)

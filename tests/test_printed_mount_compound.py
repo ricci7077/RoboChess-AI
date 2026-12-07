@@ -95,3 +95,33 @@ def test_compound_replay_matches_independent_rotation_and_keeps_scene_fixed():
         wx, wy, wz = transformed[1] - transformed[0]
         assert found["error_mm"] == pytest.approx(dist(step.target, transformed[1]), abs=6.e-9)
         assert found["grip_angle_deg"] == pytest.approx(degrees(atan2(hypot(wx, wy), -wz)), abs=6.e-9)
+
+
+def test_known_compound_mount_recovers_rejected_route_with_pitch_and_position_checks():
+    import json
+    from pathlib import Path
+
+    from robochess.geometry import MotionProfile
+    from scripts.check_printed_compound_recovery import failed_cases, recover
+
+    report_dir = (Path(__file__).resolve().parents[1] /
+                  "hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports")
+    profile = MotionProfile.from_mapping(json.loads(
+        (report_dir / "synthetic_motion_profile_58_250.json").read_bytes()
+    ))
+    replay = json.loads((report_dir / "fixed_joint_compound_routes.json").read_bytes())
+    all_cases = list(failed_cases(replay, pilot=False))
+    pilot = list(failed_cases(replay, pilot=True))
+    assert len({key for key, _, _ in all_cases}) == len(all_cases) == 196
+    assert len({(route["key"], abs(case["yaw_deg"])) for _, route, case in pilot}) == len(pilot)
+    key, route, case = next(row for row in pilot if row[1]["key"] == "d4-b2-queen")
+    assert case["conditional_collision"] is not None
+
+    result = recover((key, profile, route, case, 5, .5))
+    assert result["recovered"]
+    assert result["verification"]["conditional_collision"] is None
+    assert [row["site"] for row in result["verification"]["contacts"]] == ["d4", "b2"]
+    for contact in result["verification"]["contacts"]:
+        assert contact["error_mm"] == pytest.approx(0., abs=1.e-6)
+        assert contact["nominal_error_mm"] == pytest.approx(.5, abs=1.e-6)
+        assert contact["angle_in_tolerance"]

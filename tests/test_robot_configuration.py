@@ -150,6 +150,7 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
         states.append(height.placeholderText())
         height.setText("562,5")
         tabs.findChild(QLineEdit,"offset_x").setText("-5,25")
+        tabs.findChild(QLineEdit,"offset_y").setText("0,25")
         tabs.findChild(QLineEdit,"arm_yaw_deg").setText("-0,25")
         tabs.findChild(QLineEdit,"tilt_deg").setText("0,1")
         tabs.findChild(QLineEdit,"axis_azimuth_deg").setText("45")
@@ -177,7 +178,7 @@ def test_overhead_desktop_named_fields_apply_one_validated_profile(tmp_path):
         simulation = window.session.sim.profile
         frame = simulation.printed_frame
         assert (frame.height,frame.camera_y,frame.tray_distance,frame.printer) == (562.5,-310,42,"Creality K2")
-        assert simulation.arm_origin[:2] == (244.75,250.)
+        assert simulation.arm_origin[:2] == (244.75,250.25)
         assert simulation.arm_yaw_deg == frame.arm_yaw_deg == -.25
         assert simulation.board_thickness_mm == 22
         assert simulation.mount_correction is not None
@@ -228,7 +229,8 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             assert 'name="offset_x"' in page and 'name="arm_yaw_deg"' in page and "Profilo JSON" in page
             assert "Base virtuale" in page and 'name="grip_lift_mm"' in page and 'name="supported_materials"' in page
             form = urlencode({"operation":"applica","frame":'{"height":560,"fit":0.33}',
-                              "height":"562,5","arm_yaw_deg":"0,25","tilt_deg":"0,1","axis_azimuth_deg":"45",
+                              "height":"562,5","offset_x":"0,25","offset_y":"-0,25",
+                              "arm_yaw_deg":"0,25","tilt_deg":"0,1","axis_azimuth_deg":"45",
                               "height_offset_mm":"-0,5","grip_lift_mm":"0,5","printer_z":"240",
                               "actual_enclosure":"aperta","supported_materials":"PETG","token":token}).encode()
             code, page = fetch(Request(web.url,form,headers={"Origin":web.url.rstrip("/")}))
@@ -236,7 +238,12 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             frame = window.session.sim.profile.printed_frame
             assert (frame.height,frame.fit) == (562.5,.33)
             assert window.session.sim.profile.arm_yaw_deg == frame.arm_yaw_deg == .25
-            assert window.session.sim.profile.mount_correction.grip_lift_mm == .5
+            assert window.session.sim.profile.arm_origin[:2] == (250.25,249.75)
+            applied = window.session.sim.profile.mount_correction
+            assert (applied.tilt_deg, applied.axis_azimuth_deg, applied.height_offset_mm, applied.grip_lift_mm) == (
+                .1, 45., -.5, .5
+            )
+            assert window.hardware.read().mount_correction == applied
             assert frame.printer_settings.volume == (350, 350, 240.)
             assert frame.printer_settings.enclosure == "aperta"
             assert frame.printer_settings.materials == ("PETG",)
@@ -277,7 +284,7 @@ def test_loopback_web_and_qt_share_configuration(tmp_path,monkeypatch):
             assert "Flessione nominale massima in servizio" in page
             draft = json.loads(unescape(re.search(r'<textarea[^>]+>(.*?)</textarea>',page,re.S)[1]))
             assert (draft["offset_x"],draft["offset_y"]) == (5,-5)
-            assert window.session.sim.profile.printed_frame.offset_x == 0.
+            assert window.session.sim.profile.printed_frame == frame
             path = re.search(r'href="(/\?rapporto=[^"]+)">Scarica dati del rapporto',page)[1]
             report_request = Request(web.url.rstrip("/")+path,headers={"Accept-Encoding":"gzip"})
             code, payload = fetch(report_request)

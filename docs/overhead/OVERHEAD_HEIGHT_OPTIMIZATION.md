@@ -341,7 +341,7 @@ La campagna riprende gli stessi 16 percorsi nominali dal parcheggio, con otto tr
 
 Nei **272 rigioghi** sono state controllate 376.534 pose e 544 contatti. L'angolo di presa resta entro soglia in tutti i casi. Le 169 prime interferenze sono state osservate in 110 risalite, 55 discese e quattro trasferimenti. Per esempio, nella discesa su b2 della donna proveniente da d4, il modello rileva un'interferenza benché gli scostamenti previsti ai contatti siano 1,154 mm e 0,973 mm, entrambi dentro i 2 mm. Le collisioni sono condizionate al modello di presa e rilascio ideali e al campionamento delle traiettorie.
 
-I risultati sono stati confrontati con tutti i checkpoint e con il limite geometrico sugli scostamenti dei contatti. Per riprodurre usare `python -m scripts.check_printed_compound_routes --profile PROFILO.json --out RISULTATO.json --checkpoints CARTELLA`. La ripianificazione con tutte le componenti dell'errore note rimane da verificare. [Rapporto con i 272 rigioghi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_compound_routes.json)
+I risultati sono stati confrontati con tutti i checkpoint e con il limite geometrico sugli scostamenti dei contatti. Per riprodurre usare `python -m scripts.check_printed_compound_routes --profile PROFILO.json --out RISULTATO.json --checkpoints CARTELLA`. La ripianificazione con tutte le componenti note è trattata nel pilota dedicato. [Rapporto con i 272 rigioghi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_compound_routes.json)
 
 ### Ripianificazione con quota e inclinazione note
 
@@ -373,3 +373,11 @@ La revisione `9e265e9` recupera **373/373 casi** che erano falliti nel rigioco a
 | Totale | **180/180** | **193/193** | **373/373** |
 
 Il controllo confronta ogni esito con il caso originario per percorso, trasformazione e collisione precedente. I 746 contatti coincidono con il bersaglio comandato alla precisione del rapporto. Restano entro 0,5 mm dal riferimento nominale, con inclinazione al contatto al massimo di 0,20°. Il rigioco indipendente controlla **767.282 pose**. Il planner usa almeno un percorso alternativo in 334 casi. Per riprodurre usare il comando di ripianificazione con `--grip-lift-mm .5` e la revisione indicata. La copertura riguarda i 16 percorsi e le trasformazioni della campagna. Tenuta reale della presa, errori combinati con imbardata e traslazione orizzontale e altre scene restano verifiche distinte. [Rapporto completo](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/known_mount_tilt_recovery_compensated.json)
+
+### Ripianificazione pilota con errori simultanei noti
+
+Il pilota seleziona il primo caso respinto di ogni percorso per ciascuna delle due intensità di imbardata. Imposta gli scostamenti XY e l'imbardata nel profilo e applica inclinazione e dislivello tramite la correzione della base. Il rialzo sperimentale di 0,5 mm riprende il valore verificato nella campagna precedente. Ogni nuova sequenza viene rigiocata con l'errore originale nel modello indipendente.
+
+Il pianificatore recupera **32/32 casi selezionati**, di cui 16 sulla tavola affollata e 16 da o verso depositi pieni. Il controllo verifica 65.556 pose e 64 contatti. L'errore rispetto al bersaglio comandato è zero alla precisione del rapporto. Quello rispetto al contatto nominale è 0,5 mm e l'inclinazione al contatto non supera 0,10°. Ventotto casi usano un percorso alternativo. Le interfacce Qt e web applicano insieme i parametri verificati. La matrice dei casi respinti comprende 196 casi, di cui 164 esterni al pilota.
+
+Il comando è `python -m scripts.check_printed_compound_recovery --profile PROFILO.json --replays RIGIOCO.json --out RISULTATO.json --checkpoints CARTELLA --pilot`. Omesso `--pilot`, la campagna completa riusa i checkpoint con le stesse impostazioni. [Rapporto del pilota](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/known_mount_compound_recovery_pilot.json)

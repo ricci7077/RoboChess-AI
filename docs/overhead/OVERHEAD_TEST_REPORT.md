@@ -263,3 +263,5 @@ Quattro test Windows verificano i limiti di posizione con imbardata e inclinazio
 Ricontrollati i 64 risultati dei quattro tipi aggiuntivi con depositi pieni, comprese copertura, direzioni, posizioni finali e impronte degli otto gruppi di checkpoint. Tutti i percorsi si concludono in simulazione. [Matrice](OVERHEAD_HEIGHT_OPTIMIZATION.md#depositi-estremi-da-a1-e-h8)
 
 Sei test mirati Windows superati sui controlli di quota, inclinazione, imbardata e rigioco composto. La regressione calcola la trasformazione dei punti di presa e dell'asse della pinza con una rotazione indipendente. I 272 risultati della campagna concordano con i checkpoint. [Rapporto](OVERHEAD_HEIGHT_OPTIMIZATION.md#rigioco-a-comandi-invariati-con-errori-simultanei)
+
+Quattro test Windows superati per la ripianificazione composta e l'applicazione unitaria del profilo nei configuratori Qt e web. I 32 risultati del pilota corrispondono ai casi originali e ai rispettivi checkpoint. [Pilota](OVERHEAD_HEIGHT_OPTIMIZATION.md#ripianificazione-pilota-con-errori-simultanei-noti)
