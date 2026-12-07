@@ -91,3 +91,7 @@ Il pannello **Connessione e diagnostica robot** condivide stato e registro fra Q
 ## Calibrazione guidata intelligente · Fase 4B
 
 La procedura nella sezione **Hardware** e nel web locale acquisisce angoli, centri, depositi e riferimenti di servizio dall'emulatore. Stima un piano e una griglia dai riferimenti e prepara 64 caselle candidate. Registra le correzioni e verifica le transizioni su richiesta con il pianificatore di Teach. Lo stato si salva e si riprende per configurazione e geometria. Le revisioni virtuali si esportano con un rapporto di precisione sintetica e punti da controllare. [Guida e limiti](docs/common/GUIDED_CALIBRATION.md) · [Prove](TEST_REPORT.md)
+
+## Desktop Laterale 50 cm · Fase 4C
+
+`DESKTOP_LATERAL_500` è il quarto profilo di simulazione. La base è a 50 mm dal bordo destro, orientata verso la tavola e a quota di appoggio comune. I due depositi da 15 posti sono separati per colore. Il simulatore 3D dispone di un selettore sincronizzato con Hardware e con il web locale. Teach & Playback e calibrazione guidata usano archivi distinti. Il profilo ha 38 caselle con contatto statico per tutti i tipi e 30 depositi con contatto statico. Nei 12 trasferimenti sintetici controllati risultano 0 riusciti e zero timeout. [Rapporto comparativo](hardware/desktop/lateral_500/FATTIBILITA.md) · [Pianta quotata](hardware/desktop/lateral_500/PIANTA_QUOTATA.svg)

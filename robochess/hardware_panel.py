@@ -27,6 +27,7 @@ FIELD_LABELS = {
     "board_thickness_mm": "Spessore tavola (mm)", "table_z": "Piano di lavoro Z (mm)",
     "file_rise_mm": "Inclinazione per colonna (mm)", "rank_rise_mm": "Inclinazione per riga (mm)",
     "heights": "Altezze dei sei tipi (mm)", "radii": "Raggi delle basi (mm)",
+    "piece_masses_g": "Masse misurate dei sei tipi (g)",
     "grip_heights": "Quote di presa (mm)", "low": "Limiti XYZ minimi (mm)",
     "high": "Limiti XYZ massimi (mm)", "safe_z": "Altezza sicura Z (mm)",
     "speed_mm_s": "Limite velocità (mm/s)", "acceleration_mm_s2": "Limite accelerazione (mm/s²)",
@@ -57,7 +58,7 @@ class NumberField(QWidget):
     def __init__(self,key,template,edited):
         super().__init__()
         self.key = key
-        self.template = template
+        self.template = (0.,)*6 if key == "piece_masses_g" else template
         self.parts = []
         form = QGridLayout(self)
         form.setContentsMargins(0,0,0,0)
@@ -67,10 +68,11 @@ class NumberField(QWidget):
             self.model.currentIndexChanged.connect(edited)
             form.addWidget(self.model,0,0)
             return
-        self.optional = QCheckBox("Attivo") if template is None else None
+        self.optional = QCheckBox("Attivo") if template is None or key == "piece_masses_g" else None
         if self.optional is not None:
             form.addWidget(self.optional,0,0)
             self.optional.toggled.connect(edited)
+        template = self.template
         nested = isinstance(template,(tuple,list)) and isinstance(template[0],(tuple,list))
         self.groups = [len(pair) for pair in template] if nested else None
         values = [x for pair in template for x in pair] if nested else (
@@ -84,6 +86,9 @@ class NumberField(QWidget):
                 field.setDecimals(4 if key=="arm.limits" else 2)
                 field.setRange(-100000,100000)
                 field.setSingleStep(.05 if key=="arm.limits" else 1.)
+                if key == "piece_masses_g":
+                    field.setMinimum(0)
+                    field.setSpecialValueText("Da misurare")
             axis = "XYZ"[index] if len(values) == 3 else ""
             field.setAccessibleName(FIELD_LABELS[key]+f" {axis or index+1}")
             if len(values) > 1:
@@ -98,8 +103,9 @@ class NumberField(QWidget):
                 form.addWidget(field,index//2,1+index%2)
             else:
                 if len(values) == 6:
-                    form.addWidget(QLabel(PIECES[index].capitalize()),index//3*2,index%3)
-                    form.addWidget(field,index//3*2+1,index%3)
+                    row = index//3*2 + (1 if self.optional is not None else 0)
+                    form.addWidget(QLabel(PIECES[index].capitalize()),row,index%3)
+                    form.addWidget(field,row+1,index%3)
                 elif axis:
                     form.addWidget(QLabel(axis),0,index)
                     form.addWidget(field,1,index)
@@ -114,9 +120,10 @@ class NumberField(QWidget):
             return
         if self.optional is not None:
             self.optional.setChecked(value is not None)
-            self.parts[0].setEnabled(value is not None)
+            for field in self.parts:
+                field.setEnabled(value is not None)
         values = [x for pair in value for x in pair] if self.groups else (
-            value if isinstance(value,(tuple,list)) else [0. if value is None else value])
+            value if isinstance(value,(tuple,list)) else [0.]*len(self.parts) if value is None else [value])
         for field,entry in zip(self.parts,values):
             field.setValue(entry)
         self.original = value
@@ -297,7 +304,6 @@ class HardwarePanel(QWidget):
         data = {"arm":arm, "configuration":self.editor_profile.configuration,
                 "parking_xy":self.editor_profile.parking_xy,
                 "support_width_mm":self.editor_profile.support_width_mm,
-                "piece_masses_g":self.editor_profile.piece_masses_g,
                 "printed_frame":self.editor_profile.printed_frame,
                 "hybrid_frame":self.editor_profile.hybrid_frame,
                 "mount_correction":self.editor_profile.mount_correction}

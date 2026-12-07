@@ -45,6 +45,9 @@ include = ["robochess*"]
 "share/robochess-ai/docs/desktop" = ["docs/desktop/*.md"]
 "share/robochess-ai/docs/overhead" = ["docs/overhead/*.md"]
 "share/robochess-ai/docs/common" = ["docs/common/*.md"]
+"share/robochess-ai/hardware/desktop/lateral_500" = ["hardware/desktop/lateral_500/*.md",
+                                                     "hardware/desktop/lateral_500/*.svg",
+                                                     "hardware/desktop/lateral_500/*.json"]
 "share/robochess-ai/hardware/overhead/hybrid" = ["hardware/overhead/hybrid/*.md"]
 "share/robochess-ai/hardware/overhead/hybrid/disegni" = ["hardware/overhead/hybrid/disegni/*"]
 "share/robochess-ai/hardware/overhead/hybrid/step" = ["hardware/overhead/hybrid/step/*.step"]

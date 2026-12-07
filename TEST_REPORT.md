@@ -1,5 +1,11 @@
 # Rapporto prove
 
+## Desktop Laterale 50 cm · Fase 4C
+
+Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **45 test mirati superati in 26,11 s**, zero falliti e zero saltati. La prova copre l'applicazione della geometria dal selettore 3D, la sincronizzazione con Hardware e web, il blocco del cambio durante il movimento, la conservazione dei profili al riavvio, i depositi separati per colore e il mantenimento dei flussi Teach & Playback e di calibrazione. Include le regressioni mirate di inventario, promozione e viewport. La vista 3D dall'alto è stata anche ispezionata con la base e i due depositi a destra della tavola. La verifica della distribuzione è limitata al manifest dei file, perché l'ambiente locale è privo di setuptools.
+
+Lo screening ha confrontato sei montaggi. Il candidato a 50 mm dal bordo e rialzo zero raggiunge la quota di transito sopra 64/64 caselle e 30/30 depositi. I contatti statici sono verificati per tutti i tipi applicabili su 38/64 caselle e 30/30 depositi. Il campione di 12 trasferimenti completi è terminato con **0 riusciti, 12 respinti e zero timeout**. [Fattibilità, metodi e confronto](hardware/desktop/lateral_500/FATTIBILITA.md) · [Dati macchina](hardware/desktop/lateral_500/PROVE.json)
+
 ## Calibrazione guidata intelligente · Fase 4B
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **14 test mirati superati in 8,02 s**, zero falliti e zero saltati. I test acquisiscono i sei riferimenti nominali con feedback emulato su Desktop, Printed e Hybrid. Verificano la generazione di 64 candidate, il recupero di una griglia inclinata e ruotata, il rifiuto di riferimenti incoerenti, la correzione locale, la ripresa, le revisioni separate e la condivisione Qt/web. L'ispezione del pannello Qt ha confermato il passo corrente, l'evidenziazione della casella e i controlli di movimentazione.

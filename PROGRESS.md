@@ -2,6 +2,7 @@
 
 ## Configurazioni robotiche · 0.4.3.dev1
 
+- **Desktop Laterale 50 cm · Fase 4C.** Quarto profilo sperimentale e selezione diretta nel Simulatore 3D. [Rapporto e pianta](hardware/desktop/lateral_500/FATTIBILITA.md)
 - **Calibrazione guidata · Fase 4B.** Acquisizione dei riferimenti con l'emulatore, stima della griglia e correzioni salvabili in profili virtuali distinti. [Guida](docs/common/GUIDED_CALIBRATION.md)
 - **Connessione e diagnostica robot · Fase 4A.** Emulatore T105/T1051, acquisizione virtuale in Teach & Playback e USB di sola lettura predisposta. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
 - **Teach & Playback · Fase 3.** Scena didattica virtuale, tre profili indipendenti e un solo backend per Qt e web locale. [Guida](docs/common/TEACH_PLAYBACK.md)

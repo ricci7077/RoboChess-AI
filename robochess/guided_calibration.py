@@ -83,7 +83,8 @@ def estimate_board(profile: MotionProfile, references: dict[str, Measurement]) -
     if xy_rank != 4 or z_rank != 3:
         raise MotionError("I riferimenti non determinano un piano e due assi indipendenti.")
     x, y, a, b = map(float, horizontal)
-    z0, dz_file, dz_rank = map(float, vertical)
+    # Numerical noise in a flat estimate must not place the board underside below its table.
+    z0, dz_file, dz_rank = (round(float(value), 10) for value in vertical)
     if abs(sqrt(a*a+b*b) - profile.square_mm) > FIT_TOLERANCE_MM:
         raise MotionError("La scala stimata è incompatibile con le dimensioni della scacchiera confermate.")
     if a*np.cos(np.deg2rad(profile.yaw_deg)) + b*np.sin(np.deg2rad(profile.yaw_deg)) <= 0:

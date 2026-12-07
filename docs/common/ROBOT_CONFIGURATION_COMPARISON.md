@@ -1,5 +1,7 @@
 # Confronto configurazioni robotiche
 
+Per il confronto fra Desktop originale, Desktop Laterale 50 cm e Overhead Hybrid P01 consulta il [rapporto Fase 4C con pianta quotata](../../hardware/desktop/lateral_500/FATTIBILITA.md).
+
 I dati rappresentano simulazioni riprodotte con i rispettivi profili. Lo storico Desktop usa scacchiere e scenari differenti. Le campagne di partita adottano limiti rispettivamente di 14 e 12 semimosse e il confronto indica la copertura delle prove disponibili.
 
 | Indicatore | DESKTOP | OVERHEAD |

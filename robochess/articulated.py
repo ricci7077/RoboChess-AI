@@ -14,6 +14,7 @@ import numpy as np
 from .geometry import MotionError, MotionProfile, Point
 from .kinematics import ArmModel, ArmPose, JointPose
 from .motion import MotionPlan, Step, _clear_segment, _grip, inventory_cruise_plans, raised_tray_profile
+from .robotics.hybrid import LATERAL
 
 SAMPLE_MM = 12.
 MAX_INCREMENT = .55
@@ -150,6 +151,9 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece],
     cosine, sine = cos(angle), sin(angle)
     overhead = profile.is_overhead
     base_origin = (*profile.arm_origin[:2], profile.arm_origin[2] + (-1 if overhead else 1)*profile.arm.base_height)
+    base_low = BASE_LOW
+    if profile.configuration == LATERAL and profile.table_z is not None:
+        base_low = (*BASE_LOW[:2], min(BASE_LOW[2], profile.table_z-base_origin[2]))
     support = ()
     stands = ()
     if overhead:
@@ -182,7 +186,7 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece],
     def touches_base(start: Point, end: Point, radius: float) -> bool:
         if profile.arm.name != "RoArm-M3-S" or not overhead and min(start[2], end[2]) > base_origin[2] + BASE_HIGH[2] + radius:
             return False
-        return _touches_box(in_base_frame(start), in_base_frame(end), BASE_LOW, BASE_HIGH, radius)
+        return _touches_box(in_base_frame(start), in_base_frame(end), base_low, BASE_HIGH, radius)
 
     def near_surface(start: Point, end: Point, radius: float, *, under: float | None = None) -> bool:
         bottom = radius if under is None else under
@@ -363,7 +367,8 @@ class ArticulatedRun:
                 self.samples[id(step)] = (before.joints, pose.joints)
                 held = _grip(inventory, held, step)
                 clear = obstacle_check(profile, inventory)
-                if not clear(pose, step.site, held if profile.hybrid_frame is not None else None):
+                include_held = profile.hybrid_frame is not None or profile.configuration == LATERAL
+                if not clear(pose, step.site, held if include_held else None):
                     raise MotionError("Collisione con la scena aggiornata.")
             except _PlanningCancelled:
                 raise

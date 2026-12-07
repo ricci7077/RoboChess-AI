@@ -17,10 +17,12 @@ if TYPE_CHECKING:
 
 HYBRID = "OVERHEAD_HYBRID"
 PRINTED = "OVERHEAD"  # Persisted by released versions and historical reports.
+LATERAL = "DESKTOP_LATERAL_500"
 CONFIGURATIONS = (
-    ("DESKTOP", "Appoggiato — Desktop"),
-    (PRINTED, "Sospeso — Full 3D Printed"),
-    (HYBRID, "Sospeso — Hybrid Metal Frame"),
+    ("DESKTOP", "Desktop — Configurazione originale"),
+    (LATERAL, "Desktop — Laterale 50 cm"),
+    (PRINTED, "Overhead — Full 3D Printed"),
+    (HYBRID, "Overhead — Hybrid Metal Frame"),
 )
 
 

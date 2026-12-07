@@ -12,7 +12,7 @@ import chess
 
 from .robotics.printed_frame import Frame
 from .robotics.printed_mount import MountCorrection
-from .robotics.hybrid import HYBRID, PRINTED, HybridFrame, configuration_id, phase1
+from .robotics.hybrid import HYBRID, LATERAL, PRINTED, HybridFrame, configuration_id, phase1
 
 Point = tuple[float, float, float]
 
@@ -151,7 +151,7 @@ class MotionProfile:
         if self.mount_correction is not None and (not isinstance(self.mount_correction, MountCorrection)
                                                   or self.printed_frame is None):
             raise MotionError("La correzione della base richiede una struttura Overhead stampata.")
-        if self.configuration not in ("DESKTOP", PRINTED, HYBRID):
+        if self.configuration not in ("DESKTOP", LATERAL, PRINTED, HYBRID):
             raise MotionError("Configurazione robotica sconosciuta.")
         if self.is_overhead and self.parking_xy is None:
             raise MotionError("Il profilo Overhead richiede un parcheggio esplicito.")
@@ -352,6 +352,12 @@ class MotionProfile:
     @property
     def deposit_sites(self) -> tuple[str,...]:
         return tuple(f"C{i}" for i in range(self.first_tray_capacity+self.second_tray_capacity))
+
+    def deposit_sites_for_color(self, color: chess.Color) -> tuple[str, ...]:
+        sites = self.deposit_sites
+        if self.configuration != LATERAL:
+            return sites
+        return sites[:self.first_tray_capacity] if color == chess.WHITE else sites[self.first_tray_capacity:]
 
     @cached_property
     def trays(self) -> tuple[tuple[Point,int,int,int,int],...]:

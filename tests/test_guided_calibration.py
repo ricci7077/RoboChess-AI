@@ -22,6 +22,7 @@ from robochess.guided_calibration import (CENTERS, CORNERS, REFERENCE_HEIGHT_MM,
                                          Measurement, estimate_board)
 from robochess.robot_diagnostics import RobotDiagnostics
 from robochess.robotics.hybrid import HYBRID, PRINTED, nominal_profile
+from robochess.robotics.lateral import lateral_profile
 from robochess.robotics.overhead import profile as overhead_profile
 from robochess.robotics.web import RobotWebView
 from robochess.teach import PoseKey, TeachController
@@ -55,7 +56,7 @@ def capture_stage(wizard):
     wizard.dispatch("next", {})
 
 
-@pytest.mark.parametrize("profile_factory", (MotionProfile, overhead_profile, nominal_profile))
+@pytest.mark.parametrize("profile_factory", (MotionProfile, overhead_profile, nominal_profile, lateral_profile))
 def test_virtual_reference_workflow_generates_candidates_from_emulator(tmp_path, profile_factory):
     profile = profile_factory()
     wizard, diagnostics = build(tmp_path, profile)

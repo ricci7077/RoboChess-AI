@@ -89,7 +89,7 @@ def test_hybrid_qt_profiles_persist_without_reusing_calibration(tmp_path):
         window.apply_profile(replace(window.session.sim.profile, arm_origin=(250., 250., 590.)))
         printed = window.session.sim.profile
         window.robot_configuration.setCurrentIndex(window.robot_configuration.findData(HYBRID))
-        assert window.robot_configuration.count() == 3 and not window.hybrid_button.isHidden()
+        assert window.robot_configuration.count() == 4 and not window.hybrid_button.isHidden()
         profile = window.session.sim.profile
         window.apply_profile(replace(profile, yaw_deg=.5, rank_rise_mm=.1))
         window.large_bench.set_planned(((1., 2., 3.),))

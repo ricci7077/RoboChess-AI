@@ -36,8 +36,9 @@ from .optics import OpticalReading, OpticalStability, StabilitySettings, guard_n
 from .inventory import InventoryError, PhysicalInventory, PieceState, PromotionUnavailable, alternatives
 from .physical_game import PIECE_NAMES, PhysicalGame, PhysicalPhase
 from .session import Session, resolve_move
-from .robotics.hybrid import CONFIGURATIONS, HYBRID, PRINTED, configuration_id, nominal_profile
+from .robotics.hybrid import CONFIGURATIONS, HYBRID, LATERAL, PRINTED, configuration_id, nominal_profile
 from .robotics.hybrid_controls import DEFAULT_DISPLAY, edited_profile
+from .robotics.lateral import lateral_profile
 from .robotics.overhead import camera_candidates, profile as overhead_profile
 from .robotics.web import RobotWebView
 from .robot_diagnostics import TITLE as DIAGNOSTICS_TITLE, RobotDiagnostics
@@ -118,7 +119,8 @@ class MainWindow(QMainWindow):
         self.guided = GuidedCalibration((preferences.parent if preferences else Path(".local")) / "calibration",
                                         self.teach, self.connect_guided_emulator)
         self.guided_dialog = None
-        self.robot_profiles = {"DESKTOP": MotionProfile(), PRINTED: overhead_profile(), HYBRID: nominal_profile()}
+        self.robot_profiles = {"DESKTOP": MotionProfile(), LATERAL: lateral_profile(),
+                               PRINTED: overhead_profile(), HYBRID: nominal_profile()}
         self.robot_profiles[self.session.sim.profile.configuration] = self.session.sim.profile
         self.hybrid_display = DEFAULT_DISPLAY
         self.robot_web = None
@@ -277,11 +279,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.hardware, "Hardware")
         configuration_row = QHBoxLayout()
         configuration_row.addWidget(QLabel("Configurazione robotica"))
-        self.robot_configuration = QComboBox()
-        for key, label in CONFIGURATIONS:
-            self.robot_configuration.addItem(label, key)
-        self.robot_configuration.setCurrentIndex(self.robot_configuration.findData(self.session.sim.profile.configuration))
-        self.robot_configuration.currentIndexChanged.connect(self.choose_robot_configuration)
+        self.robot_configuration = self.make_robot_configuration_selector()
         configuration_row.addWidget(self.robot_configuration, 1)
         configuration_row.addWidget(button("Vista web locale", lambda: self.action(self.open_robot_web)))
         configuration_row.addWidget(button("Confronto configurazioni robotiche",
@@ -368,6 +366,9 @@ class MainWindow(QMainWindow):
             box.toggled.connect(lambda value, option=key:self.large_bench.set_option(option,value))
             tools.addWidget(box)
         tools.addStretch()
+        tools.addWidget(QLabel("Configurazione"))
+        self.simulator_configuration = self.make_robot_configuration_selector()
+        tools.addWidget(self.simulator_configuration)
         layout.addLayout(tools)
         splitter = QSplitter()
         layout.addWidget(splitter,1)
@@ -1399,15 +1400,25 @@ class MainWindow(QMainWindow):
         (self.autonomy or self.session).step()
         self.notify("Fase simulata completata.")
 
-    def choose_robot_configuration(self, index: int) -> None:
-        self.action(lambda: self.switch_robot_configuration(self.robot_configuration.itemData(index)))
+    def make_robot_configuration_selector(self) -> QComboBox:
+        selector = QComboBox()
+        selector.setAccessibleName("Configurazione robotica")
+        for key, label in CONFIGURATIONS:
+            selector.addItem(label, key)
+        selector.setCurrentIndex(selector.findData(self.session.sim.profile.configuration))
+        selector.currentIndexChanged.connect(lambda index: self.choose_robot_configuration(selector.itemData(index)))
+        return selector
+
+    def choose_robot_configuration(self, configuration: str) -> None:
+        self.action(lambda: self.switch_robot_configuration(configuration))
         self.sync_robot_selector()
 
     def sync_robot_selector(self) -> None:
         profile = self.session.sim.profile
-        previous = self.robot_configuration.blockSignals(True)
-        self.robot_configuration.setCurrentIndex(self.robot_configuration.findData(profile.configuration))
-        self.robot_configuration.blockSignals(previous)
+        for selector in (self.robot_configuration, self.simulator_configuration):
+            previous = selector.blockSignals(True)
+            selector.setCurrentIndex(selector.findData(profile.configuration))
+            selector.blockSignals(previous)
         self.hardware.preset.setEnabled(profile.configuration == "DESKTOP")
         self.printed_button.setVisible(profile.configuration == PRINTED)
         self.hybrid_button.setVisible(profile.configuration == HYBRID)
@@ -1547,13 +1558,16 @@ class MainWindow(QMainWindow):
         return "Profilo nominale Hybrid ripristinato." if reset else "Profilo Hybrid applicato."
 
     def show_robot_comparison(self) -> None:
-        show_report(self, "docs/common/ROBOT_CONFIGURATION_COMPARISON.md", "Confronto configurazioni robotiche")
+        report = ("hardware/desktop/lateral_500/FATTIBILITA.md"
+                  if self.session.sim.profile.configuration == LATERAL
+                  else "docs/common/ROBOT_CONFIGURATION_COMPARISON.md")
+        show_report(self, report, "Confronto configurazioni robotiche")
 
     def apply_profile(self, profile: MotionProfile):
         self.unlocked()
         if profile.configuration != self.session.sim.profile.configuration:
             raise ValueError("Usa il selettore prima di applicare un profilo di un’altra configurazione.")
-        if profile.hybrid_frame is not None:
+        if profile.hybrid_frame is not None or profile.configuration == LATERAL:
             self.require_idle_robot_configuration()
         self.replace(Session(self.session.game,profile,self.session.human_color,digital=self.session.digital,
                              stock=None if self.session.digital else self.session.confirmed),keep_clock=True)
@@ -1612,7 +1626,7 @@ class MainWindow(QMainWindow):
         self.hardware.active = new_session.sim.profile
         self.robot_profiles[new_session.sim.profile.configuration] = new_session.sim.profile
         self.sync_robot_selector()
-        if new_session.sim.profile.is_overhead:
+        if new_session.sim.profile.configuration != "DESKTOP":
             self.hardware.preset.setCurrentIndex(0)
         if self.hardware.preset.currentIndex() == 0:
             self.hardware.set_profile(new_session.sim.profile)
@@ -2078,8 +2092,12 @@ class MainWindow(QMainWindow):
             selected = configuration_id(value.get("robot_configuration", self.session.sim.profile.configuration))
             if selected not in self.robot_profiles or "robot_configuration" in value and selected not in loaded:
                 raise ValueError("Profilo robotico selezionato mancante.")
-            if selected != self.session.sim.profile.configuration:
+            startup = self.session.sim.profile.configuration
+            if selected != startup:
                 self.switch_robot_configuration(selected,persist=False)
+                # The initial scene is a default. Keep the saved copy of that inactive profile.
+                if startup in loaded:
+                    self.robot_profiles[startup] = loaded[startup]
             elif selected in loaded and loaded[selected] != self.session.sim.profile:
                 self.apply_profile(loaded[selected])
         except (TypeError,ValueError,KeyError,IndexError,OSError) as exc:

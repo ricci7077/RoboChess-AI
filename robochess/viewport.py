@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QWidget
 from .articulated import BASE_HIGH, BASE_LOW
 from .geometry import MotionProfile, Point
 from .kinematics import ArmPose
+from .robotics.hybrid import LATERAL
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -290,7 +291,10 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
         bases.slab(surface, 9., (49, 67, 87), (44, 56, 72))
         frame.append(surface)
         edge = (surface[0] + surface[3]) / 2
-        labels.append((f"Deposito {number}", edge - (14., 0., 0.)))
+        label = f"Deposito {number}"
+        if profile.configuration == LATERAL:
+            label = "Bianchi" if number == 1 else "Neri"
+        labels.append((label, edge - (14., 0., 0.)))
         for i in range(count):
             col,row = i%columns,i//columns
             offsets = [(-.38,-.38),(.38,-.38),(.38,.38),(-.38,.38)]
@@ -359,7 +363,8 @@ def _roarm_surface(pose: ArmPose, profile: MotionProfile) -> Mesh:
         yaw = -pose.joints[0] + radians(profile.arm_yaw_deg)
     transverse = np.array((-sin(yaw), cos(yaw), 0.))
     base, shoulder_mount = origins[:2]
-    housing = shoulder_mount if overhead else base
+    lateral = profile.configuration == LATERAL
+    housing = shoulder_mount if overhead or lateral else base
     mount_yaw = radians(profile.arm_yaw_deg)
     x_axis = np.array((cos(mount_yaw),sin(mount_yaw),0.))
     y_axis = np.array((-sin(mount_yaw),cos(mount_yaw),0.)) * (-1. if overhead else 1.)
@@ -378,6 +383,12 @@ def _roarm_surface(pose: ArmPose, profile: MotionProfile) -> Mesh:
     for start,end in zip(footprint,[*footprint[1:],footprint[0]]):
         mesh.faces([(start,end,center,center)],STEEL)
         mesh.faces([(start-depth,end-depth,end,start)],DARK)
+    if lateral and profile.table_z is not None:
+        riser = housing[2] + zmin - profile.table_z
+        if riser > 1e-6:
+            support = [housing+x*x_axis+y*y_axis+zmin*UP
+                       for x, y in ((xmin,ymin),(xmax,ymin),(xmax,ymax),(xmin,ymax))]
+            mesh.slab(support, riser, EDGE, DARK)
 
     def casing(a, b, radius, bands, sides=12):
         levels = sorted((0., .08, .91, 1., *bands, *(p + .055 for p in bands)))
