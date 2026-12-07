@@ -171,6 +171,21 @@ Il confronto mantiene la stessa forza assiale o lo stesso momento flettente nell
 
 Per riprodurre usare `python -m scripts.printed_net_sections CARTELLA_VARIANTE --out RISULTATO.json`. [Riferimento originale](../../hardware/overhead/full_3d_printed/structural_analysis/net_section_reference.json) · [Nervato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/net_section_screen.json)
 
+## Distribuzione locale della tensione nel manicotto
+
+Il modello 3D del manicotto standard del candidato a due quote riproduce il solido STEP da 72 × 79,5 × 79,5 mm. Il confronto booleano verifica la corrispondenza del volume, incluso il foro interno e le due aperture delle chiavette. La maglia riproduce tutte le superfici piane degli intagli. Il calcolo usa un ottante con spostamento normale nullo sui tre piani di simmetria e una trazione uniforme di 1 MPa al terminale. Lo scenario elastico isotropo usa E = 1.000 MPa e ν = 0,30 come parametri di calcolo. Le chiavette sono assenti dal modello.
+
+| Passo massimo (mm) | Tetraedri per ottante | Tensione assiale media nella fascia (MPa) | Massimo campionato (MPa) |
+|---:|---:|---:|---:|
+| 3,00 | 4.608 | 1,8284 | 2,8782 |
+| 2,00 | 13.410 | 1,8311 | 2,9733 |
+| 1,35 | 38.208 | 1,8240 | 3,4665 |
+| 1,00 | 80.580 | 1,8213 | 3,6450 |
+
+La fascia di misura si estende per 10 mm lungo l'apertura e da 0,5 a 2 mm oltre il suo bordo laterale. Nelle due maglie più fini il valore medio varia dello 0,15%. La soluzione di controllo senza aperture restituisce 1 MPa uniforme. La forza assiale su un terminale è 1.490 N nello scenario normalizzato e la reazione opposta chiude il bilancio entro 2 × 10⁻¹⁰ N. Il massimo campionato continua a crescere con il raffinamento vicino agli spigoli e rimane dipendente dalla maglia.
+
+Il modello individua la concentrazione elastica in uno scenario di trazione del singolo manicotto. Restano aperti il contatto con la chiavetta, il raggio effettivo degli spigoli stampati, le proprietà tra strati, la fatica e la resistenza dell'assieme. Per riprodurre usare `python -m scripts.printed_sleeve_elastic --step MANICOTTO.step --out RISULTATO.json`, con NumPy, SciPy e CadQuery. [Risultati e impronta STEP](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/sleeve_local_elastic.json)
+
 ## Peso proprio dai solidi STEP
 
 Il confronto usa il peso dei solidi posizionati negli STEP dei telai pubblicati. Per ogni solido il calcolo usa il volume e il baricentro geometrici e la densità ASA dello scenario. La proiezione sceglie l'asse continuo più vicino prima di individuare l'elemento nella discretizzazione. La ripartizione tra le estremità e il momento dovuto all'eccentricità conservano la forza e il momento globali. Il peso STEP sostituisce quello delle aste ideali mantenendo rigidezza, incastri e forza virtuale del robot del modello di riferimento.

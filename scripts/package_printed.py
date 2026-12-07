@@ -21,7 +21,7 @@ def deliver(output: Path) -> int:
                "check_printed_yaw_routes.py", "check_printed_yaw_recovery.py", "check_printed_mount_tilt.py",
                "check_printed_mount_compound.py", "check_printed_compound_routes.py",
                "check_printed_compound_recovery.py", "check_printed_tilt_routes.py",
-               "check_printed_tilt_recovery.py", "printed_net_sections.py",
+               "check_printed_tilt_recovery.py", "printed_net_sections.py", "printed_sleeve_elastic.py",
                "package_printed.py", "verify_robotics.py")
     paths.extend(REPOSITORY / "scripts" / script for script in scripts)
     paths.extend((REPOSITORY / "robochess/robotics").glob("printed_*.py"))

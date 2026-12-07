@@ -265,3 +265,5 @@ Ricontrollati i 64 risultati dei quattro tipi aggiuntivi con depositi pieni, com
 Sei test mirati Windows superati sui controlli di quota, inclinazione, imbardata e rigioco composto. La regressione calcola la trasformazione dei punti di presa e dell'asse della pinza con una rotazione indipendente. I 272 risultati della campagna concordano con i checkpoint. [Rapporto](OVERHEAD_HEIGHT_OPTIMIZATION.md#rigioco-a-comandi-invariati-con-errori-simultanei)
 
 Quattro test Windows superati per la ripianificazione composta e l'applicazione unitaria del profilo nei configuratori Qt e web. I 32 risultati del pilota corrispondono ai casi originali e ai rispettivi checkpoint. [Pilota](OVERHEAD_HEIGHT_OPTIMIZATION.md#ripianificazione-pilota-con-errori-simultanei-noti)
+
+Quattro test strutturali mirati superati. Il modello del manicotto senza aperture riproduce la trazione uniforme e il controllo del manicotto forato confronta volume STEP, volume della fascia e reazioni. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#distribuzione-locale-della-tensione-nel-manicotto)

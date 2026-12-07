@@ -181,3 +181,5 @@ Pedone, cavallo, alfiere e torre completano 64/64 direzioni aggiuntive fra a1 e 
 Completati 272 rigioghi a comandi invariati con errori simultanei di montaggio. Il controllo ha verificato 376.534 pose e rilevato 169 interferenze. [Rigioco](OVERHEAD_HEIGHT_OPTIMIZATION.md#rigioco-a-comandi-invariati-con-errori-simultanei)
 
 Il pilota di ripianificazione con errori simultanei noti recupera 32/32 casi. La campagna dei 196 rigioghi respinti riusa i 32 checkpoint del pilota. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md#ripianificazione-pilota-con-errori-simultanei-noti)
+
+Il FEM locale del manicotto standard in trazione verifica quattro maglie congruenti allo STEP. La tensione assiale media nella fascia vicino all'apertura è 1,821 MPa con trazione normalizzata di 1 MPa. Il massimo campionato cresce con il raffinamento. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#distribuzione-locale-della-tensione-nel-manicotto)
