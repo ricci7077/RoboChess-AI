@@ -1,0 +1,73 @@
+# RoboChess AI — Passaggio a Overhead Hybrid & Teach Playback
+
+## Identità della baseline
+
+RoboChess AI **0.4.3.dev1** è una postazione scacchistica locale per Windows. Offre partita digitale con Stockfish, assistenza via webcam per la scacchiera fisica e simulazione del RoArm-M3-S. La copia Hybrid è il punto di partenza della prossima fase. Lo sviluppo precedente proviene da `codex/printed-overhead`, commit `d949de484d4650de6281d5e855bc42fe7ed3b23c`. La migrazione conserva il tag `baseline-overhead-local-2026-12-07`. Il tag `baseline-pre-hybrid` indica il commit del presente passaggio sul ramo `codex/hybrid`, prima di ogni sviluppo Hybrid.
+
+Origine operativa del lavoro `C:\Users\utente\.codex\visualizations\2026\11\28\01a2210d-a8c1-7cb1-9c46-a7a9afce50e5\RoboChess-AI-0.4.2`. Copia permanente `C:\Users\utente\Documents\ChatGPT\Chess\RoboChess-AI-Hybrid`. La directory `Chess\RoboChess-AI` è un'installazione distinta. La versione effettiva è quella di [pyproject.toml](pyproject.toml).
+
+## Architettura e funzioni disponibili
+
+- **Applicazione**. Python 3.12 o 3.13, PySide6/Qt, python-chess, Stockfish UCI, OpenCV e NumPy. [Architettura](ARCHITECTURE.md) · [Architettura condivisa](docs/common/SHARED_ARCHITECTURE.md)
+- **Gioco e simulazione**. Sessione condivisa, inventario con 32 identità originali, scacchiera e braccio in 3D, pianificazione, cinematica diretta e inversa, controllo delle collisioni e preflight, percorsi alternativi e arresti. Le promozioni fisiche dipendono da un pezzo originale disponibile e hanno un proseguimento digitale quando serve. [Pianificazione](docs/overhead/OVERHEAD_MOTION_PLANNING.md) · [Guida](USER_GUIDE.md)
+- **Visione AI**. Interfaccia semplificata con menu fotocamera e ChessQ Lite V6 come modello predefinito. Il profilo Default conserva l'inferenza CPU originale. La partita fisica assistita osserva la scacchiera, verifica i movimenti visibili e richiede che la risposta di Stockfish sia replicata a mano. Esistono profili ottici, sorgenti simulate e prove registrate. [Visione](VISION_ARCHITECTURE.md) · [Guida webcam](LIVE_CAMERA_SETUP.md) · [Profili e modelli](PERFORMANCE_PROFILES.md)
+- **Desktop e web**. Il configuratore nella scheda Hardware e la vista web locale condividono la sessione Qt e la validazione dei profili. La vista web è un servizio locale dell'applicazione. I profili DESKTOP e OVERHEAD sono salvati separatamente. [Confronto](docs/common/ROBOT_CONFIGURATION_COMPARISON.md) · [Configuratore](docs/overhead/OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
+
+## Configurazioni e riferimenti spaziali
+
+**DESKTOP** mantiene il robot appoggiato, il profilo storico a caselle da 35 mm e i risultati storici sul proprio banco virtuale. Il tag `baseline-desktop-0.4.3` e la documentazione DESKTOP restano disponibili. [Rapporto Desktop](docs/desktop/DESKTOP_TEST_REPORT.md)
+
+**OVERHEAD_PRINTED** è il candidato completamente stampato. Nel software usa la configurazione `OVERHEAD` con `printed_frame`. Il nervato a quattro montanti con vassoi a due quote è il candidato virtuale selezionato. Il piano di montaggio è a **567,5 mm** dal piano di gioco, l'ingombro del telaio è 768 × 728 × 684,5 mm, la distinta ha 128 componenti per 15,41 kg CAD nello scenario ASA, rispetto a 16,92 kg del riferimento. Il nervato senza rialzi pesa 15,02 kg nel modello. Sono disponibili anche portale, reticolare, variante con fermi e vassoi a quota unica. [Rapporto del candidato](docs/overhead/OVERHEAD_RELEASE_REPORT.md) · [Distinta e criteri di stampa](docs/overhead/OVERHEAD_BILL_OF_MATERIALS.md)
+
+La tavola Overhead misura **500 × 500 mm**, con 440 mm giocabili e caselle da 55 mm. Il centro della prima casella è `a1 = (57,5, 57,5, 0)` mm. Il piano virtuale di montaggio a 567,5 mm e l'origine cinematica a `(250, 250, 566,5)` mm sono riferimenti distinti del profilo sintetico. La posa cartesiana di parcheggio del profilo sperimentale 58/250 è `(250, 100, 250)` mm.
+
+Nei depositi, la quota Z è il fondo delle sedi. Per ogni gruppo, la coordinata Y delle cinque sedi è nell'ordine **172, 211, 250, 289, 328 mm**. [Profilo sorgente](hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json)
+
+| Sedi | X (mm) | Fondo Z (mm) | Superficie della piastra (mm) |
+|---|---:|---:|---:|
+| C0–C4 | −20 | 75 | 77 |
+| C5–C9 | −59 | 75 | 77 |
+| C10–C14 | −98 | 85 | 87 |
+| C15–C19 | 520 | 75 | 77 |
+| C20–C24 | 559 | 75 | 77 |
+| C25–C29 | 598 | 85 | 87 |
+
+## Evidenze già disponibili
+
+- **Cinematica**. Il profilo a due quote predefinito verifica 384/384 prese statiche e 320/384 trasferimenti affollati verso l'angolo opposto. Con presa sintetica del re a 58 mm e transito a 250 mm verifica 384/384 trasferimenti su quella matrice. Passano inoltre 108/108 trasferimenti dal parcheggio su 18 coppie selezionate e 900/900 direzioni fra d4 e i 30 depositi in tre occupazioni sintetiche. Con i vassoi pieni si registrano 80/80 trasferimenti fra a1, h8 e i quattro depositi più lontani per i cinque tipi depositabili. [Dati e limiti](docs/overhead/OVERHEAD_HEIGHT_OPTIMIZATION.md)
+- **Allineamento della base**. La correzione nota di quota e inclinazione recupera 373/373 casi della relativa campagna. Il rigioco con errori simultanei ignoti comprende 272 casi e rileva 169 interferenze campionate. Il pilota con correzione combinata recupera 32/32 casi. Della campagna da 196 casi sono conservati 194 recuperi verificati sulla base dei checkpoint. Il processo è terminato senza rapporto finale. Mancano `C14-d4-queen-11` e `C14-d4-queen-12`. [Riepilogo parziale e hash](hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/known_mount_compound_recovery_partial_baseline.json) · [Checkpoint versionati](hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/checkpoints/known_mount_compound_recovery) · [Checkpoint originali e altre campagne](.local)
+- **Prove software**. La suite Windows della revisione `eeeeace` ha registrato 358 test riusciti, zero errori e zero casi saltati. Le revisioni successive hanno prove mirate proprie, comprese le verifiche di Qt, web, cinematica e strutture. [Registro completo Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md) · [Registro Visione](VISION_TEST_REPORT.md)
+- **Struttura**. Esistono modelli a travi per azioni, masse STEP, frequenze ideali e sensibilità dei manicotti. Con massa STEP e giunti rigidi si registrano 0,0917 mm di freccia di servizio e 22,60 Hz nel primo modo del nervato. Nel manicotto, la prova elastica con trazione normalizzata di 1 MPa restituisce circa 1,821 MPa medi vicino all'apertura. Le prove ortotrope confrontano direzioni degli strati e rigidezze ipotetiche. Nessuno di questi valori è una capacità di carico certificata. [Analisi strutturale e ipotesi](docs/overhead/OVERHEAD_STRUCTURAL_ANALYSIS.md)
+
+## File di lavoro
+
+La radice CAD è [hardware/overhead/full_3d_printed](hardware/overhead/full_3d_printed). Nella [variante a due quote](hardware/overhead/full_3d_printed/variants/vassoi_due_quote) sono disponibili i sottopercorsi `cad/source`, `cad/step`, `cad/stl`, `cad/3mf`, `assembly`, `slicer_profiles`, `structural_analysis` e `reports`. Gli export e gli archivi sperimentali preesistenti sono in `.local/dist-printed` e nelle altre `.local/dist-*`. Il sorgente parametrico è in `robochess/robotics/printed_cad.py` e `printed_frame.py`. I test si trovano in `tests` e gli script di installazione, compilazione, verifica ed export in `scripts`.
+
+I pesi di ChessQ Lite V6 e degli altri modelli locali sono in `.local/model-evaluation`. Stockfish è in `.local/stockfish/stockfish`. L'applicazione cerca questi file dalla cartella del progetto. Le configurazioni dei sottoagenti sono in `.codex`. Si conservano i profili e le preferenze esistenti nelle prove e negli archivi. Nel checkout sorgente non era presente il file utente attivo `.local/settings.json`. [Licenze e attribuzioni](MODEL_SOURCES.md)
+
+Il salvataggio integrale precedente `RoboChess-dati-locali.zip`, che include cache, venv e duplicati, rimane affiancato al suo manifesto nella sorgente sotto `.local/baselines/2026-12-07`. Nella copia migrata sono conservati i dati di progetto direttamente accessibili e il bundle locale precedente. Gli ambienti virtuali della sorgente, le installazioni ausiliarie ricostruibili e il grande ZIP duplicato restano nella sorgente. Nella copia è stato creato un ambiente Python locale usando il runtime copiato e le distribuzioni già disponibili. Le dipendenze CAD sono in `.local/runtime-deps/printed-cad` e l'ambiente le carica con un percorso relativo. I percorsi assoluti nei log storici e nei manifesti diagnostici indicano il luogo originale di acquisizione. Il runtime Python della copia si avvia dalla directory con la versione esplicita, senza dipendere dal collegamento Windows del progetto originale.
+
+## Avvio
+
+Aprire PowerShell nella nuova radice e avviare `./Avvia RoboChess.cmd` oppure `.\.venv\Scripts\python.exe -m robochess`. L'ambiente migrato è già disponibile. Per ricrearlo dopo un ulteriore spostamento, usare il Python 3.13 incluso nella copia o un Python 3.12/3.13 del sistema.
+
+```powershell
+$python = ".\.local\runtimes\cpython-3.13.18-windows-x86_64-none\python.exe"
+& $python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install ".[dev,cad,vision]"
+.\.venv\Scripts\python.exe -m robochess
+```
+
+Per le prove specifiche LiteRT è disponibile l'extra `vision-mobile`. Per la riproduzione dei rapporti FEM locali del manicotto serve anche SciPy. Una reinstallazione può richiedere pacchetti locali o accesso all'indice, a seconda di ciò che è disponibile. Stockfish e i pesi esistono già nella copia. Dopo la preparazione si può usare anche `Avvia RoboChess.cmd`. [Avvio e dipendenze](README.md) · [Manifesto portatile Windows](scripts/portable_windows.lock.json)
+
+Per il configuratore web, aprire RoboChess, scegliere **Hardware → Vista web locale** e usare l'indirizzo loopback aperto dall'app. Per il telaio stampato selezionare **Overhead** e aprire **Struttura 100% stampata in 3D**. Il servizio funziona mentre resta aperta la sessione Qt.
+
+## Regole per continuare
+
+Leggere [AGENTS.md](AGENTS.md), [MODEL_POLICY.md](MODEL_POLICY.md), [ROADMAP.md](ROADMAP.md), [TASKS.md](TASKS.md), [attività Overhead](docs/overhead/TASKS_OVERHEAD.md) e [verifica dei 28 requisiti](docs/overhead/OVERHEAD_COMPLETION_AUDIT.md). La politica usa Sol 6.2 Medio come coordinatore, profili economici per operazioni semplici, Sol Alto per attività avanzate e al massimo un sottoagente attivo quando serve. Astra richiede autorizzazione esplicita. Conservare il profilo ChessQ Default e distinguere revisioni, prove sintetiche e misure reali.
+
+Il montaggio sospeso è sperimentale. Restano aperti la conferma del produttore per l'uso invertito, la verifica di fissaggi, carichi, baricentri, arresto e perdita di coppia, la staffa e il ritegno indipendente, il comportamento fra strati e il collaudo con carichi sostitutivi in ambiente controllato. I risultati di simulazione non autorizzano movimenti su hardware o montaggio sospeso. [Vincoli e collaudo](docs/overhead/OVERHEAD_SAFETY_REPORT.md)
+
+## Prossima fase prevista
+
+**RoboChess Overhead Hybrid & Teach Playback** è la direzione da progettare nella nuova chat. Prevede struttura portante metallica, accessori stampati, robot sospeso sopra il centro della tavola, riuso della cinematica e apprendimento manuale delle posizioni. Le configurazioni **DESKTOP** e **OVERHEAD_PRINTED** restano distinte e disponibili. Le prime attività da definire sono l'architettura e i requisiti della configurazione separata, i punti di calibrazione e la sicurezza di Teach Playback, la validazione dei percorsi insegnati contro ingombri, limiti e collisioni e la regressione delle modalità esistenti. Questa baseline conserva il progetto attuale prima di tali implementazioni.
