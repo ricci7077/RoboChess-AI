@@ -309,7 +309,7 @@ Il calcolo valuta 534 punti ideali di presa in 21 scenari sul profilo a due quot
 | 0,10° e 0,10° | 0,50 mm per ciascuna | 44 / 4 / 16 | 0 / 10 / 20 |
 | 0,25° e 0,05° | 0,25 mm per ciascuna | 64 / 0 / 0 | 10 / 20 / 0 |
 
-Nella prima riga i limiti superiori sono 1,831 mm sulla tavola e 1,894 mm nei depositi, a fronte dei 2 mm usati nel simulatore. Nella seconda riga il massimo osservato è 2,027 mm sulla tavola e 2,053 mm nei depositi. I casi indeterminati hanno un limite superiore oltre soglia e un campionamento privo di superamenti. Le cifre riguardano il solo punto di contatto. Restano aperti la verifica dinamica delle combinazioni, l'orientamento della pinza e la qualificazione fisica.
+Nella prima riga i limiti superiori sono 1,831 mm sulla tavola e 1,894 mm nei depositi, a fronte dei 2 mm usati nel simulatore. Nella seconda riga il massimo osservato è 2,027 mm sulla tavola e 2,053 mm nei depositi. I casi indeterminati hanno un limite superiore oltre soglia e un campionamento privo di superamenti. Le cifre riguardano il solo punto di contatto. Il rigioco più avanti verifica le collisioni e l'orientamento della pinza per una parte delle combinazioni. La qualificazione fisica resta da eseguire.
 
 Per riprodurre usare `python -m scripts.check_printed_mount_compound --profile PROFILO.json --out RISULTATO.json`. [Scenari e impronta del profilo](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/compound_mount_contact_screen.json)
 
@@ -327,7 +327,22 @@ Il comando è `python -m scripts.check_printed_tilt_routes --profile PROFILO.jso
 | 0,10° | ±0,5 mm | 256/256 | 147/256 | 109/256 |
 | 0,20° | 0 mm | 120/128 | 104/128 | 22/128 |
 
-Nei 560 rigioghi sono state controllate 769.008 pose. I 1.120 contatti previsti rientrano nella soglia angolare del profilo. Le prime interferenze sono comparse in 290 risalite, 79 discese e due trasferimenti. Per esempio, da d4 a C10 con inclinazione di 0,10° attorno all'asse X ed errore verticale di −0,5 mm, gli scostamenti sono 1,08 mm alla presa e 1,01 mm al deposito. Il rigioco si ferma all'inizio della risalita da d4. Per la sola traslazione verticale di −0,5 mm, la donna nel test d4–b2 parte 0,5 mm sotto il piano nel modello di presa rigida. Questa combinazione mostra perché la tolleranza cartesiana non può essere usata come margine di collisione. Restano aperti gli errori composti con imbardata e traslazione orizzontale, la ripianificazione con inclinazione nota e le prove fisiche. [Rapporto con i 560 rigioghi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_tilt_routes.json)
+Nei 560 rigioghi sono state controllate 769.008 pose. I 1.120 contatti previsti rientrano nella soglia angolare del profilo. Le prime interferenze sono comparse in 290 risalite, 79 discese e due trasferimenti. Per esempio, da d4 a C10 con inclinazione di 0,10° attorno all'asse X ed errore verticale di −0,5 mm, gli scostamenti sono 1,08 mm alla presa e 1,01 mm al deposito. Il rigioco si ferma all'inizio della risalita da d4. Per la sola traslazione verticale di −0,5 mm, la donna nel test d4–b2 parte 0,5 mm sotto il piano nel modello di presa rigida. Questa combinazione mostra perché la tolleranza cartesiana non può essere usata come margine di collisione. I paragrafi successivi documentano il rigioco con errori composti e la ripianificazione con inclinazione nota. Le prove fisiche restano da eseguire. [Rapporto con i 560 rigioghi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_tilt_routes.json)
+
+### Rigioco a comandi invariati con errori simultanei
+
+La campagna riprende gli stessi 16 percorsi nominali dal parcheggio, con otto trasferimenti della donna o del re sulla tavola affollata e otto direzioni della donna fra d4 e i quattro depositi più lontani, con gli altri posti occupati. Per ogni percorso applica il riferimento nominale e 16 trasformazioni composte. L'inclinazione è sempre di 0,10° per i casi perturbati. Gli assi sono campionati ogni 45°. Il rigioco accoppia segno dell'imbardata, spostamento XY perpendicolare all'asse di inclinazione e segno dello spostamento verticale. La tavola, i depositi, l'inventario iniziale e il telaio conservano le coordinate nominali.
+
+| Imbardata, inclinazione, traslazione XY e quota | Entrambi i contatti entro soglia | Interferenze campionate | Tutti i controlli superati |
+|---|---:|---:|---:|
+| Riferimento nominale | 16/16 | 0/16 | 16/16 |
+| ±0,10°, 0,10°, 0,25 mm e ±0,25 mm | 128/128 | 89/128 | 39/128 |
+| ±0,25°, 0,10°, 0,50 mm e ±0,50 mm | 58/128 | 80/128 | 21/128 |
+
+Nei **272 rigioghi** sono state controllate 376.534 pose e 544 contatti. L'angolo di presa resta entro soglia in tutti i casi. Le 169 prime interferenze sono state osservate in 110 risalite, 55 discese e quattro trasferimenti. Per esempio, nella discesa su b2 della donna proveniente da d4, il modello rileva un'interferenza benché gli scostamenti previsti ai contatti siano 1,154 mm e 0,973 mm, entrambi dentro i 2 mm. Le collisioni sono condizionate al modello di presa e rilascio ideali e al campionamento delle traiettorie.
+
+I risultati sono stati confrontati con tutti i checkpoint e con il limite geometrico sugli scostamenti dei contatti. Per riprodurre usare `python -m scripts.check_printed_compound_routes --profile PROFILO.json --out RISULTATO.json --checkpoints CARTELLA`. La ripianificazione con tutte le componenti dell'errore note rimane da verificare. [Rapporto con i 272 rigioghi](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/fixed_joint_compound_routes.json)
+
 ### Ripianificazione con quota e inclinazione note
 
 Il profilo Overhead stampato accetta la correzione sperimentale di simulazione `mount_correction`, con `tilt_deg`, `axis_azimuth_deg` e `height_offset_mm`. L'asse è orizzontale, passa per l'origine nominale della base e si misura in gradi da +X verso +Y. Il segno positivo del dislivello sposta il robot verso l'alto. Il modello applica la stessa trasformazione alla cinematica diretta, alla soluzione inversa e al volume di collisione della base. Scacchiera, bersagli, depositi e telaio conservano le coordinate nominali. Il controllo della presa usa l'angolo dell'asse del polso rispetto alla verticale mondiale. La correzione è utilizzabile nel profilo JSON sperimentale.

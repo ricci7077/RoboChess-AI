@@ -45,3 +45,53 @@ def test_compound_bound_contains_independent_rotations_and_translations():
         shift, bearing = rng.uniform(0., xy), rng.uniform(0., 6.28318530718)
         displaced = (x + shift * cos(bearing), y + shift * sin(bearing), z)
         assert dist(displaced, point) <= upper + 1.e-10
+
+
+def test_compound_replay_matches_independent_rotation_and_keeps_scene_fixed():
+    import json
+    from math import atan2, degrees
+    from pathlib import Path
+
+    import chess
+    import numpy as np
+
+    from robochess.geometry import MotionProfile
+    from robochess.kinematics import ArmModel
+    from robochess.robotics.overhead import support_boxes
+    from scripts.check_printed_compound_routes import replay
+    from scripts.check_printed_mount_error import displaced_profile, route_from_parking
+    from scripts.check_printed_yaw_routes import route_inventory
+
+    report_dir = (Path(__file__).resolve().parents[1] /
+                  "hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports")
+    profile = MotionProfile.from_mapping(json.loads(
+        (report_dir / "synthetic_motion_profile_58_250.json").read_bytes()
+    ))
+    inventory, _ = route_inventory(profile, "d4", "b2", chess.QUEEN)
+    run = route_from_parking(profile, "d4", "b2", inventory, 5)
+    assert replay(profile, run, 0., 0., 0., 0., 0., 0.)["conditional_collision"] is None
+
+    yaw, dx, dy, tilt, axis, dz = .25, .3, -.4, .1, 135., -.5
+    shifted = displaced_profile(profile, dx, dy, yaw)
+    assert support_boxes(shifted) == support_boxes(profile)
+    assert [shifted.site_xyz(site) for site in inventory] == [profile.site_xyz(site) for site in inventory]
+
+    c, s = cos(radians(yaw)), sin(radians(yaw))
+    yaw_matrix = np.array(((c, -s, 0.), (s, c, 0.), (0., 0., 1.)))
+    unit = np.array((cos(radians(axis)), sin(radians(axis)), 0.))
+    origin = np.array(profile.arm_origin)
+    translation = np.array((dx, dy, dz))
+    model = ArmModel.from_profile(profile)
+    result = replay(profile, run, yaw, dx, dy, tilt, axis, dz)
+    contacts = (step for step in run.plan.steps if step.kind != "move")
+    for step, found in zip(contacts, result["contacts"], strict=True):
+        pose = model.forward(run.samples[id(step)][-1])
+        transformed = []
+        for point in (pose.origins[-2], pose.tcp):
+            offset = yaw_matrix @ (np.array(point) - origin)
+            rotated = (offset * cos(radians(tilt)) + np.cross(unit, offset) * sin(radians(tilt))
+                       + unit * np.dot(unit, offset) * (1 - cos(radians(tilt))))
+            transformed.append(origin + translation + rotated)
+        wx, wy, wz = transformed[1] - transformed[0]
+        assert found["error_mm"] == pytest.approx(dist(step.target, transformed[1]), abs=6.e-9)
+        assert found["grip_angle_deg"] == pytest.approx(degrees(atan2(hypot(wx, wy), -wz)), abs=6.e-9)
