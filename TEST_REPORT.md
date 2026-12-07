@@ -1,5 +1,9 @@
 # Rapporto prove
 
+## Teach & Playback virtuale · Fase 3
+
+Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **80 test mirati superati in 67,53 s**, con zero falliti e zero saltati. I casi Teach coprono Desktop, Full 3D Printed e Hybrid, movimento cartesiano e articolare, apertura della pinza, registrazione, anteprima a braccio fermo, riproduzione, archivi indipendenti e compatibilità dell'alias Printed. Verificano il rifiuto della collisione, lo scambio delle pose fra Qt e HTTP, il blocco del cambio di configurazione durante il movimento e la risalita Hybrid prima del ritorno a parcheggio. La regressione mirata comprende i test esistenti di configurazione, simulazione, GUI, movimento, cinematica e vista 3D. Ispezionata anche la finestra Qt con banco Hybrid, una posa registrata e l'anteprima visibile. [Flusso e limiti](docs/common/TEACH_PLAYBACK.md)
+
 ## Overhead Hybrid P01 · Fase 2
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **12 test software mirati superati in 25,58 s, zero falliti e zero saltati** nella verifica finale. La selezione delle tre configurazioni, la compatibilità di `OVERHEAD`, la persistenza e l’isolamento dei profili, il blocco durante attività robotiche, il ripristino nominale, lo STEP servito con SHA-256 corrispondente, le trasformazioni della piastra, gli ingombri delle diagonali e i percorsi Qt/web Printed esistenti sono coperti dalla prova. Verificato anche l’avvio della finestra Qt nativa e ispezionato il rendering del configuratore e della scena 3D Hybrid.

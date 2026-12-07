@@ -17,6 +17,9 @@ from urllib.parse import parse_qs
 
 from PySide6.QtCore import QObject, Qt, Signal
 
+from ..teach import MAX_PROFILE_BYTES
+from ..teach_web import page as teach_page
+
 
 def frame_editors(config):
     values = decode_settings(config).values()
@@ -184,9 +187,34 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 {status}<form method="post">
 <label for="mode">RoArm-M3-S</label><select id="mode" name="mode">{options}</select>
 <input type="hidden" name="token" value="{token}"><button>Applica configurazione</button></form>
-{frame_form}<p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
+{frame_form}<p><a href="/teach">Apprendimento manuale del robot — Teach &amp; Playback</a></p>
+<p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
+
+            def teach_route(self, action=None, fields=None):
+                if self.headers.get("Host") != bridge.host:
+                    self.respond(404, "Pagina non disponibile.")
+                    return
+                result = Future()
+                bridge.dispatch.emit(("teach", action, fields or {}), result)
+                try:
+                    status, state, message = result.result(timeout=12)
+                except TimeoutError:
+                    result.cancel()
+                    self.respond(503, "RoboChess occupato.")
+                    return
+                if action == "export" and status == 200:
+                    self.respond(200, message, "application/json; charset=utf-8",
+                                 attachment=f"Teach-{state['configuration']}.json")
+                    return
+                self.respond(status, teach_page(state, token, message), "text/html; charset=utf-8")
 
             def do_GET(self):
+                if self.path == "/teach":
+                    self.teach_route()
+                    return
+                if self.path == f"/teach/export?token={token}":
+                    self.teach_route("export")
+                    return
                 if self.path.startswith("/ibrido/") and self.headers.get("Host") == bridge.host:
                     try:
                         asset = document_path(self.path.removeprefix("/ibrido/"))
@@ -205,17 +233,35 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
             def do_POST(self):
                 try:
                     size = int(self.headers.get("Content-Length", "0"))
-                    if not 1 <= size <= 4096:
+                    teaching = self.path == "/teach"
+                    if not 1 <= size <= (3*MAX_PROFILE_BYTES + 4096 if teaching else 4096):
                         raise ValueError
                     self.connection.settimeout(2)
                     raw = self.rfile.read(size)
                     if self.headers.get("Host") != bridge.host or self.headers.get("Origin") != bridge.url.rstrip("/"):
                         self.respond(403, "Origine non autorizzata.")
                         return
-                    body = parse_qs(raw.decode("ascii"), strict_parsing=True)
+                    body = parse_qs(raw.decode("ascii"), strict_parsing=True, keep_blank_values=teaching,
+                                    errors="strict", max_num_fields=16 if teaching else None)
                     sent, = body.get("token", ())
                     if not compare_digest(sent,token):
                         raise ValueError
+                    if teaching:
+                        fields = {}
+                        for key, values in body.items():
+                            value, = values
+                            fields[key] = value
+                        action = fields.pop("action")
+                        if action == "export" or (action == "import" and "payload" not in fields):
+                            raise ValueError
+                        if action.startswith("select:"):
+                            _, fields["site"] = action.split(":", 1)
+                            action = "select"
+                        elif action == "deposit":
+                            fields["site"] = fields["deposit"]
+                            action = "select"
+                        self.teach_route(action, fields)
+                        return
                     if "hybrid" in body:
                         action, = body["hybrid"]
                         if action not in ("apply", "reset"):
@@ -258,6 +304,10 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 
     def process(self, mode, result):
         if not result.set_running_or_notify_cancel():
+            return
+        if isinstance(mode, tuple) and mode[0] == "teach":
+            _, action, fields = mode
+            result.set_result(self.process_teach(action, fields))
             return
         message = ""
         if mode is not None:
@@ -328,6 +378,25 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
             profile = self.window.session.sim.profile
             hybrid = profile, self.window.hybrid_display, camera_status(profile, self.window.session.arm_pose)
         result.set_result((active,message,config,analysis,hybrid))
+
+    def process_teach(self, action, fields):
+        state = None
+        try:
+            self.window.bind_teach()
+            controller = self.window.teach
+            state = controller.snapshot()
+            if action is None:
+                return 200, state, ""
+            if action == "export":
+                return 200, state, controller.export()
+            if fields.get("signature") != controller.signature:
+                raise ValueError("Configurazione o geometria cambiata. Verifica il profilo attivo.")
+            if not action:
+                raise ValueError("Operazione Teach sconosciuta.")
+            message = controller.dispatch(action, fields)
+            return 200, controller.snapshot(), message
+        except (ValueError, OSError, RuntimeError) as error:
+            return 409, self.window.teach.snapshot() if state is not None else None, str(error)
 
     def close(self):
         self.server.shutdown()

@@ -39,6 +39,7 @@ from .robotics.hybrid import CONFIGURATIONS, HYBRID, PRINTED, configuration_id, 
 from .robotics.hybrid_controls import DEFAULT_DISPLAY, edited_profile
 from .robotics.overhead import camera_candidates, profile as overhead_profile
 from .robotics.web import RobotWebView
+from .teach import TITLE as TEACH_TITLE, TeachController
 from .views import BoardView
 from .viewport import BenchViewport
 from .vision import AmbiguousMove, CameraOptions
@@ -107,6 +108,8 @@ class MainWindow(QMainWindow):
                  verify_engine: bool = True) -> None:
         super().__init__()
         self.session = session or Session()
+        self.teach = TeachController((preferences.parent if preferences else Path(".local")) / "teach")
+        self.teach_dialog = None
         self.robot_profiles = {"DESKTOP": MotionProfile(), PRINTED: overhead_profile(), HYBRID: nominal_profile()}
         self.robot_profiles[self.session.sim.profile.configuration] = self.session.sim.profile
         self.hybrid_display = DEFAULT_DISPLAY
@@ -283,6 +286,9 @@ class MainWindow(QMainWindow):
         self.hybrid_button = button("Overhead Hybrid — Configurazione e documenti",
                                     lambda: self.action(self.show_hybrid_frame))
         self.hardware.layout().insertWidget(2, self.hybrid_button)
+        teach_button = QPushButton(TEACH_TITLE)
+        teach_button.clicked.connect(self.open_teach)
+        self.hardware.layout().insertWidget(3, teach_button)
         self.hybrid_button.setVisible(self.session.sim.profile.configuration == HYBRID)
         self.hardware.preset.setEnabled(self.session.sim.profile.configuration == "DESKTOP")
         self.inventory_page = self.make_inventory()
@@ -1139,6 +1145,8 @@ class MainWindow(QMainWindow):
         self.notify("Stockfish sta calcolando la risposta.")
 
     def on_tick(self):
+        if self.teach.robot is not None:
+            self.teach.robot.tick(.025)
         self.poll_engine()
         self.poll_virtual()
         self.update_clock()
@@ -1248,6 +1256,8 @@ class MainWindow(QMainWindow):
             self.preflight = None
 
     def emergency_stop(self):
+        if self.teach.robot is not None:
+            self.teach.robot.stop()
         if self.physical:
             self.stop_physical()
             self.refresh()
@@ -1389,6 +1399,8 @@ class MainWindow(QMainWindow):
         self.hybrid_button.setVisible(profile.configuration == HYBRID)
 
     def require_idle_robot_configuration(self) -> None:
+        if self.teach.robot is not None and self.teach.robot.busy:
+            raise ValueError("Arresta Teach & Playback prima di cambiare configurazione.")
         if (self.future or self.preflight or self.visual_batch or self.visual_frames
                 or self.session.active or self.session.pending is not None):
             raise ValueError("Attendi il calcolo o il movimento prima di cambiare configurazione.")
@@ -1418,6 +1430,22 @@ class MainWindow(QMainWindow):
             self.save_preferences(quiet=True)
         self.notify(f"Configurazione attiva · {configuration}.")
         self.refresh()
+
+    def bind_teach(self):
+        return self.teach.bind(self.session.sim.profile)
+
+    def open_teach(self):
+        from .teach_qt import TeachDialog
+
+        if self.teach_dialog is None:
+            try:
+                self.teach_dialog = TeachDialog(self)
+            except ValueError as error:
+                self.notify(str(error), "Errore")
+                return
+        self.teach_dialog.show()
+        self.teach_dialog.raise_()
+        self.teach_dialog.activateWindow()
 
     def open_robot_web(self) -> None:
         if self.robot_web is None:
@@ -1479,6 +1507,8 @@ class MainWindow(QMainWindow):
         dialog.exec()
 
     def replace(self, new_session: Session, *, keep_clock: bool = False, keep_source: bool = False) -> None:
+        if self.teach.robot is not None and new_session.sim.profile != self.session.sim.profile:
+            self.teach.robot.stop()
         clock = self.clock if keep_clock else ChessClock.from_settings(new_session.game.settings)
         if self.autonomy:
             self.cancel_work()
@@ -2007,6 +2037,10 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.timer.stop()
+        if self.teach_dialog is not None:
+            self.teach_dialog.close()
+        if self.teach.robot is not None:
+            self.teach.robot.stop()
         self.probe_timer.stop()
         if self.engine_probe is not None:
             self.engine_probe[2].cancel()

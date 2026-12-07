@@ -2,6 +2,8 @@
 
 ## Configurazioni robotiche · 0.4.3.dev1
 
+- **Teach & Playback · Fase 3.** Scena didattica virtuale, tre profili indipendenti e un solo backend per Qt e web locale. [Guida](docs/common/TEACH_PLAYBACK.md)
+
 - **CORE** · Due profili persistenti in una GUI, selettore web locale e Qt, guardie per moto, presa, calibrazione e partita. Suite comune e protocollo con simulazione.
 - **VISION** · Benchmark identico su 68 fotogrammi. Per il banco sospeso, prova geometrica distinta su tre posizioni virtuali.
 - **DESKTOP** · Baseline `baseline-desktop-0.4.3` a `5063e35`, evidenze originali e regressione conservate.

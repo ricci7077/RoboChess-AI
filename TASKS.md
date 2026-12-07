@@ -13,7 +13,7 @@
 | OVERHEAD-003 | OVERHEAD · Alta | Struttura virtuale valutata geometricamente, specifiche di sostegno da ottenere | [Struttura Overhead](docs/overhead/OVERHEAD_STRUCTURE_DESIGN.md) | `8c7091a` |
 | HYBRID-001 | Overhead Hybrid · Fase 1 | Progetto meccanico preliminare P01 consegnato, verifiche fisiche aperte | [CAD e distinta](hardware/overhead/hybrid/README.md) | `3931142` |
 | HYBRID-002 | Overhead Hybrid · Fase 2 | Terzo profilo in Qt, web e simulatore 3D. Sette trasferimenti nominali verificati, uno con timeout | [Integrazione e test](hardware/overhead/hybrid/INTEGRAZIONE.md) | Ramo `codex/hybrid` |
-| HYBRID-003 | Overhead Hybrid · Fasi future | Teach & Playback da avviare con obiettivo separato, validazione fisica aperta | [Verifiche meccaniche](hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md) | — |
+| HYBRID-003 | CORE · Fase 3 | Teach & Playback virtuale per Desktop, Printed e Hybrid in Qt e web locale | [Guida](docs/common/TEACH_PLAYBACK.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
 
 
 ## 0.4.3 · Stabilità robotica

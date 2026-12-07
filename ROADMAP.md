@@ -11,7 +11,7 @@
 - **Fase 1 · Fascicolo meccanico preliminare P01 consegnato.** Quattro montanti metallici, piano di montaggio a 567,5 mm, depositi della variante a due quote riutilizzati, elaborati CAD e distinta commerciale. [Progetto e disegni](hardware/overhead/hybrid/README.md)
 - **Fase 2 · Configurazione P01 integrata in simulazione.** Selettore Qt e web locale, scena 3D e ingombri STEP, profilo separato e campione nominale con sette trasferimenti verificati e un timeout. [Integrazione e risultati](hardware/overhead/hybrid/INTEGRAZIONE.md)
 - **Revisione e collaudo meccanico aperti.** Rilievo sul banco e sul M3-S, verifica dell'uso capovolto, dei fissaggi e della ritenuta indipendente, prove con carichi sostitutivi e verifica dei nuovi ingombri. [Condizioni di passaggio](hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md)
-- **Fase applicativa successiva.** Teach & Playback richiede un obiettivo dedicato.
+- **Fase 3 · Teach & Playback virtuale.** Profili didattici indipendenti, controlli Qt e web, anteprima e riproduzione verificate nella scena del simulatore. [Guida](docs/common/TEACH_PLAYBACK.md)
 
 ## Sequenza concordata
 

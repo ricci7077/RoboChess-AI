@@ -80,4 +80,6 @@ Restano aperti il rilievo del banco, l'interfaccia del M3-S, la conferma del mon
 
 La prova finale nominale ha verificato sette trasferimenti su otto, con un timeout su a8 → h1. La webcam virtuale nominale con braccio P05 incluso ha 0/4 angoli liberi nel controllo della linea di vista dalla posa di parcheggio. La verifica del supporto reale e dei percorsi fuori dal campione resta aperta. [Avvio, comportamento e rapporto](hardware/overhead/hybrid/INTEGRAZIONE.md)
 
-Teach & Playback rimane un’attività futura da avviare con una richiesta separata.
+## Teach & Playback · Fase 3
+
+In **Hardware** e nel web locale è disponibile la stessa sessione didattica. Il banco virtuale consente di insegnare 96 riferimenti per ciascuna configurazione nominale. Le pose includono articolazioni, TCP, orientamento, apertura e origine virtuale. L'utente può verificare in anteprima e riprodurre le transizioni controllate dal simulatore. I profili sono separati per geometria e configurazione e sono esportabili in JSON. La riproduzione usa una scena didattica vuota. [Guida e limiti](docs/common/TEACH_PLAYBACK.md) · [Test](TEST_REPORT.md)
