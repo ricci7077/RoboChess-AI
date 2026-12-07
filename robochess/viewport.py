@@ -127,10 +127,11 @@ class MeshBuilder:
         colors = np.clip(light[:, None] * material, 0, 255).astype(np.uint8)
         self.parts.append(Mesh(vertices[valid], colors, normals))
 
-    def slab(self, top, thickness, top_color, side_color) -> None:
+    def slab(self, top, thickness, top_color, side_color, *, fill=True) -> None:
         top = np.asarray(top)
         bottom = top - thickness * UP
-        self.faces([top], top_color)
+        if fill:
+            self.faces([top], top_color)
         self.faces([bottom[::-1]], side_color)
         self.faces(np.stack((bottom, np.roll(bottom, -1, axis=0),
                              np.roll(top, -1, axis=0), top), axis=1), side_color)
@@ -231,7 +232,8 @@ def printed_tray_mesh(profile, bases, markings, frame, labels):
 
     labels_by_site = {f"C{start}":number for number,(_,start,_,_,_) in enumerate(profile.trays,1)}
     for surface,sites in tray_plate_surfaces(profile):
-        bases.slab(surface,TRAY_PLATE_THICKNESS,(49,67,87),(44,56,72))
+        if profile.hybrid_frame is None:
+            bases.slab(surface,TRAY_PLATE_THICKNESS,(49,67,87),(44,56,72))
         frame.append(np.asarray(surface))
         if sites[0] in labels_by_site:
             x,y,z = surface[0]
@@ -239,6 +241,10 @@ def printed_tray_mesh(profile, bases, markings, frame, labels):
         radius = .38*profile.tray_pitch_mm
         for site in sites:
             x,y,_ = profile.site_xyz(site)
+            if profile.hybrid_frame is not None:
+                # The actual P01 mesh already contains the recessed pockets.
+                labels.append((site, np.array((x, y, surface[0][2] + .1))))
+                continue
             top = surface[0][2]+.1
             tile = [(x+dx*radius,y+dy*radius,top) for dx,dy in ((-1,-1),(1,-1),(1,1),(-1,1))]
             markings.faces([tile],(42,55,73) if int(site[1:])%2 else (45,59,78))
@@ -252,7 +258,14 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
     board = np.array([chessboard_coordinates(profile, col, row) for col, row in
                       ((-margin, -margin), (7 + margin, -margin),
                        (7 + margin, 7 + margin), (-margin, 7 + margin))])
-    bases.slab(board, thickness, (118, 84, 59), (109, 75, 50))
+    hybrid = profile.hybrid_frame is not None
+    bases.slab(board, thickness, (118, 84, 59), (109, 75, 50), fill=not hybrid)
+    if hybrid:
+        # In a common depth pass, a single top face would cover distant tiles.
+        border = ((-margin, -margin, 7+margin, -.5), (-margin, 7.5, 7+margin, 7+margin),
+                  (-margin, -.5, -.5, 7.5), (7.5, -.5, 7+margin, 7.5))
+        bases.faces([[chessboard_coordinates(profile, x, y) for x,y in
+                      ((x0,y0),(x1,y0),(x1,y1),(x0,y1))] for x0,y0,x1,y1 in border], (118, 84, 59))
     for rank in range(8):
         for file in range(8):
             tile = [chessboard_coordinates(profile, file + x, rank + y) + .08 * UP
@@ -267,7 +280,7 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
                            (str(i + 1), chessboard_coordinates(profile, edge, i) + .2 * UP)))
     frame = [board, board - thickness * UP]
     for number,(origin,start,count,columns,direction) in enumerate(
-            profile.trays if profile.printed_frame is None else (),1):
+            profile.trays if profile.printed_frame is None and profile.hybrid_frame is None else (),1):
         rows = (count+columns-1)//columns
         indices = [(-.5,-.5),(columns-.5,-.5),(columns-.5,rows-.5),(-.5,rows-.5)]
         # La normale deve puntare verso l'alto anche quando il vassoio si estende a sud.
@@ -285,14 +298,20 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
                 offsets.reverse()
             tile = [np.asarray(profile.tray_xyz(origin,col+x,row+y,direction)) + .1*UP for x,y in offsets]
             markings.faces([tile],(42,55,73) if (start+i)%2 else (45,59,78))
-    if profile.printed_frame is not None:
+    if profile.printed_frame is not None or profile.hybrid_frame is not None:
         printed_tray_mesh(profile,bases,markings,frame,labels)
-    if profile.configuration == "OVERHEAD":
+    if profile.is_overhead:
         from .robotics.overhead import camera_candidates, support_boxes
 
         printed = profile.printed_frame
         triangles = ()
-        if printed is not None:
+        if profile.hybrid_frame is not None:
+            from .robotics.hybrid import scene_triangles
+
+            for vertices, color in scene_triangles(profile):
+                bases.faces(vertices[:, (0, 1, 2, 2)], color)
+                frame.append(vertices.reshape(-1, 3))
+        elif printed is not None:
             from .robotics.printed_cad import assembly_triangles
 
             try:
@@ -302,12 +321,14 @@ def bench_mesh(profile: MotionProfile) -> tuple[Mesh, Mesh, np.ndarray, tuple]:
                 pass
         if triangles:
             bases.faces([(a,b,c,c) for a,b,c in triangles],(99,123,150))
-        for low, high in support_boxes(profile):
-            if not triangles:
-                bases.box(low, high, (99, 123, 150))
-            frame.append(np.array((low, high)))
+        if profile.hybrid_frame is None:
+            for low, high in support_boxes(profile):
+                if not triangles:
+                    bases.box(low, high, (99, 123, 150))
+                frame.append(np.array((low, high)))
         camera = np.array(camera_candidates(profile)[0])
-        bases.box(camera - (22., 9., 10.), camera + (22., 9., 10.), (66, 87, 120))
+        if profile.hybrid_frame is None:
+            bases.box(camera - (22., 9., 10.), camera + (22., 9., 10.), (66, 87, 120))
         frame.append(np.array((camera,)))
         labels.append(("Webcam virtuale", camera + (0., 0., 15.)))
         labels.append(("Parcheggio", np.array(profile.home_xyz)))
@@ -332,7 +353,7 @@ def _roarm_surface(pose: ArmPose, profile: MotionProfile) -> Mesh:
     origins = np.asarray(pose.origins)
     radii = profile.arm.link_radii
     yaw = pose.joints[0] + radians(profile.arm_yaw_deg)
-    overhead = profile.configuration == "OVERHEAD"
+    overhead = profile.is_overhead
     vertical = -UP if overhead else UP
     if overhead:
         yaw = -pose.joints[0] + radians(profile.arm_yaw_deg)
@@ -420,7 +441,7 @@ def held_piece_mesh(piece: chess.Piece, pose: ArmPose, profile: MotionProfile) -
     mesh = piece_mesh(piece.piece_type,piece.color,profile.heights[index],profile.radii[index])
     tcp = np.asarray(pose.tcp)
     grasp = profile.grip_heights[index]
-    if profile.configuration != "OVERHEAD":
+    if not profile.is_overhead:
         return mesh.translated(tcp-grasp*UP)
     up = np.subtract(pose.origins[-2],pose.tcp)/profile.arm.tcp
     side = np.subtract(pose.jaws[1][0],pose.jaws[0][0])
@@ -468,6 +489,7 @@ class BenchViewport(QWidget):
         self.view_name = "perspective"
         self.camera = Camera()
         self.options = dict(axes=True, envelope=False, planned=True, trail=True)
+        self.hybrid_display = (False, True)  # collision envelopes, trajectories
         self.planned: tuple[Point, ...] | None = None
         self.collision: str | None = None
         self.collision_point: Point | None = None
@@ -583,14 +605,22 @@ class BenchViewport(QWidget):
         if self.options["envelope"]:
             self._envelope(painter, projection, bounds)
         painter.drawImage(QRectF(self.rect()), self._mesh_image)
+        if profile.hybrid_frame is not None and self.hybrid_display[0]:
+            from .robotics.hybrid import envelope_vertices
+
+            for corners in envelope_vertices(profile):
+                self._envelope(painter, projection, corners)
+        if profile.hybrid_frame is not None and self.view_name != "top" and self.camera.zoom < 1.65:
+            labels = tuple((name, point) for name, point in labels if name not in profile.deposit_sites)
         self._labels(painter, projection, labels)
-        if self.options["planned"]:
+        show_paths = profile.hybrid_frame is None or self.hybrid_display[1]
+        if show_paths and self.options["planned"]:
             points = self.session.planned if self.planned is None else self.planned
             original = self.session.original_waypoints if self.planned is None else ()
             if original and original != points:
                 self._path(painter, projection, original, "#a796a2", 1.1, Qt.PenStyle.DotLine)
             self._path(painter, projection, points, "#8ea8f7", 1.4, Qt.PenStyle.DashLine)
-        if self.options["trail"]:
+        if show_paths and self.options["trail"]:
             self._path(painter, projection, sim.trajectory, "#6ce4d7", 1.8)
         if self.options["axes"]:
             self._axes(painter, projection)
@@ -614,8 +644,11 @@ class BenchViewport(QWidget):
         image.fill(Qt.GlobalColor.transparent)
         painter = QPainter(image)
         painter.scale(image.width() / self.width(), image.height() / self.height())
-        for meshes in ([board], [markings], stage):
-            draw_meshes(painter, projection, meshes, self.size())
+        if profile.hybrid_frame is not None:
+            draw_meshes(painter, projection, [board, markings, *stage], self.size())
+        else:
+            for meshes in ([board], [markings], stage):
+                draw_meshes(painter, projection, meshes, self.size())
         painter.end()
         return image
 
@@ -662,7 +695,7 @@ class BenchViewport(QWidget):
             font.setBold(large)
             painter.setFont(font)
             painter.setPen(QColor("#bac8dc" if large else "#ece1c9"))
-            width = 60 if large else 20
+            width = max(24, painter.fontMetrics().horizontalAdvance(label) + 8) if large else 20
             if large:
                 x = min(max(x, 4 + width / 2), painter.device().width() - width / 2 - 4)
                 y = min(max(y, 12), painter.device().height() - 12)

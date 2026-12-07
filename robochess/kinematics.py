@@ -60,7 +60,7 @@ class ArmModel:
 
     @classmethod
     def from_profile(cls, profile: MotionProfile) -> ArmModel:
-        if profile.configuration == "OVERHEAD":
+        if profile.is_overhead:
             from .robotics.overhead import OverheadArmModel
 
             return OverheadArmModel(profile.arm_origin, profile.arm, profile.arm_yaw_deg, profile.mount_correction)

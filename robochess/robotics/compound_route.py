@@ -182,14 +182,13 @@ def _bridge(profile, model, start, end, scene, cancelled, *, held=None,
 
 def capture_route(profile, plan, initial, cancelled, *, second_leg="either"):
     """Verify both transfers and the connecting trajectory before accepting the move."""
-    frame = profile.printed_frame
     actions = [step for step in plan.steps if step.kind!="move"]
-    if (frame is None or frame.outer_tray_z is None or len(actions)!=4
+    if (not profile.two_level_trays or len(actions)!=4
             or [step.kind for step in actions]!=["pick","place","pick","place"]
             or actions[1].site not in profile.deposit_sites
             or any(actions[i].site in profile.deposit_sites for i in (0,2,3))):
         raise MotionError("Il raccordo richiede una cattura in due trasferimenti con vassoi a due quote.")
-    altitude = frame.tray_z+155.
+    altitude = profile.capture_origin[2]+155.
     if altitude>=profile.safe_z:
         raise MotionError("La quota delle piastre interne non è inferiore al transito ordinario.")
     first = transfer_plan(profile,plan.start_xyz,dict(plan.start_inventory),

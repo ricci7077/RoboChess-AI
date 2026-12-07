@@ -172,8 +172,7 @@ def recovery_route(profile, plan, initial, cancelled, alternatives):
     except _PlanningCancelled:
         raise
     except MotionError:
-        frame = profile.printed_frame
-        if frame is None or frame.outer_tray_z is None or altitude>=profile.safe_z or alternatives<4:
+        if not profile.two_level_trays or altitude>=profile.safe_z or alternatives<4:
             raise
     return replay(_deposit_witness(profile,model,deposited,place.site,pick.site,altitude,cancelled,
                                    alternatives,from_parking=True))

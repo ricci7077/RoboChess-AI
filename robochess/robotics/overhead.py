@@ -96,6 +96,11 @@ def profile(height: float = 575., *, board_offset: float = 0., tray_z: float = 0
 
 def support_boxes(profile: MotionProfile, *, include_raised_trays: bool = True) -> tuple[tuple[Point, Point], ...]:
     """Ingombri virtuali nel riferimento della tavola, in millimetri."""
+    if profile.hybrid_frame is not None:
+        from .hybrid import collision_boxes
+
+        steel, stands = collision_boxes(profile)
+        return steel + stands if include_raised_trays else steel
     if profile.printed_frame is not None:
         boxes = bounds(profile.printed_frame)
         return boxes + raised_tray_support_boxes(profile) if include_raised_trays else boxes
@@ -141,6 +146,10 @@ def tray_stands(profile: MotionProfile):
 
 
 def raised_tray_support_boxes(profile: MotionProfile) -> tuple[tuple[Point, Point], ...]:
+    if profile.hybrid_frame is not None:
+        from .hybrid import collision_boxes
+
+        return collision_boxes(profile)[1]
     if profile.printed_frame is None or profile.printed_frame.tray_z == 0:
         return ()
     return tuple(((x-TRAY_STAND_WIDTH/2,y-TRAY_STAND_LENGTH/2,z-height/2),
@@ -161,6 +170,8 @@ def tray_support_conflicts(profile: MotionProfile):
 def camera_candidates(profile: MotionProfile) -> tuple[Point, ...]:
     """Posizioni ipotetiche della camera, orientata verso il centro di gioco."""
     height = profile.arm_origin[2] + 100.
+    if profile.hybrid_frame is not None:
+        return (profile.hybrid_frame.camera,)
     if profile.printed_frame is not None:
         return (profile.printed_frame.camera, (500., -160., height), (-140., 250., height))
     return ((250., -300., height), (500., -160., height), (-140., 250., height))
@@ -170,11 +181,15 @@ def camera_visibility(profile: MotionProfile, pose: ArmPose, camera: Point) -> d
     """Visibilità geometrica dei quattro centri agli angoli, raggi contro solidi."""
     import chess
     from ..articulated import _capsules_overlap, _touches_box
+    from .hybrid import diagonal_collision_checker
 
     links = tuple(zip(pose.origins[1:-1], pose.origins[2:], profile.arm.link_radii))
+    boxes = support_boxes(profile)
+    diagonals = diagonal_collision_checker() if profile.hybrid_frame is not None else None
     return {
         chess.square_name(corner): not (
-            any(_touches_box(camera, target, low, high, 0.) for low, high in support_boxes(profile))
+            any(_touches_box(camera, target, low, high, 0.) for low, high in boxes)
+            or (diagonals is not None and diagonals(camera, target, 0.))
             or any(_capsules_overlap(camera, target, a, b, radius) for a, b, radius in links)
             or any(_capsules_overlap(camera, target, a, b, profile.arm.jaw_thickness_mm/2)
                    for a, b in pose.jaws)

@@ -55,7 +55,8 @@ class VirtualCamera:
         self._rng = np.random.default_rng(0)
         cfg = self.settings
         target = chessboard_coordinates(profile,3.5,3.5)
-        self.position = target + (cfg.x_offset,cfg.y_offset,cfg.altitude)
+        self.position = (np.asarray(profile.hybrid_frame.camera) if profile.hybrid_frame is not None
+                         else target + (cfg.x_offset,cfg.y_offset,cfg.altitude))
         view = target-self.position
         view /= np.linalg.norm(view)
         roll = radians(cfg.roll+profile.yaw_deg)
@@ -79,14 +80,15 @@ class VirtualCamera:
     def _render_background(self) -> Frame:
         cfg = self.settings
         image = np.full((cfg.height,cfg.width,3),(48,59,64),np.uint8)
-        for origin,_,count,cols,sign in self.profile.trays if self.profile.printed_frame is None else ():
+        cad_trays = self.profile.printed_frame is not None or self.profile.hybrid_frame is not None
+        for origin,_,count,cols,sign in self.profile.trays if not cad_trays else ():
             rows = (count+cols-1)//cols
             xy,_ = self.project(np.asarray([
                 self.profile.tray_xyz(origin,x,y,sign)
                 for x,y in ((-.5,-.5),(cols-.5,-.5),(cols-.5,rows-.5),(-.5,rows-.5))
             ]))
             cv2.fillConvexPoly(image,np.int32(np.rint(xy)),(113,125,133),cv2.LINE_AA)
-        if self.profile.printed_frame is not None:
+        if cad_trays:
             from .robotics.overhead import tray_plate_surfaces
 
             surfaces = [self.project(np.asarray(surface)) for surface,_ in tray_plate_surfaces(self.profile)]

@@ -74,4 +74,10 @@ La revisione P01 seleziona un telaio a quattro montanti 4040, portanti superiori
 
 Restano aperti il rilievo del banco, l'interfaccia del M3-S, la conferma del montaggio invertito, la resistenza delle giunzioni e degli ancoraggi, il ritegno indipendente, il cablaggio, il corpo webcam e la verifica dei nuovi ingombri rispetto ai percorsi. La piastra e l'assieme sono elaborati preliminari per revisione. [Verifiche richieste](hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md)
 
-L'estensione Hybrid dell'applicazione e Teach & Playback sono attività future, da avviare con una richiesta separata. Il lavoro meccanico P01 è limitato a `hardware/overhead/hybrid/` e ai documenti di passaggio. Le configurazioni **DESKTOP** e **OVERHEAD_PRINTED**, la pianificazione e i risultati storici sono utilizzabili dalle rispettive basi di riferimento.
+## Overhead Hybrid · Fase 2 software
+
+**OVERHEAD_HYBRID** è selezionabile in Hardware e nel web locale. Condivide la cinematica Overhead e usa geometria e ingombri di collisione derivati dall’assieme STEP P01. Il configuratore modifica quota di montaggio, tavola, depositi e webcam virtuale e salva le impostazioni del profilo Hybrid. Le traiettorie precedenti sono invalidate quando cambia la geometria. **DESKTOP** e **OVERHEAD_PRINTED** conservano i profili esistenti. Gli archivi con ID storico `OVERHEAD` restano compatibili.
+
+La prova finale nominale ha verificato sette trasferimenti su otto, con un timeout su a8 → h1. La webcam virtuale nominale con braccio P05 incluso ha 0/4 angoli liberi nel controllo della linea di vista dalla posa di parcheggio. La verifica del supporto reale e dei percorsi fuori dal campione resta aperta. [Avvio, comportamento e rapporto](hardware/overhead/hybrid/INTEGRAZIONE.md)
+
+Teach & Playback rimane un’attività futura da avviare con una richiesta separata.

@@ -122,7 +122,7 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
     evidence = []
     opened = profile.arm.limits[5][0]
     clear = obstacle_check(profile, neighbors)
-    upright_overhead = (profile.configuration == "OVERHEAD"
+    upright_overhead = (profile.is_overhead
                         and (profile.mount_correction is None or profile.mount_correction.tilt_deg == 0.))
     max_tilt = 0. if upright_overhead else radians(min(VERTICAL_LIMIT, profile.grip_tilt_deg))
 
@@ -372,10 +372,14 @@ def _footprints(profile: MotionProfile) -> tuple[tuple[tuple[float, float], ...]
 def bench_dimensions(profile: MotionProfile) -> tuple[float,float]:
     """Ingombro XY di tavola, vassoi e base da STL. Esclude cablaggi e corsa del braccio."""
     footprints = _footprints(profile)
-    if profile.configuration == "OVERHEAD":
+    if profile.is_overhead:
         from .robotics.overhead import support_boxes
 
         footprints += tuple((lo[:2], hi[:2]) for lo, hi in support_boxes(profile))
+    if profile.hybrid_frame is not None:
+        from .robotics.hybrid import oriented_steel
+
+        footprints += tuple(box.corners()[:, :2] for box in oriented_steel())
     xs, ys = zip(*(point for footprint in footprints for point in footprint))
     return max(xs)-min(xs), max(ys)-min(ys)
 
@@ -445,12 +449,14 @@ class LayoutRank:
 
     @property
     def score(self) -> tuple:
-        return (self.profile.configuration == "OVERHEAD" or _mount_clear(self.profile), self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
+        return (self.profile.is_overhead or _mount_clear(self.profile), self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
                 -self.extent[0]*self.extent[1],-self.travel_mm)
 
 
 def layout_candidates(profile: MotionProfile) -> tuple[MotionProfile,...]:
     """Ricerca locale deterministica con quote dei pezzi preservate."""
+    if profile.hybrid_frame is not None:
+        return (profile,)
     x,y,z = profile.arm_origin
     if profile.printed_frame is not None:
         f = profile.printed_frame

@@ -13,7 +13,7 @@ import numpy as np
 
 from .geometry import MotionError, MotionProfile, Point
 from .kinematics import ArmModel, ArmPose, JointPose
-from .motion import MotionPlan, Step, _clear_segment, _grip, inventory_cruise_plans
+from .motion import MotionPlan, Step, _clear_segment, _grip, inventory_cruise_plans, raised_tray_profile
 
 SAMPLE_MM = 12.
 MAX_INCREMENT = .55
@@ -138,7 +138,8 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece],
     indices = np.arange(len(sites))
     excluded = {site: indices != index for index, site in enumerate(sites)}
     board_margin = (profile.board_mm / profile.square_mm - 7) / 2
-    top = max(*(origin[2] for origin in profile.deposit_origins),
+    tray_lip = 2. if profile.hybrid_frame is not None else 0.
+    top = max(*(origin[2] + tray_lip for origin in profile.deposit_origins),
               profile.table_z if profile.table_z is not None else -float("inf"),
               profile.a1[2] + max(-board_margin * profile.file_rise_mm,
                                   (7 + board_margin) * profile.file_rise_mm)
@@ -147,8 +148,8 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece],
 
     angle = radians(profile.arm_yaw_deg)
     cosine, sine = cos(angle), sin(angle)
-    base_origin = (*profile.arm_origin[:2], profile.arm_origin[2] + (-1 if profile.configuration == "OVERHEAD" else 1)*profile.arm.base_height)
-    overhead = profile.configuration == "OVERHEAD"
+    overhead = profile.is_overhead
+    base_origin = (*profile.arm_origin[:2], profile.arm_origin[2] + (-1 if overhead else 1)*profile.arm.base_height)
     support = ()
     stands = ()
     if overhead:
@@ -156,9 +157,20 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece],
 
         support = support_boxes(profile,include_raised_trays=False)
         stands = raised_tray_support_boxes(profile)
-    touches_support = _support_collision_checker(support + stands)
-    touches_frame = _support_collision_checker(support)
+    if profile.hybrid_frame is not None:
+        from .robotics.hybrid import diagonal_collision_checker
+
+        diagonals = diagonal_collision_checker()
+    else:
+        diagonals = None
+    frame_boxes = _support_collision_checker(support)
     touches_stands = _support_collision_checker(stands)
+
+    def touches_frame(start, end, radius):
+        return frame_boxes(start, end, radius) or (diagonals is not None and diagonals(start, end, radius))
+
+    touches_support = (_support_collision_checker(support + stands) if diagonals is None else
+                       lambda a, b, r: touches_frame(a, b, r) or touches_stands(a, b, r))
     occupied_top = float(np.max(centers[:, 2] + heights)) if len(sites) else -float("inf")
 
     def in_base_frame(xyz: Point) -> Point:
@@ -351,7 +363,7 @@ class ArticulatedRun:
                 self.samples[id(step)] = (before.joints, pose.joints)
                 held = _grip(inventory, held, step)
                 clear = obstacle_check(profile, inventory)
-                if not clear(pose, step.site):
+                if not clear(pose, step.site, held if profile.hybrid_frame is not None else None):
                     raise MotionError("Collisione con la scena aggiornata.")
             except _PlanningCancelled:
                 raise
@@ -374,7 +386,7 @@ class ArticulatedRun:
                                       constraints=("collisione nella posa",))
             return (initial.joints,)
         count = max(1, ceil(length / sampling_mm))
-        overhead = profile.configuration == "OVERHEAD"
+        overhead = profile.is_overhead
         beam = [(0., initial, (initial.joints,))]
         candidate_limit = max(4,beam_width//2) if search else 2 if overhead else 1
         pitch_window = self._pitch_window(profile,step,start)
@@ -436,7 +448,7 @@ class ArticulatedRun:
     def _pitch_window(profile: MotionProfile, step: Step, start: Point) -> Callable[[float],float]:
         if not step.site:
             return lambda z: pi
-        if profile.configuration == "OVERHEAD":
+        if profile.is_overhead:
             contact_z = min(start[2],step.target[2])
             correction = profile.mount_correction
             minimum = radians(min(correction.tilt_deg, profile.grip_tilt_deg)) if correction is not None else 0.
@@ -568,7 +580,7 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
     travels = [i for i in range(index, -1, -1) if steps[i].kind == "move" and not steps[i].site
                and dist(startpoints[i][:2], steps[i].target[:2]) > 1e-8]
     previous = travels[0] if travels else 0
-    if profile.configuration == "OVERHEAD" and travels and not retained:
+    if profile.is_overhead and travels and not retained:
         from .robotics.overhead import center_detours
 
         travel = travels[0]
@@ -610,7 +622,7 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
 
     visited = 0
     last_failure = first_failure
-    has_recovery = (_retrace and profile.printed_frame is not None and profile.printed_frame.tray_z>0
+    has_recovery = (_retrace and raised_tray_profile(profile)
                     and any(step.kind=="pick" and step.site in profile.deposit_sites for step in plan.steps))
     if has_recovery:
         from .robotics.raised_recovery import recovery_route
@@ -681,8 +693,7 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
                 run.alternatives_tested = visited+cruise_attempts
                 run.original_waypoints = plan.waypoints
                 return run
-    frame = profile.printed_frame
-    if (_retrace and frame is not None and frame.outer_tray_z is not None
+    if (_retrace and profile.two_level_trays
             and not any(step.inventory_clearance for step in plan.steps)):
         actions = [step for step in plan.steps if step.kind!="move"]
         sites = {step.site for step in actions}

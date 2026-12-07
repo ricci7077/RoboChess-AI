@@ -2,6 +2,8 @@
 
 **Progetto meccanico preliminare per revisione. Il via libera a fabbricazione, montaggio sospeso e prove con il robot è subordinato alle verifiche aperte.**
 
+Il telaio P01 è disponibile nella simulazione della Fase 2. La [guida all'integrazione](INTEGRAZIONE.md) descrive il selettore Hybrid, le quote modificabili, i riferimenti CAD e gli esiti delle prove mirate.
+
 La soluzione selezionata usa quattro montanti 4040, quattro elementi portanti 4080 montati con 80 mm in verticale, traversi terminali 4040 e tre controventi in acciaio a X. Il telaio è vincolato a un banco rigido in quattro punti d'appoggio con **due fissaggi per piede**. Il lato frontale rimane aperto verso la scacchiera. Gli accessori stampati sostengono pezzi e, come provini al banco, la webcam.
 
 | Riferimento | Quota nominale |

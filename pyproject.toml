@@ -28,6 +28,9 @@ robochess = "robochess.gui:main"
 [tool.setuptools.packages.find]
 include = ["robochess*"]
 
+[tool.setuptools.package-data]
+"robochess.robotics" = ["data/hybrid_p01.json.gz"]
+
 [tool.setuptools.data-files]
 "share/robochess-ai" = ["HARDWARE_COMPATIBILITY.md", "TEST_REPORT.md", "USER_GUIDE.md", "CAMERA_REQUIREMENTS.md",
                        "PURCHASE_RECOMMENDATION.md", "VISION_TEST_REPORT.md", "VISION_ARCHITECTURE.md", "DATASET.md",
@@ -42,6 +45,11 @@ include = ["robochess*"]
 "share/robochess-ai/docs/desktop" = ["docs/desktop/*.md"]
 "share/robochess-ai/docs/overhead" = ["docs/overhead/*.md"]
 "share/robochess-ai/docs/common" = ["docs/common/*.md"]
+"share/robochess-ai/hardware/overhead/hybrid" = ["hardware/overhead/hybrid/*.md"]
+"share/robochess-ai/hardware/overhead/hybrid/disegni" = ["hardware/overhead/hybrid/disegni/*"]
+"share/robochess-ai/hardware/overhead/hybrid/step" = ["hardware/overhead/hybrid/step/*.step"]
+"share/robochess-ai/hardware/overhead/hybrid/stl" = ["hardware/overhead/hybrid/stl/*.stl"]
+"share/robochess-ai/hardware/overhead/hybrid/reports" = ["hardware/overhead/hybrid/reports/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

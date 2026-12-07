@@ -18,6 +18,7 @@ from .geometry import MotionError, Point, number
 from .inventory import GRIP, InventoryError, PhysicalInventory, PromotionUnavailable, alternatives
 from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator, _planar_segment_distance, raised_tray_profile
 from .optics import Optics, TrayOptics
+from .robotics.hybrid import configuration_id
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
 
@@ -30,9 +31,8 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
     failures = []
     direct = []
     profile = request.profile
-    frame = profile.printed_frame
-    staged_capture = (frame is not None and frame.outer_tray_z is not None
-                      and not request.move.promotion and request.board.is_capture(request.move))
+    staged_capture = (profile.two_level_trays and not request.move.promotion
+                      and request.board.is_capture(request.move))
 
     def try_direct(plans):
         for plan in plans:
@@ -103,7 +103,7 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
             return result
         original_order = {id(plan): index for index, plan in enumerate(available)}
         direct.sort(key=lambda candidate: original_order[id(candidate[1])])
-    if (direct and frame is not None and frame.outer_tray_z is not None
+    if (direct and profile.two_level_trays
             and request.board.piece_type_at(request.move.from_square) == chess.KING
             and not request.board.is_capture(request.move) and not request.board.is_castling(request.move)):
         from .robotics.compound_route import board_king_corridor_route
@@ -112,7 +112,7 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
             return board_king_corridor_route(profile, direct[0][1], pose, cancelled)
         except MotionError as exc:
             failures.append(exc)
-    if direct and frame is not None and frame.outer_tray_z is not None and request.board.is_castling(request.move):
+    if direct and profile.two_level_trays and request.board.is_castling(request.move):
         from .robotics.compound_route import castling_route
 
         king_first = next((plan for _,plan in direct
@@ -123,7 +123,7 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
                 return castling_route(profile,king_first,pose,cancelled)
             except MotionError as exc:
                 failures.append(exc)
-    if direct and frame is not None and frame.outer_tray_z is not None and request.move.promotion:
+    if direct and profile.two_level_trays and request.move.promotion:
         from .robotics.compound_route import promotion_route
 
         source_xy = profile.square_xyz(request.move.from_square)[:2]
@@ -143,7 +143,7 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
                 return promotion_route(profile,plan,pose,cancelled)
             except MotionError as exc:
                 failures.append(exc)
-    if (direct and frame is not None and frame.outer_tray_z is not None
+    if (direct and profile.two_level_trays
             and not request.board.is_capture(request.move) and not request.board.is_castling(request.move)
             and not request.move.promotion):
         failed_index, plan = direct[0]
@@ -202,7 +202,7 @@ class Session:
                 raise InventoryError(f"Profilo fisico archiviato non valido. {exc}") from exc
         profile = profile or MotionProfile()
         if (not self.digital and self.game.physical_profile is not None
-                and self.game.physical_profile.get("configuration", "DESKTOP") != profile.configuration):
+                and configuration_id(self.game.physical_profile.get("configuration", "DESKTOP")) != profile.configuration):
             raise SessionError("La partita appartiene a una diversa configurazione robotica.")
         board_scene = chess.Board() if self.digital else self.game.board
         archived = None if self.digital else self.game.physical

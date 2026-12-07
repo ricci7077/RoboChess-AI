@@ -1,5 +1,11 @@
 # Rapporto prove
 
+## Overhead Hybrid P01 · Fase 2
+
+Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **12 test software mirati superati in 25,58 s, zero falliti e zero saltati** nella verifica finale. La selezione delle tre configurazioni, la compatibilità di `OVERHEAD`, la persistenza e l’isolamento dei profili, il blocco durante attività robotiche, il ripristino nominale, lo STEP servito con SHA-256 corrispondente, le trasformazioni della piastra, gli ingombri delle diagonali e i percorsi Qt/web Printed esistenti sono coperti dalla prova. Verificato anche l’avvio della finestra Qt nativa e ispezionato il rendering del configuratore e della scena 3D Hybrid.
+
+La campagna nominale finale da parcheggio ha verificato **7 trasferimenti su 8**, per 874 campioni conservati. Il trasferimento a8 → h1 ha esaurito il limite di 45 s. Il primo passaggio di sviluppo e quello finale hanno usato in totale 16 tentativi su otto casi unici. Con il braccio webcam P05 incluso, la linea di vista nominale dalla posa di parcheggio lascia liberi 0/4 angoli, rispetto a 4/4 con P05 disattivato. [Fascicolo prove Hybrid](hardware/overhead/hybrid/INTEGRAZIONE.md) · [Dati dei trasferimenti](hardware/overhead/hybrid/reports/P01_TRANSFER_CHECKS.json)
+
 La suite Windows precedente ai recuperi dei corridoi, successiva ai recuperi dell’arrocco lungo nero e della cattura d5c4 supera **314 test** in 750,64 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
 
 Al commit `482381e`, la suite Windows nativa con Qt e loopback supera **319 test** in 812,32 s, senza errori, fallimenti o casi saltati. I test includono i due finali e i due arrocchi del Bianco recuperati. [Prove dalla sessione simulata](docs/overhead/OVERHEAD_TEST_REPORT.md)

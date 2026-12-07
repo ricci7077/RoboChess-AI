@@ -4,6 +4,8 @@ from __future__ import annotations
 from concurrent.futures import Future, TimeoutError
 from gzip import compress
 from html import escape
+from .hybrid import CONFIGURATIONS, HYBRID, PRINTED, configuration_id, envelope_vertices, mount_heights
+from .hybrid_controls import DOCUMENTS, EXPERIMENTAL, FIELDS, FLAGS, camera_status, document_path, values as hybrid_values
 from .printed_controls import (
     EXPORT_FORMATS, FRAME_FIELD_GROUPS, FRAME_FIELDS, OPERATIONS, PRINTER_OVERRIDE_KEYS, PrintedSettings, StructuralDisplay, control,
     current_settings, decode_settings, export_report, structural_display,
@@ -40,6 +42,53 @@ def frame_editors(config):
     return "".join(groups)
 
 
+def hybrid_plan(profile):
+    """Top projection of the active solid envelopes and the playing surfaces."""
+    bounds = [(box[:, :2].min(axis=0), box[:, :2].max(axis=0)) for box in envelope_vertices(profile)]
+    center = profile.a1
+    along = tuple((b-a)/7 for a, b in zip(center, profile.square_xyz(7)))
+    across = tuple((b-a)/7 for a, b in zip(center, profile.square_xyz(56)))
+    margin = (profile.board_mm/profile.square_mm - 7)/2
+    board = [(center[0]+x*along[0]+y*across[0], center[1]+x*along[1]+y*across[1])
+             for x,y in ((-margin,-margin),(7+margin,-margin),(7+margin,7+margin),(-margin,7+margin))]
+    seats = [profile.site_xyz(site)[:2] for site in profile.deposit_sites]
+    home, camera = profile.home_xyz[:2], profile.hybrid_frame.camera[:2]
+    points = [point for pair in bounds for point in pair] + board + seats + [home, camera]
+    x, y = (min(point[i] for point in points)-20 for i in range(2))
+    w, h = max(point[0] for point in points)+20-x, max(point[1] for point in points)+20-y
+    steel = "".join(f'<rect x="{lo[0]:.2f}" y="{lo[1]:.2f}" width="{hi[0]-lo[0]:.2f}" '
+                    f'height="{hi[1]-lo[1]:.2f}" fill="#9bc3ff" fill-opacity=".26"/>' for lo,hi in bounds)
+    wells = "".join(f'<circle cx="{a:.2f}" cy="{b:.2f}" r="11" fill="#70c6a9"/>' for a,b in seats)
+    polygon = " ".join(f"{a:.2f},{b:.2f}" for a,b in board)
+    return (f'<svg width="100%" height="340" viewBox="{x:.2f} {y:.2f} {w:.2f} {h:.2f}" role="img">'
+            '<title>Pianta Hybrid attiva con tavola, depositi, parcheggio e webcam</title>'
+            f'<polygon points="{polygon}" fill="#695743" stroke="#dac69e" stroke-width="2"/>'
+            f'{steel}{wells}<circle cx="{home[0]}" cy="{home[1]}" r="12" fill="#7cb5fa"/>'
+            f'<circle cx="{camera[0]}" cy="{camera[1]}" r="12" fill="#dcaaff"/></svg>')
+
+
+def hybrid_form(profile, display, sight, token):
+    values = hybrid_values(profile, display)
+    heights = "".join(f'<option value="{height}" {"selected" if values["height"] == height else ""}>'
+                      f'{str(height).replace(".", ",")} mm{" · nominale" if height == 567.5 else ""}</option>'
+                      for height in mount_heights())
+    fields = "".join(f'<label for="{key}">{label} (mm)</label><input id="{key}" name="{key}" '
+                     f'inputmode="decimal" value="{values[key]}" required>' for key,label in FIELDS)
+    flags = "".join(f'<label><input type="checkbox" name="{key}" value="1" '
+                    f'{"checked" if values[key] else ""}> {label}</label>' for key,label in FLAGS)
+    links = "".join(f'<li><a href="/ibrido/{key}">{label}</a></li>' for key,(label,_) in DOCUMENTS.items())
+    return f'''<h2>Overhead Hybrid — Telaio metallico</h2><p>{EXPERIMENTAL}</p>
+<p>{escape(sight)}</p>
+{hybrid_plan(profile)}
+<p>Posizioni attive · verde depositi, azzurro parcheggio, viola webcam.</p>
+<form method="post"><div class="frame-fields"><label for="height">Piano di montaggio</label>
+<select id="height" name="height">{heights}</select>{fields}</div>{flags}
+<input type="hidden" name="token" value="{token}">
+<button name="hybrid" value="apply">Applica parametri Hybrid</button>
+<button name="hybrid" value="reset" formnovalidate>Ripristina nominale</button></form>
+<details><summary>Documenti P01</summary><ul>{links}</ul></details>'''
+
+
 class RobotWebView(QObject):
     dispatch = Signal(object, object)
 
@@ -60,15 +109,17 @@ class RobotWebView(QObject):
                 pass
 
             def respond(self, code, text, content_type="text/plain; charset=utf-8", *, attachment=None):
-                body = text.encode("utf-8")
+                body = text if isinstance(text, bytes) else text.encode("utf-8")
                 encodings = self.headers.get("Accept-Encoding", "").lower().split(",")
-                encoded = attachment is not None and any(token.strip()=="gzip" for token in encodings)
+                encoded = (attachment is not None and content_type.startswith("application/json")
+                           and any(token.strip()=="gzip" for token in encodings))
                 if encoded:
                     body = compress(body)
                 self.send_response(code)
                 self.send_header("Content-Type", content_type)
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
                 if attachment is not None:
                     self.send_header("Content-Disposition", f'attachment; filename="{attachment}"')
                     self.send_header("Vary", "Accept-Encoding")
@@ -77,7 +128,8 @@ class RobotWebView(QObject):
                 self.send_header("Content-Security-Policy",
                                  "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")
                 self.end_headers()
-                self.wfile.write(body)
+                for start in range(0, len(body), 65536):
+                    self.wfile.write(body[start:start+65536])
 
             def route(self, selection=None, *, report_only=False):
                 target = report_path if report_only else "/"
@@ -87,13 +139,13 @@ class RobotWebView(QObject):
                 result = Future()
                 bridge.dispatch.emit(selection, result)
                 try:
-                    active, message, config, analysis = result.result(timeout=12)
+                    active, message, config, analysis, hybrid = result.result(timeout=12)
                 except TimeoutError:
                     result.cancel()
                     self.respond(503, "RoboChess occupato.")
                     return
                 if report_only:
-                    if active == "OVERHEAD" and isinstance(message, StructuralDisplay):
+                    if active == PRINTED and isinstance(message, StructuralDisplay):
                         self.respond(200, message.data, "application/json; charset=utf-8",
                                      attachment="RoboChess-Overhead-struttura.json")
                     else:
@@ -101,10 +153,9 @@ class RobotWebView(QObject):
                     return
                 options = "".join(
                     f'<option value="{k}" {"selected" if k == active else ""}>{label}</option>'
-                    for k, label in (("DESKTOP", "RoArm-M3-S — Appoggiato"),
-                                     ("OVERHEAD", "RoArm-M3-S — Sospeso")))
+                    for k, label in CONFIGURATIONS)
                 frame_form = ""
-                if active == "OVERHEAD":
+                if active == PRINTED:
                     actions = "".join(f'<option value="{action}">{escape(label)}</option>'
                                       for action,label in OPERATIONS.items())
                     frame_form = f'''<h2>Overhead — Struttura 100% stampata in 3D</h2>
@@ -115,6 +166,8 @@ class RobotWebView(QObject):
 <textarea name="frame" id="frame" rows="16">{escape(config)}</textarea></details>
 <label for="operation">Operazione</label><select id="operation" name="operation">{actions}</select>
 <input type="hidden" name="token" value="{token}"><button>Esegui</button></form>'''
+                elif hybrid is not None:
+                    frame_form = hybrid_form(*hybrid, token)
                 if isinstance(message, StructuralDisplay):
                     status = (f'<p role="status">{escape(message.summary)}</p>'
                               f'<p><a href="{report_path}">Scarica dati del rapporto (JSON)</a></p>')
@@ -134,6 +187,19 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 {frame_form}<p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
 
             def do_GET(self):
+                if self.path.startswith("/ibrido/") and self.headers.get("Host") == bridge.host:
+                    try:
+                        asset = document_path(self.path.removeprefix("/ibrido/"))
+                        data = asset.read_bytes()
+                    except (ValueError, OSError):
+                        self.respond(404, "Documento non disponibile.")
+                        return
+                    content_types = {".svg": "image/svg+xml", ".md": "text/plain; charset=utf-8",
+                                     ".json": "application/json; charset=utf-8"}
+                    mime = content_types.get(asset.suffix)
+                    self.respond(200, data, mime or "application/octet-stream",
+                                 attachment=None if mime else asset.name)
+                    return
                 self.route(report_only=self.path==report_path)
 
             def do_POST(self):
@@ -150,7 +216,21 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     sent, = body.get("token", ())
                     if not compare_digest(sent,token):
                         raise ValueError
-                    if "operation" in body:
+                    if "hybrid" in body:
+                        action, = body["hybrid"]
+                        if action not in ("apply", "reset"):
+                            raise ValueError
+                        payload = {}
+                        if action == "apply":
+                            for key in ("height", *(key for key, _ in FIELDS)):
+                                value, = body[key]
+                                payload[key] = value
+                            for key, _ in FLAGS:
+                                if key in body and body[key] != ["1"]:
+                                    raise ValueError
+                                payload[key] = key in body
+                        mode = ("hybrid", action, payload)
+                    elif "operation" in body:
                         action, = body["operation"]
                         params, = body["frame"]
                         if action not in OPERATIONS:
@@ -162,7 +242,8 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                         mode = (action,params,overrides)
                     else:
                         mode, = body.get("mode", ())
-                        if mode not in ("DESKTOP","OVERHEAD"):
+                        mode = configuration_id(mode)
+                        if mode not in dict(CONFIGURATIONS):
                             raise ValueError
                 except (ValueError, KeyError, UnicodeError, OSError):
                     self.respond(400, "Richiesta non valida.")
@@ -181,12 +262,15 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
         message = ""
         if mode is not None:
             try:
-                if isinstance(mode,tuple):
+                if isinstance(mode, tuple) and mode[0] == "hybrid":
+                    _, action, changes = mode
+                    message = self.window.apply_hybrid_controls(changes, reset=action == "reset")
+                elif isinstance(mode,tuple):
                     operation, parameters, overrides = mode
                     settings = decode_settings(parameters,overrides)
                     frame = settings.frame
                     if operation=="struttura" or operation in EXPORT_FORMATS:
-                        if self.window.session.sim.profile.configuration != "OVERHEAD":
+                        if self.window.session.sim.profile.configuration != PRINTED:
                             raise ValueError("Seleziona Overhead prima di eseguire l'operazione.")
                         if self.printed_job is not None and not self.printed_job.done():
                             raise ValueError("Un'operazione sul telaio è già in corso.")
@@ -207,7 +291,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     self.switch(mode)
             except (ValueError, OSError, RuntimeError) as error:
                 message = (str(error),)
-        elif self.printed_job is not None and self.window.session.sim.profile.configuration == "OVERHEAD":
+        elif self.printed_job is not None and self.window.session.sim.profile.configuration == PRINTED:
             if self.printed_job.done():
                 try:
                     message = self.printed_job.result()
@@ -219,12 +303,12 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
         form_settings = current_settings(self.window)
         if self.printed_draft is not None:
             applied,draft = self.printed_draft
-            if active=="OVERHEAD" and applied==form_settings:
+            if active==PRINTED and applied==form_settings:
                 form_settings = draft
             else:
                 self.printed_draft = None
         analysis = ""
-        if active == "OVERHEAD":
+        if active == PRINTED:
             panel = self.window.hardware
             analysis = panel.status.text()
             if panel.future is None and panel.result is not None:
@@ -239,7 +323,11 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     form_settings = PrintedSettings(frame, survey.profile.mount_correction)
                     analysis += "\nIl modulo contiene il profilo suggerito. Applica al simulatore per usarlo."
         config = form_settings.to_json()
-        result.set_result((active,message,config,analysis))
+        hybrid = None
+        if active == HYBRID:
+            profile = self.window.session.sim.profile
+            hybrid = profile, self.window.hybrid_display, camera_status(profile, self.window.session.arm_pose)
+        result.set_result((active,message,config,analysis,hybrid))
 
     def close(self):
         self.server.shutdown()

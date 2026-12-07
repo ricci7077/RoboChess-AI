@@ -12,6 +12,7 @@ import chess
 
 from .robotics.printed_frame import Frame
 from .robotics.printed_mount import MountCorrection
+from .robotics.hybrid import HYBRID, PRINTED, HybridFrame, configuration_id, phase1
 
 Point = tuple[float, float, float]
 
@@ -124,8 +125,17 @@ class MotionProfile:
     piece_masses_g: tuple[float, ...] | None = None
     printed_frame: Frame | None = None
     mount_correction: MountCorrection | None = None
+    hybrid_frame: HybridFrame | None = None
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "configuration", configuration_id(self.configuration))
+        if isinstance(self.hybrid_frame, dict):
+            object.__setattr__(self, "hybrid_frame", HybridFrame(**self.hybrid_frame))
+        if self.configuration == HYBRID:
+            if not isinstance(self.hybrid_frame, HybridFrame):
+                raise MotionError("La configurazione Hybrid richiede il telaio P01.")
+        elif self.hybrid_frame is not None:
+            raise MotionError("Il telaio Hybrid richiede una configurazione Hybrid.")
         if isinstance(self.printed_frame, dict):
             data = dict(self.printed_frame)
             data.setdefault("arm_yaw_deg", self.arm_yaw_deg)
@@ -141,9 +151,9 @@ class MotionProfile:
         if self.mount_correction is not None and (not isinstance(self.mount_correction, MountCorrection)
                                                   or self.printed_frame is None):
             raise MotionError("La correzione della base richiede una struttura Overhead stampata.")
-        if self.configuration not in ("DESKTOP", "OVERHEAD"):
+        if self.configuration not in ("DESKTOP", PRINTED, HYBRID):
             raise MotionError("Configurazione robotica sconosciuta.")
-        if self.configuration == "OVERHEAD" and self.parking_xy is None:
+        if self.is_overhead and self.parking_xy is None:
             raise MotionError("Il profilo Overhead richiede un parcheggio esplicito.")
         if not number(self.support_width_mm) or self.support_width_mm <= 0:
             raise MotionError("Involucro della struttura non valido.")
@@ -162,6 +172,15 @@ class MotionProfile:
             raise MotionError("Profilo del braccio non valido.")
         for name in ("a1", "low", "high", "capture_origin", "second_tray_origin", "arm_origin"):
             object.__setattr__(self, name, point(getattr(self, name)))
+        if self.hybrid_frame is not None:
+            reference = phase1()["profile"]
+            if (self.arm_origin != (*reference["arm_origin"][:2], self.hybrid_frame.height - 1.)
+                    or self.board_mm != reference["board_mm"]
+                    or self.board_thickness_mm != reference["board_thickness_mm"]
+                    or self.tray_pitch_mm != reference["tray_pitch_mm"] or self.tray_yaw_deg != reference["tray_yaw_deg"]
+                    or (self.capture_origin[2], self.second_tray_origin[2]) !=
+                    (reference["capture_origin"][2], reference["second_tray_origin"][2])):
+                raise MotionError("Base, tavola e depositi devono rispettare le quote del telaio Hybrid P01.")
         if self.printed_frame is not None:
             f = self.printed_frame
             if (self.arm_origin != (250.+f.offset_x,250.+f.offset_y,f.height-1.)
@@ -197,7 +216,7 @@ class MotionProfile:
                        for count in (self.first_tray_capacity,self.second_tray_capacity))
                 or self.first_tray_capacity + self.second_tray_capacity > 30):
             raise MotionError("Disposizione dei depositi non valida. Sono ammessi fino a 30 posti complessivi.")
-        if (self.printed_frame is not None and self.printed_frame.outer_tray_z is not None
+        if (self.two_level_trays
                 and (self.tray_columns, self.first_tray_capacity, self.second_tray_capacity) != (5, 15, 15)):
             raise MotionError("I vassoi a due quote richiedono tre piastre da cinque sedi per lato.")
         locations = [self.square_xyz(sq) for sq in chess.SQUARES]
@@ -224,6 +243,10 @@ class MotionProfile:
                 raise MotionError("La compensazione della presa supera la tolleranza o l'altezza del pezzo.")
         if not highest + max(self.grip_heights) + self.clearance_mm <= self.safe_z <= self.high[2] - above_grip:
             raise MotionError("Quota di sicurezza insufficiente o fuori limite per un pezzo in presa.")
+        if self.hybrid_frame is not None:
+            from .robotics.hybrid import validate_layout
+
+            validate_layout(self)
 
     @classmethod
     def load(cls, path: Path | str) -> MotionProfile:
@@ -283,6 +306,20 @@ class MotionProfile:
     def home_xyz(self) -> Point:
         return (*(self.parking_xy or self.a1[:2]), self.safe_z)
 
+    @property
+    def is_overhead(self) -> bool:
+        return self.configuration in (PRINTED, HYBRID)
+
+    @property
+    def outer_tray_z(self) -> float | None:
+        if self.hybrid_frame is not None:
+            return phase1()["outer_tray_z"]
+        return self.printed_frame.outer_tray_z if self.printed_frame is not None else None
+
+    @property
+    def two_level_trays(self) -> bool:
+        return self.outer_tray_z is not None
+
     def square_xyz(self, square: int) -> Point:
         if type(square) is not int or not 0 <= square < 64:
             raise MotionError("Casella non valida.")
@@ -303,8 +340,8 @@ class MotionProfile:
         local = index-self.first_tray_capacity if second else index
         row = local//self.tray_columns
         x, y, z = self.tray_xyz(origin,local%self.tray_columns,row,-1 if second else 1)
-        if row == 2 and self.printed_frame is not None and self.printed_frame.outer_tray_z is not None:
-            z = self.printed_frame.outer_tray_z
+        if row == 2 and self.outer_tray_z is not None:
+            z = self.outer_tray_z
         return x, y, z
 
     def grip_target(self, site: str, piece_type: chess.PieceType) -> Point:
@@ -323,7 +360,7 @@ class MotionProfile:
             (self.capture_origin,0,self.first_tray_capacity,1),
             (self.second_tray_origin,self.first_tray_capacity,self.second_tray_capacity,-1),
         ) if count)
-        if self.printed_frame is None or self.printed_frame.outer_tray_z is None:
+        if not self.two_level_trays:
             return sections
         return tuple((self.site_xyz(f"C{start+row*columns}"),start+row*columns,columns,columns,sign)
                      for _,start,_,columns,sign in sections for row in range(3))
@@ -360,5 +397,11 @@ class MotionProfile:
             rows = (count+columns-1)//columns
             pad = .5 + margin_mm / pitch
             if rows and -pad <= col <= columns - 1 + pad and -pad <= row <= rows - 1 + pad:
-                surfaces.append(origin[2])
+                floor = origin[2]
+                if self.hybrid_frame is not None:
+                    pocket = max(0, min(columns - 1, round(col)))
+                    # The P01 plates have Ø32 mm wells with a 2 mm lip.
+                    if hypot((col-pocket)*pitch, row*pitch) + margin_mm > 16.:
+                        floor += 2.
+                surfaces.append(floor)
         return surfaces

@@ -58,7 +58,7 @@ def _snapshot(inventory: Inventory) -> tuple[tuple[str, chess.Piece], ...]:
 
 def raised_tray_profile(profile: MotionProfile) -> bool:
     frame = profile.printed_frame
-    return profile.configuration == "OVERHEAD" and frame is not None and frame.tray_z > 0
+    return profile.hybrid_frame is not None or (frame is not None and frame.tray_z > 0)
 
 
 def _inventory_cruise_floor(profile: MotionProfile, inventory: Inventory, held: chess.Piece | None) -> float:
@@ -178,9 +178,8 @@ def inventory_cruise_plans(profile: MotionProfile, plan: MotionPlan) -> Iterator
     lower = max(floor+1.,profile.a1[2]+158.)
     heights = dict.fromkeys(max(lower,profile.safe_z-delta) for delta in (25.,45.,65.))
     candidates = [(altitude,False) for altitude in heights]
-    frame = profile.printed_frame
-    if frame.outer_tray_z is not None:
-        inner_plate_cruise = frame.tray_z+155.
+    if profile.two_level_trays:
+        inner_plate_cruise = profile.capture_origin[2]+155.
         if inner_plate_cruise >= lower:
             candidates.append((inner_plate_cruise,True))
     for altitude, staged in candidates:

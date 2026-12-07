@@ -9,7 +9,7 @@ import sys
 from threading import Event
 
 import chess
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QGridLayout,
     QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QStackedWidget,
@@ -271,6 +271,7 @@ class HardwarePanel(QWidget):
         self.set_profile(profile)
 
     def set_profile(self, profile: MotionProfile) -> None:
+        was_hybrid = self.editor_profile.hybrid_frame is not None
         self.editor_profile = profile
         values = asdict(profile)
         for key, field in self.fields.items():
@@ -281,7 +282,15 @@ class HardwarePanel(QWidget):
             f"Cornice per lato {((profile.board_mm-8*profile.square_mm)/2):.1f} mm · "
             f"Base–a1 {chess_distance(profile):.1f} mm · Ingombro {width:.0f} × {depth:.0f} mm."
         )
+        if self.future is None:
+            self.run_button.setEnabled(profile.hybrid_frame is None)
+            self.mount_button.setEnabled(profile.hybrid_frame is None)
         self.invalidate_if_changed()
+        if profile.hybrid_frame is not None:
+            self.status.setText("Overhead Hybrid · controlli mirati nel rapporto P01.")
+            self.details.setPlainText("Apri Configurazione e documenti per impostare la geometria e consultare le prove nominali.")
+        elif was_hybrid and self.result is None:
+            self.details.setPlainText("Seleziona una casella dopo l’analisi per aprire i controlli e la traiettoria.")
 
     def read(self) -> MotionProfile:
         arm = {}
@@ -290,6 +299,7 @@ class HardwarePanel(QWidget):
                 "support_width_mm":self.editor_profile.support_width_mm,
                 "piece_masses_g":self.editor_profile.piece_masses_g,
                 "printed_frame":self.editor_profile.printed_frame,
+                "hybrid_frame":self.editor_profile.hybrid_frame,
                 "mount_correction":self.editor_profile.mount_correction}
         for key, field in self.fields.items():
             value = field.read()
@@ -317,7 +327,7 @@ class HardwarePanel(QWidget):
         self.refresh_deposits()
 
     def select_profile(self, index: int):
-        if self.active.configuration == "OVERHEAD":
+        if self.active.is_overhead:
             if index == 0:
                 self.set_profile(self.active)
             return
@@ -354,7 +364,7 @@ class HardwarePanel(QWidget):
             profile.save(path)
 
     def analyse(self, *, mounts: bool = False):
-        if self.future is not None:
+        if self.future is not None or self.active.hybrid_frame is not None:
             return
         profile = self.read()
         self.cancel.clear()
@@ -487,7 +497,8 @@ class HardwarePanel(QWidget):
             write_json(Path(path),asdict(self.result))
 
     def report(self):
-        filename = ("docs/overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md" if self.active.configuration == "OVERHEAD"
+        filename = ("hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md" if self.active.hybrid_frame is not None
+                    else "docs/overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md" if self.active.is_overhead
                     else "HARDWARE_COMPATIBILITY.md")
         show_report(self,filename,"Rapporto di compatibilità hardware")
 
@@ -512,6 +523,7 @@ def show_report(parent: QWidget, filename: str, title: str) -> None:
             layout = QVBoxLayout(dialog)
             document = QTextBrowser()
             document.setOpenExternalLinks(True)
+            document.document().setBaseUrl(QUrl.fromLocalFile(str(file)))
             document.setMarkdown(file.read_text(encoding="utf-8"))
             layout.addWidget(document)
             close = QPushButton("Chiudi")
