@@ -207,6 +207,12 @@ La matrice sperimentale con un solo profilo verifica **384/384 prese statiche e 
 
 Le matrici dei cinque tipi depositabili chiudono con 900/900 direzioni riuscite. Per ogni tipo vengono provati 30 depositi, nei due sensi, con tre occupazioni sintetiche, avvio dal parcheggio e collegamento con d4. L'alfiere combina 105 checkpoint precedenti, 74 del pianificatore aggiornato e il recupero separato C14. Il cavallo completa la matrice con una sola impronta. [Dati e revisioni](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/deposit_matrix_progress.json)
 
+### Depositi estremi da a1 e h8
+
+Con il candidato a due quote, la donna completa **48/48 trasferimenti** dal parcheggio fra a1 o h8 e ciascuno dei depositi C10, C14, C25 e C29. Ogni casella completa 24 trasferimenti, otto per stato di occupazione, inclusi prelievo e deposito. Trenta percorsi richiedono un'alternativa, 15 per casella. Le scene hanno 0, 14 o 29 altri pezzi nei depositi. Sulla scacchiera il solo pezzo considerato è quello trasferito.
+
+Il ricontrollo confronta i 48 risultati con i checkpoint, riapre il profilo CAD e verifica copertura, direzione, numero di pezzi attesi e coordinate XY finali. La quota finale è sopra il contatto di destinazione. La matrice estende a due angoli la prova già eseguita da d4. Per riprodurla usare `python -m scripts.printed_overhead deposit-matrix --from-parking --alternatives 5 --piece queen --anchor a1 --slot C10 --slot C14 --slot C25 --slot C29` e ripetere con `--anchor h8`, indicando il profilo a due quote con `--config` e un rapporto per casella con `--out`. [Risultati e impronte](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/additional_queen_deposit_anchors.json)
+
 ## Coppie ordinate sulla tavola
 
 Il comando `board-matrix` accetta destinazioni esplicite tramite `--destination`, ripetibile, in combinazione con `--square`. Verifica i sei tipi per ogni coppia ordinata di caselle distinte. Ciascuna prova parte sopra l'origine e usa vicini sintetici presso entrambe le estremità. I checkpoint hanno una chiave per coppia e consentono di ampliare una campagna compatibile. Lo scenario verso l'angolo opposto conserva il comportamento precedente. Per provare entrambe le direzioni fra b2 e g7, specificare `--square b2 --square g7 --destination b2 --destination g7` con il profilo e il budget della campagna.

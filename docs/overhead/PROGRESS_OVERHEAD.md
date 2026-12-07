@@ -171,3 +171,5 @@ La geometria visiva del braccio Overhead segue inclinazione e quota di base usat
 La vista 3D e la telecamera virtuale mostrano distintamente le sei piastre nelle posizioni CAD. Per il candidato a due quote sono verificate le superfici superiori a 77 e 87 mm. La regressione Windows della revisione `5b792e5` termina con 347 test superati. [Test](OVERHEAD_TEST_REPORT.md)
 
 Campagna estesa conclusa con 373/373 recuperi e 767.282 pose ricontrollate. La revisione Windows `eeeeace` supera 358 test con esito interamente positivo. [Cinematica](OVERHEAD_HEIGHT_OPTIMIZATION.md#esito-della-campagna-estesa-di-ripianificazione) · [Regressione](OVERHEAD_TEST_REPORT.md)
+
+Dal parcheggio, la donna completa 48/48 trasferimenti in entrambe le direzioni fra a1 o h8 e i quattro depositi estremi, con tre occupazioni sintetiche. In 30 casi interviene il pianificatore alternativo. [Esiti](OVERHEAD_HEIGHT_OPTIMIZATION.md#depositi-estremi-da-a1-e-h8)
