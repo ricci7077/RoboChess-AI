@@ -1,5 +1,7 @@
 # Avanzamento Overhead stampato
 
+Dagli STEP originali e del candidato a due quote sono state misurate le sezioni presso 22 aperture delle chiavette. Nel nervato, la flessione nominale attorno a Y aumenta del 14,85% nelle aste e dell'11,16% nei manicotti a parità di momento. [Risultati e riproduzione](OVERHEAD_STRUCTURAL_ANALYSIS.md#sezioni-nette-presso-le-aperture-delle-chiavette)
+
 Baseline `baseline-overhead-0.4.3.dev1` al commit `e5428a0`. Le modifiche introducono un prototipo virtuale a quattro montanti non qualificato, l'esportazione nativa e i provini. Il lavoro è stato svolto direttamente nella sessione disponibile e senza deleghe nuove. I livelli di ragionamento richiesti negli allegati non sono selezionabili in modo verificabile in questa sessione. [Progetto](OVERHEAD_FULL_3D_PRINTED_DESIGN.md) · [Sicurezza](OVERHEAD_SAFETY_REPORT.md)
 
 ## Rilascio sperimentale locale

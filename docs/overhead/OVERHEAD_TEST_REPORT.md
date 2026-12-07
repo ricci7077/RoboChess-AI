@@ -253,3 +253,5 @@ Venticinque test mirati passano dopo l'allineamento delle sei piastre dei vassoi
 La suite Windows della revisione `eeeeace` supera **358 test** in 1.161,91 s. Il risultato JUnit registra zero errori, fallimenti e casi saltati. La suite contiene i test comuni, Desktop, Visione, Overhead, configuratori, viste virtuali e analisi strutturali.
 
 La verifica estesa della revisione cinematica `9e265e9` recupera tutti i 373 arresti del rigioco originario. Il confronto verifica la corrispondenza uno a uno dei casi e controlla 746 contatti e 767.282 pose. [Campagna estesa](OVERHEAD_HEIGHT_OPTIMIZATION.md#esito-della-campagna-estesa-di-ripianificazione)
+
+Sette test Windows superati sulle sezioni nette e sui provini di giunzione. Il nuovo controllo confronta area, inerzie e moduli resistenti con una sezione cava rettangolare calcolata per via analitica e rilegge gli STEP del candidato a due quote. [Sezioni nette](OVERHEAD_STRUCTURAL_ANALYSIS.md#sezioni-nette-presso-le-aperture-delle-chiavette)

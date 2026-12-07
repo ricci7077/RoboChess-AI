@@ -1,0 +1,331 @@
+{
+  "basis": "Sezioni piane dei singoli solidi STEP. X longitudinale, Y e Z del file.",
+  "comparison": "A parità di carico, N/A e M/W. Sezione integra 6 mm verso il centro.",
+  "exclusions": "Contatto, concentrazioni locali, taglio, torsione, anisotropia e dinamica.",
+  "components": [
+    {
+      "component": "montante-1",
+      "quantity": 8,
+      "step": "cad/step/SPERIMENTALE_montante-1.step",
+      "sha256": "b31d740629906e96084a80377f1e9189f9b290ce76acb8cdf607052cb8e6d842",
+      "ends": [
+        {
+          "hole_x_mm": -82.0,
+          "intact_x_mm": -76.0,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.7500000019,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468089
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.083333334,
+            "iz_mm4": 1960935.0833333358,
+            "wy_mm3": 38030.491134751785,
+            "wz_mm3": 41722.02304964544
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.148529569661745,
+            "bending_about_z": 1.00059495425248
+          }
+        },
+        {
+          "hole_x_mm": 82.0,
+          "intact_x_mm": 76.0,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.7500000019,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468089
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.083333334,
+            "iz_mm4": 1960935.0833333358,
+            "wy_mm3": 38030.491134751785,
+            "wz_mm3": 41722.02304964544
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.148529569661745,
+            "bending_about_z": 1.00059495425248
+          }
+        }
+      ]
+    },
+    {
+      "component": "montante-2",
+      "quantity": 4,
+      "step": "cad/step/SPERIMENTALE_montante-2.step",
+      "sha256": "924b1c78dc28dc3addff85cd16bd5ba27408c912eb1d8d86553853301b730218",
+      "ends": [
+        {
+          "hole_x_mm": -74.75,
+          "intact_x_mm": -68.75,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.7500000019,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468089
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.083333334,
+            "iz_mm4": 1960935.0833333358,
+            "wy_mm3": 38030.491134751785,
+            "wz_mm3": 41722.02304964544
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.148529569661745,
+            "bending_about_z": 1.00059495425248
+          }
+        },
+        {
+          "hole_x_mm": 74.75,
+          "intact_x_mm": 68.75,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.7500000019,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468089
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.083333334,
+            "iz_mm4": 1960935.0833333358,
+            "wy_mm3": 38030.491134751785,
+            "wz_mm3": 41722.02304964544
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.148529569661745,
+            "bending_about_z": 1.00059495425248
+          }
+        }
+      ]
+    },
+    {
+      "component": "traversa_laterale-3",
+      "quantity": 4,
+      "step": "cad/step/SPERIMENTALE_traversa_laterale-3.step",
+      "sha256": "35906b2c5be3275c7897c73a969ec59c45ebd4e323bf770b17eda7dcbc6ca63d",
+      "ends": [
+        {
+          "hole_x_mm": -91.5,
+          "intact_x_mm": -85.5,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.7500000019,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468089
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.0833333358,
+            "iz_mm4": 1960935.0833333358,
+            "wy_mm3": 38030.49113475183,
+            "wz_mm3": 41722.02304964544
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.1485295696617437,
+            "bending_about_z": 1.00059495425248
+          }
+        },
+        {
+          "hole_x_mm": 91.5,
+          "intact_x_mm": 85.5,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.7500000019,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468089
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.0833333358,
+            "iz_mm4": 1960935.0833333358,
+            "wy_mm3": 38030.49113475183,
+            "wz_mm3": 41722.02304964544
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.1485295696617437,
+            "bending_about_z": 1.00059495425248
+          }
+        }
+      ]
+    },
+    {
+      "component": "traversa_periferica-4",
+      "quantity": 6,
+      "step": "cad/step/SPERIMENTALE_traversa_periferica-4.step",
+      "sha256": "b8570cde69faf713d5537909722ae5f06211a2dd0627c1a0aad340ea26d1ad17",
+      "ends": [
+        {
+          "hole_x_mm": -77.333335,
+          "intact_x_mm": -71.333335,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.750000001,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468087
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.083333334,
+            "iz_mm4": 1960935.083333334,
+            "wy_mm3": 38030.491134751785,
+            "wz_mm3": 41722.023049645395
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.148529569661745,
+            "bending_about_z": 1.0005949542524804
+          }
+        },
+        {
+          "hole_x_mm": 77.333335,
+          "intact_x_mm": 71.333335,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.750000001,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468087
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.083333334,
+            "iz_mm4": 1960935.083333334,
+            "wy_mm3": 38030.491134751785,
+            "wz_mm3": 41722.023049645395
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.148529569661745,
+            "bending_about_z": 1.0005949542524804
+          }
+        }
+      ]
+    },
+    {
+      "component": "traversa_centrale-5",
+      "quantity": 3,
+      "step": "cad/step/SPERIMENTALE_traversa_centrale-5.step",
+      "sha256": "94d8c7798fbab476083f09a9b84f5b565045f4d7dacdde156dca264cd312a846",
+      "ends": [
+        {
+          "hole_x_mm": -77.333335,
+          "intact_x_mm": -71.333335,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.750000001,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468087
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.083333334,
+            "iz_mm4": 1960935.083333334,
+            "wy_mm3": 38030.491134751785,
+            "wz_mm3": 41722.023049645395
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.148529569661745,
+            "bending_about_z": 1.0005949542524804
+          }
+        },
+        {
+          "hole_x_mm": 77.333335,
+          "intact_x_mm": 71.333335,
+          "gross": {
+            "area_mm2": 1575.0,
+            "iy_mm4": 2052919.75,
+            "iz_mm4": 1962101.750000001,
+            "wy_mm3": 43679.14361702128,
+            "wz_mm3": 41746.84574468087
+          },
+          "net": {
+            "area_mm2": 1435.0,
+            "iy_mm4": 1787433.083333334,
+            "iz_mm4": 1960935.083333334,
+            "wy_mm3": 38030.491134751785,
+            "wz_mm3": 41722.023049645395
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0975609756097562,
+            "bending_about_y": 1.148529569661745,
+            "bending_about_z": 1.0005949542524804
+          }
+        }
+      ]
+    },
+    {
+      "component": "manicotto_stampa",
+      "quantity": 14,
+      "step": "cad/step/SPERIMENTALE_manicotto_stampa.step",
+      "sha256": "b6d30e3ef30fb4be79bcdee04158f96985a575c56e374b439947a15e5f45c5e0",
+      "ends": [
+        {
+          "hole_x_mm": -18.0,
+          "intact_x_mm": -12.0,
+          "gross": {
+            "area_mm2": 1490.0,
+            "iy_mm4": 1384520.416666666,
+            "iz_mm4": 1384520.4166666663,
+            "wy_mm3": 34830.70230607965,
+            "wz_mm3": 34830.70230607964
+          },
+          "net": {
+            "area_mm2": 1390.0,
+            "iy_mm4": 1245555.833333333,
+            "iz_mm4": 1383687.0833333335,
+            "wy_mm3": 31334.737945492656,
+            "wz_mm3": 34809.73794549266
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0719424460431655,
+            "bending_about_y": 1.1115683292666525,
+            "bending_about_z": 1.000602255628003
+          }
+        },
+        {
+          "hole_x_mm": 18.0,
+          "intact_x_mm": 12.0,
+          "gross": {
+            "area_mm2": 1490.0,
+            "iy_mm4": 1384520.416666666,
+            "iz_mm4": 1384520.4166666663,
+            "wy_mm3": 34830.70230607965,
+            "wz_mm3": 34830.70230607964
+          },
+          "net": {
+            "area_mm2": 1390.0,
+            "iy_mm4": 1245555.833333333,
+            "iz_mm4": 1383687.0833333335,
+            "wy_mm3": 31334.737945492656,
+            "wz_mm3": 34809.73794549266
+          },
+          "nominal_stress_ratio": {
+            "axial": 1.0719424460431655,
+            "bending_about_y": 1.1115683292666525,
+            "bending_about_z": 1.000602255628003
+          }
+        }
+      ]
+    }
+  ]
+}

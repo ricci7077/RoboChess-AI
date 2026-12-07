@@ -156,6 +156,21 @@ Il caso di servizio combina il peso proprio delle aste con la forza virtuale di 
 I risultati della tabella provengono dalla discretizzazione più fitta. Nei 48 confronti di tensione nominale fra le due discretizzazioni, la variazione massima è 0,293%. I residui massimi di equilibrio sono inferiori a 1,64×10⁻¹⁰ N e 4,67×10⁻⁸ N·mm. Le masse di 12,06 kg per l'originale e 7,84 kg per il nervato sono quelle delle sole aste ideali del modello. Le masse di produzione dell'assieme completo sono nella distinta.
 
 Questi picchi indicano dove approfondire il modello, in particolare al centro e presso i collegamenti della traversa. Fori, nervature reali, intagli, gioco, contatto, anisotropia FDM e carichi dinamici locali richiedono dati e modelli specifici. I valori nominali non assegnano un limite di carico ai componenti stampati. Per riprodurre usare `python -m scripts.printed_overhead member-actions --config FRAME.json --joint-reference 3028137.383449883 --out RISULTATO.json`. [Riferimento originale](../../hardware/overhead/full_3d_printed/structural_analysis/member_actions_reference.json) · [Nervato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/member_actions_screen.json)
+## Sezioni nette presso le aperture delle chiavette
+
+Sono stati sezionati i solidi STEP di montanti, traverse e manicotti standard. Per ciascuna estremità il piano di sezione passa per il centro dell'apertura, a 18 mm dal bordo, e la sezione integra di confronto è 6 mm più all'interno. Nel telaio nervato la sezione di confronto resta nella zona di rinforzo terminale. Le proprietà geometriche dei contorni sono integrate nel CAD. Il rapporto salva il percorso e l'impronta SHA-256 di ciascun STEP.
+
+| Componente | Area integra → netta (mm²) | Aumento nominale in trazione | Aumento in flessione attorno a Y | Aumento in flessione attorno a Z |
+|---|---:|---:|---:|---:|
+| Aste originali | 1932 → 1792 | 7,81% | 12,10% | 0,08% |
+| Manicotto originale | 1130 → 1030 | 9,71% | 15,21% | 0,14% |
+| Aste nervate a due quote | 1575 → 1435 | 9,76% | 14,85% | 0,06% |
+| Manicotto nervato a due quote | 1490 → 1390 | 7,19% | 11,16% | 0,06% |
+
+Il confronto mantiene la stessa forza assiale o lo stesso momento flettente nelle due sezioni e usa rispettivamente N/A e M/W. Gli assi sono locali agli STEP, con X longitudinale. Sono state misurate 22 aperture su 11 solidi distinti, corrispondenti a 86 esemplari in distinta. Entrambe le estremità danno gli stessi rapporti per ogni solido. La prova analitica su un manicotto rettangolare verifica area e momenti d'inerzia nei due assi. Restano da stimare il picco di tensione agli spigoli, il contatto fra chiavetta e parete e gli effetti della stampa. La verifica esclude nodi ramificati e capacità di carico.
+
+Per riprodurre usare `python -m scripts.printed_net_sections CARTELLA_VARIANTE --out RISULTATO.json`. [Riferimento originale](../../hardware/overhead/full_3d_printed/structural_analysis/net_section_reference.json) · [Nervato a due quote](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/net_section_screen.json)
+
 ## Peso proprio dai solidi STEP
 
 Il confronto usa il peso dei solidi posizionati negli STEP dei telai pubblicati. Per ogni solido il calcolo usa il volume e il baricentro geometrici e la densità ASA dello scenario. La proiezione sceglie l'asse continuo più vicino prima di individuare l'elemento nella discretizzazione. La ripartizione tra le estremità e il momento dovuto all'eccentricità conservano la forza e il momento globali. Il peso STEP sostituisce quello delle aste ideali mantenendo rigidezza, incastri e forza virtuale del robot del modello di riferimento.
