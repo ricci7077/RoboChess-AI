@@ -2,6 +2,7 @@
 
 ## Configurazioni robotiche · 0.4.3.dev1
 
+- **Connessione e diagnostica robot · Fase 4A.** Emulatore T105/T1051, acquisizione virtuale in Teach & Playback e USB di sola lettura predisposta. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
 - **Teach & Playback · Fase 3.** Scena didattica virtuale, tre profili indipendenti e un solo backend per Qt e web locale. [Guida](docs/common/TEACH_PLAYBACK.md)
 
 - **CORE** · Due profili persistenti in una GUI, selettore web locale e Qt, guardie per moto, presa, calibrazione e partita. Suite comune e protocollo con simulazione.

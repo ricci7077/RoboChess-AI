@@ -50,6 +50,9 @@ svg{{background:#202b3b}}[role=status]{{overflow-wrap:anywhere}}
     keys = set(state["keys"])
     sites = {key.site for key in keys}
     stored = key in keys
+    status = "registrata" if stored else "mancante"
+    if state["capture_method"] == "roarm-emulator":
+        status += " da feedback emulato"
     busy = state["busy"]
 
     def button(label, action, *, enabled=True, attributes=""):
@@ -97,9 +100,12 @@ svg{{background:#202b3b}}[role=status]{{overflow-wrap:anywhere}}
     ((k, v) for k, v in STAGES.items() if k != "reference"), stage)}</select>
 <label for="piece">Tipo di pezzo</label><select id="piece" name="piece"{disabled}>{options(PIECES.items(), piece)}</select>
 {button("Applica", "select", enabled=site not in REFERENCES)}</div>
-<p>{escape(key.label)} · {'registrata' if stored else 'mancante'}</p>
+<p>{escape(key.label)} · {status}</p>
 <div class="row">{button("Registra", "record", enabled=not stored)}
 {button("Aggiorna", "update", enabled=stored)}{button("Elimina", "delete", enabled=stored)}</div>
+<div class="row">{button("Registra da emulatore", "record-feedback", enabled=not stored)}
+{button("Aggiorna da emulatore", "update-feedback", enabled=stored)}
+<a href="/diagnostica">Connessione e diagnostica</a></div>
 <div class="row">{button("Richiama posa", "recall", enabled=stored)}
 {button("Aggiungi alla sequenza", "queue", enabled=stored)}{button("Svuota", "clear")}</div>
 <p>Sequenza · {escape(" → ".join(state["queue"]) or "vuota")}</p>

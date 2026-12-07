@@ -19,6 +19,8 @@ from PySide6.QtCore import QObject, Qt, Signal
 
 from ..teach import MAX_PROFILE_BYTES
 from ..teach_web import page as teach_page
+from ..protocol import ArmFault
+from ..robot_diagnostics_views import diagnostics_page
 
 
 def frame_editors(config):
@@ -188,32 +190,37 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 <label for="mode">RoArm-M3-S</label><select id="mode" name="mode">{options}</select>
 <input type="hidden" name="token" value="{token}"><button>Applica configurazione</button></form>
 {frame_form}<p><a href="/teach">Apprendimento manuale del robot — Teach &amp; Playback</a></p>
+<p><a href="/diagnostica">Connessione e diagnostica robot</a></p>
 <p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
 
-            def teach_route(self, action=None, fields=None):
+            def auxiliary_route(self, panel, action=None, fields=None):
                 if self.headers.get("Host") != bridge.host:
                     self.respond(404, "Pagina non disponibile.")
                     return
                 result = Future()
-                bridge.dispatch.emit(("teach", action, fields or {}), result)
+                bridge.dispatch.emit((panel, action, fields or {}), result)
                 try:
                     status, state, message = result.result(timeout=12)
                 except TimeoutError:
                     result.cancel()
                     self.respond(503, "RoboChess occupato.")
                     return
-                if action == "export" and status == 200:
+                if panel == "teach" and action == "export" and status == 200:
                     self.respond(200, message, "application/json; charset=utf-8",
                                  attachment=f"Teach-{state['configuration']}.json")
                     return
-                self.respond(status, teach_page(state, token, message), "text/html; charset=utf-8")
+                render = teach_page if panel == "teach" else diagnostics_page
+                self.respond(status, render(state, token, message), "text/html; charset=utf-8")
 
             def do_GET(self):
                 if self.path == "/teach":
-                    self.teach_route()
+                    self.auxiliary_route("teach")
+                    return
+                if self.path == "/diagnostica":
+                    self.auxiliary_route("diagnostics")
                     return
                 if self.path == f"/teach/export?token={token}":
-                    self.teach_route("export")
+                    self.auxiliary_route("teach", "export")
                     return
                 if self.path.startswith("/ibrido/") and self.headers.get("Host") == bridge.host:
                     try:
@@ -234,6 +241,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                 try:
                     size = int(self.headers.get("Content-Length", "0"))
                     teaching = self.path == "/teach"
+                    diagnostics = self.path == "/diagnostica"
                     if not 1 <= size <= (3*MAX_PROFILE_BYTES + 4096 if teaching else 4096):
                         raise ValueError
                     self.connection.settimeout(2)
@@ -241,17 +249,21 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     if self.headers.get("Host") != bridge.host or self.headers.get("Origin") != bridge.url.rstrip("/"):
                         self.respond(403, "Origine non autorizzata.")
                         return
-                    body = parse_qs(raw.decode("ascii"), strict_parsing=True, keep_blank_values=teaching,
-                                    errors="strict", max_num_fields=16 if teaching else None)
+                    extra_page = teaching or diagnostics
+                    body = parse_qs(raw.decode("ascii"), strict_parsing=True, keep_blank_values=extra_page,
+                                    errors="strict", max_num_fields=16 if extra_page else None)
                     sent, = body.get("token", ())
                     if not compare_digest(sent,token):
                         raise ValueError
-                    if teaching:
+                    if extra_page:
                         fields = {}
                         for key, values in body.items():
                             value, = values
                             fields[key] = value
                         action = fields.pop("action")
+                        if diagnostics:
+                            self.auxiliary_route("diagnostics", action, fields)
+                            return
                         if action == "export" or (action == "import" and "payload" not in fields):
                             raise ValueError
                         if action.startswith("select:"):
@@ -260,7 +272,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                         elif action == "deposit":
                             fields["site"] = fields["deposit"]
                             action = "select"
-                        self.teach_route(action, fields)
+                        self.auxiliary_route("teach", action, fields)
                         return
                     if "hybrid" in body:
                         action, = body["hybrid"]
@@ -308,6 +320,15 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
         if isinstance(mode, tuple) and mode[0] == "teach":
             _, action, fields = mode
             result.set_result(self.process_teach(action, fields))
+            return
+        if isinstance(mode, tuple) and mode[0] == "diagnostics":
+            _, action, fields = mode
+            diagnostics = self.window.robot_diagnostics
+            try:
+                message = diagnostics.dispatch(action, fields) if action is not None else ""
+                result.set_result((200, diagnostics.snapshot(), message))
+            except (ArmFault, ValueError, OSError) as error:
+                result.set_result((409, diagnostics.snapshot(), str(error)))
             return
         message = ""
         if mode is not None:

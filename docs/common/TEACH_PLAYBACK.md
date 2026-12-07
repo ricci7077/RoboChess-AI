@@ -14,6 +14,8 @@ Avvia RoboChess con `Avvia RoboChess.cmd` e scegli il banco in **Hardware**. Apr
 
 **Salva** e **Carica** usano un file JSON locale per configurazione nella cartella `.local/teach/` dell'applicazione. **Esporta** crea una copia trasportabile. In Qt, **Importa** apre il file. Nel web locale, incolla il contenuto del JSON esportato nel campo di importazione.
 
+Per acquisire tramite il protocollo emulato, collega **Emulatore locale** in **Connessione e diagnostica robot**, poi usa **Registra da emulatore** o **Aggiorna da emulatore** nel pannello Teach. La lettura avviene al momento dell'acquisizione e viene salvata come posa virtuale. [Guida alla diagnostica](ROBOT_DIAGNOSTICS.md)
+
 Il profilo contiene l'origine `virtual`, l'identificatore del banco, l'impronta della geometria e le pose con gli angoli in radianti e le coordinate in millimetri. Desktop, Full 3D Printed e Hybrid usano archivi distinti. Si può leggere anche l'alias storico `OVERHEAD_PRINTED` per il profilo con identificatore `OVERHEAD`. Se cambia la geometria, ad esempio dopo aver spostato la scacchiera, il profilo precedente torna utilizzabile ripristinando la geometria corrispondente. Una nuova registrazione si salva nella configurazione attiva.
 
 ## Verifica virtuale

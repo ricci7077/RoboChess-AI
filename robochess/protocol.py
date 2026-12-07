@@ -93,6 +93,7 @@ class Feedback:
     loads: tuple[float, ...]
     torque_on: tuple[bool, ...]
     voltage: float
+    tilt_rad: float | None = None
 
     @classmethod
     def decode(cls, data: bytes) -> Feedback:
@@ -100,7 +101,7 @@ class Feedback:
             raise ArmFault("Telemetria troppo grande.")
         try:
             frame = json.loads(data)
-            if not isinstance(frame, dict) or frame.get("T") != 1051:
+            if not isinstance(frame, dict) or type(frame.get("T")) is not int or frame["T"] != 1051:
                 raise ValueError("Tipo di telemetria inatteso.")
             switches = tuple(frame["torswitch" + s] for s in LOAD_SUFFIXES)
             if any(type(s) is not int or s not in (0, 1) for s in switches):
@@ -108,8 +109,9 @@ class Feedback:
             return cls(tuple(number(frame[k]) for k in "xyz"),
                        tuple(number(frame[k]) for k in JOINT_FIELDS),
                        tuple(number(frame["t" + s]) for s in LOAD_SUFFIXES),
-                       tuple(bool(s) for s in switches), number(frame["v"]) / 100)
-        except (ValueError, KeyError, TypeError, OverflowError) as exc:
+                       tuple(bool(s) for s in switches), number(frame["v"]) / 100,
+                       number(frame["tit"]) if "tit" in frame else None)
+        except (ValueError, KeyError, TypeError, OverflowError, RecursionError) as exc:
             raise ArmFault("Telemetria RoArm-M3 incompleta o non valida.") from exc
 
 
@@ -149,9 +151,15 @@ def _permit_connection(authorized: bool) -> None:
 
 
 class _Usb:
-    def __init__(self, port: str, timeout: float) -> None:
+    def __init__(self, port: str, timeout: float, *, deassert_lines: bool = False) -> None:
         self.timeout = positive(timeout)
-        self.link = serial.Serial(port, 115200, timeout=timeout, write_timeout=timeout)
+        if deassert_lines:
+            self.link = serial.Serial(None, 115200, timeout=timeout, write_timeout=timeout)
+            self.link.rts = self.link.dtr = False
+            self.link.port = port
+            self.link.open()
+        else:
+            self.link = serial.Serial(port, 115200, timeout=timeout, write_timeout=timeout)
 
     def exchange(self, command: Command) -> bytes:
         data = json.dumps(command, allow_nan=False, separators=(",", ":")).encode("ascii") + b"\n"
@@ -172,9 +180,9 @@ class _Usb:
             # L'eco, i log e i messaggi d'avvio non sono risposte T1051.
             try:
                 frame = json.loads(line)
-            except (ValueError, UnicodeDecodeError):
+            except (ValueError, RecursionError):
                 continue
-            if isinstance(frame, dict) and frame.get("T") == 1051:
+            if isinstance(frame, dict) and type(frame.get("T")) is int and frame["T"] == 1051:
                 return line
         raise TimeoutError("Timeout della telemetria USB.")
 

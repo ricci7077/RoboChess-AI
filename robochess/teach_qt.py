@@ -104,6 +104,8 @@ class TeachDialog(QDialog):
         for group in groups:
             self.action_row(right, group)
         self.action_row(left, (("Registra", "record"), ("Aggiorna", "update"), ("Elimina", "delete")))
+        self.action_row(left, (("Registra da emulatore", "record-feedback"),
+                               ("Aggiorna da emulatore", "update-feedback")))
         self.action_row(left, (("Apri pinza", "open"), ("Chiudi pinza", "close")))
         self.action_row(left, (("Sopra il riferimento", "reference"), ("Quota di presa", "contact")))
         left.addLayout(jog)
@@ -212,7 +214,10 @@ class TeachDialog(QDialog):
                 if not widget.hasFocus():
                     widget.setValue(value)
         self.heading.setText(f"{current['configuration']} · Robot virtuale · {'In movimento' if robot.busy else 'Fermo'}")
-        self.selected.setText(f"{key.label} · {'registrata' if stored else 'mancante'}")
+        status = "registrata" if stored else "mancante"
+        if current["capture_method"] == "roarm-emulator":
+            status += " da feedback emulato"
+        self.selected.setText(f"{key.label} · {status}")
         self.readout.setText(describe_pose(current["pose"]))
         self.queue.setText("Sequenza · " + (" → ".join(current["queue"]) or "vuota"))
         for control in self.controls:
@@ -222,6 +227,8 @@ class TeachDialog(QDialog):
         for action in ("update", "delete", "recall", "queue"):
             self.actions[action].setEnabled(stored and not robot.busy)
         self.actions["record"].setEnabled(not stored and not robot.busy)
+        self.actions["record-feedback"].setEnabled(not stored and not robot.busy)
+        self.actions["update-feedback"].setEnabled(stored and not robot.busy)
         self.actions["stop"].setEnabled(robot.busy)
 
     def showEvent(self, event):

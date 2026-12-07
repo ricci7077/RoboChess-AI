@@ -39,6 +39,7 @@ from .robotics.hybrid import CONFIGURATIONS, HYBRID, PRINTED, configuration_id, 
 from .robotics.hybrid_controls import DEFAULT_DISPLAY, edited_profile
 from .robotics.overhead import camera_candidates, profile as overhead_profile
 from .robotics.web import RobotWebView
+from .robot_diagnostics import TITLE as DIAGNOSTICS_TITLE, RobotDiagnostics
 from .teach import TITLE as TEACH_TITLE, TeachController
 from .views import BoardView
 from .viewport import BenchViewport
@@ -108,8 +109,11 @@ class MainWindow(QMainWindow):
                  verify_engine: bool = True) -> None:
         super().__init__()
         self.session = session or Session()
-        self.teach = TeachController((preferences.parent if preferences else Path(".local")) / "teach")
+        self.robot_diagnostics = RobotDiagnostics(lambda: self.bind_teach().arm_pose)
+        self.teach = TeachController((preferences.parent if preferences else Path(".local")) / "teach",
+                                     emulated_feedback=lambda: self.robot_diagnostics.read(emulated_only=True))
         self.teach_dialog = None
+        self.diagnostics_dialog = None
         self.robot_profiles = {"DESKTOP": MotionProfile(), PRINTED: overhead_profile(), HYBRID: nominal_profile()}
         self.robot_profiles[self.session.sim.profile.configuration] = self.session.sim.profile
         self.hybrid_display = DEFAULT_DISPLAY
@@ -289,6 +293,9 @@ class MainWindow(QMainWindow):
         teach_button = QPushButton(TEACH_TITLE)
         teach_button.clicked.connect(self.open_teach)
         self.hardware.layout().insertWidget(3, teach_button)
+        diagnostics_button = QPushButton(DIAGNOSTICS_TITLE)
+        diagnostics_button.clicked.connect(self.open_robot_diagnostics)
+        self.hardware.layout().insertWidget(4, diagnostics_button)
         self.hybrid_button.setVisible(self.session.sim.profile.configuration == HYBRID)
         self.hardware.preset.setEnabled(self.session.sim.profile.configuration == "DESKTOP")
         self.inventory_page = self.make_inventory()
@@ -1452,6 +1459,15 @@ class MainWindow(QMainWindow):
             self.robot_web = RobotWebView(self, self.switch_robot_configuration)
         QDesktopServices.openUrl(QUrl(self.robot_web.url))
 
+    def open_robot_diagnostics(self):
+        from .robot_diagnostics_views import DiagnosticsDialog
+
+        if self.diagnostics_dialog is None:
+            self.diagnostics_dialog = DiagnosticsDialog(self)
+        self.diagnostics_dialog.show()
+        self.diagnostics_dialog.raise_()
+        self.diagnostics_dialog.activateWindow()
+
     def show_printed_frame(self) -> None:
         from .robotics.printed_controls import show_panel
 
@@ -1507,8 +1523,10 @@ class MainWindow(QMainWindow):
         dialog.exec()
 
     def replace(self, new_session: Session, *, keep_clock: bool = False, keep_source: bool = False) -> None:
-        if self.teach.robot is not None and new_session.sim.profile != self.session.sim.profile:
-            self.teach.robot.stop()
+        if new_session.sim.profile != self.session.sim.profile:
+            if self.teach.robot is not None:
+                self.teach.robot.stop()
+            self.robot_diagnostics.invalidate_virtual_sample()
         clock = self.clock if keep_clock else ChessClock.from_settings(new_session.game.settings)
         if self.autonomy:
             self.cancel_work()
@@ -2037,6 +2055,12 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.timer.stop()
+        if self.diagnostics_dialog is not None:
+            self.diagnostics_dialog.close()
+        try:
+            self.robot_diagnostics.disconnect()
+        except OSError as error:
+            self.notify(f"Errore alla chiusura del collegamento diagnostico · {error}", "Errore")
         if self.teach_dialog is not None:
             self.teach_dialog.close()
         if self.teach.robot is not None:

@@ -83,3 +83,7 @@ La prova finale nominale ha verificato sette trasferimenti su otto, con un timeo
 ## Teach & Playback · Fase 3
 
 In **Hardware** e nel web locale è disponibile la stessa sessione didattica. Il banco virtuale consente di insegnare 96 riferimenti per ciascuna configurazione nominale. Le pose includono articolazioni, TCP, orientamento, apertura e origine virtuale. L'utente può verificare in anteprima e riprodurre le transizioni controllate dal simulatore. I profili sono separati per geometria e configurazione e sono esportabili in JSON. La riproduzione usa una scena didattica vuota. [Guida e limiti](docs/common/TEACH_PLAYBACK.md) · [Test](TEST_REPORT.md)
+
+## Connessione e diagnostica robot · Fase 4A
+
+Il pannello **Connessione e diagnostica robot** condivide stato e registro fra Qt e web locale. L'emulatore produce feedback T1051 dalla posa corrente del banco didattico e riproduce ritardo, timeout, risposta incompleta e perdita della connessione. Teach & Playback può salvare e riutilizzare queste pose con origine virtuale e metodo di acquisizione emulato. La modalità USB elenca le porte COM e rimane predisposta. Il trasporto futuro è limitato a T105, con prove condotte usando soltanto doppi seriali. [Avvio, specifiche e limiti](docs/common/ROBOT_DIAGNOSTICS.md) · [Prove](TEST_REPORT.md)

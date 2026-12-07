@@ -1,5 +1,11 @@
 # Rapporto prove
 
+## Connessione e diagnostica robot · Fase 4A
+
+Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **43 test mirati superati in 6,31 s**, zero falliti e zero saltati. La suite combina `tests/test_robot_diagnostics.py`, `tests/test_protocol.py` e `tests/test_teach.py`. Verifica i frame T105/T1051, ritardo emulato, timeout, JSON incompleto o invalido, perdita della connessione e riconnessione, selezione COM con elenco sintetico, blocco dei comandi diversi da T105 e blocco dell'attivazione USB da Qt e web. I test Teach verificano una lettura nuova prima dell'acquisizione, la persistenza e l'origine virtuale su tutti e tre i profili, il rifiuto dei dati incoerenti e la riproduzione nel simulatore. È stata ispezionata anche la finestra Qt con un campione emulato Hybrid.
+
+Le prove USB hanno usato esclusivamente un doppio seriale. Il collaudo con il robot è rinviato alla disponibilità del banco. [Guida e riferimenti del produttore](docs/common/ROBOT_DIAGNOSTICS.md)
+
 ## Teach & Playback virtuale · Fase 3
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **80 test mirati superati in 67,53 s**, con zero falliti e zero saltati. I casi Teach coprono Desktop, Full 3D Printed e Hybrid, movimento cartesiano e articolare, apertura della pinza, registrazione, anteprima a braccio fermo, riproduzione, archivi indipendenti e compatibilità dell'alias Printed. Verificano il rifiuto della collisione, lo scambio delle pose fra Qt e HTTP, il blocco del cambio di configurazione durante il movimento e la risalita Hybrid prima del ritorno a parcheggio. La regressione mirata comprende i test esistenti di configurazione, simulazione, GUI, movimento, cinematica e vista 3D. Ispezionata anche la finestra Qt con banco Hybrid, una posa registrata e l'anteprima visibile. [Flusso e limiti](docs/common/TEACH_PLAYBACK.md)

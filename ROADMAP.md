@@ -12,6 +12,18 @@
 - **Fase 2 · Configurazione P01 integrata in simulazione.** Selettore Qt e web locale, scena 3D e ingombri STEP, profilo separato e campione nominale con sette trasferimenti verificati e un timeout. [Integrazione e risultati](hardware/overhead/hybrid/INTEGRAZIONE.md)
 - **Revisione e collaudo meccanico aperti.** Rilievo sul banco e sul M3-S, verifica dell'uso capovolto, dei fissaggi e della ritenuta indipendente, prove con carichi sostitutivi e verifica dei nuovi ingombri. [Condizioni di passaggio](hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md)
 - **Fase 3 · Teach & Playback virtuale.** Profili didattici indipendenti, controlli Qt e web, anteprima e riproduzione verificate nella scena del simulatore. [Guida](docs/common/TEACH_PLAYBACK.md)
+- **Fase 4A · Diagnostica emulata e predisposizione USB.** Feedback T1051 dal banco didattico, pannello Qt e web locale e trasporto USB di sola lettura verificato con doppi. Il collaudo USB e la verifica delle misure sono rinviati alla disponibilità del robot. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
+
+## Attività indipendenti dal robot fisico
+
+| Attività | Risultato previsto |
+|---|---|
+| Calibrazione guidata virtuale | Verificare riferimenti e salvataggio dei profili con scenari sintetici sui tre banchi |
+| Smart Chess Assistant | Analizzare la posizione confermata con Stockfish locale e mostrare spiegazioni e varianti su richiesta |
+| Assistente vocale italiano locale | Provare comandi e risposte offline su una partita digitale |
+| Archivio delle partite | Salvare, indicizzare e riaprire partite e metadati in locale |
+| Statistiche | Calcolare riepiloghi dalle partite archiviate con dati di prova |
+| Stabilizzazione del programma | Consolidare installazione, recupero dagli errori e regressioni dei flussi digitali e simulati |
 
 ## Sequenza concordata
 

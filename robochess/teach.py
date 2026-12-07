@@ -16,6 +16,7 @@ from .game import write_json
 from .geometry import MotionError, MotionProfile, Point, number, point
 from .kinematics import ArmModel, ArmPose, JointPose
 from .motion import MotionPlan, Step
+from .protocol import ArmFault
 from .robotics.hybrid import configuration_id
 
 
@@ -83,15 +84,17 @@ class TaughtPose:
     opening_mm: float
     configuration: str
     source: str = "virtual"
+    capture_method: str = "simulator"
 
     @classmethod
-    def capture(cls, key: PoseKey, pose: ArmPose, profile: MotionProfile) -> TaughtPose:
+    def capture(cls, key: PoseKey, pose: ArmPose, profile: MotionProfile,
+                *, method: str = "simulator") -> TaughtPose:
         arm = profile.arm
         axis = tuple((tip - wrist) / arm.tcp for tip, wrist in zip(pose.tcp, pose.origins[-2]))
         ends = pose.jaws[0][1], pose.jaws[1][1]
         gap = dist(*ends)
         jaw = tuple((right - left) / gap for left, right in zip(*ends))
-        return cls(key, pose.joints, pose.tcp, axis, jaw, gap, profile.configuration)
+        return cls(key, pose.joints, pose.tcp, axis, jaw, gap, profile.configuration, capture_method=method)
 
 
 def checked_pose(model, profile, joints, clear):
@@ -142,7 +145,10 @@ class TeachingProfile:
                 if item["source"] != "virtual" or configuration_id(item["configuration"]) != profile.configuration:
                     raise MotionError("Origine o configurazione della posa incoerente.")
                 pose = checked_pose(model, profile, item["joints_rad"], clear)
-                recorded = TaughtPose.capture(key, pose, profile)
+                method = item.get("capture_method", "simulator")
+                if method not in ("simulator", "roarm-emulator"):
+                    raise MotionError("Metodo di acquisizione della posa non supportato.")
+                recorded = TaughtPose.capture(key, pose, profile, method=method)
                 if (dist(point(item["xyz_mm"]), recorded.xyz_mm) > .001
                         or dist(point(item["tool_axis"]), recorded.tool_axis) > 1e-5
                         or dist(point(item["jaw_axis"]), recorded.jaw_axis) > 1e-5
@@ -246,8 +252,9 @@ class VirtualTeachingRobot:
 class TeachController:
     """UI-independent state and actions shared by Qt and HTTP on the GUI thread."""
 
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, *, emulated_feedback=None):
         self.directory = directory
+        self.emulated_feedback = emulated_feedback
         self.robot: VirtualTeachingRobot | None = None
         self._active_profile: MotionProfile | None = None
         self._drafts: dict[str, TeachingProfile] = {}
@@ -288,7 +295,9 @@ class TeachController:
                 "deposits": p.deposit_sites, "pose": asdict(pose), "busy": self.robot.busy,
                 "signature": self.signature, "planned": self.robot.planned,
                 "queue": tuple(key.label for key in self.queue),
-                "keys": tuple(self.draft.poses)}
+                "keys": tuple(self.draft.poses),
+                "capture_method": (self.draft.poses[self.key].capture_method
+                                   if self.key in self.draft.poses else None)}
 
     def _select(self, site, stage, piece):
         key = PoseKey(site, stage, piece) if site not in REFERENCES else PoseKey(site, "reference")
@@ -375,15 +384,28 @@ class TeachController:
             robot.cartesian(*targets, target)
             return "Avvicinamento virtuale avviato."
         poses, key = self.draft.poses, self.key
-        if action in ("record", "update"):
-            if action == "record" and key in poses:
+        if action in ("record", "update", "record-feedback", "update-feedback"):
+            if action in ("record", "record-feedback") and key in poses:
                 raise MotionError("Posa già registrata. Usa Aggiorna per sostituirla.")
-            if action == "update" and key not in poses:
+            if action in ("update", "update-feedback") and key not in poses:
                 raise MotionError("Registra prima una posa per questo riferimento.")
-            pose = checked_pose(robot.model, self.profile, robot.arm_pose.joints, robot.clear)
-            poses[key] = TaughtPose.capture(key, pose, self.profile)
+            feedback = None
+            if action.endswith("-feedback"):
+                if self.emulated_feedback is None:
+                    raise MotionError("Feedback emulato non disponibile.")
+                try:
+                    feedback = self.emulated_feedback()
+                except (ArmFault, OSError) as error:
+                    raise MotionError(str(error)) from error
+            joints = feedback.joints_rad if feedback else robot.arm_pose.joints
+            pose = checked_pose(robot.model, self.profile, joints, robot.clear)
+            if feedback and dist(pose.tcp, feedback.xyz_mm) > .001:
+                raise MotionError("Il feedback emulato è incoerente con la posa del banco attivo.")
+            method = "roarm-emulator" if feedback else "simulator"
+            poses[key] = TaughtPose.capture(key, pose, self.profile, method=method)
             robot.planned = ()
-            return "Posa virtuale registrata nel profilo."
+            return ("Posa virtuale registrata dal feedback emulato."
+                    if feedback else "Posa virtuale registrata nel profilo.")
         if action == "delete":
             if key not in poses:
                 raise MotionError("Posa selezionata mancante.")
