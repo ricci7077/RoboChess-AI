@@ -1,5 +1,31 @@
 # Rapporto prove
 
+## Smart Chess Assistant · 0.4.4.dev0
+
+**45 test mirati superati in 11,79 s**, zero falliti e zero saltati nell’esecuzione finale. Ambiente Windows x64, Python 3.13.18, Qt offscreen, Stockfish 19 locale e server web su `127.0.0.1`. I test con l’UCI reale hanno ottenuto tre varianti legali, stime WDL, un matto in una del Nero e la valutazione esatta dopo il matto. Un controllo Qt separato con il motore reale ha mostrato suggerimento in italiano, punteggi, freccia e varianti.
+
+| Area | Verifica |
+|---|---|
+| Valutazioni | Segni e prospettiva del giocatore, divari in cp e di matto, soglie, profondità preliminare, rifiuto di varianti illegali e cache compatibile |
+| Spiegazioni | Sviluppo, centro, cattura, arrocco, en passant, promozione, pedone passato, attacco doppio, inchiodatura, infilata e matto |
+| Responsività | Timeout UCI con doppio, annullamento prima e durante la ricerca, invalidazione dei risultati alla mossa successiva e al cambio di partita |
+| Interfacce | Attivazione, aiuti progressivi, freccia, FEN, allenamento dopo la risposta, revisione di un JSON, stime e risultati Qt condivisi col web in sola lettura |
+| Regressioni | Stockfish avversario, regole e archivi, preferenze, continuazione digitale e partita fisica assistita con fotogrammi sintetici. Il controllo fisico dell’allenatore è verificato anche con lettura assente, incerta, occlusa, discordante e replica in attesa. |
+
+Durante lo sviluppo è stata corretta un’asserzione troppo restrittiva sull’indicazione del pedone indifeso. Una prova aggiunta per la revisione ha poi rilevato che il cambio di archivio attendeva il successivo aggiornamento del pannello. Ora la cronologia si aggiorna durante l’apertura. Le prove sono software, con sorgenti ottiche di prova e senza collaudo con webcam o robot reali.
+
+```powershell
+$env:QT_QPA_PLATFORM = 'offscreen'
+$env:QT_QPA_FONTDIR = 'C:/Windows/Fonts'
+$env:PYTHONIOENCODING = 'utf-8'
+$env:NO_PROXY = '127.0.0.1,localhost'
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --basetemp .local/coach-preview-final-02 `
+    tests/test_coach.py tests/test_coach_qt.py tests/test_engine.py tests/test_game.py `
+    tests/test_control_center.py::test_settings_restore_and_all_tabs `
+    tests/test_control_center.py::test_assisted_game_from_frames_preserves_pending_reply_and_blocks_simulation `
+    tests/test_control_center.py::test_digital_continuation_reuses_blocked_stockfish_move
+```
+
 ## Desktop Laterale 50 cm · Fase 4D
 
 **12 test mirati Windows superati in 15,51 s**, zero falliti e zero saltati. La regressione esercita la selezione della posa di presa con l'ingombro del pezzo agganciato, l'integrità dell'inventario nel controllo preventivo e una collisione con un altro pezzo sotto un TCP libero. Include test mirati della cinematica, della geometria Laterale e Hybrid e del movimento Teach sui profili esistenti.

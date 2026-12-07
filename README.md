@@ -1,8 +1,10 @@
-# RoboChess AI 0.4.3 · anteprima Desktop e Overhead
+# RoboChess AI 0.4.4 · Smart Chess Assistant in anteprima
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
 
 In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](LIVE_CAMERA_SETUP.md) · [Prima partita](PHYSICAL_CHESS_MODE.md)
+
+Apri **Allenatore** per chiedere aiuti a tre livelli, analizzare fino a tre varianti e rivedere le mosse di una partita con Stockfish 19 ed esposizione in italiano. Funziona offline in partita digitale, con una posizione fisica confermata o su una posizione FEN. [Guida allo Smart Chess Assistant](docs/common/SMART_CHESS_ASSISTANT.md)
 
 ## Configurazioni robotiche
 

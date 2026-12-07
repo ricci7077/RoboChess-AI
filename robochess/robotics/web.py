@@ -23,6 +23,21 @@ from ..teach_web import page as teach_page
 from ..protocol import ArmFault
 from ..robot_diagnostics_views import diagnostics_page
 from ..guided_calibration_views import guided_page
+from ..coach_qt import TITLE as COACH_TITLE
+
+
+def coach_page(state, _token, _message):
+    return f"""<!doctype html><html lang="it">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{COACH_TITLE}</title>
+<style>body{{font:1rem system-ui;color:#e5ebf6;background:#141a24;margin:0}}
+main{{max-width:45rem;margin:10vh auto;padding:1.5rem}}a{{color:#9bc3ff}}
+pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}}</style>
+<main><h1>{COACH_TITLE}</h1>
+<p>{escape(state["mode"])}</p><p role="status">{escape(state["status"])}</p>
+<pre>{escape(state["result"])}</pre>
+<p><a href="/allenatore">Aggiorna risultato</a> · <a href="/">Configurazione locale</a></p>
+</main></html>"""
 
 
 def frame_editors(config):
@@ -194,6 +209,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 {frame_form}<p><a href="/teach">Apprendimento manuale del robot — Teach &amp; Playback</a></p>
 <p><a href="/diagnostica">Connessione e diagnostica robot</a></p>
 <p><a href="/calibrazione">Calibrazione guidata intelligente</a></p>
+<p><a href="/allenatore">Smart Chess Assistant</a></p>
 <p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
 
             def auxiliary_route(self, panel, action=None, fields=None):
@@ -213,7 +229,8 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     self.respond(200, message, "application/json; charset=utf-8",
                                  attachment=f"{name}-{state['configuration']}.json")
                     return
-                render = {"teach": teach_page, "diagnostics": diagnostics_page, "calibration": guided_page}[panel]
+                render = {"teach": teach_page, "diagnostics": diagnostics_page, "calibration": guided_page,
+                          "coach": coach_page}[panel]
                 self.respond(status, render(state, token, message), "text/html; charset=utf-8")
 
             def do_GET(self):
@@ -225,6 +242,9 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     return
                 if self.path == "/calibrazione":
                     self.auxiliary_route("calibration")
+                    return
+                if self.path == "/allenatore":
+                    self.auxiliary_route("coach")
                     return
                 if self.path == f"/calibrazione/export?token={token}":
                     self.auxiliary_route("calibration", "export")
@@ -249,6 +269,9 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 
             def do_POST(self):
                 try:
+                    if self.path == "/allenatore":
+                        self.respond(405, "Il pannello dell’allenatore è in sola lettura.")
+                        return
                     size = int(self.headers.get("Content-Length", "0"))
                     teaching = self.path == "/teach"
                     diagnostics = self.path == "/diagnostica"
@@ -330,6 +353,9 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 
     def process(self, mode, result):
         if not result.set_running_or_notify_cancel():
+            return
+        if isinstance(mode, tuple) and mode[0] == "coach":
+            result.set_result((200, self.window.coach_web_snapshot(), ""))
             return
         if isinstance(mode, tuple) and mode[0] == "teach":
             _, action, fields = mode

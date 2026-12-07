@@ -1,5 +1,11 @@
 # RoboChess AI — Passaggio a Overhead Hybrid & Teach Playback
 
+## Anteprima corrente · 0.4.4.dev0
+
+Il ramo operativo è `codex/hybrid` in `C:\Users\utente\Documents\ChatGPT\RoboChess-AI-Hybrid`. Smart Chess Assistant aggiunge analisi locale Stockfish 19 e python-chess per partita digitale, partita fisica confermata, posizioni FEN e revisione. Qt condivide un solo esecutore UCI con l’avversario, annulla richieste obsolete e mostra le varianti con la prospettiva esplicita. Il web locale espone in sola lettura lo stesso risultato. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Rapporto dei test](TEST_REPORT.md)
+
+Il lavoro meccanico è sospeso. Overhead Hybrid resta il riferimento virtuale per la tavola da 50 cm e Desktop Laterale resta sperimentale. Il collaudo con dispositivi reali appartiene a una sessione supervisionata.
+
 ## Identità della baseline
 
 RoboChess AI **0.4.3.dev1** è una postazione scacchistica locale per Windows. Offre partita digitale con Stockfish, assistenza via webcam per la scacchiera fisica e simulazione del RoArm-M3-S. La copia Hybrid è il punto di partenza della prossima fase. Lo sviluppo precedente proviene da `codex/printed-overhead`, commit `d949de484d4650de6281d5e855bc42fe7ed3b23c`. La migrazione conserva il tag `baseline-overhead-local-2026-12-07`. Il tag `baseline-pre-hybrid` indica il commit del presente passaggio sul ramo `codex/hybrid`, prima di ogni sviluppo Hybrid.

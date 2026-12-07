@@ -1,5 +1,9 @@
 # Registro attività
 
+| Attività | Ambito | Stato | File e verifica |
+|---|---|---|---|
+| Smart Chess Assistant | CORE e aggancio alla posizione fisica confermata | Anteprima 0.4.4 sul ramo `codex/hybrid` | [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Test](TEST_REPORT.md) |
+
 ## Configurazioni robotiche indipendenti
 
 | Attività | Configurazione e priorità | Stato e limite | File e verifica | Commit |

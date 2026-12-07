@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import math
 import chess
-from PySide6.QtCore import QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import QWidget
 
 from .session import Session
@@ -17,12 +17,20 @@ class BoardView(QWidget):
         super().__init__()
         self.session = session
         self.selected: int | None = None
+        self.analysis_board: chess.Board | None = None
+        self.coach_marks: tuple[int, ...] = ()
+        self.coach_arrow: chess.Move | None = None
         self.setMinimumSize(320, 320)
         self.setAccessibleName("Scacchiera interattiva")
 
     def geometry_cells(self) -> tuple[float, float, float]:
         size = (min(self.width(), self.height()) - 54) / 8
         return (self.width() - size * 8) / 2, (self.height() - size * 8) / 2, size
+
+    def show_coach_move(self, marks: tuple[int, ...] = (), arrow: chess.Move | None = None):
+        if (marks, arrow) != (self.coach_marks, self.coach_arrow):
+            self.coach_marks, self.coach_arrow = marks, arrow
+            self.update()
 
     def mousePressEvent(self, event):
         x, y, size = self.geometry_cells()
@@ -36,11 +44,13 @@ class BoardView(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         x, y, size = self.geometry_cells()
-        board = self.session.game.board
-        scene = self.session.scene
+        board = self.session.game.board if self.analysis_board is None else self.analysis_board
+        scene = self.session.scene if self.analysis_board is None else board.piece_map()
         last = board.peek() if board.move_stack else None
         legal = {m.to_square for m in board.legal_moves if m.from_square == self.selected}
-        white = self.session.human_color is not chess.BLACK
+        white = self.analysis_board is not None or self.session.human_color is not chess.BLACK
+        coach_color = QColor("#175d9b")
+        centers = {}
         for i in range(8):
             p.setPen(QColor("#bbcbc2"))
             p.setFont(QFont("Segoe UI", 9))
@@ -49,6 +59,7 @@ class BoardView(QWidget):
         for square in chess.SQUARES:
             col, rank = chess.square_file(square), chess.square_rank(square)
             rect = QRectF(x+(col if white else 7-col)*size, y+(7-rank if white else rank)*size, size, size)
+            centers[square] = rect.center()
             fill = "#ddcbb0" if (col+rank)%2 else "#977658"
             if last and square in (last.from_square, last.to_square):
                 fill = "#afaf74" if (col+rank)%2 else "#999454"
@@ -57,6 +68,10 @@ class BoardView(QWidget):
             if board.is_check() and square == board.king(board.turn):
                 fill = "#b55c57"
             p.fillRect(rect, QColor(fill))
+            if square in self.coach_marks:
+                p.setPen(QPen(coach_color, max(2, size * .065)))
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawRect(rect.adjusted(3, 3, -3, -3))
             if piece := scene.get(square):
                 # Stessa sagoma Staunton per i due colori; il bordo distingue i pezzi chiari.
                 symbol = chess.Piece(piece.piece_type, chess.BLACK).unicode_symbol()
@@ -73,4 +88,18 @@ class BoardView(QWidget):
                 p.setBrush(QColor(40, 78, 49, 140))
                 p.setPen(Qt.PenStyle.NoPen)
                 p.drawEllipse(rect.center(), size * .095, size * .095)
+        if move := self.coach_arrow:
+            start, end = centers[move.from_square], centers[move.to_square]
+            delta = end - start
+            direction = delta / math.hypot(delta.x(), delta.y())
+            normal = QPointF(-direction.y(), direction.x())
+            start += direction * (size * .30)
+            end -= direction * (size * .18)
+            neck = end - direction * (size * .23)
+            coach_color.setAlpha(220)
+            p.setPen(QPen(coach_color, size * .10, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            p.drawLine(start, neck)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(coach_color)
+            p.drawPolygon(QPolygonF([end, neck + normal * (size * .14), neck - normal * (size * .14)]))
         p.end()

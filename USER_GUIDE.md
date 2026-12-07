@@ -1,5 +1,9 @@
 # Guida utente · RoboChess AI
 
+## Smart Chess Assistant · 0.4.4
+
+Premi **Allenatore** e spunta **Attiva allenatore**. Parti da un indizio generale o scegli la mossa completa con le relative varianti. **Analisi libera** accetta una FEN e **Revisione partita** usa la cronologia della partita corrente o aperta con **Apri…**. [Guida all’allenatore](docs/common/SMART_CHESS_ASSISTANT.md)
+
 ## Anteprima robotica 0.4.3
 
 Nel Simulatore 3D una linea puntinata indica la rotta originale quando la variante cambia i waypoint. La rotta scelta conserva il tratto tratteggiato. Dopo un arresto, **Riprova la mossa interrotta…** richiede conferma, ricostruisce la scena simulata confermata e ripete il preflight. **Salva** conserva la partita confermata e registra separatamente lo stato parziale. Da **Diagnostica** si può esportare lo stesso rilievo per il replay offline.

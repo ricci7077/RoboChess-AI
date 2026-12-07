@@ -1,5 +1,11 @@
 # Cronologia
 
+## 0.4.4.dev0 · Smart Chess Assistant
+
+- Dock Qt con quattro modalità, tre livelli di aiuto, scacchiera di analisi e freccia su richiesta. Partita fisica live legata alla posizione confermata.
+- Analisi locale Stockfish fino a tre varianti, punteggi in centipawn e di matto, stime WDL e giudizi indicativi sulle mosse. Spiegazioni italiane basate su elementi verificabili con python-chess.
+- Revisione per singola mossa, cache in memoria, tempo e profondità configurabili, annullamento e cinque livelli dell’avversario. Esito consultabile nel web locale. [Guida](docs/common/SMART_CHESS_ASSISTANT.md)
+
 ## 0.4.3.dev0 · Anteprima robotica
 
 - Corretto il caso simulato e8c8 ricostruito dalla partita segnalata. La ricerca tenta l'orientamento neutro quando il roll precedente può ostacolare una discesa.

@@ -1,5 +1,10 @@
 # Milestone
 
+## Smart Chess Assistant · 0.4.4.dev0
+
+- Anteprima locale in Qt per partita digitale e confermata via webcam, allenamento, analisi FEN e revisione su richiesta. La vista web locale mostra il risultato corrente in sola lettura. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
+- L’archivio completo, la persistenza delle valutazioni e le statistiche storiche competono alla 0.4.6.
+
 ## Percorsi Desktop e Overhead
 
 - [Desktop](docs/desktop/DESKTOP_KNOWN_LIMITATIONS.md) conserva l'anteprima robotica e le verifiche del braccio appoggiato.
@@ -21,7 +26,7 @@
 
 | Attività | Risultato previsto |
 |---|---|
-| Smart Chess Assistant | Analizzare la posizione confermata con Stockfish locale e mostrare spiegazioni e varianti su richiesta |
+| Smart Chess Assistant | Anteprima disponibile con analisi Stockfish, spiegazioni e revisione per singola mossa |
 | Assistente vocale italiano locale | Provare comandi e risposte offline su una partita digitale |
 | Archivio delle partite | Salvare, indicizzare e riaprire partite e metadati in locale |
 | Statistiche | Calcolare riepiloghi dalle partite archiviate con dati di prova |
@@ -40,7 +45,6 @@
 | 0.9.0 | Reliability & Final Testing |
 | 1.0.0 | Stable Release |
 
-Le attività da 0.4.4 in poi sono in roadmap. Per Smart Chess Assistant si propone un assistente locale sulle mosse confermate, con spiegazioni e varianti Stockfish consultabili su richiesta. La prima milestone dovrebbe verificare integrità della partita e latenza di analisi.
 
 Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La prova V42-01 dell’arrocco lungo nero è riproducibile nel simulatore.
 

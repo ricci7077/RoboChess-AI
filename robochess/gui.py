@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 
 from .desktop_state import ChessClock, archived_color
 from .autonomy import AutonomousGame, Phase, RecognitionMode
+from .coach_qt import CoachDock
 from .engine import BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, locate_engine, probe_engine
 from .game import Game, write_json
 from .geometry import Point
@@ -45,7 +46,7 @@ from .robot_diagnostics import TITLE as DIAGNOSTICS_TITLE, RobotDiagnostics
 from .teach import TITLE as TEACH_TITLE, TeachController
 from .views import BoardView
 from .viewport import BenchViewport
-from .vision import AmbiguousMove, CameraOptions
+from .vision import AmbiguousMove, CameraOptions, colors
 from .virtual_camera import VirtualCameraSettings
 from .vision_panel import CLASSIC_MODEL, DEFAULT_MODEL, Preview, VisionPanel, vision_action_icon
 
@@ -127,6 +128,8 @@ class MainWindow(QMainWindow):
         self.calibrating_robot = False
         self.autonomy: AutonomousGame | None = None
         self.physical: PhysicalGame | None = None
+        self.coach: CoachDock | None = None
+        self.coach_observation: tuple[PhysicalGame, OpticalReading] | None = None
         self.physical_message = ""
         self.visual_batch: Future | None = None
         self.visual_frames = deque()
@@ -153,7 +156,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.3 · Anteprima Desktop e Overhead")
+        brand = QLabel("RoboChess AI 0.4.4 · Anteprima")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -166,6 +169,7 @@ class MainWindow(QMainWindow):
         self.mode_label.setObjectName("mode")
         top.addWidget(self.mode_label)
         top.addStretch()
+        top.addWidget(button("Allenatore", self.open_coach))
         top.addWidget(button("Nuova", lambda: self.action(self.new_game)))
         top.addWidget(button("Apri…", lambda: self.action(self.open_game)))
         top.addWidget(button("Salva…", lambda: self.action(self.save_game)))
@@ -527,7 +531,16 @@ class MainWindow(QMainWindow):
         self.skill = QSpinBox()
         self.skill.setRange(0,20)
         self.skill.setValue(20)
-        form.addRow("Difficoltà Stockfish (0–20)",self.skill)
+        presets = QComboBox()
+        levels = {0: "Principiante", 5: "Giocatore occasionale", 10: "Intermedio", 15: "Avanzato", 20: "Esperto"}
+        presets.addItem("Personalizzata")
+        for value, label in levels.items():
+            presets.addItem(label, value)
+        presets.setCurrentIndex(presets.findData(self.skill.value()))
+        presets.activated.connect(lambda index: self.skill.setValue(presets.itemData(index)) if index else None)
+        self.skill.valueChanged.connect(lambda value: presets.setCurrentIndex(max(0, presets.findData(value))))
+        form.addRow("Livello avversario", presets)
+        form.addRow("Skill Level (0–20)", self.skill)
         grid.addWidget(engine, 0, 0)
         match = QGroupBox("Prossima partita")
         form = QFormLayout(match)
@@ -901,6 +914,8 @@ class MainWindow(QMainWindow):
         self.optics.invalidate_live("Mostra la posizione confermata e attendi la verifica di 64 caselle.")
         self.tabs.setCurrentWidget(self.optics)
         self.update_physical_views()
+        if self.coach is not None:
+            self.coach.sync()
 
     def physical_alignment_reference(self):
         return self.physical.confirmed_image if self.physical and self.physical.mirror else None
@@ -926,6 +941,7 @@ class MainWindow(QMainWindow):
 
     def observe_physical(self, reading: OpticalReading | None, frame: OpticalReading | None, timestamp: float):
         physical = self.physical
+        self.coach_observation = (physical, reading) if physical is not None and reading is not None else None
         if physical is None:
             return
         phase = physical.phase
@@ -1015,6 +1031,24 @@ class MainWindow(QMainWindow):
     def fresh_physical_reading(self) -> bool:
         return (self.optics.video is not None and self.optics.stable_at is not None
                 and monotonic()-self.optics.stable_at <= (1.8 if self.optics.assisted_camera else .45))
+
+    def coach_position_confirmed(self) -> bool:
+        physical = self.physical
+        if physical is None:
+            return True
+        observation = self.coach_observation
+        if (observation is None or observation[0] is not physical or physical.game is not self.session.game
+                or physical.phase is PhysicalPhase.SYNC or physical.confirmed_image is None
+                or physical.proposal is not None or physical.sync_conflict or physical.unavailable
+                or physical.requested is not None or not self.optics.orientation_confirmed
+                or not self.fresh_physical_reading()):
+            return False
+        reading = observation[1]
+        pieces = physical.board.piece_map()
+        assessment = reading.assessment
+        return (not assessment.uncertain and not assessment.occluded and assessment.pieces == colors(pieces)
+                and all(square in pieces and pieces[square].piece_type == kind
+                        for square, kind in reading.types.items()))
 
     def after_physical(self, move: chess.Move, *, earlier: tuple[chess.Move, ...] = ()):
         self.clock.timestamp = None
@@ -1154,6 +1188,8 @@ class MainWindow(QMainWindow):
         path = self.engine_field.text().strip()
         if not path:
             raise EngineError("Seleziona Stockfish nelle impostazioni.")
+        if self.coach is not None:
+            self.coach.cancel()
         self.engine_cancellation = SearchCancellation()
         self.future = self.executor.submit(best_move, game.board.copy(), path, self.search_time.value(),
                                            self.skill.value(),self.engine_cancellation)
@@ -1477,6 +1513,21 @@ class MainWindow(QMainWindow):
             self.robot_web = RobotWebView(self, self.switch_robot_configuration)
         QDesktopServices.openUrl(QUrl(self.robot_web.url))
 
+    def open_coach(self):
+        if self.coach is None:
+            self.coach = CoachDock(self)
+            self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.coach)
+            self.resizeDocks([self.coach], [405], Qt.Orientation.Horizontal)
+            if self.physical is None:
+                self.tabs.setCurrentWidget(self.play_page)
+        self.coach.show()
+        self.coach.raise_()
+
+    def coach_web_snapshot(self) -> dict[str, str]:
+        if self.coach is None:
+            return {"mode": "", "status": "Apri Allenatore nella finestra desktop.", "result": ""}
+        return self.coach.web_snapshot()
+
     def open_robot_diagnostics(self):
         from .robot_diagnostics_views import DiagnosticsDialog
 
@@ -1599,6 +1650,7 @@ class MainWindow(QMainWindow):
             self.autonomy = None
             self.play_camera.hide()
         self.physical = None
+        self.coach_observation = None
         self.optics.physical_active = False
         self.optics.observed_board.deduced = {}
         self.optics.observed_board.move = self.optics.preview.last_move = None
@@ -1631,6 +1683,8 @@ class MainWindow(QMainWindow):
         if self.hardware.preset.currentIndex() == 0:
             self.hardware.set_profile(new_session.sim.profile)
         self.history_key = None
+        if self.coach is not None:
+            self.coach.sync()
 
     def can_replace(self) -> bool:
         self.unlocked()
@@ -1924,7 +1978,7 @@ class MainWindow(QMainWindow):
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
                 "Configurazione robotica":sim.profile.configuration,
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.3.dev1",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.4.dev0",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
@@ -2124,6 +2178,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.timer.stop()
+        if self.coach is not None:
+            self.coach.timer.stop()
+            self.coach.cancel()
         if self.guided_dialog is not None:
             self.guided_dialog.close()
         if self.diagnostics_dialog is not None:

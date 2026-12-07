@@ -1,5 +1,9 @@
 # Stato del progetto
 
+## Smart Chess Assistant · 0.4.4.dev0
+
+- Suggerimenti a tre livelli, analisi MultiPV, revisione per singola mossa e spiegazioni italiane con Stockfish 19 locale. Qt usa la scacchiera confermata e il web locale legge il risultato corrente. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Test](TEST_REPORT.md)
+
 ## Configurazioni robotiche · 0.4.3.dev1
 
 - **Desktop Laterale 50 cm · Fase 4D.** Una presa recuperata nel campione virtuale dopo la verifica anticipata del pezzo agganciato. Restano limiti di estensione e di discesa. [Diagnosi](hardware/desktop/lateral_500/DIAGNOSI_4D.md)
