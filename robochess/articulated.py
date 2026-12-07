@@ -325,20 +325,29 @@ class ArticulatedRun:
                 if step.kind == "move":
                     _clear_segment(profile, position, step, inventory, held)
                     self.origins[id(step)] = position
+                    next_step = plan.steps[index+1] if index+1 < len(plan.steps) else None
+                    final_pose_ok = None
+                    if (profile.configuration == LATERAL and next_step is not None and next_step.kind == "pick"
+                            and next_step.target == step.target and next_step.site == step.site):
+                        final_pose_ok = self._pickup_clearance(profile, inventory, held, next_step)
                     if id(step) in guided_moves:
                         samples = self._validate_guide(profile,step,position,pose,clear,held,cancelled,
                                                        guided_moves[id(step)])
+                        if final_pose_ok is not None and not final_pose_ok(self.model.forward(samples[-1])):
+                            raise MotionError("Il pezzo agganciato interferisce nella posa finale del rigioco.")
                     else:
                         try:
                             samples = self._move(profile, step, position, pose, clear, held, cancelled,
-                                                 search=index in search_steps, roll_hint=search_steps.get(index))
+                                                 search=index in search_steps, roll_hint=search_steps.get(index),
+                                                 final_pose_ok=final_pose_ok)
                         except TrajectoryError:
                             if (not _refine_tray_departure or held is not None or not index
                                     or plan.steps[index-1].kind!="place" or step.site not in profile.deposit_sites
                                     or step.target[2]<=position[2]):
                                 raise
                             samples = self._move(profile,step,position,pose,clear,held,cancelled,
-                                                 search=True,roll_hint=None,sampling_mm=SAMPLE_MM/2)
+                                                 search=True,roll_hint=None,sampling_mm=SAMPLE_MM/2,
+                                                 final_pose_ok=final_pose_ok)
                     self.samples[id(step)] = samples
                     pose = self.model.forward(samples[-1])
                     position = step.target
@@ -380,15 +389,31 @@ class ArticulatedRun:
         if held is not None or dict(plan.final_inventory) != inventory:
             raise MotionError("Il piano articolare è incoerente con la scena finale.")
 
+    def _pickup_clearance(self, profile, inventory, held, step):
+        # Test the closed, loaded configuration in a copy of the scene before choosing the descent endpoint.
+        after = inventory.copy()
+        piece = _grip(after, held, step)
+        clear_loaded = obstacle_check(profile, after)
+        grip = self.model.grip_angle(2*profile.radii[piece.piece_type-1])
+
+        def acceptable(pose):
+            closed = self.model.forward((*pose.joints[:5], grip))
+            return clear_loaded(closed, step.site, piece)
+
+        return acceptable
+
     def _move(self, profile: MotionProfile, step: Step, start: Point, initial: ArmPose, clear: PoseCheck,
               held: chess.Piece | None, cancelled: Event | None, *, search: bool,
               roll_hint: float | None, sampling_mm: float = SAMPLE_MM,
-              beam_width: int = 4) -> tuple[JointPose, ...]:
+              beam_width: int = 4, final_pose_ok: Callable[[ArmPose], bool] | None = None) -> tuple[JointPose, ...]:
         length = dist(start, step.target)
         if length < 1e-8:
             if not clear(initial, step.site, held):
                 raise TrajectoryError("Posa senza traslazione in collisione.", step.target,
                                       constraints=("collisione nella posa",))
+            if final_pose_ok is not None and not final_pose_ok(initial):
+                raise TrajectoryError("Interferenza del pezzo agganciato al contatto.", step.target,
+                                      constraints=("ingombro del pezzo al contatto",))
             return (initial.joints,)
         count = max(1, ceil(length / sampling_mm))
         overhead = profile.is_overhead
@@ -413,6 +438,8 @@ class ArticulatedRun:
                 pose = self.model.forward(joints)
                 if not clear(pose,step.site,held):
                     return pose,"collisione nella posa"
+                if tick == count and final_pose_ok is not None and not final_pose_ok(pose):
+                    return pose,"ingombro del pezzo al contatto"
                 if dist(pose.tcp,target) > 1e-5:
                     return pose,"residuo cartesiano"
                 if profile.mount_correction is not None and pose.tilt > window + 1.e-8:

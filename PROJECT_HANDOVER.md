@@ -95,3 +95,7 @@ La procedura nella sezione **Hardware** e nel web locale acquisisce angoli, cent
 ## Desktop Laterale 50 cm · Fase 4C
 
 `DESKTOP_LATERAL_500` è il quarto profilo di simulazione. La base è a 50 mm dal bordo destro, orientata verso la tavola e a quota di appoggio comune. I due depositi da 15 posti sono separati per colore. Il simulatore 3D dispone di un selettore sincronizzato con Hardware e con il web locale. Teach & Playback e calibrazione guidata usano archivi distinti. Il profilo ha 38 caselle con contatto statico per tutti i tipi e 30 depositi con contatto statico. Nei 12 trasferimenti sintetici controllati risultano 0 riusciti e zero timeout. [Rapporto comparativo](hardware/desktop/lateral_500/FATTIBILITA.md) · [Pianta quotata](hardware/desktop/lateral_500/PIANTA_QUOTATA.svg)
+
+## Diagnosi del Laterale 50 cm · Fase 4D
+
+La discesa del profilo Laterale ora verifica l'ingombro del pezzo agganciato prima di scegliere la posa finale. H2 → h3 supera il preflight completo. Tre altri casi restano bloccati per ingombri o continuità in discesa. Il rialzo sperimentale di 9 mm non ha migliorato le caselle sentinella. La prova Teach sul deposito C1 si è fermata prima del punto intermedio. Overhead Hybrid resta il riferimento virtuale per l'intera scacchiera da 50 cm. [Diagnosi e risultati](hardware/desktop/lateral_500/DIAGNOSI_4D.md)

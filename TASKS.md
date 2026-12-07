@@ -17,6 +17,7 @@
 | HYBRID-004A | CORE · Fase 4A | Diagnostica emulata in Qt e web, acquisizione virtuale in Teach & Playback, USB di sola lettura predisposta | [Guida](docs/common/ROBOT_DIAGNOSTICS.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
 | HYBRID-004B | CORE · Fase 4B | Calibrazione virtuale guidata, stima dei 64 candidati, verifica individuale e salvataggio per geometria e configurazione | [Guida](docs/common/GUIDED_CALIBRATION.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
 | DESKTOP-004C | CORE e Desktop · Fase 4C | Profilo Laterale 50 cm e selettore 3D sincronizzato. 38/64 caselle con tutte le prese statiche e 30/30 depositi statici. 0/12 trasferimenti nel campione | [Fattibilità e pianta](hardware/desktop/lateral_500/FATTIBILITA.md) | Ramo `codex/hybrid` |
+| DESKTOP-004D | Desktop Laterale · Fase 4D | Diagnosi di quattro casi e correzione della scelta della presa. h2 → h3 supera il preflight. Il profilo resta sperimentale | [Diagnosi ed evidenze](hardware/desktop/lateral_500/DIAGNOSI_4D.md) | Ramo `codex/hybrid` |
 
 
 ## 0.4.3 · Stabilità robotica

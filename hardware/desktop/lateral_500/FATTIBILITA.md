@@ -4,6 +4,8 @@
 
 [Pianta dall'alto quotata](PIANTA_QUOTATA.svg) · [Dati e profilo della campagna](PROVE.json)
 
+La [diagnosi mirata della Fase 4D](DIAGNOSI_4D.md) ha recuperato il preflight h2 → h3 dopo la correzione della posa di aggancio. I dati della Fase 4C descrivono il pianificatore precedente.
+
 ## Pianta e quote
 
 | Componente | Riferimento del candidato selezionato |

@@ -15,6 +15,7 @@
 - **Fase 4A · Diagnostica emulata e predisposizione USB.** Feedback T1051 dal banco didattico, pannello Qt e web locale e trasporto USB di sola lettura verificato con doppi. Il collaudo USB e la verifica delle misure sono rinviati alla disponibilità del robot. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
 - **Fase 4B · Calibrazione guidata virtuale.** Riferimenti emulati, stima del piano e generazione delle posizioni candidate, correzioni individuali, ripresa e profili indipendenti in Qt e web. Le misure fisiche saranno effettuate sul banco supervisionato. [Guida](docs/common/GUIDED_CALIBRATION.md)
 - **Fase 4C · Desktop Laterale 50 cm.** Quarto profilo sperimentale, con selettore sincronizzato nel Simulatore 3D. Sei montaggi vagliati e campione limitato di 12 trasferimenti. La copertura statica e gli esiti in movimento sono riportati separatamente. [Fattibilità e pianta](hardware/desktop/lateral_500/FATTIBILITA.md)
+- **Fase 4D · Diagnosi del Laterale 50 cm.** Anticipato il controllo del pezzo agganciato nella scelta della presa. Un preflight riuscito su quattro casi dopo la correzione. Restano i limiti di estensione delle colonne lontane, gli ingombri dei pezzi alti e i vincoli di continuità. Il Laterale rimane sperimentale e Hybrid è il riferimento virtuale. [Rapporto diagnostico](hardware/desktop/lateral_500/DIAGNOSI_4D.md)
 
 ## Attività indipendenti dal robot fisico
 

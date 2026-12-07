@@ -1,5 +1,11 @@
 # Rapporto prove
 
+## Desktop Laterale 50 cm · Fase 4D
+
+**12 test mirati Windows superati in 15,51 s**, zero falliti e zero saltati. La regressione esercita la selezione della posa di presa con l'ingombro del pezzo agganciato, l'integrità dell'inventario nel controllo preventivo e una collisione con un altro pezzo sotto un TCP libero. Include test mirati della cinematica, della geometria Laterale e Hybrid e del movimento Teach sui profili esistenti.
+
+Negli otto preflight diretti, quattro prima e quattro dopo la correzione, **h2 → h3 è l'unico percorso completo accettato**. Il preflight ha verificato 67 campioni articolari e l'inventario finale. Tre casi sono rimasti bloccati dopo la correzione, incluso C1 → g6 con un punto Teach. Zero timeout. I risultati riguardano il simulatore. [Rapporto e misure](hardware/desktop/lateral_500/DIAGNOSI_4D.md)
+
 ## Desktop Laterale 50 cm · Fase 4C
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **45 test mirati superati in 26,11 s**, zero falliti e zero saltati. La prova copre l'applicazione della geometria dal selettore 3D, la sincronizzazione con Hardware e web, il blocco del cambio durante il movimento, la conservazione dei profili al riavvio, i depositi separati per colore e il mantenimento dei flussi Teach & Playback e di calibrazione. Include le regressioni mirate di inventario, promozione e viewport. La vista 3D dall'alto è stata anche ispezionata con la base e i due depositi a destra della tavola. La verifica della distribuzione è limitata al manifest dei file, perché l'ambiente locale è privo di setuptools.
