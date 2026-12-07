@@ -259,3 +259,5 @@ Sette test Windows superati sulle sezioni nette e sui provini di giunzione. Il n
 Due test mirati della campagna depositi passano su Windows. La matrice aggiuntiva della donna conclude 48/48 trasferimenti. Copertura, direzioni, destinazioni e checkpoint sono stati ricontrollati per tutti i casi. [Rapporto](OVERHEAD_HEIGHT_OPTIMIZATION.md#depositi-estremi-da-a1-e-h8)
 
 Quattro test Windows verificano i limiti di posizione con imbardata e inclinazione separate e con errori simultanei. Il campionamento è stato confrontato con trasformazioni rigide indipendenti. Due generazioni del rapporto hanno lo stesso hash SHA-256. [Rapporto](OVERHEAD_HEIGHT_OPTIMIZATION.md#imbardata-inclinazione-e-traslazioni-simultanee)
+
+Ricontrollati i 64 risultati dei quattro tipi aggiuntivi con depositi pieni, comprese copertura, direzioni, posizioni finali e impronte degli otto gruppi di checkpoint. Tutti i percorsi si concludono in simulazione. [Matrice](OVERHEAD_HEIGHT_OPTIMIZATION.md#depositi-estremi-da-a1-e-h8)

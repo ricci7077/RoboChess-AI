@@ -175,3 +175,5 @@ Campagna estesa conclusa con 373/373 recuperi e 767.282 pose ricontrollate. La r
 Dal parcheggio, la donna completa 48/48 trasferimenti in entrambe le direzioni fra a1 o h8 e i quattro depositi estremi, con tre occupazioni sintetiche. In 30 casi interviene il pianificatore alternativo. [Esiti](OVERHEAD_HEIGHT_OPTIMIZATION.md#depositi-estremi-da-a1-e-h8)
 
 Verificati 534 contatti ideali con 21 combinazioni simultanee di imbardata, inclinazione e traslazioni. Con entrambi gli angoli entro 0,10° e le traslazioni entro 0,25 mm, il limite geometrico resta sotto 2 mm in tutte le caselle e nei depositi. Il rigioco dei percorsi con errori composti resta aperto. [Verifica](OVERHEAD_HEIGHT_OPTIMIZATION.md#imbardata-inclinazione-e-traslazioni-simultanee)
+
+Pedone, cavallo, alfiere e torre completano 64/64 direzioni aggiuntive fra a1 e h8 e i quattro depositi più lontani quando gli altri 29 posti sono occupati. Con la donna sono 80/80 direzioni nella scena piena. [Esiti](OVERHEAD_HEIGHT_OPTIMIZATION.md#depositi-estremi-da-a1-e-h8)
