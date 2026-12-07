@@ -6,6 +6,12 @@
 - [Overhead](docs/overhead/OVERHEAD_KNOWN_LIMITATIONS.md) parte dalla simulazione a 500 mm. Le attività successive riguardano continuità angolare, accesso ai depositi e misure della pinza. La progettazione della struttura reale dipende dalle evidenze e dalle specifiche del produttore.
 - [CORE e Visione](docs/common/SHARED_ARCHITECTURE.md) mantengono un solo flusso di gioco e di acquisizione.
 
+## Overhead Hybrid · 0.4.3.dev1
+
+- **Fase 1 · Fascicolo meccanico preliminare P01 consegnato.** Quattro montanti metallici, piano di montaggio a 567,5 mm, depositi della variante a due quote riutilizzati, elaborati CAD e distinta commerciale. [Progetto e disegni](hardware/overhead/hybrid/README.md)
+- **Revisione e collaudo meccanico aperti.** Rilievo sul banco e sul M3-S, verifica dell'uso capovolto, dei fissaggi e della ritenuta indipendente, prove con carichi sostitutivi e verifica dei nuovi ingombri. [Condizioni di passaggio](hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md)
+- **Fasi applicative successive.** Configurazione Hybrid e Teach & Playback restano da pianificare dopo la Fase 1 e richiedono un obiettivo dedicato.
+
 ## Sequenza concordata
 
 | Versione | Ambito |
