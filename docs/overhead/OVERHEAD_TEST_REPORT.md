@@ -257,3 +257,5 @@ La verifica estesa della revisione cinematica `9e265e9` recupera tutti i 373 arr
 Sette test Windows superati sulle sezioni nette e sui provini di giunzione. Il nuovo controllo confronta area, inerzie e moduli resistenti con una sezione cava rettangolare calcolata per via analitica e rilegge gli STEP del candidato a due quote. [Sezioni nette](OVERHEAD_STRUCTURAL_ANALYSIS.md#sezioni-nette-presso-le-aperture-delle-chiavette)
 
 Due test mirati della campagna depositi passano su Windows. La matrice aggiuntiva della donna conclude 48/48 trasferimenti. Copertura, direzioni, destinazioni e checkpoint sono stati ricontrollati per tutti i casi. [Rapporto](OVERHEAD_HEIGHT_OPTIMIZATION.md#depositi-estremi-da-a1-e-h8)
+
+Quattro test Windows verificano i limiti di posizione con imbardata e inclinazione separate e con errori simultanei. Il campionamento è stato confrontato con trasformazioni rigide indipendenti. Due generazioni del rapporto hanno lo stesso hash SHA-256. [Rapporto](OVERHEAD_HEIGHT_OPTIMIZATION.md#imbardata-inclinazione-e-traslazioni-simultanee)

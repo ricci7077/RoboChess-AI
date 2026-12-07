@@ -297,6 +297,20 @@ Lo studio usa il profilo sperimentale 58/250 mm e la quota effettiva di presa pr
 
 Il rapporto completo copre 30 combinazioni. Il comando è `python -m scripts.check_printed_mount_tilt --profile PROFILO.json --out RISULTATO.json`. Le soglie esprimono solo la posizione geometrica del punto di presa con comandi nominali. [Profilo simulato](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/synthetic_motion_profile_58_250.json) · [Risultati](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/mount_tilt_contact_screen.json)
 
+### Imbardata, inclinazione e traslazioni simultanee
+
+Il calcolo valuta 534 punti ideali di presa in 21 scenari sul profilo a due quote. La rotazione applica prima l'imbardata e poi l'inclinazione attorno a un asse orizzontale passante per l'origine del robot. Le traslazioni orizzontale e verticale si applicano dopo la rotazione. Il limite superiore somma le componenti conservativamente per tutti i valori ammessi. Il campionamento dell'asse orizzontale ogni 5° cerca combinazioni che superano la soglia, secondo l'orientamento più sfavorevole delle traslazioni per il singolo contatto.
+
+| Imbardata e inclinazione massime | Traslazioni XY e Z massime | Caselle entro / superamento osservato / indeterminate | Depositi entro / superamento osservato / indeterminati |
+|---|---|---:|---:|
+| 0,10° e 0,10° | 0,25 mm per ciascuna | 64 / 0 / 0 | 30 / 0 / 0 |
+| 0,10° e 0,10° | 0,50 mm per ciascuna | 44 / 4 / 16 | 0 / 10 / 20 |
+| 0,25° e 0,05° | 0,25 mm per ciascuna | 64 / 0 / 0 | 10 / 20 / 0 |
+
+Nella prima riga i limiti superiori sono 1,831 mm sulla tavola e 1,894 mm nei depositi, a fronte dei 2 mm usati nel simulatore. Nella seconda riga il massimo osservato è 2,027 mm sulla tavola e 2,053 mm nei depositi. I casi indeterminati hanno un limite superiore oltre soglia e un campionamento privo di superamenti. Le cifre riguardano il solo punto di contatto. Restano aperti la verifica dinamica delle combinazioni, l'orientamento della pinza e la qualificazione fisica.
+
+Per riprodurre usare `python -m scripts.check_printed_mount_compound --profile PROFILO.json --out RISULTATO.json`. [Scenari e impronta del profilo](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/compound_mount_contact_screen.json)
+
 ### Rigioco a comandi articolari invariati con quota e inclinazione ignote
 
 Il rigioco riparte dal parcheggio sugli stessi 16 percorsi usati per l'imbardata. Le otto rotte sulla scacchiera affollata usano donna e re. Le altre otto muovono una donna in entrambe le direzioni fra d4 e ciascuno dei quattro depositi esterni pieni. La trasformazione rigida agisce su tutti i giunti, sui segmenti delle ganasce e sul volume virtuale della base del robot. Scacchiera, supporti, telaio e inventario iniziale rimangono nel riferimento nominale. L'orientamento al contatto è calcolato dall'asse del polso e confrontato con la tolleranza angolare del profilo.
