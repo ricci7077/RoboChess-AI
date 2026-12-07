@@ -323,3 +323,16 @@ Il valore facoltativo `mount_correction.grip_lift_mm` alza il bersaglio di presa
 Il primo pilota con rialzo di 0,5 mm recupera 8 dei 16 casi inclinati. Tutti i 16 casi di sola quota sono ancora recuperati, con rialzo impostato a zero. Il rigioco indipendente controlla 33.040 pose sui 24 percorsi recuperati. Negli otto casi inclinati ancora in errore, il ramo con colonne guidate respinge la discesa con un campione fuori vincolo. [Pilota con solo rialzo](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/known_mount_tilt_recovery_lift_pilot.json)
 
 La revisione successiva applica la stessa finestra angolare globale al pianificatore e alle colonne guidate. Al contatto, la finestra può includere l'inclinazione nota della base fino al limite di presa configurato. La cinematica misura l'angolo effettivo e il controllo della scena verifica separatamente le collisioni. La configurazione nominale conserva la finestra a zero gradi al contatto.
+
+### Esito della campagna estesa di ripianificazione
+
+La revisione `9e265e9` recupera **373/373 casi** che erano falliti nel rigioco a comandi fissi. Le prove usano la base nota al pianificatore, un rialzo di 0,5 mm nei casi inclinati e la quota nominale nei casi di solo errore verticale.
+
+| Perturbazione da correggere | Scacchiera affollata | Depositi pieni | Totale |
+|---|---:|---:|---:|
+| Solo errore verticale | 8/8 | 8/8 | 16/16 |
+| Inclinazione di 0,10°, con o senza errore verticale | 118/118 | 133/133 | 251/251 |
+| Inclinazione di 0,20° | 54/54 | 52/52 | 106/106 |
+| Totale | **180/180** | **193/193** | **373/373** |
+
+Il controllo confronta ogni esito con il caso originario per percorso, trasformazione e collisione precedente. I 746 contatti coincidono con il bersaglio comandato alla precisione del rapporto. Restano entro 0,5 mm dal riferimento nominale, con inclinazione al contatto al massimo di 0,20°. Il rigioco indipendente controlla **767.282 pose**. Il planner usa almeno un percorso alternativo in 334 casi. Per riprodurre usare il comando di ripianificazione con `--grip-lift-mm .5` e la revisione indicata. La copertura riguarda i 16 percorsi e le trasformazioni della campagna. Tenuta reale della presa, errori combinati con imbardata e traslazione orizzontale e altre scene restano verifiche distinte. [Rapporto completo](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/reports/known_mount_tilt_recovery_compensated.json)

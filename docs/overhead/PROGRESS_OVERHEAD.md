@@ -167,3 +167,5 @@ Masse STEP e manicotti direzionali confrontati in 90 calcoli sul telaio original
 La geometria visiva del braccio Overhead segue inclinazione e quota di base usate dalla cinematica. Verificate vista 3D, posizione del pezzo in presa e telecamera virtuale. [Test](OVERHEAD_TEST_REPORT.md)
 
 La vista 3D e la telecamera virtuale mostrano distintamente le sei piastre nelle posizioni CAD. Per il candidato a due quote sono verificate le superfici superiori a 77 e 87 mm. La regressione Windows della revisione `5b792e5` termina con 347 test superati. [Test](OVERHEAD_TEST_REPORT.md)
+
+Campagna estesa conclusa con 373/373 recuperi e 767.282 pose ricontrollate. La revisione Windows `eeeeace` supera 358 test con esito interamente positivo. [Cinematica](OVERHEAD_HEIGHT_OPTIMIZATION.md#esito-della-campagna-estesa-di-ripianificazione) · [Regressione](OVERHEAD_TEST_REPORT.md)

@@ -249,3 +249,7 @@ Passano 31 prove mirate di vista 3D, visione avanzata, cinematica e Overhead dop
 La regressione Windows avviata sulla revisione `5b792e5` dei configuratori supera **347 test** in 2.418,48 s con zero errori, fallimenti e casi saltati nel JUnit. Le revisioni successive hanno verifiche mirate separate.
 
 Venticinque test mirati passano dopo l'allineamento delle sei piastre dei vassoi. La prova verifica sia i vertici della vista 3D portatile sia le superfici proiettate dalla telecamera virtuale. Le 20 sedi delle piastre interne e intermedie sono visualizzate sulla faccia superiore a 77 mm, le dieci esterne a 87 mm. [Geometria](OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
+
+La suite Windows della revisione `eeeeace` supera **358 test** in 1.161,91 s. Il risultato JUnit registra zero errori, fallimenti e casi saltati. La suite contiene i test comuni, Desktop, Visione, Overhead, configuratori, viste virtuali e analisi strutturali.
+
+La verifica estesa della revisione cinematica `9e265e9` recupera tutti i 373 arresti del rigioco originario. Il confronto verifica la corrispondenza uno a uno dei casi e controlla 746 contatti e 767.282 pose. [Campagna estesa](OVERHEAD_HEIGHT_OPTIMIZATION.md#esito-della-campagna-estesa-di-ripianificazione)
