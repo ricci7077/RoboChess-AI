@@ -267,3 +267,5 @@ Sei test mirati Windows superati sui controlli di quota, inclinazione, imbardata
 Quattro test Windows superati per la ripianificazione composta e l'applicazione unitaria del profilo nei configuratori Qt e web. I 32 risultati del pilota corrispondono ai casi originali e ai rispettivi checkpoint. [Pilota](OVERHEAD_HEIGHT_OPTIMIZATION.md#ripianificazione-pilota-con-errori-simultanei-noti)
 
 Quattro test strutturali mirati superati. Il modello del manicotto senza aperture riproduce la trazione uniforme e il controllo del manicotto forato confronta volume STEP, volume della fascia e reazioni. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#distribuzione-locale-della-tensione-nel-manicotto)
+
+Cinque test strutturali mirati superati. Il test ortotropo controlla la reciprocità, i tre moduli di trazione e gli spostamenti di due manicotti integri rispetto alla soluzione analitica. [Scenari](OVERHEAD_STRUCTURAL_ANALYSIS.md#sensibilità-alla-direzione-degli-strati-del-manicotto)

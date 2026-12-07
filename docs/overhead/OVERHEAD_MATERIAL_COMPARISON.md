@@ -12,3 +12,5 @@
 | PC | Provini solo su configurazione di stampa verificata | Camera, asciugatura, alto ritiro, creep e adesione |
 
 Come esempio di anisotropia, la scheda PolyLite ASA riporta su campioni stampati circa 2.379 MPa XY e 1.965 MPa Z in trazione, con resistenza indicata di 43,8 e 32 MPa. Questi sono risultati del produttore per il suo provino e il suo processo. Non qualificano le nostre sezioni o giunzioni. La stima di massa usa una densità di scenario per ASA di 1,07 g/cm³, da sostituire con la scheda del prodotto effettivo. Le altre densità del programma sono ipotesi di calcolo. [Scheda tecnica PolyLite ASA](https://polymaker.com/wp-content/uploads/lana-downloads/PolyLite_ASA_TDS_EN_V5.4.pdf)
+
+Nel manicotto standard è disponibile un confronto FEM per tre direzioni degli strati. I rapporti di rigidezza sono parametri di sensibilità e il risultato riguarda la sola trazione assiale. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#sensibilità-alla-direzione-degli-strati-del-manicotto)

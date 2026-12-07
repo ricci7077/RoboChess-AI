@@ -5,7 +5,7 @@ import argparse
 from hashlib import sha256
 from itertools import permutations, product
 import json
-from math import ceil
+from math import ceil, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -52,12 +52,22 @@ def mesh_octant(length, outer, size, slotted):
     return nodes[active], remapped.reshape(-1, 4)
 
 
-def elastic_matrix():
+def elastic_matrix(layer_axis=None, layer_ratio=1.):
     shear = MODULUS_MPA / (2 * (1 + POISSON))
     lame = MODULUS_MPA * POISSON / ((1 + POISSON) * (1 - 2 * POISSON))
     stiffness = np.eye(6) * shear
     stiffness[:3, :3] = 2 * shear * np.eye(3) + lame
-    return stiffness
+    if layer_axis is None or layer_ratio == 1.:
+        return stiffness
+    # In-plane moduli stay fixed. The through-layer normal and the two
+    # shears across layers share the stiffness multiplier. Scale compliance
+    # by congruence to keep reciprocity and positive strain energy.
+    scale = np.ones(6)
+    normal = "xyz".index(layer_axis)
+    softened = [normal, *(3 + i for i, shear_axes in enumerate(("xy", "yz", "xz"))
+                          if layer_axis in shear_axes)]
+    scale[softened] = 1 / sqrt(layer_ratio)
+    return np.linalg.inv(np.linalg.inv(stiffness) * np.outer(scale, scale))
 
 
 def element_terms(vertices):
@@ -74,14 +84,14 @@ def element_terms(vertices):
     return volume, strain
 
 
-def solve(length, outer, size, slotted):
+def solve(length, outer, size, slotted, *, layer_axis=None, layer_ratio=1.):
     from scipy.sparse import coo_matrix
     from scipy.sparse.linalg import spsolve
 
     nodes, tets = mesh_octant(length, outer, size, slotted)
     vertices = nodes[tets]
     volumes, strain = element_terms(vertices)
-    material = elastic_matrix()
+    material = elastic_matrix(layer_axis, layer_ratio)
     elements = np.einsum("esi,st,etj,e->eij", strain, material, strain, volumes, optimize=True)
     count = nodes.size
     dofs = (3 * tets[..., None] + np.arange(3)).reshape(-1, 12)
@@ -114,6 +124,7 @@ def solve(length, outer, size, slotted):
         "traction_force_at_one_end_n": 4 * sum(force[0::3]),
         "axial_reaction_at_middle_n": 4 * sum(reaction[0::3][constrained[0::3]]),
         "max_free_residual_n": max(abs(reaction[free])),
+        "mean_axial_end_displacement_mm": np.average(displacement[3 * faces].mean(axis=1), weights=area),
         "probe_volume_octant_mm3": sum(volumes[band]),
         "probe_mean_axial_stress_mpa": np.average(stress[band, 0], weights=volumes[band]),
         "max_sampled_axial_stress_mpa": stress[axial_peak, 0],
@@ -148,12 +159,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--step", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--layer-sensitivity", action="store_true",
+                        help="Confronta tre normali agli strati in due scenari ipotetici.")
     args = parser.parse_args()
     if args.step.resolve() == args.out.resolve():
         parser.error("Scegli un file di uscita separato dallo STEP.")
     length, outer, volume = check_geometry(args.step)
-    intact = solve(length, outer, 3., False)
-    meshes = [solve(length, outer, size, True) for size in (3., 2., 1.35, 1.)]
     report = {
         "step_file": args.step.name, "step_sha256": sha256(args.step.read_bytes()).hexdigest(),
         "length_mm": length, "outside_square_mm": outer, "step_volume_mm3": volume,
@@ -163,8 +174,22 @@ def main():
         "scope": "Linear isotropic elastic sleeve. Octant symmetry, uniform end traction, empty slots.",
         "probe": "Upper wall, Y from 5.5 to 7 mm from the slot centre, along the 10 mm length of the slot.",
         "exclusions": "Pin bearing, print anisotropy, creep, dynamic excitation and sharp-corner strength.",
-        "intact_control": intact, "slotted_meshes": meshes,
     }
+    if args.layer_sensitivity:
+        report.update(
+            scope="Linear elastic sleeve with aligned isotropic and orthotropic scenarios and identical axial traction.",
+            exclusions="Measured print properties, pin bearing, interlayer failure, creep, dynamic excitation.",
+            layer_ratio_definition="E normal to layers and shear moduli across layers over isotropic references.",
+            scenarios=[
+                {"layer_normal": axis, "layer_stiffness_ratio": ratio,
+                 "slotted_meshes": [solve(length, outer, size, True, layer_axis=axis, layer_ratio=ratio)
+                                     for size in (2., 1.35)]}
+                for axis, ratio in ((None, 1.), *product("xyz", (.75, .5)))
+            ],
+        )
+    else:
+        report.update(intact_control=solve(length, outer, 3., False),
+                      slotted_meshes=[solve(length, outer, size, True) for size in (3., 2., 1.35, 1.)])
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

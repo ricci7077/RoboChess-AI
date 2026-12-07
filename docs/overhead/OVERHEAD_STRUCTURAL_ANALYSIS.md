@@ -186,6 +186,22 @@ La fascia di misura si estende per 10 mm lungo l'apertura e da 0,5 a 2 mm oltre 
 
 Il modello individua la concentrazione elastica in uno scenario di trazione del singolo manicotto. Restano aperti il contatto con la chiavetta, il raggio effettivo degli spigoli stampati, le proprietà tra strati, la fatica e la resistenza dell'assieme. Per riprodurre usare `python -m scripts.printed_sleeve_elastic --step MANICOTTO.step --out RISULTATO.json`, con NumPy, SciPy e CadQuery. [Risultati e impronta STEP](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/sleeve_local_elastic.json)
 
+### Sensibilità alla direzione degli strati del manicotto
+
+Sullo stesso STEP e con gli stessi vincoli sono stati provati sette scenari su due maglie. Il controllo è isotropo. Negli altri scenari la normale agli strati è parallela a X, Y oppure Z del manicotto. I moduli normale agli strati e di taglio attraverso gli strati valgono rispettivamente il 75% o il 50% del riferimento isotropo. La matrice di cedevolezza è simmetrica e positiva. I rapporti sono ipotesi per misurare la sensibilità del modello.
+
+| Normale agli strati | Rapporto di rigidezza | Tensione assiale media nella fascia (MPa) | Spostamento medio del terminale rispetto al piano centrale (mm) |
+|---|---:|---:|---:|
+| Isotropo | 1,00 | 1,8240 | 0,03815 |
+| X | 0,75 | 1,8011 | 0,05081 |
+| X | 0,50 | 1,7732 | 0,07611 |
+| Y | 0,75 | 1,8675 | 0,03833 |
+| Y | 0,50 | 1,9316 | 0,03864 |
+| Z | 0,75 | 1,8242 | 0,03815 |
+| Z | 0,50 | 1,8246 | 0,03815 |
+
+La tabella usa la maglia da 1,35 mm. La tensione media cambia al massimo dello 0,46% fra le due discretizzazioni. Lungo X, normale agli strati coincidente con la trazione, il rapporto 0,50 quasi raddoppia lo spostamento del terminale. Con la normale lungo Y, lo stesso rapporto aumenta la tensione media nella fascia di circa il 5,9%. Con la normale lungo Z, che corrisponde al manicotto orizzontale nell'STEP di stampa, la variazione della media nella fascia è inferiore allo 0,04% in questo carico. Restano da verificare la resistenza tra strati, il contatto della chiavetta con il manicotto e la risposta ai carichi reali. Per riprodurre usare il comando del manicotto con `--layer-sensitivity`. [Scenari, maglie e risultati](../../hardware/overhead/full_3d_printed/variants/vassoi_due_quote/structural_analysis/sleeve_layer_sensitivity.json)
+
 ## Peso proprio dai solidi STEP
 
 Il confronto usa il peso dei solidi posizionati negli STEP dei telai pubblicati. Per ogni solido il calcolo usa il volume e il baricentro geometrici e la densità ASA dello scenario. La proiezione sceglie l'asse continuo più vicino prima di individuare l'elemento nella discretizzazione. La ripartizione tra le estremità e il momento dovuto all'eccentricità conservano la forza e il momento globali. Il peso STEP sostituisce quello delle aste ideali mantenendo rigidezza, incastri e forza virtuale del robot del modello di riferimento.

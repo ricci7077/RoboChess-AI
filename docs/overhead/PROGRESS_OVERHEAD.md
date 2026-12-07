@@ -183,3 +183,5 @@ Completati 272 rigioghi a comandi invariati con errori simultanei di montaggio. 
 Il pilota di ripianificazione con errori simultanei noti recupera 32/32 casi. La campagna dei 196 rigioghi respinti riusa i 32 checkpoint del pilota. [Risultati](OVERHEAD_HEIGHT_OPTIMIZATION.md#ripianificazione-pilota-con-errori-simultanei-noti)
 
 Il FEM locale del manicotto standard in trazione verifica quattro maglie congruenti allo STEP. La tensione assiale media nella fascia vicino all'apertura è 1,821 MPa con trazione normalizzata di 1 MPa. Il massimo campionato cresce con il raffinamento. [Analisi](OVERHEAD_STRUCTURAL_ANALYSIS.md#distribuzione-locale-della-tensione-nel-manicotto)
+
+Il FEM del manicotto confronta tre normali agli strati in due scenari ipotetici su due maglie. Nel caso di strati normali alla trazione il rapporto 0,50 quasi raddoppia lo spostamento assiale. [Risultati](OVERHEAD_STRUCTURAL_ANALYSIS.md#sensibilità-alla-direzione-degli-strati-del-manicotto)
