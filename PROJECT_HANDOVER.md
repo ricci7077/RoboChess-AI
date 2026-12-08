@@ -1,6 +1,8 @@
 # RoboChess AI — Passaggio a Overhead Hybrid & Teach Playback
 
-## Anteprima corrente · 0.4.6.dev0
+## Anteprima corrente · 0.4.6.dev1
+
+L’Anteprima 2 aggiunge trascinamento, invio con coordinate UCI e un resoconto copiabile, separando clic, invio e conferma. Due tentativi reali hanno raggiunto la prima mossa avversaria, seguita da annullamento. La prova in Qt nativo usa il client HTTP effettivo con un server locale di test e riproduce 1.c4 con il Nero. [Esiti del collaudo](TEST_REPORT.md)
 
 Il ramo operativo `codex/hybrid` parte dall’anteprima vocale `b455258`. La scheda **Online** usa la Board API Lichess per partite standard digitali, matchmaking, sfide, riconnessione e storico. La PubAPI Chess.com copre profilo, statistiche e archivio PGN. Stockfish, Allenatore, suggerimenti vocali e analisi nel web locale condividono il blocco Fair Play. Restano da collaudare accesso, partita e orologi con un account reale e un avversario. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Rapporto delle prove](TEST_REPORT.md)
 

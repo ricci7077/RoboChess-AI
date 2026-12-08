@@ -1,6 +1,6 @@
 # Milestone
 
-## Online Multiplayer · 0.4.6.dev0
+## Online Multiplayer · 0.4.6.dev1
 
 - Partita digitale standard, ricerca e sfide tramite Lichess Board API. Autenticazione con token personale. Fair Play centrale, voce tecnica e vista web locale in sola lettura. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
 - Chess.com via PubAPI per profili e partite concluse. Connected Board e OAuth Chess.com richiedono approvazione. [Guida](docs/common/CHESS_COM_ONLINE.md)

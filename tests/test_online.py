@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from queue import Empty, Queue
 from threading import Event, Thread
 from time import monotonic
 from urllib.error import HTTPError
@@ -20,7 +21,7 @@ from robochess.coach import AnalysisLimits, CoachAnalyzer
 from robochess.coach_explain import explain_move
 from robochess.engine import EngineError, SearchCancellation, best_move, probe_engine
 from robochess.fair_play import FAIR_PLAY_MESSAGE, FairPlayError, fair_play
-from robochess.gui import MainWindow
+from robochess.gui import MainWindow, STYLE
 from robochess.online import OnlineError, OnlineGame, PRESETS, Provider, TimeControl, read_history
 from robochess.online_controller import OnlineController
 from robochess.online_http import NDJSON, OnlineHTTP, Response
@@ -676,3 +677,149 @@ def test_qt_online_tab_move_rotation_pg_review_and_local_web_fair_play(app, tmp_
         assert not window.session.game.board.move_stack
     finally:
         window.close()
+
+
+def test_native_board_click_through_streaming_http_after_c4(app, tmp_path):
+    events, moves, seek = Queue(), Queue(), Queue()
+    received = Queue()
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_):
+            pass
+
+        def respond(self, data, status=200):
+            body = json.dumps(data).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def stream(self, records):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            try:
+                # Anche le righe vuote del servizio devono far avanzare il flusso.
+                self.wfile.write(b"1\r\n\n\r\n")
+                self.wfile.flush()
+                while True:
+                    try:
+                        record = records.get(timeout=2)
+                    except Empty:
+                        record = {}
+                    if record is None:
+                        self.wfile.write(b"0\r\n\r\n")
+                        return
+                    body = json.dumps(record).encode() + b"\n" if record else b"\n"
+                    self.wfile.write(f"{len(body):X}\r\n".encode() + body + b"\r\n")
+                    self.wfile.flush()
+            except OSError:
+                self.close_connection = True
+
+        def do_GET(self):
+            if self.path == "/api/account":
+                self.respond(PROFILE)
+            elif self.path.startswith("/api/account/playing?"):
+                self.respond({"nowPlaying": []})
+            elif self.path == "/api/stream/event":
+                self.stream(events)
+            elif self.path == f"/api/board/game/stream/{ID}":
+                self.stream(moves)
+            else:
+                self.respond({}, 404)
+
+        def do_POST(self):
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            if self.path == "/api/token/test":
+                self.respond({body.decode(): {"userId": PROFILE["id"], "scopes": "board:play"}})
+            elif self.path == "/api/board/seek":
+                self.stream(seek)
+            elif self.path.startswith(f"/api/board/game/{ID}/move/"):
+                received.put((self.path, body, self.headers.get("Authorization")))
+                self.respond({"ok": True})
+            else:
+                self.respond({}, 404)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = Thread(target=server.serve_forever, kwargs={"poll_interval": .05}, daemon=True)
+    thread.start()
+    transport = OnlineHTTP(f"http://127.0.0.1:{server.server_port}")
+    window = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False,
+                        online_api=LichessAPI(transport), chess_com_api=ChessComAPI(MockHTTP()))
+    try:
+        panel = window.online
+        controller = panel.controller
+        window.setStyleSheet(STYLE)
+        window.tabs.setCurrentWidget(panel)
+        window.showMaximized()
+        panel.token.setText(TOKEN)
+        panel.login_button.click()
+        _wait(lambda: controller.ready)
+        panel.seek.click()
+        _wait(lambda: "in corso" in panel.status.text())
+        events.put({"type": "gameStart", "game": {**ongoing(), "color": "black"}})
+        moves.put(game_full(black=True))
+        _wait(lambda: controller.game is not None)
+        assert not controller.can_move and not panel.move_entry.isEnabled()
+        QTest.qWait(20)
+
+        def board_position(square):
+            x, y, size = panel.board.geometry_cells()
+            col = 7 - chess.square_file(square)
+            row = chess.square_rank(square)
+            local = QPoint(round(x + (col + .5) * size), round(y + (row + .5) * size))
+            return panel.board.mapTo(window, local)
+
+        def click(square):
+            # L'evento arriva al QWindow come un clic sul desktop, senza
+            # indirizzarlo direttamente al widget della scacchiera.
+            QTest.mouseClick(window.windowHandle(), Qt.MouseButton.LeftButton, pos=board_position(square))
+
+        click(chess.E7)
+        assert panel.board.selected is None and received.empty()
+        assert "Clic sulla scacchiera. Turno dell’avversario." in panel.move_report()
+        moves.put(state("c2c4", expiration={"idleMillis": 50, "millisToMove": 20000}))
+        _wait(lambda: controller.can_move)
+        assert "Tocca a te" in panel.position_status.text()
+        assert panel.first_move_clock.isVisible()
+        click(chess.E7)
+        assert panel.board.selected == chess.E7
+        click(chess.E5)
+        _wait(lambda: not received.empty())
+        assert received.get_nowait() == (f"/api/board/game/{ID}/move/e7e5", b"", "Bearer " + TOKEN)
+        assert controller.game.moves == ("c2c4",)
+        moves.put(state("c2c4 e7e5"))
+        _wait(lambda: controller.game.moves == ("c2c4", "e7e5"))
+        assert received.empty() and fair_play.active
+        assert "Mossa confermata nello stream." in panel.move_report()
+
+        moves.put(state("c2c4 e7e5 g1f3"))
+        _wait(lambda: controller.can_move)
+        QTest.mousePress(window.windowHandle(), Qt.MouseButton.LeftButton, pos=board_position(chess.B8))
+        QTest.mouseRelease(window.windowHandle(), Qt.MouseButton.LeftButton, pos=board_position(chess.C6))
+        _wait(lambda: not received.empty())
+        assert received.get_nowait()[0].endswith("/b8c6")
+        moves.put(state("c2c4 e7e5 g1f3 b8c6 f3g1"))
+        _wait(lambda: controller.can_move)
+        panel.move_entry.setText("d7d6")
+        QTest.keyClick(panel.move_entry, Qt.Key.Key_Return)
+        _wait(lambda: not received.empty())
+        assert received.get_nowait()[0].endswith("/d7d6")
+        moves.put(state("c2c4 e7e5 g1f3 b8c6 f3g1 d7d6", "resign", winner="black"))
+        _wait(lambda: controller.game.finished)
+        assert received.empty() and not fair_play.active
+        trace = panel.move_report()
+        assert "Trascinamento ricevuto." in trace and "Mossa legale ricevuta da tastiera." in trace
+        assert "Partita conclusa (resign)." in trace
+        assert not any(value in trace for value in (TOKEN, ID, "e7e5", PROFILE["id"]))
+    finally:
+        for records in (events, moves, seek):
+            records.put(None)
+        window.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=1)

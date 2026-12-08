@@ -1,5 +1,15 @@
 # Rapporto prove
 
+## Comandi di gioco online · 0.4.6.dev1
+
+Il secondo tentativo reale del Nero ha mostrato 1.c4 e lo stato finale «Annullata». L’esito finale non documenta il turno visualizzato prima dell’annullamento né la consegna del clic. La causa del caso reale resta da determinare.
+
+La prova Windows nativa usa il client Lichess dell’app contro un server in loopback, con autenticazione sintetica, abbinamento e flussi HTTP a blocchi. I clic sono inviati alla finestra Qt massimizzata e raggiungono il widget attraverso la normale distribuzione degli eventi. Dopo 1.c4 il doppio riceve una mossa da due clic. Nei turni seguenti riceve una mossa per trascinamento e una da tastiera. Le mosse rimangono in attesa fino alla cronologia dello stream. La prova verifica il blocco prima del proprio turno e il resoconto copiabile privo di credenziali, identificativi di gioco e coordinate.
+
+**Qt nativo Windows** · 43 superati in 13,13 s, 0 falliti, 0 saltati. Python 3.13.18, PySide6 6.12, Stockfish locale disponibile.
+
+**Regressione Windows completa con Qt offscreen** · 498 superati in 31 min 48,16 s, 0 falliti, 0 saltati.
+
 ## Primo turno online del Nero · 0.4.6.dev0
 
 Il primo collaudo con l’utilizzatore ha mostrato abbinamento Lichess, colore Nero, orologi da 10 minuti e ricezione di 1.d4. L’istantanea disponibile mostra la partita annullata dal server. La causa esatta dell’annullamento e lo stato dei clic prima della conclusione restano da verificare.

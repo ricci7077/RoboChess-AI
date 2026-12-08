@@ -15,7 +15,7 @@ L’autenticazione di questa anteprima usa il token personale ufficiale. OAuth2 
 
 1. In **Abbinamento** lascia **15+10**, **Casuale** e **Amichevole**. Premi **Cerca avversario**. Puoi interrompere l’attesa con **Annulla ricerca o sfida**.
 2. Quando Lichess forma la coppia, RoboChess apre la partita e orienta la scacchiera con il tuo colore in basso. Usa **Ruota** per cambiare lato. I nomi e gli orologi sono sopra e sotto la scacchiera.
-3. Quando compare **Tocca a te**, clicca una volta sul tuo pezzo e una volta sulla destinazione. Se Lichess impone un limite per la prima mossa, sotto la scacchiera compare il conto alla rovescia separato dagli orologi della partita. Per la promozione, scegli il pezzo nella finestra. La scacchiera cambia posizione dopo la conferma di Lichess. La scheda **Mosse** riporta la cronologia confermata.
+3. Quando compare **Tocca a te**, clicca una volta sul tuo pezzo e una volta sulla destinazione, oppure trascina il pezzo. In **Mosse** puoi anche scrivere le coordinate UCI di origine e destinazione e premere **Invia mossa**. Per una promozione da tastiera aggiungi la lettera `q`, `r`, `b` o `n`. Se Lichess impone un limite per la prima mossa, sotto la scacchiera compare il conto alla rovescia separato dagli orologi della partita. La scacchiera cambia posizione dopo la conferma di Lichess.
 4. Usa **Offri patta**, **Accetta patta** o **Abbandona** secondo la situazione. L’esito appare quando il server conferma la conclusione.
 5. In **Storico partite** premi **Carica storico Lichess**. Seleziona una partita conclusa per rivederla nell’Allenatore o esportarla in PGN.
 
@@ -34,5 +34,7 @@ Da **Hardware → Vista web locale → Online** puoi seguire scacchiera, orologi
 1. Con una persona disponibile a fare la prova, entra con il token e conferma che l’app mostri l’account corretto. Invia una sfida amichevole 15+10 o prova l’abbinamento pubblico. Controlla le prime mosse nei due sensi e il colore su entrambi i lati.
 2. In una partita concordata, interrompi e ripristina la rete. Verifica che la posizione venga riallineata e che l’Allenatore resti bloccato. Completa la partita, oppure verifica una proposta di patta accettata dall’altra persona.
 3. Verifica che il risultato e il PGN corrispondano alla partita visibile su Lichess. Apri la revisione e controlla che la partita locale precedente sia ancora disponibile.
+
+Se i clic sembrano non produrre effetti, in **Mosse** premi **Copia verifica della mossa**. Il resoconto indica se la scacchiera ha abilitato il turno, se il clic è arrivato, se è partita una richiesta HTTP e se Lichess ha confermato la mossa. Rimane in memoria per l’ultima partita e contiene soltanto tempi relativi ed esiti tecnici.
 
 La webcam online resta sperimentale e indisponibile nel pannello. Il flusso previsto riusa ChessQ Lite V6 per riconoscere una mossa già decisa e spostata dall’utilizzatore. Una lettura univoca consente di chiedere conferma prima dell’invio. Per la risposta avversaria, il programma prenderà la mossa confermata da Lichess e la mostrerà per la replica manuale. Un futuro collegamento al braccio richiederà collaudo supervisionato, inventario, pianificazione e collisioni per ciascuna configurazione robotica. La modalità robotica online è disabilitata. [Prove eseguite](../../TEST_REPORT.md)

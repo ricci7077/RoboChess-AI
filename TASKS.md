@@ -10,6 +10,7 @@
 | V46-04 | CORE | Collegamento dell’account personale e partita amichevole con verifica dei due orologi | Abbinamento e mossa avversaria osservati. Restano l’invio della prima risposta e una partita completa |
 | V46-05 | VISION e robotica | Conferma webcam senza suggerimenti e futura replica robotica di una mossa avversaria confermata | In roadmap. Collaudo robotico separato |
 | V46-06 | CORE | Dopo 1.d4, verificare dal lato del Nero selezione, invio, conferma e conto alla rovescia. Gestire la perdita del solo flusso notifiche e bloccare l’invio se cade il flusso della partita | [Regressione del primo turno](TEST_REPORT.md) |
+| V46-07 | CORE | Riprodurre 1.c4 con flussi HTTP reali su loopback, finestra massimizzata e invio da clic, trascinamento e tastiera. Mantenere un resoconto tecnico anche alla conclusione | Verificato in Qt nativo con dati sintetici. Resta la prova con account reale |
 
 | Attività | Ambito | Stato | File e verifica |
 |---|---|---|---|

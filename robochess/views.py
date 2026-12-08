@@ -12,6 +12,7 @@ from .session import Session
 
 class BoardView(QWidget):
     clicked = Signal(int)
+    dragged = Signal(int, int)
 
     def __init__(self, session: Session):
         super().__init__()
@@ -19,6 +20,8 @@ class BoardView(QWidget):
         self.selected: int | None = None
         self.analysis_board: chess.Board | None = None
         self.orientation: chess.Color | None = None
+        self.allow_drag = False
+        self._pressed_square: int | None = None
         self.coach_marks: tuple[int, ...] = ()
         self.coach_arrow: chess.Move | None = None
         self.setMinimumSize(320, 320)
@@ -38,13 +41,27 @@ class BoardView(QWidget):
             return self.orientation
         return self.analysis_board is not None or self.session.human_color is not chess.BLACK
 
-    def mousePressEvent(self, event):
+    def _square_at(self, position):
         x, y, size = self.geometry_cells()
-        col = math.floor((event.position().x() - x) / size)
-        row = math.floor((event.position().y() - y) / size)
+        col = math.floor((position.x() - x) / size)
+        row = math.floor((position.y() - y) / size)
         if 0 <= col < 8 and 0 <= row < 8:
-            white = self.white_at_bottom()
-            self.clicked.emit(chess.square(col, 7-row) if white else chess.square(7-col,row))
+            return chess.square(col, 7-row) if self.white_at_bottom() else chess.square(7-col,row)
+        return None
+
+    def mousePressEvent(self, event):
+        square = self._square_at(event.position())
+        if self.allow_drag and event.button() == Qt.MouseButton.LeftButton:
+            self._pressed_square = square
+        if square is not None:
+            self.clicked.emit(square)
+
+    def mouseReleaseEvent(self, event):
+        if self.allow_drag and event.button() == Qt.MouseButton.LeftButton:
+            source, self._pressed_square = self._pressed_square, None
+            target = self._square_at(event.position())
+            if source is not None and target is not None and source != target:
+                self.dragged.emit(source, target)
 
     def paintEvent(self, event):
         p = QPainter(self)

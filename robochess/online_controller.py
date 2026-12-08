@@ -25,6 +25,7 @@ class OnlineController(QObject):
     safety_changed = Signal(bool)
     announcement = Signal(str, str)
     history_ready = Signal(object)
+    move_event = Signal(str)
 
     def __init__(self, api, safety_path=None, credentials=None, parent=None):
         super().__init__(parent)
@@ -654,9 +655,17 @@ class OnlineController(QObject):
         self.pending = pending
         self.move_issue = ""
         self.confirmation_late = False
-        self._publish("Mossa inviata. In attesa della conferma del server…")
+        self.move_event.emit("Mossa in coda per l’invio.")
+        self._publish("Mossa in attesa di conferma da Lichess…")
 
         def done(response):
+            if self.selected_id == identifier:
+                if not response.sent:
+                    self.move_event.emit("Invio sospeso prima della spedizione.")
+                elif response.status:
+                    self.move_event.emit(f"Risposta all’invio: HTTP {response.status}.")
+                else:
+                    self.move_event.emit("Nessuna risposta HTTP all’invio.")
             if self._auth_failed(response) or self.pending is not pending:
                 return
             if response.ok:
@@ -681,6 +690,8 @@ class OnlineController(QObject):
         ply = len(pending.before)
         if self.game.moves[:ply] != pending.before or len(self.game.moves) > ply:
             confirmed = self.game.moves[:ply + 1] == (*pending.before, pending.uci)
+            self.move_event.emit("Mossa confermata nello stream." if confirmed
+                                 else "Cronologia dello stream diversa dall’invio.")
             self.pending = None
             self._move_timer.stop()
             if self.game.finished and not confirmed:
@@ -690,6 +701,7 @@ class OnlineController(QObject):
             self._publish("Mossa confermata da Lichess." if confirmed
                           else f"{self.move_issue} Scacchiera riallineata.")
         elif full and self.confirmation_late:
+            self.move_event.emit("Mossa assente nello stato recuperato.")
             self.pending = None
             self._move_timer.stop()
             if self.game.finished and not self.move_issue:

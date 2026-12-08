@@ -1,5 +1,11 @@
 # Cronologia
 
+## 0.4.6.dev1 · Anteprima 2
+
+- La scacchiera riceve due clic o il trascinamento. Nella scheda **Mosse** si può inviare la mossa scelta con coordinate UCI.
+- **Copia verifica della mossa** riporta turno, clic, invio HTTP e conferma con dati tecnici temporanei.
+- Prova Qt massimizzata dal flusso di abbinamento a 1.c4, tre mosse inviate e conclusione, su un server di prova in loopback.
+
 ## 0.4.6.dev0 · Correzione del primo turno online
 
 - La scacchiera di una partita sincronizzata accetta il turno anche durante il recupero delle notifiche dell’account. Gli invii si sospendono se perde il flusso della partita.

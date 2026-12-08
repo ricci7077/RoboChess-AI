@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robochess-ai"
-version = "0.4.6.dev0"
+version = "0.4.6.dev1"
 description = "Postazione desktop per gli scacchi robotizzati"
 readme = "README.md"
 requires-python = ">=3.12"

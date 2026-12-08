@@ -1,13 +1,15 @@
 """Scheda Online della postazione desktop."""
 from __future__ import annotations
 
+from collections import deque
 from pathlib import Path
+from time import monotonic
 
 import chess
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QMessageBox, QPushButton, QScrollArea, QSpinBox, QSplitter,
     QStackedWidget, QTabWidget, QVBoxLayout, QWidget,
 )
@@ -233,6 +235,10 @@ class OnlinePanel(QWidget):
         self._connection_ready = False
         self._shown_game = None
         self._start_board = chess.Board()
+        self._input_trace = deque(maxlen=32)
+        self._trace_started = monotonic()
+        self._trace_game = ""
+        self._trace_gate = ""
         root = QVBoxLayout(self)
         header = QHBoxLayout()
         header.addWidget(_label("Piattaforma"))
@@ -249,6 +255,7 @@ class OnlinePanel(QWidget):
         self.provider.currentIndexChanged.connect(self.stack.setCurrentIndex)
         controller.changed.connect(self.refresh)
         controller.history_ready.connect(self.history.set_entries)
+        controller.move_event.connect(self._trace)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_clocks)
         self.timer.start(250)
@@ -266,7 +273,9 @@ class OnlinePanel(QWidget):
         game.addWidget(self.top_player)
         self.board = BoardView(self.window.session)
         self.board.setAccessibleName("Scacchiera digitale online")
+        self.board.allow_drag = True
         self.board.clicked.connect(self.select)
+        self.board.dragged.connect(self.drag)
         game.addWidget(self.board, 1)
         self.bottom_player = _label()
         self.bottom_player.setStyleSheet("font-weight:600;")
@@ -312,6 +321,14 @@ class OnlinePanel(QWidget):
         self.moves = QListWidget()
         self.moves.setAccessibleName("Mosse confermate da Lichess")
         layout.addWidget(self.moves)
+        self.move_entry = QLineEdit()
+        self.move_entry.setAccessibleName("Mossa online in coordinate")
+        self.move_entry.setPlaceholderText("Mossa in coordinate UCI")
+        self.move_entry.returnPressed.connect(self.submit_keyboard)
+        self.send_move = _button("Invia mossa", self.submit_keyboard)
+        layout.addLayout(_row(self.move_entry, self.send_move))
+        self.copy_input_report = _button("Copia verifica della mossa", self.copy_move_report)
+        layout.addWidget(self.copy_input_report)
         return panel
 
     def _make_account(self):
@@ -442,19 +459,35 @@ class OnlinePanel(QWidget):
     def select(self, square):
         controller = self.controller
         if not controller.can_move:
+            self._trace(f"Clic sulla scacchiera. {self._board_gate()}")
             return
         game = controller.game
         board = game.board
         if board.color_at(square) == game.color:
             self.board.selected = None if self.board.selected == square else square
+            self._trace("Origine selezionata." if self.board.selected is not None else "Origine deselezionata.")
             self.board.update()
             self._update_position_status()
             return
         origin = self.board.selected
         if origin is None:
+            self._trace("Clic senza un proprio pezzo selezionato.")
             return
+        self._submit_squares(origin, square)
+
+    def drag(self, origin, square):
+        c = self.controller
+        if c.can_move and c.game.board.color_at(origin) == c.game.color:
+            self._trace("Trascinamento ricevuto.")
+            self._submit_squares(origin, square)
+
+    def _submit_squares(self, origin, square):
+        controller = self.controller
+        game = controller.game
+        board = game.board
         moves = [move for move in board.legal_moves if move.from_square == origin and move.to_square == square]
         if not moves:
+            self._trace("Destinazione non legale.")
             self.status.setText("Seleziona una destinazione legale.")
             return
         move = moves[0]
@@ -464,7 +497,56 @@ class OnlinePanel(QWidget):
                     or controller.game.board.fen() != board.fen()):
                 return
             move = next(move for move in moves if move.promotion == promotion)
+        self._trace("Destinazione legale ricevuta dalla scacchiera.")
         self.run(lambda: controller.play(move))
+
+    def submit_keyboard(self):
+        controller = self.controller
+        if not controller.can_move:
+            return
+        try:
+            move = controller.game.board.parse_uci(self.move_entry.text().strip().lower())
+            if not move:
+                raise ValueError
+        except ValueError:
+            self._trace("Coordinate da tastiera rifiutate localmente.")
+            self.status.setText("Inserisci origine e destinazione in coordinate UCI. Per promuovere aggiungi q, r, b o n.")
+            return
+
+        def send():
+            self._trace("Mossa legale ricevuta da tastiera.")
+            controller.play(move)
+            self.move_entry.clear()
+
+        self.run(send)
+
+    def _trace(self, message):
+        seconds = monotonic() - self._trace_started
+        self._input_trace.append(f"{seconds:6.1f} s · {message}")
+
+    def move_report(self):
+        return "RoboChess AI · verifica mossa online\n" + "\n".join(self._input_trace)
+
+    def copy_move_report(self):
+        QApplication.clipboard().setText(self.move_report())
+        self.status.setText("Verifica della mossa copiata.")
+
+    def _board_gate(self):
+        c = self.controller
+        game = c.game
+        if game is None:
+            return "In attesa dello stato iniziale."
+        if game.finished:
+            return f"Partita conclusa ({game.status})."
+        if not game.connected or c.profile is None:
+            return "In attesa della sincronizzazione."
+        if c.pending:
+            return "In attesa della conferma della mossa."
+        if c.can_move:
+            return "Turno del giocatore abilitato."
+        if game.board.turn != game.color:
+            return "Turno dell’avversario."
+        return "In attesa di Lichess."
 
     def rotate_board(self):
         self.board.orientation = not self.board.white_at_bottom()
@@ -562,6 +644,15 @@ class OnlinePanel(QWidget):
     def _refresh_game(self):
         c = self.controller
         game = c.game
+        if c.selected_id and self._trace_game != c.selected_id:
+            self._trace_game = c.selected_id
+            self._input_trace.clear()
+            self._trace_started = monotonic()
+            self._trace_gate = ""
+        gate = self._board_gate()
+        if self._trace_game and self._trace_gate != gate:
+            self._trace_gate = gate
+            self._trace(gate)
         identifier = game.id if game else None
         if identifier != self._shown_game:
             self._shown_game = identifier
@@ -574,13 +665,18 @@ class OnlinePanel(QWidget):
             self.board.selected = None
         if key != self._board_key:
             self._board_key = key
+            self.move_entry.clear()
             self.board.analysis_board = board
             self.board.update()
             self.moves.clear()
             if game:
                 self.moves.addItems(game.notation)
                 self.moves.scrollToBottom()
-        self.board.setEnabled(c.can_move)
+        self.board.setEnabled(game is not None)
+        self.board.setCursor(Qt.CursorShape.PointingHandCursor if c.can_move else Qt.CursorShape.ArrowCursor)
+        self.move_entry.setEnabled(c.can_move)
+        self.send_move.setEnabled(c.can_move)
+        self.copy_input_report.setEnabled(bool(self._input_trace))
         self.rotate.setEnabled(game is not None)
         self.draw.setEnabled(c.can_act)
         self.resign.setEnabled(c.can_act)
