@@ -1,8 +1,12 @@
 # Guida utente · RoboChess AI
 
+## UI & UX Edition · 0.4.7.post1
+
+La **Dashboard** è la pagina iniziale delle nuove installazioni. Cerca **Partita locale** o **Gioca online** nel menu laterale. Apri **Impostazioni → Aspetto** per il tema dell’app e **Impostazioni → Scacchiera** per colori e coordinate. Premi **F11** durante una partita per attivare Concentrazione. [Menu, comandi e schermate](docs/ui/INTERFACCIA.md)
+
 ## Assistente vocale italiano · 0.4.5
 
-Apri **Voce**, attiva l’assistente e premi **Prova voce**. La scheda **Allenatore** apre lo stesso pannello disponibile nella barra superiore. Con Vosk puoi chiedere un indizio, ripetere una mossa e ottenere una valutazione con **Premi per parlare**. [Configurazione e comandi](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+Apri **Assistente vocale**, attiva l’assistente e premi **Prova voce**. **Allenatore AI** apre il pannello dei suggerimenti e delle spiegazioni. Con Vosk puoi chiedere un indizio, ripetere una mossa e ottenere una valutazione con **Premi per parlare**. [Configurazione e comandi](docs/common/ITALIAN_VOICE_ASSISTANT.md)
 
 ## Smart Chess Assistant · 0.4.4
 
@@ -17,7 +21,7 @@ Nel Simulatore 3D una linea puntinata indica la rotta originale quando la varian
 3. Attendi **Scacchiera riconosciuta · Pronto per giocare**. Premi **Gioca**, scegli colore, difficoltà di Stockfish, tempo e conferma delle mosse.
 4. Muovi un pezzo e togli la mano. Aspetta che la mossa venga confermata prima di eseguire a mano la risposta di Stockfish. Il programma verifica anche quella. [Partita fisica](PHYSICAL_CHESS_MODE.md) · [Webcam e calibrazione](LIVE_CAMERA_SETUP.md)
 
-**Avvio.** Da Windows eseguire `Avvia RoboChess.cmd`. La GUI iniziale si apre in Partita. In Impostazioni si possono modificare motore, tempo di calcolo, abilità, tema, cartella e scheda di avvio. **Salva preferenze** memorizza le scelte localmente. Connessione robotica fisica disabilitata.
+**Avvio.** Da Windows eseguire `Avvia RoboChess.cmd`. La pagina iniziale segue **Impostazioni → Generale → Scheda all’avvio**. In Impostazioni si possono modificare motore, tempo di calcolo, abilità, tema e cartella. **Salva preferenze** memorizza le scelte localmente. Connessione robotica fisica disabilitata.
 
 **Partita.** Per cambiare colore o attivare computer contro computer scegliere la modalità in Impostazioni e avviare una nuova partita. L’orologio è opzionale. Selezionare una casella evidenziata o digitare una mossa SAN/UCI. Stockfish risponde automaticamente quando abilitato. La scacchiera mostra ultima mossa, scacco e catture. **Apri** e **Salva** usano JSON. Per scambiare la partita usare **Esporta PGN**. L’orologio si ferma durante la riproduzione robotica. In computer contro computer può essere utile disattivare la risposta automatica e far calcolare una mossa alla volta.
 

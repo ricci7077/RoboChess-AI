@@ -1,5 +1,14 @@
 # Registro attività
 
+## 0.4.7.post1 · UI & UX Edition
+
+| Attività | Ambito | Accettazione | Evidenza |
+|---|---|---|---|
+| UX047-01 | CORE | Baseline locale identificata. Avvio, navigazione e dashboard usano stati e pannelli effettivi | `baseline-ui-ux-0.4.7`, [interfaccia](docs/ui/INTERFACCIA.md) |
+| UX047-02 | CORE e VISION | Due clic, trascinamento, tastiera, rotazione e promozione. Prima risposta del Nero su loopback, conferma dallo stream, Fair Play e webcam simulata | [Rapporto prove](TEST_REPORT.md) |
+| UX047-03 | ALL | Selettore dei quattro profili, pannelli tecnici, preferenze preesistenti e layout adattivo | [Rapporto prove](TEST_REPORT.md) |
+| UX047-04 | CORE | Temi, Concentrazione, screenshot e documentazione riproducibili | [Interfaccia](docs/ui/INTERFACCIA.md) · [Sistema grafico](docs/ui/DESIGN_SYSTEM.md) |
+
 ## 0.4.7 · Physical Online Chess
 
 | Attività | Ambito | Accettazione | Evidenza |

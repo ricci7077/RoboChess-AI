@@ -1,5 +1,57 @@
 # Rapporto prove
 
+## UI & UX Edition · 0.4.7.post1
+
+**Ambiente.** Windows 11 x64, Python 3.13.18, PySide6 6.12.0 e OpenCV 5.1.0. Verifica UCI separata con Stockfish 19 locale. Baseline `baseline-ui-ux-0.4.7` sul commit `c562429`.
+
+### Regressione generale Windows
+
+L’unica esecuzione completa, in Qt nativo, ha dato **522 superati, 0 falliti, 0 saltati** in 36 min 08,65 s, con uscita 0. La suite completa era partita sul primo assetto del redesign. Le prove mirate e di impaginazione riportate di seguito coprono i sorgenti finali, compreso il controllo aggiuntivo delle preferenze precedenti.
+
+### Suite mirate Windows
+
+| Esecuzione | Esito |
+|---|---|
+| Selezione estesa Qt nativo, sorgenti in staging | 159 superati, 0 falliti, 0 saltati in 3 min 19,65 s. Violazione di accesso alla chiusura di Python dopo il riepilogo di pytest |
+| Controllo sulla baseline isolata `c562429` | 155 superati, 0 falliti, 0 saltati in 3 min 05,05 s. `pytest.main` restituisce 0, seguito dalla stessa violazione di accesso Windows `0xC0000005` |
+| Selezione estesa con una sola `QApplication` condivisa | 159 superati, 0 falliti, 0 saltati in 3 min 42,05 s. Restituzione 0 da `pytest.main`, seguita da `0xC0000005` |
+| Verifica Qt nativa mirata su navigazione, primo turno del Nero e webcam simulata | 8 superati, 0 falliti, 0 saltati in 17,40 s, uscita 0 |
+| Nuovi test desktop in Qt offscreen | 4 superati, 0 falliti, 0 saltati in 14,45 s, uscita 0 |
+
+Il controllo della baseline riproduce il problema di chiusura della selezione estesa. L’esecuzione di acquisizione delle schermate chiude normalmente la finestra Qt nativa e il processo.
+
+Le prove di sviluppo hanno fatto correggere la selezione della pagina già aperta, l’identità della scheda Webcam dopo l’introduzione dello scorrimento e il messaggio di origine selezionata nelle mosse online. Le asserzioni di regressione sono conservate.
+
+### Comandi, partite e protezioni
+
+| Area | Evidenza |
+|---|---|
+| Navigazione e preferenze | Pulsanti Qt, pagina selezionata, menu compatto, F11, riapertura di temi e aspetto scacchiera, preferenze precedenti |
+| Locale | Mouse, trascinamento, SAN/UCI, rotazione, orologi, promozione, salvataggi e ripristino |
+| Lichess | Server HTTP di prova su loopback. Prima risposta del Nero a 1.c4 con Concentrazione attiva, verifica separata dell’invio e della conferma dallo stream, trascinamento e tastiera |
+| Fair Play e webcam | Provider simulato. Navigazione, cambio di modalità, recupero, blocco UCI, Allenatore e web locale, conferma ottica per entrambi i colori |
+| Robotica | Desktop originale, Desktop Laterale 50 cm, Overhead Printed e Overhead Hybrid tramite selettore Qt. Teach & Playback, calibrazione virtuale, emulatore, arresto software e inventario |
+
+### Dimensioni e DPI
+
+Qt nativo Windows con `QT_SCALE_FACTOR` a 1, 1,25 e 1,5 su un monitor da 1920 × 1080 e 96 DPI. Le prove hanno visitato le dodici pagine e controllato la scacchiera quadrata e i comandi della partita online a finestra ridotta. A 1920 × 1080 è stato usato lo schermo intero di Qt.
+
+| Dimensione obiettivo | 100% | 125% | 150% |
+|---|---|---|---|
+| 1280 × 720 | 1280 × 720 | 1280 × 720 | 1280 × 720 |
+| 1366 × 768 | 1366 × 768 | 1366 × 768 | 1367 × 768 |
+| 1920 × 1080 | 1920 × 1080 | 1920 × 1080 | 1920 × 1080 |
+
+Lo scarto di un pixel deriva dall’arrotondamento a 1,5×. La risoluzione 2560 × 1440 richiede un display più grande. La scala di sistema Windows è rimasta al valore del monitor.
+
+Il controllo della palette ha misurato un rapporto di contrasto minimo di 5,98:1 tra le sei coppie semantiche considerate nei quattro temi, comprese le etichette secondarie sui controlli e il testo del pulsante di arresto.
+
+### Schermate e limiti della verifica
+
+Acquisite 19 schermate dal programma in esecuzione. Le viste del desktop sono a 1366 × 768 e le finestre tecniche hanno le rispettive dimensioni native. Le partite, gli account di esempio e i fotogrammi sono sintetici. Il collaudo con webcam reale e avversario Lichess resta nella procedura supervisionata. [Indice delle immagini](docs/ui/INTERFACCIA.md#schermate-acquisite)
+
+La build della wheel ha incontrato un errore temporaneo di accesso nella sandbox e il virtualenv non contiene `setuptools`. La consegna usa il launcher dal repository.
+
 ## Physical Online Chess · 0.4.7
 
 **Windows x64, Qt nativo, 8 dicembre 2026.** Python 3.13.18, PySide6 6.12.0, OpenCV 5.1.0, ONNX Runtime 1.32.0. La regressione mirata di Online, Visione AI e voce ha dato **114 superati, 0 falliti, 0 saltati** in 44,53 s. Una prova di sintesi Windows e Vosk è stata esclusa dal comando. La regressione generale e le campagne robotiche sono fuori da questa verifica.

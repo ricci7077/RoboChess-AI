@@ -1,13 +1,15 @@
-# RoboChess AI 0.4.7 · Physical Online Chess
+# RoboChess AI 0.4.7.post1 · UI & UX Edition
+
+La **Dashboard** riunisce i percorsi di gioco e gli stati della postazione. Il menu laterale raggruppa gioco, analisi, robotica e sistema. Premi **F11** durante il gioco per attivare Concentrazione. [Guida alla nuova interfaccia e schermate](docs/ui/INTERFACCIA.md)
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
 
-Apri **Online** per collegare il tuo account Lichess e giocare partite standard con la scacchiera digitale o con la scacchiera fisica e la webcam. In modalità webcam confermi l’invio della tua mossa e replichi a mano quella dell’avversario. Fair Play si attiva in entrambe le modalità. La scheda Chess.com legge profili e partite concluse dalla PubAPI. [Collegamento e prima partita](docs/common/ONLINE_MULTIPLAYER.md) · [Chess.com](docs/common/CHESS_COM_ONLINE.md) · [Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
+Apri **Gioca online** per collegare il tuo account Lichess e giocare partite standard con la scacchiera digitale o con la scacchiera fisica e la webcam. In modalità webcam confermi l’invio della tua mossa e replichi a mano quella dell’avversario. Fair Play si attiva in entrambe le modalità. La scheda Chess.com legge profili e partite concluse dalla PubAPI. [Collegamento e prima partita](docs/common/ONLINE_MULTIPLAYER.md) · [Chess.com](docs/common/CHESS_COM_ONLINE.md) · [Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
 In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](LIVE_CAMERA_SETUP.md) · [Prima partita](PHYSICAL_CHESS_MODE.md)
 
-Apri **Allenatore** per chiedere aiuti a tre livelli, analizzare fino a tre varianti e rivedere le mosse di una partita con Stockfish 19 ed esposizione in italiano. Funziona offline in partita digitale, con una posizione fisica confermata o su una posizione FEN. [Guida allo Smart Chess Assistant](docs/common/SMART_CHESS_ASSISTANT.md)
+Apri **Allenatore AI** per chiedere aiuti a tre livelli, analizzare fino a tre varianti e rivedere le mosse di una partita con Stockfish 19 ed esposizione in italiano. Funziona offline in partita digitale, con una posizione fisica confermata o su una posizione FEN. [Guida allo Smart Chess Assistant](docs/common/SMART_CHESS_ASSISTANT.md)
 
-Apri **Voce** per attivare annunci e spiegazioni con una voce italiana di Windows. Puoi aggiungere i comandi offline con Vosk e parlare tenendo premuto il pulsante. [Guida all’assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+Apri **Assistente vocale** per attivare annunci e spiegazioni con una voce italiana di Windows. Puoi aggiungere i comandi offline con Vosk e parlare tenendo premuto il pulsante. [Guida all’assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md)
 
 ## Configurazioni robotiche
 

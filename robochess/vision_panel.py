@@ -19,10 +19,11 @@ from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
                                QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox,
-                               QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter,
+                               QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QTabWidget,
                                QVBoxLayout, QWidget)
 
 from .autonomy import RecognitionMode
+from .design import Disclosure
 from .game import write_json
 from .live_vision import (detect_board, detect_starting_board, grid_alignment, light_home_corner,
                           load_geometry, load_live_profile, observed_fen, save_geometry, save_live_profile,
@@ -413,17 +414,25 @@ class VisionPanel(QWidget):
         self.original.setText("Webcam disattivata.")
         layout = QVBoxLayout(self)
         views = QSplitter()
-        for label, view in (("Webcam in diretta", self.original),
-                            ("Scacchiera riconosciuta", self.observed_board)):
+        camera = QWidget()
+        camera_layout = QVBoxLayout(camera)
+        camera_layout.setContentsMargins(2, 0, 2, 0)
+        camera_layout.addWidget(QLabel("Webcam in diretta"))
+        camera_layout.addWidget(self.original, 1)
+        self.board_views = QTabWidget()
+        self.board_views.addTab(self.observed_board, "Scacchiera riconosciuta")
+        for view in (self.original, self.observed_board):
             view.setMinimumSize(220, 150)
-            pane = QWidget()
-            box = QVBoxLayout(pane)
-            box.setContentsMargins(2, 0, 2, 0)
-            box.addWidget(QLabel(label))
-            box.addWidget(view, 1)
-            views.addWidget(pane)
+        views.addWidget(self.board_views)
+        views.addWidget(camera)
+        views.setStretchFactor(0, 5)
+        views.setStretchFactor(1, 3)
         views.setSizes([500, 500])
         layout.addWidget(views, 1)
+        self.show_camera_preview = QCheckBox("Mostra anteprima webcam")
+        self.show_camera_preview.setChecked(True)
+        self.show_camera_preview.toggled.connect(camera.setVisible)
+        layout.addWidget(self.show_camera_preview)
         layout.addWidget(self.status)
         self.live_sync = QLabel()
         self.live_sync.setWordWrap(True)
@@ -474,7 +483,8 @@ class VisionPanel(QWidget):
         self.analysis_detail.setObjectName("visionProfileDetail")
         self.analysis_detail.setWordWrap(True)
         profiles.addWidget(self.analysis_detail, 2, 1)
-        footer_layout.addWidget(selection)
+        self.acquisition_settings = Disclosure("Modello e webcam", selection, expanded=True)
+        footer_layout.addWidget(self.acquisition_settings)
 
         self.live_controls = QGridLayout()
         self.live_controls.setHorizontalSpacing(10)
@@ -602,7 +612,7 @@ class VisionPanel(QWidget):
             indicator.setWordWrap(True)
             diagnostic_layout.addWidget(indicator)
 
-        self.virtual_controls = QHBoxLayout()
+        self.virtual_controls = QVBoxLayout()
         virtual_settings = QPushButton("Impostazioni camera virtuale…")
         virtual_settings.clicked.connect(lambda: self.run(self.configure_virtual))
         self.virtual_controls.addWidget(virtual_settings)

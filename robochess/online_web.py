@@ -3,6 +3,7 @@ from html import escape
 
 import chess
 
+from .design import WEB_STYLE
 from .fair_play import FAIR_PLAY_MESSAGE, fair_play
 
 
@@ -50,11 +51,11 @@ def page(state, _token, _message):
     return f"""<!doctype html><html lang="it">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{refresh}
 <title>Online · RoboChess AI</title>
-<style>body{{font:1rem system-ui;color:#e5ebf6;background:#141a24;margin:0}}
-main{{max-width:45rem;margin:2rem auto;padding:1.5rem}}a{{color:#9bc3ff}}
+<style>{WEB_STYLE}
+main{{max-width:45rem;margin:2rem auto;padding:1.5rem}}
 .board{{display:grid;grid-template-columns:repeat(8,1fr);max-width:28rem}}
 .board span{{aspect-ratio:1;display:grid;place-items:center;color:#18212c;font-size:clamp(1.05rem,5vw,2.1rem)}}
 .light{{background:#ddcbb0}}.dark{{background:#977658}}</style>
 <main><h1>Online · {escape(state['provider'])}</h1>
 <p role="status">{escape(state['connection'])}</p><p><strong>{escape(state['fair_play'])}</strong></p>
-{detail}<p><a href="/online">Aggiorna</a> · <a href="/">Configurazione locale</a></p></main></html>"""
+{detail}<nav aria-label="Vista web locale"><a href="/online">Aggiorna</a> · <a href="/">Configurazione robotica</a></nav></main></html>"""

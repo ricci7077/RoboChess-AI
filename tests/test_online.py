@@ -1050,6 +1050,11 @@ def test_native_board_click_through_streaming_http_after_c4(app, tmp_path):
         assert "Clic sulla scacchiera. Turno dell’avversario." in panel.move_report()
         moves.put(state("c2c4", expiration={"idleMillis": 50, "millisToMove": 20000}))
         _wait(lambda: controller.can_move)
+        window.toggle_focus_mode()
+        QTest.qWait(20)
+        assert window.focus_mode and panel.moves.isHidden()
+        assert panel.top_player.isVisible() and panel.bottom_player.isVisible()
+        assert "FAIR PLAY" in window.mode_label.text()
         assert "Tocca a te" in panel.match_title.text()
         assert panel.first_move_clock.isVisible()
         click(chess.E7)
@@ -1062,6 +1067,8 @@ def test_native_board_click_through_streaming_http_after_c4(app, tmp_path):
         _wait(lambda: controller.game.moves == ("c2c4", "e7e5"))
         assert received.empty() and fair_play.active
         assert "Mossa confermata nello stream." in panel.move_report()
+        window.toggle_focus_mode()
+        assert panel.moves.isVisible() and fair_play.active
 
         moves.put(state("c2c4 e7e5 g1f3"))
         _wait(lambda: controller.can_move)

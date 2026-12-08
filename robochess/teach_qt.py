@@ -4,10 +4,11 @@ from pathlib import Path
 import chess
 from PySide6.QtCore import QSignalBlocker, QTimer, Qt
 from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout,
-                               QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy,
+                               QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QSplitter,
                                QVBoxLayout, QWidget)
 
 from .game import write_json
+from .design import fit_dialog, make_scrollable, restyle
 from .teach import (JOINTS, MAX_PROFILE_BYTES, PIECES, REFERENCES, STAGES, TITLE, deposit_label,
                     describe_pose)
 from .viewport import BenchViewport
@@ -20,17 +21,21 @@ class TeachDialog(QDialog):
         self.controller = window.teach
         self.viewport = BenchViewport(window.bind_teach())
         self.setWindowTitle(TITLE)
-        self.resize(1100, 760)
         layout = QHBoxLayout(self)
+        splitter = QSplitter()
+        splitter.setChildrenCollapsible(False)
+        layout.addWidget(splitter)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setMinimumWidth(475)
+        scroll.setMinimumWidth(365)
         panel = QWidget()
         left = QVBoxLayout(panel)
         scroll.setWidget(panel)
-        layout.addWidget(scroll, 4)
-        right = QVBoxLayout()
-        layout.addLayout(right, 5)
+        splitter.addWidget(scroll)
+        display = QWidget()
+        right = QVBoxLayout(display)
+        splitter.addWidget(display)
+        splitter.setSizes([456, 550])
         self.heading = QLabel()
         self.readout = QLabel()
         self.readout.setWordWrap(True)
@@ -54,6 +59,8 @@ class TeachDialog(QDialog):
         board.setSpacing(2)
         for index, square in enumerate(chess.SQUARE_NAMES):
             button = self.button(square, "select", site=square)
+            button.setObjectName("squareTile")
+            button.setProperty("light", bool((index // 8 + index % 8) % 2))
             button.setMinimumWidth(36)
             button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
             self.squares[square] = button
@@ -115,6 +122,8 @@ class TeachDialog(QDialog):
         self.timer.timeout.connect(self.refresh)
         self.drawing = None
         self.refresh()
+        make_scrollable(self)
+        fit_dialog(self, 1100, 760)
 
     @staticmethod
     def increment(maximum):
@@ -135,6 +144,8 @@ class TeachDialog(QDialog):
         row = QHBoxLayout()
         for label, action in actions:
             button = self.button(label, action)
+            if action == "stop":
+                button.setObjectName("stop")
             self.actions[action] = button
             row.addWidget(button)
         layout.addLayout(row)
@@ -193,12 +204,9 @@ class TeachDialog(QDialog):
         if self._markers != markers:
             self._markers = markers
             self.coverage.setText(f"Postazioni registrate · {len(sites)}/{66 + len(current['deposits'])} · ✓ presenti")
-            for index, (square, button) in enumerate(self.squares.items()):
+            for square, button in self.squares.items():
                 button.setText(square + (" ✓" if square in sites else ""))
-                background = "#374861" if (index//8 + index%8) % 2 else "#253247"
-                border = "border: 2px solid #61cab0;" if square == key.site else ""
-                button.setStyleSheet(f"QPushButton {{background: {background}; {border}}}"
-                                     "QPushButton:hover {background: #415c80;}")
+                restyle(button, "chosen", square == key.site)
                 button.setAccessibleName(f"{square} · {'registrata' if square in sites else 'mancante'}")
             with QSignalBlocker(self.deposits):
                 self.deposits.clear()

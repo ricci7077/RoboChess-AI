@@ -1,5 +1,11 @@
 # Milestone
 
+## UI & UX Edition · 0.4.7.post1
+
+- Rinnovo del desktop Qt sul ramo `codex/hybrid`, dalla baseline `baseline-ui-ux-0.4.7` del flusso Physical Online Chess.
+- Navigazione, Dashboard, viste di gioco, temi, Concentrazione e pannelli tecnici basati sugli stessi servizi locali. [Guida e schermate](docs/ui/INTERFACCIA.md) · [Rapporto prove](TEST_REPORT.md)
+- Tra i miglioramenti grafici facoltativi figurano set di pezzi alternativi, animazioni, barra grafica di valutazione e uniformazione delle pagine web tecniche.
+
 ## Physical Online Chess · 0.4.7
 
 - Lichess Board API con scacchiera fisica, ChessQ Lite V6, conferma manuale e verifica ottica della replica della mossa avversaria.

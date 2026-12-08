@@ -9,7 +9,7 @@ from time import monotonic
 
 import chess
 from PySide6.QtCore import Qt, QTimer, QUrl
-from PySide6.QtGui import QColor, QDesktopServices
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QFrame,
     QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QMenu, QMessageBox,
@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from .fair_play import FairPlayError, fair_play
+from .design import make_scrollable, restyle
 from .online import OnlineError, PRESETS, Provider, TimeControl, read_history, username_part
 from .online_http import MAX_RESPONSE
 from .online_physical import PhysicalOnline, PhysicalOnlinePhase, observed_position
@@ -27,28 +28,8 @@ from .views import BoardView
 from .vision_panel import ASSISTED_STABILITY, Preview
 
 
-MATCH_GAP = 18
-PLAYER_RAIL_WIDTH = 360
-ONLINE_STYLE = """
-QFrame#matchState, QFrame#playerClock, QFrame#physicalControls {
-    background:#1b2635;border:1px solid #34445b;border-radius:10px;
-}
-QFrame#matchState[state="turn"], QFrame#playerClock[active="true"] {
-    background:#18333a;border-color:#4b9e93;
-}
-QFrame#matchState[state="wait"] {background:#30291f;border-color:#936d3f;}
-QFrame#matchState[state="result"] {background:#222e46;border-color:#587bb4;}
-QFrame#matchState QLabel, QFrame#playerClock QLabel,
-QFrame#physicalControls QLabel, QFrame#physicalControls QCheckBox {background:transparent;}
-QTabWidget#matchDetails::pane {border:0;}
-QLabel#matchTitle {font-size:18pt;font-weight:700;color:#f1f5fc;}
-QLabel#physicalTitle {font-size:12pt;font-weight:700;color:#f1f5fc;}
-QLabel#playerName {font-size:11pt;font-weight:600;}
-QLabel#playerTime {font:700 23pt Consolas;color:#f1f5fc;}
-QLabel#onlineSection {font-size:11pt;font-weight:650;}
-QLabel#firstMoveClock {color:#ffd59e;font-weight:650;}
-QTableWidget#onlineMoves {padding:0;alternate-background-color:#202c3d;}
-"""
+MATCH_GAP = 14
+PLAYER_RAIL_WIDTH = 320
 
 
 def _label(text=""):
@@ -83,20 +64,12 @@ def _scroll(widget):
     return area
 
 
-def _restyle(widget, name, value):
-    if widget.property(name) != value:
-        widget.setProperty(name, value)
-        widget.style().unpolish(widget)
-        widget.style().polish(widget)
-        widget.update()
-
-
 class PlayerClock(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName("playerClock")
         row = QHBoxLayout(self)
-        row.setContentsMargins(12, 7, 12, 7)
+        row.setContentsMargins(10, 4, 10, 4)
         identity = QVBoxLayout()
         identity.setSpacing(0)
         self.role = _label()
@@ -118,7 +91,7 @@ class PlayerClock(QFrame):
         for label, value in ((self.role, role), (self.name, name), (self.clock, display)):
             if label.text() != value:
                 label.setText(value)
-        _restyle(self, "active", active)
+        restyle(self, "active", active)
 
 
 class MatchPage(QWidget):
@@ -315,7 +288,6 @@ class OnlinePanel(QWidget):
     def __init__(self, window, controller, chess_com):
         super().__init__()
         self.window, self.controller = window, controller
-        self.setStyleSheet(ONLINE_STYLE)
         self._board_key = None
         self._lobby_key = None
         self._connection_ready = False
@@ -336,7 +308,8 @@ class OnlinePanel(QWidget):
         self.physical_setup_ready = False
         root = QVBoxLayout(self)
         header = QHBoxLayout()
-        header.addWidget(_label("Piattaforma"))
+        self.provider_label = _label("Piattaforma")
+        header.addWidget(self.provider_label)
         self.provider = QComboBox()
         self.provider.addItems([Provider.LICHESS, Provider.CHESS_COM])
         self.provider.setMinimumWidth(140)
@@ -345,13 +318,15 @@ class OnlinePanel(QWidget):
         header.addWidget(self.view_switch)
         header.addStretch()
         self.connection = _label()
-        self.connection.setObjectName("mode")
+        self.connection.setObjectName("onlineConnection")
         header.addWidget(self.connection)
         root.addLayout(header)
         self.stack = QStackedWidget()
         root.addWidget(self.stack, 1)
         self.lichess = self._make_lichess()
         self.chess_com = ChessComPane(window, chess_com)
+        make_scrollable(self.lobby_page)
+        make_scrollable(self.chess_com)
         self.stack.addWidget(self.lichess)
         self.stack.addWidget(self.chess_com)
         self.provider.currentIndexChanged.connect(self._show_provider)
@@ -381,8 +356,11 @@ class OnlinePanel(QWidget):
         controls = QVBoxLayout(center)
         controls.setContentsMargins(12, 8, 12, 8)
         title = _label("Gioca su Lichess")
-        title.setObjectName("heading")
+        title.setObjectName("pageTitle")
         controls.addWidget(title)
+        self.account_summary = _label()
+        self.account_summary.setObjectName("metric")
+        controls.addWidget(self.account_summary)
         self.status = _label()
         self.status.setObjectName("muted")
         controls.addWidget(self.status)
@@ -409,12 +387,17 @@ class OnlinePanel(QWidget):
         left = QWidget()
         board_layout = QVBoxLayout(left)
         board_layout.setContentsMargins(0, 0, 0, 0)
+        self.top_player = PlayerClock()
+        self.bottom_player = PlayerClock()
+        board_layout.addWidget(self.top_player)
         self.board = BoardView(self.window.session)
         self.board.setAccessibleName("Scacchiera digitale online")
+        self.board.setToolTip("Seleziona origine e destinazione, oppure trascina un pezzo per muoverlo.")
         self.board.allow_drag = True
         self.board.clicked.connect(self.select)
         self.board.dragged.connect(self.drag)
         board_layout.addWidget(self.board, 1)
+        board_layout.addWidget(self.bottom_player)
         columns.addWidget(left, 1)
 
         rail = QWidget()
@@ -437,10 +420,6 @@ class OnlinePanel(QWidget):
         self.first_move_clock.hide()
         state.addWidget(self.first_move_clock)
         layout.addWidget(self.match_state)
-        self.top_player = PlayerClock()
-        self.bottom_player = PlayerClock()
-        layout.addWidget(self.top_player)
-        layout.addWidget(self.bottom_player)
         self.match_details = QTabWidget()
         self.match_details.setObjectName("matchDetails")
         self.match_details.addTab(self._make_physical_controls(), "Webcam")
@@ -477,9 +456,6 @@ class OnlinePanel(QWidget):
         layout = QVBoxLayout(panel)
         layout.setSpacing(5)
         layout.setContentsMargins(0, 0, 0, 0)
-        title = _label("Mosse")
-        title.setObjectName("onlineSection")
-        layout.addWidget(title)
         self.moves = QTableWidget(0, 3)
         self.moves.setObjectName("onlineMoves")
         self.moves.setAccessibleName("Mosse confermate da Lichess")
@@ -503,7 +479,7 @@ class OnlinePanel(QWidget):
         self.send_move.setAccessibleName("Invia mossa da tastiera")
         self.keyboard.setLayout(_row(self.move_entry, self.send_move))
         self.keyboard.layout().setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.keyboard)
+        layout.addWidget(self.keyboard, alignment=Qt.AlignmentFlag.AlignTop)
         layout.addWidget(self.moves, 1)
         return panel
 
@@ -552,7 +528,7 @@ class OnlinePanel(QWidget):
         self.play_mode.currentIndexChanged.connect(self._physical_mode_changed)
         self.time = QComboBox()
         for minutes, increment in PRESETS:
-            self.time.addItem(f"{minutes}+{increment}", (minutes, increment))
+            self.time.addItem(f"{minutes} min + {increment} s per mossa", (minutes, increment))
         self.time.addItem("Personalizzato", None)
         self.time.setCurrentIndex(1)
         form.addRow("Tempo", self.time)
@@ -617,7 +593,6 @@ class OnlinePanel(QWidget):
     def _make_physical_controls(self):
         self.physical_controls = QFrame()
         self.physical_controls.setObjectName("physicalControls")
-        self.physical_controls.setMinimumHeight(252)
         controls = QVBoxLayout(self.physical_controls)
         controls.setContentsMargins(12, 9, 12, 10)
         mode = _label("Scacchiera fisica · webcam")
@@ -647,6 +622,7 @@ class OnlinePanel(QWidget):
         for button in self.physical_controls.findChildren(QPushButton):
             button.setMinimumHeight(33)
         controls.addStretch()
+        make_scrollable(self.physical_controls)
         return self.physical_controls
 
     @property
@@ -825,11 +801,13 @@ class OnlinePanel(QWidget):
     def _update_view_switch(self):
         c = self.controller
         viewing_match = self.stage.currentWidget() is self.match_page
+        self.provider_label.setVisible(not viewing_match)
+        self.provider.setVisible(not viewing_match)
         finished = bool(c.game and c.game.finished)
         self.view_switch.setVisible(self.provider.currentIndex() == 0 and bool(c.selected_id)
                                     and (not viewing_match or not finished))
         if viewing_match:
-            self.view_switch.setText("Torna alla lobby")
+            self.view_switch.setText("Torna alla lobby" if c.profile else "Ricollega account")
         else:
             self.view_switch.setText("Vedi ultimo risultato" if finished else "Torna alla partita")
 
@@ -844,6 +822,11 @@ class OnlinePanel(QWidget):
         else:
             self.stage.setCurrentWidget(self.match_page)
             self._update_view_switch()
+
+    def set_concentration(self, enabled):
+        self.moves.setVisible(not enabled)
+        if enabled:
+            self.camera_preview_toggle.setChecked(False)
 
     def login(self, *, saved=False):
         token = "" if saved else self.token.text()
@@ -1031,12 +1014,8 @@ class OnlinePanel(QWidget):
         c = self.controller
         if self.connection.text() != c.connection:
             self.connection.setText(c.connection)
-            if c.connection == "Collegato":
-                self.connection.setStyleSheet("")
-            elif c.profile:
-                self.connection.setStyleSheet("color:#ffc270;background:#413328;")
-            else:
-                self.connection.setStyleSheet("color:#c4cfdf;background:#273448;")
+        state = "ready" if c.connection == "Collegato" else "warning" if c.profile else "idle"
+        restyle(self.connection, "state", state)
         self.status.setText(c.message)
         profile = c.profile or {}
         self.token.setEnabled(not profile and not c.authenticating)
@@ -1045,13 +1024,18 @@ class OnlinePanel(QWidget):
         self.logout_button.setEnabled(bool(profile) or c.authenticating)
         self.remember.setEnabled(self.token.isEnabled())
         if profile:
-            lines = [profile.get("username") or c.account_id, "Permessi: " + ", ".join(c.scopes)]
+            username = profile.get("username") or c.account_id
+            lines = [username, "Permessi: " + ", ".join(c.scopes)]
+            ratings = []
             for speed in ("blitz", "rapid", "classical"):
                 perf = profile.get("perfs", {}).get(speed, {})
                 if "rating" in perf:
                     lines.append(f"{speed.capitalize()} {perf['rating']}  ·  {perf.get('games', '—')} partite")
+                    ratings.append(f"{speed.capitalize()} {perf['rating']}")
+            self.account_summary.setText(" · ".join([username, *ratings]))
             self.profile.setText("\n".join(lines))
         else:
+            self.account_summary.setText("Account Lichess da collegare")
             self.profile.setText("Usa un token personale con il permesso board:play.")
         self.seek.setEnabled(c.can_pair)
         self.challenge.setEnabled(c.can_pair)
@@ -1158,8 +1142,10 @@ class OnlinePanel(QWidget):
             row, color = divmod(initial_ply % 2 + index, 2)
             item = QTableWidgetItem(notation.split(maxsplit=1)[1])
             if index == len(game.notation) - 1:
-                item.setBackground(QColor("#26495a"))
-                item.setForeground(QColor("#effaff"))
+                font = item.font()
+                font.setBold(True)
+                item.setFont(font)
+                item.setToolTip("Ultima mossa confermata da Lichess")
             self.moves.setItem(row, 1 + color, item)
         self.moves.scrollToBottom()
 
@@ -1195,8 +1181,8 @@ class OnlinePanel(QWidget):
         elif c.can_move:
             square = self.board.selected
             title, style = "Tocca a te", "turn"
-            detail = ("Clicca un tuo pezzo, poi la destinazione, oppure trascinalo." if square is None
-                      else f"Origine {chess.square_name(square)} selezionata. Clicca la destinazione.")
+            detail = ("Clicca un tuo pezzo, poi la destinazione." if square is None
+                      else f"Origine {chess.square_name(square)} selezionata · scegli la destinazione.")
         elif game.board.turn != game.color:
             title, detail = "Turno dell’avversario", ""
         else:
@@ -1206,7 +1192,7 @@ class OnlinePanel(QWidget):
         self.match_title.setText(title)
         self.position_status.setText(detail)
         self.position_status.setVisible(bool(detail))
-        _restyle(self.match_state, "state", style)
+        restyle(self.match_state, "state", style)
 
     def update_clocks(self):
         if self.uses_physical:

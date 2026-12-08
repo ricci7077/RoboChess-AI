@@ -698,6 +698,8 @@ class BenchViewport(QWidget):
         if not labels:
             return
         screen, _ = projection.project(np.array([point for _, point in labels]))
+        placed = []
+        height = painter.device().height()
         for (label, _), (x, y) in zip(labels, screen):
             large = len(label) > 1
             if not large and projection.scale * projection.zoom < .46:
@@ -705,13 +707,23 @@ class BenchViewport(QWidget):
             font = QFont("Segoe UI", 9 if large else 7)
             font.setBold(large)
             painter.setFont(font)
-            painter.setPen(QColor("#bac8dc" if large else "#ece1c9"))
+            painter.setPen(QColor("#edf3ff" if large else "#ece1c9"))
             width = max(24, painter.fontMetrics().horizontalAdvance(label) + 8) if large else 20
             if large:
                 x = min(max(x, 4 + width / 2), painter.device().width() - width / 2 - 4)
-                y = min(max(y, 12), painter.device().height() - 12)
-            painter.drawText(QRectF(x - width / 2, y - 8, width, 16),
-                             Qt.AlignmentFlag.AlignCenter, label)
+                y = min(max(y, 12), height - 12)
+                rect = QRectF(x - width / 2, y - 8, width, 16)
+                for offset in (0, -18, 18, -36, 36, -54, 54):
+                    candidate = rect.translated(0, offset)
+                    if candidate.top() >= 3 and candidate.bottom() <= height - 3 and not any(
+                            candidate.intersects(previous) for previous in placed):
+                        rect = candidate
+                        break
+                placed.append(rect)
+                painter.fillRect(rect, QColor("#172438"))
+            else:
+                rect = QRectF(x - width / 2, y - 8, width, 16)
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, label)
 
     @staticmethod
     def _axes(painter, projection) -> None:

@@ -1,5 +1,12 @@
 # Cronologia
 
+## 0.4.7.post1 · UI & UX Edition
+
+- Menu laterale con accessi diretti, nuova Dashboard, barra con accesso alle impostazioni e arresto del robot in evidenza.
+- Partita locale e Lichess con scacchiera, giocatori e orologi in primo piano. Lobby distinta dalla partita, pannelli ridimensionabili e Concentrazione con F11.
+- Quattro temi dell’app e cinque palette della scacchiera. Salvataggio automatico delle preferenze grafiche.
+- Visione con posizione fisica confermata, anteprima richiudibile e modello accessibile. Controlli del simulatore, pannelli tecnici e web locale uniformati. [Guida e schermate](docs/ui/INTERFACCIA.md)
+
 ## 0.4.7 · Physical Online Chess
 
 - Scacchiera fisica e webcam in **Online → Lichess.org**, con proposta ottica, conferma esplicita e replica manuale verificata.

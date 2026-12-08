@@ -15,18 +15,21 @@ from time import monotonic
 
 import chess
 from PySide6.QtCore import QLibraryInfo, Qt, QTimer, QTranslator, QUrl
-from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QKeySequence
+from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QFont, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
     QFileDialog, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView,
-    QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QScrollArea,
+    QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea,
     QSlider, QSpinBox, QSplitter, QTabWidget, QTableWidget, QTableWidgetItem, QTextBrowser,
     QVBoxLayout, QWidget,
 )
 
 from .desktop_state import ChessClock, archived_color
+from .design import (
+    DEFAULT_THEME, LOGO, THEMES, VERSION, Disclosure, Sidebar, icon, make_scrollable, qt_palette, scroll_area, stylesheet,
+)
 from .autonomy import AutonomousGame, Phase, RecognitionMode
-from .coach_qt import CoachPanel
+from .coach_qt import CoachPanel, REVIEW
 from .engine import BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, locate_engine, probe_engine
 from .fair_play import FAIR_PLAY_MESSAGE, fair_play
 from .game import Game, write_json
@@ -38,7 +41,7 @@ from .online_controller import OnlineController
 from .online_credentials import system_credentials
 from .online_http import OnlineHTTP
 from .online_providers import CHESS_COM_ORIGIN, LICHESS_ORIGIN, ChessComAPI, LichessAPI
-from .online_qt import OnlinePanel
+from .online_qt import OnlinePanel, PlayerClock
 from .optics import OpticalReading, OpticalStability, StabilitySettings, guard_neural_changes
 from .inventory import InventoryError, PhysicalInventory, PieceState, PromotionUnavailable, alternatives
 from .physical_game import PIECE_NAMES, PhysicalGame, PhysicalPhase
@@ -50,7 +53,7 @@ from .robotics.overhead import camera_candidates, profile as overhead_profile
 from .robotics.web import RobotWebView
 from .robot_diagnostics import TITLE as DIAGNOSTICS_TITLE, RobotDiagnostics
 from .teach import TITLE as TEACH_TITLE, TeachController
-from .views import BoardView
+from .views import BOARD_THEMES, BoardView
 from .viewport import BenchViewport
 from .vision import AmbiguousMove, CameraOptions, colors
 from .virtual_camera import VirtualCameraSettings
@@ -58,44 +61,7 @@ from .vision_panel import CLASSIC_MODEL, DEFAULT_MODEL, Preview, VisionPanel, vi
 from .voice_qt import VoicePanel
 
 
-STYLE = """
-QWidget {background:#141a24;color:#e5ebf6;font:10pt 'Segoe UI';}
-QLabel#brand {font-size:21pt;font-weight:700;}
-QLabel#heading {font-size:16pt;font-weight:650;}
-QLabel#muted {color:#9baabd;}
-QLabel#mode {color:#83e4b1;background:#203a34;padding:5px 12px;border-radius:11px;}
-QWidget#visionSelection {background:#202b3b;border:1px solid #334359;border-radius:10px;}
-QWidget#visionSelection QLabel {background:transparent;color:#e5ebf6;font-weight:600;}
-QWidget#visionSelection QLabel#visionProfileDetail {color:#aabbd0;font-weight:400;}
-QWidget#visionSelection QComboBox {padding:6px 9px;}
-QPushButton#visionCamera,QPushButton#visionPlay {min-height:31px;padding:7px 14px;border-radius:9px;font-weight:700;}
-QPushButton#visionCamera {background:#30415a;border-color:#495e7b;color:#f1f5fc;}
-QPushButton#visionCamera:hover {background:#3d5371;}
-QPushButton#visionCamera:pressed {background:#26374d;}
-QPushButton#visionPlay {background:#2461d8;border-color:#5087ed;color:#fff;}
-QPushButton#visionPlay:hover {background:#2b69e5;}
-QPushButton#visionPlay:pressed {background:#1d51bb;}
-QPushButton#visionPlay:disabled {background:#243650;border-color:#354b69;color:#92a3bb;}
-QPushButton#visionCamera:focus,QPushButton#visionPlay:focus {border:2px solid #9ec6ff;}
-QLabel#metric {background:#202b3b;border-radius:6px;padding:10px;}
-QLabel#metric[ready="true"] {color:#83e4b1;background:#203a34;}
-QPushButton {background:#29374b;border:1px solid #3d4e65;border-radius:6px;padding:7px 10px;}
-QPushButton:hover {background:#354966;}
-QPushButton:pressed {background:#415c80;}
-QPushButton:disabled {color:#8693a6;background:#202a38;}
-QPushButton#stop {color:#fff1ee;background:#822e34;border:1px solid #a7474e;}
-QPushButton#primary {background:#78a8f8;color:#10213b;font-weight:600;}
-QPushButton#primary:disabled {background:#2b3b51;color:#a0aabb;}
-QTabWidget::pane {border:1px solid #2c3b50;border-radius:6px;}
-QTabBar::tab {padding:8px 13px;color:#aabbd0;background:#1a2330;}
-QTabBar::tab:selected {color:#a4c7ff;border-bottom:2px solid #7aaeff;}
-QGroupBox {border:1px solid #334359;border-radius:8px;margin-top:12px;padding:11px 8px 8px;}
-QGroupBox::title {subcontrol-origin:margin;left:10px;color:#c0cfdf;}
-QLineEdit,QDoubleSpinBox,QSpinBox,QComboBox,QTableWidget,QTextBrowser {background:#192332;border:1px solid #34445b;border-radius:5px;padding:4px;}
-QHeaderView::section {background:#26364a;color:#c1cfe0;border:0;padding:4px;}
-QStatusBar {background:#1c2635;color:#c0cce0;}
-"""
-
+STYLE = stylesheet(DEFAULT_THEME)
 PROMOTIONS = {"Donna": chess.QUEEN, "Torre": chess.ROOK, "Alfiere": chess.BISHOP, "Cavallo": chess.KNIGHT}
 
 
@@ -152,77 +118,132 @@ class MainWindow(QMainWindow):
         self.preferences = preferences
         self.events = deque(maxlen=250)
         self.engine_state = "Eseguibile da verificare"
-        self.normal_style = STYLE
         self.engine_path = locate_engine()
         self.history_key = None
-        self.setWindowTitle("RoboChess AI — Robotics & Chess Control Center")
-        self.resize(1240, 810)
+        self.nav_compact = False
+        self.focus_mode = False
+        self.setWindowTitle(f"RoboChess AI {VERSION} · UI & UX Edition")
+        self.setWindowIcon(QIcon(str(LOGO)))
+        self.setFont(QFont("Segoe UI", 10))
+        self.setMinimumSize(744, 430)
+        self.resize(1240, 760)
         root = QWidget()
+        root.setObjectName("workspace")
         self.setCentralWidget(root)
         layout = QVBoxLayout(root)
-        layout.setContentsMargins(20, 12, 20, 8)
-        top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.7 · Physical Online")
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        topbar = QWidget()
+        topbar.setObjectName("topbar")
+        top = QHBoxLayout(topbar)
+        top.setContentsMargins(12, 7, 12, 7)
+        self.menu_button = button("", self.toggle_sidebar)
+        top.addWidget(self.menu_button)
+        logo = QLabel()
+        logo.setPixmap(self.windowIcon().pixmap(32, 32))
+        top.addWidget(logo)
+        brand = QLabel("RoboChess AI")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
-        identity.setSpacing(1)
+        identity.setSpacing(0)
         identity.addWidget(brand)
-        subtitle = QLabel("Robotics & Chess Control Center")
-        subtitle.setObjectName("muted")
+        subtitle = QLabel(f"{VERSION} · UI & UX Edition")
+        subtitle.setObjectName("version")
         identity.addWidget(subtitle)
         top.addLayout(identity)
+        top.addStretch()
         self.mode_label = QLabel()
         self.mode_label.setObjectName("mode")
         top.addWidget(self.mode_label)
-        top.addStretch()
-        top.addWidget(button("Allenatore", self.open_coach))
-        top.addWidget(button("Nuova", lambda: self.action(self.new_game)))
-        top.addWidget(button("Apri…", lambda: self.action(self.open_game)))
-        top.addWidget(button("Salva…", lambda: self.action(self.save_game)))
-        top.addWidget(button("Arresta", self.emergency_stop, "stop"))
-        layout.addLayout(top)
+        self.focus_button = button("", self.toggle_focus_mode)
+        self.focus_button.setAccessibleName("Modalità Concentrazione")
+        self.focus_button.setToolTip("Modalità Concentrazione (F11)")
+        top.addWidget(self.focus_button)
+        self.settings_button = button("", lambda: self.tabs.setCurrentWidget(self.controls))
+        self.settings_button.setAccessibleName("Impostazioni")
+        self.settings_button.setToolTip("Apri impostazioni")
+        top.addWidget(self.settings_button)
+        stop = button("Arresta robot", self.emergency_stop, "stop")
+        stop.setToolTip("Arresto software del robot e della simulazione (Esc)")
+        top.addWidget(stop)
+        layout.addWidget(topbar)
+
+        workspace = QHBoxLayout()
+        workspace.setContentsMargins(0, 0, 0, 0)
+        workspace.setSpacing(0)
+        layout.addLayout(workspace, 1)
+        self.sidebar = Sidebar()
+        workspace.addWidget(self.sidebar)
 
         self.tabs = QTabWidget()
-        self.tabs.setUsesScrollButtons(True)
-        layout.addWidget(self.tabs)
+        self.tabs.setObjectName("pages")
+        self.tabs.tabBar().hide()
+        workspace.addWidget(self.tabs, 1)
         self.dashboard = self.make_dashboard()
         self.tabs.addTab(self.dashboard, "Dashboard")
         play = QWidget()
         self.play_page = play
-        layout_play = QHBoxLayout(play)
+        layout_play = QVBoxLayout(play)
+        play_header = QHBoxLayout()
+        local_title = QLabel("Partita locale")
+        local_title.setObjectName("heading")
+        play_header.addWidget(local_title)
+        play_header.addStretch()
+        play_header.addWidget(button("Nuova partita", lambda: self.action(self.new_game), "primary"))
+        play_header.addWidget(button("Apri…", lambda: self.action(self.open_game)))
+        play_header.addWidget(button("Salva…", lambda: self.action(self.save_game)))
+        play_header.addWidget(button("Ruota", self.rotate_local_board))
+        layout_play.addLayout(play_header)
         play_split = QSplitter()
+        play_split.setChildrenCollapsible(False)
         layout_play.addWidget(play_split)
         self.board = BoardView(self.session)
+        self.board.allow_drag = True
         self.board.clicked.connect(lambda square: self.action(lambda: self.select(square)))
-        play_split.addWidget(self.board)
+        self.board.dragged.connect(self.drag_local)
+        table = QWidget()
+        table_layout = QVBoxLayout(table)
+        table_layout.setContentsMargins(0, 0, 0, 0)
+        table_layout.setSpacing(4)
+        self.local_players = (PlayerClock(), PlayerClock())
+        table_layout.addWidget(self.local_players[0])
+        table_layout.addWidget(self.board, 1)
+        table_layout.addWidget(self.local_players[1])
+        play_split.addWidget(table)
         play_controls = QWidget()
-        play_split.addWidget(play_controls)
-        play_split.setStretchFactor(0,3)
-        play_split.setStretchFactor(1,2)
+        play_rail = scroll_area(play_controls)
+        play_rail.setMinimumWidth(284)
+        play_split.addWidget(play_rail)
+        play_split.setStretchFactor(0, 4)
+        play_split.setStretchFactor(1, 2)
+        play_split.setSizes([720, 340])
         side = QVBoxLayout()
         play_controls.setLayout(side)
         self.turn = QLabel()
         self.turn.setObjectName("heading")
         side.addWidget(self.turn)
+        self.local_difficulty = QLabel()
+        self.local_difficulty.setObjectName("muted")
+        side.addWidget(self.local_difficulty)
         self.prompt = QLabel()
         self.prompt.setWordWrap(True)
         self.prompt.setObjectName("muted")
         side.addWidget(self.prompt)
-        self.clock_text = QLabel()
-        self.clock_text.setObjectName("metric")
-        side.addWidget(self.clock_text)
         self.captured_text = QLabel()
         self.captured_text.setWordWrap(True)
         side.addWidget(self.captured_text)
         self.bench = BenchViewport(self.session)
         self.bench.setMinimumSize(240,160)
-        scene_split = QSplitter()
-        scene_split.addWidget(self.bench)
+        self.play_scene = QSplitter()
+        self.play_scene.addWidget(self.bench)
         self.play_camera = Preview()
         self.play_camera.setMinimumSize(120,105)
         self.play_camera.hide()
-        scene_split.addWidget(self.play_camera)
-        side.addWidget(scene_split,2)
+        self.play_scene.addWidget(self.play_camera)
+        self.scene_toggle = QCheckBox("Mostra anteprima del banco")
+        self.scene_toggle.toggled.connect(lambda _: self.update_play_scene())
+        side.addWidget(self.scene_toggle)
+        side.addWidget(self.play_scene, 1)
         self.optical_status = QLabel()
         self.optical_status.setWordWrap(True)
         self.optical_status.hide()
@@ -244,10 +265,13 @@ class MainWindow(QMainWindow):
         row.addWidget(self.uci)
         row.addWidget(button("Gioca", lambda: self.action(self.submit_text)))
         side.addLayout(row)
-        export_row = QHBoxLayout()
-        export_row.addWidget(button("Esporta PGN…", lambda:self.action(self.export_pgn)))
-        export_row.addWidget(button("Reclama patta", lambda:self.action(self.claim)))
-        side.addLayout(export_row)
+        local_actions = QPushButton("Azioni partita")
+        local_menu = QMenu(local_actions)
+        local_menu.addAction("Esporta PGN…", lambda: self.action(self.export_pgn))
+        local_menu.addAction("Reclama patta", lambda: self.action(self.claim))
+        self.coach_action = local_menu.addAction("Allenatore", self.open_coach)
+        local_actions.setMenu(local_menu)
+        side.addWidget(local_actions)
         self.digital_continue = button("Continua solo in digitale",lambda:self.action(self.continue_digital))
         side.addWidget(self.digital_continue)
         self.reply_button = button("Risposta di Stockfish", lambda: self.action(self.request_reply), "primary")
@@ -256,6 +280,11 @@ class MainWindow(QMainWindow):
         self.robot_page = self.make_robot()
         self.tabs.addTab(self.robot_page, "Simulatore 3D")
         self.optics = VisionPanel(self.use_observation, self.notify, self.vision_reference)
+        self.physical_board = BoardView(self.session)
+        self.physical_board.setAccessibleName("Posizione confermata della partita fisica")
+        self.physical_board.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.optics.board_views.insertTab(0, self.physical_board, "Posizione confermata")
+        self.optics.board_views.setTabVisible(0, False)
         self.optics.profile_pointer = (preferences.parent if preferences else Path(".local"))/"last-optics.json"
         self.optics.on_physical = self.observe_physical
         self.optics.refine_physical = self.refine_physical_reading
@@ -273,7 +302,9 @@ class MainWindow(QMainWindow):
         self.physical_pause = self.optics.live_action("Pausa",lambda:self.action(self.pause_physical),1,2)
         self.physical_stop = self.optics.live_action("Arresta partita",lambda:self.action(self.stop_physical),1,3)
         self.physical_digital = self.optics.live_action("Continua in digitale",lambda:self.action(self.continue_digital),2,2)
-        self.robot_page.layout().addLayout(self.optics.virtual_controls)
+        virtual = QWidget()
+        virtual.setLayout(self.optics.virtual_controls)
+        self.robot_controls.insertWidget(self.robot_controls.count() - 1, Disclosure("Ciclo con visione virtuale", virtual))
         self.optical_toggle = button("Avvia ciclo virtuale",lambda:self.action(self.toggle_autonomy),"primary")
         self.optics.virtual_controls.addWidget(self.optical_toggle)
         self.optical_confirm = button("Conferma proposta",lambda:self.action(self.confirm_optical))
@@ -332,20 +363,31 @@ class MainWindow(QMainWindow):
         online = OnlineController(lichess, safety_path, system_credentials(), self)
         self.online = OnlinePanel(self, online, public)
         self.tabs.insertTab(self.tabs.indexOf(play) + 1, self.online, "Online")
+        for technical in (self.hardware, self.calibration_page, self.diagnostics,
+                          self.voice_panel, self.coach, self.optics):
+            make_scrollable(technical)
+        self.setup_navigation()
+        self.change_style(self.appearance.currentIndex())
+        self.change_board_appearance()
         online.safety_changed.connect(self.online_safety)
         online.announcement.connect(self.online.announce_server)
-        self.tabs.currentChanged.connect(lambda idx:self.refresh())
+        online.changed.connect(self.update_dashboard_if_visible)
+        self.tabs.currentChanged.connect(self.page_changed)
         self.statusBar().setSizeGripEnabled(False)
         self.notify("Simulatore pronto.")
         shortcut = QAction("Arresto software", self)
         shortcut.setShortcut(QKeySequence("Escape"))
         shortcut.triggered.connect(self.emergency_stop)
         self.addAction(shortcut)
+        concentration = QAction("Modalità Concentrazione", self)
+        concentration.setShortcut(QKeySequence("F11"))
+        concentration.triggered.connect(self.toggle_focus_mode)
+        self.addAction(concentration)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.on_tick)
         self.timer.start(25)
-        self.tabs.setCurrentWidget(self.play_page)
         self.load_preferences()
+        self.focus_button.setVisible(self.tabs.currentWidget() in (self.play_page, self.online))
         self.connect_vision_preferences()
         self.optics.restore_profile()
         self.probe_timer = QTimer(self)
@@ -356,61 +398,224 @@ class MainWindow(QMainWindow):
         self.coach.sync()
         self.refresh()
 
+    def setup_navigation(self):
+        groups = (
+            ("Home", (("Dashboard", "home", "Avvio rapido e stato della postazione", self.dashboard, None),)),
+            ("Gioca", (
+                ("Partita locale", "board", "Gioca contro Stockfish o riprendi una partita", self.play_page, None),
+                ("Gioca online", "online", "Apri Lichess o lo storico pubblico Chess.com", self.online, None),
+            )),
+            ("Impara", (
+                ("Allenatore AI", "coach", "Apri l’allenatore per le partite locali", self.coach, None),
+                ("Analisi partita", "review", "Rivedi le mosse confermate con Stockfish", None, self.open_review),
+            )),
+            ("Robotica", (
+                ("Simulatore 3D", "robot", "Controlla il banco robotico virtuale", self.robot_page, None),
+                ("Visione AI", "camera", "Apri il riconoscimento e la partita assistita", self.optics, None),
+                ("Teach & Playback", "teach", "Apri la registrazione delle pose virtuali", None, self.open_teach),
+                ("Calibrazione", "calibration", "Configura le coordinate del banco", self.calibration_page, None),
+                ("Inventario", "inventory", "Consulta gli originali e i depositi", self.inventory_page, None),
+                ("Hardware", "hardware", "Scegli il montaggio e il profilo", self.hardware, None),
+                ("Diagnostica", "diagnostics", "Consulta lo stato e gli eventi", self.diagnostics, None),
+            )),
+            ("Sistema", (
+                ("Assistente vocale", "voice", "Imposta gli annunci e i comandi vocali", self.voice_panel, None),
+                ("Impostazioni", "settings", "Modifica le preferenze locali", self.controls, None),
+                ("Guida e informazioni", "help", "Apri il manuale e le informazioni", None, self.open_help),
+            )),
+        )
+        for title, entries in groups:
+            self.sidebar.group(title)
+            for label, symbol, hint, page, action in entries:
+                self.sidebar.entry(label, symbol, hint,
+                                   action or (lambda checked=False, target=page: self.tabs.setCurrentWidget(target)), page)
+        self.sidebar.items.addStretch()
+        self.sync_sidebar()
+
+    def sync_sidebar(self):
+        automatic = self.width() < 1080
+        compact = self.nav_compact or self.focus_mode or automatic
+        if self.sidebar.width() != (58 if compact else 192):
+            self.sidebar.set_compact(compact)
+        message = "Espandi navigazione" if self.nav_compact else "Comprimi navigazione"
+        if automatic:
+            message = "Navigazione compatta alla larghezza attuale"
+        self.menu_button.setAccessibleName(message)
+        self.menu_button.setToolTip(message)
+        self.menu_button.setEnabled(not self.focus_mode and not automatic)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "sidebar"):
+            self.sync_sidebar()
+
+    def toggle_sidebar(self):
+        self.nav_compact = not self.nav_compact
+        self.sync_sidebar()
+
+    def page_changed(self, _index):
+        playing = self.tabs.currentWidget() in (self.play_page, self.online)
+        if self.focus_mode and not playing:
+            self.toggle_focus_mode()
+        self.focus_button.setVisible(playing)
+        self.statusBar().setVisible(not self.focus_mode and self.tabs.currentWidget() is not self.online)
+        self.refresh()
+
+    def toggle_focus_mode(self):
+        if not self.focus_mode and self.tabs.currentWidget() not in (self.play_page, self.online):
+            return
+        self.focus_mode = not self.focus_mode
+        state = "Esci da Concentrazione (F11)" if self.focus_mode else "Modalità Concentrazione (F11)"
+        self.focus_button.setToolTip(state)
+        self.focus_button.setAccessibleName(state)
+        self.statusBar().setVisible(not self.focus_mode and self.tabs.currentWidget() is not self.online)
+        self.sync_sidebar()
+        self.update_play_scene()
+        self.online.set_concentration(self.focus_mode)
+
+    def open_review(self):
+        self.open_coach()
+        if not fair_play.active:
+            self.coach.mode.setCurrentIndex(REVIEW)
+
+    def rotate_local_board(self):
+        self.board.orientation = not self.board.white_at_bottom()
+        self.refresh()
+
+    def drag_local(self, origin, target):
+        if self.board.selected == origin:
+            self.action(lambda: self.select(target))
+
+    def update_play_scene(self):
+        available = not self.session.digital
+        shown = available and self.scene_toggle.isChecked() and (not self.focus_mode or bool(self.autonomy))
+        self.scene_toggle.setVisible(available and not self.focus_mode)
+        self.play_scene.setVisible(shown)
+        self.coords.setVisible(shown)
+
     def make_dashboard(self) -> QWidget:
         page = QWidget()
-        layout = QVBoxLayout(page)
+        outer = QVBoxLayout(page)
+        content = QWidget()
+        outer.addWidget(scroll_area(content))
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(14, 8, 14, 10)
+        layout.setSpacing(12)
+        heading = QLabel("Dashboard")
+        heading.setObjectName("pageTitle")
+        layout.addWidget(heading)
+        quick_start = QWidget()
+        quick_start.setObjectName("quickStart")
+        actions = QGridLayout(quick_start)
+        actions.setContentsMargins(12, 12, 12, 12)
+        for i, (title, symbol, page_name) in enumerate((
+                ("Gioca contro Stockfish", "board", "play_page"),
+                ("Gioca online su Lichess", "online", "online"),
+                ("Gioca con la scacchiera fisica", "camera", "optics"),
+                ("Allenati con l’assistente", "coach", "coach"),
+                ("Analizza una partita", "review", ""),
+                ("Apri il simulatore 3D", "robot", "robot_page"),
+        )):
+            action = self.open_review if not page_name else lambda name=page_name: self.open_dashboard_page(name)
+            shortcut = button(title, action, "quickAction")
+            shortcut.setProperty("symbol", symbol)
+            shortcut.setProperty("featured", i < 2)
+            actions.addWidget(shortcut, i // 2, i % 2)
+        self.dashboard_actions = [actions.itemAt(i).widget() for i in range(actions.count())]
+        layout.addWidget(quick_start)
+        self.last_game = QLabel()
+        self.last_game.setObjectName("metric")
+        self.last_game.setWordWrap(True)
+        layout.addWidget(self.last_game)
         heading = QLabel("Stato della postazione")
         heading.setObjectName("heading")
         layout.addWidget(heading)
         grid = QGridLayout()
         self.system_metrics = {}
-        for i, name in enumerate(("Sistema","Stockfish","Simulatore","Telecamera","Robot reale","Versione","Configurazione robotica",
-                                 "Profilo","Raggiungibilità","Inventario","Depositi","Ultima collisione",
-                                 "Prove e limiti","Ciclo ottico")):
-            label = QLabel()
+        for i, name in enumerate(("Stockfish", "Visione AI", "Telecamera", "Assistente vocale",
+                                  "Lichess", "Chess.com", "Robot reale", "Configurazione robotica")):
+            label = QLabel(name)
             label.setWordWrap(True)
             label.setObjectName("metric")
             self.system_metrics[name] = label
-            grid.addWidget(label,i//3,i%3)
+            grid.addWidget(label, i // 4, i % 4)
+            grid.setColumnStretch(i % 4, 1)
         layout.addLayout(grid)
-        layout.addWidget(QLabel("Ultimi eventi"))
+        events = QPushButton("Mostra ultimi eventi")
+        events.setCheckable(True)
         self.dashboard_events = QTextBrowser()
-        layout.addWidget(self.dashboard_events,1)
+        self.dashboard_events.setMaximumHeight(120)
+        self.dashboard_events.hide()
+        events.toggled.connect(self.dashboard_events.setVisible)
+        events.toggled.connect(lambda shown: events.setText("Nascondi ultimi eventi" if shown else "Mostra ultimi eventi"))
+        layout.addWidget(events, alignment=Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(self.dashboard_events)
+        layout.addStretch()
         return page
+
+    def open_dashboard_page(self, name):
+        page = getattr(self, name)
+        if page is self.online:
+            self.online.provider.setCurrentIndex(0)
+        self.tabs.setCurrentWidget(page)
+
+    def open_help(self):
+        page = QDialog(self)
+        page.setWindowTitle("Guida e informazioni")
+        layout = QVBoxLayout(page)
+        title = QLabel("Guida e informazioni")
+        title.setObjectName("pageTitle")
+        layout.addWidget(title)
+        layout.addWidget(QLabel(f"RoboChess AI {VERSION} · UI & UX Edition"))
+        layout.addWidget(button("Guida all’interfaccia", lambda: show_report(
+            self, "docs/ui/INTERFACCIA.md", "Guida all’interfaccia")))
+        layout.addWidget(button("Manuale utente", lambda: show_report(self, "USER_GUIDE.md", "Manuale utente")))
+        layout.addWidget(button("Guida a Lichess e alla partita fisica",
+                                lambda: show_report(self, "docs/common/ONLINE_MULTIPLAYER.md", "Guida al gioco online")))
+        layout.addWidget(button("Rapporto delle verifiche", self.show_test_report))
+        layout.addWidget(button("Chiudi", page.accept))
+        page.exec()
 
     def make_robot(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
+        header = QHBoxLayout()
+        title = QLabel("Simulatore 3D")
+        title.setObjectName("heading")
+        header.addWidget(title)
+        header.addStretch()
+        self.simulator_configuration = self.make_robot_configuration_selector()
+        self.simulator_configuration.setAccessibleName("Configurazione del simulatore 3D")
+        header.addWidget(self.simulator_configuration)
+        layout.addLayout(header)
         tools = QHBoxLayout()
         for label, view in (("Prospettiva","perspective"),("Dall’alto","top"),
                             ("Laterale","side"),("Centra visuale","reset")):
             tools.addWidget(button(label,lambda mode=view:self.large_bench.set_view(mode)))
+        tools.addStretch()
+        layout.addLayout(tools)
+        options = QWidget()
+        toggles = QVBoxLayout(options)
         for label, key, enabled in (("Assi","axes",True),("Spazio di lavoro","envelope",False),
                                      ("Piano","planned",True),("Traccia","trail",True)):
             box = QCheckBox(label)
             box.setChecked(enabled)
             box.toggled.connect(lambda value, option=key:self.large_bench.set_option(option,value))
-            tools.addWidget(box)
-        tools.addStretch()
-        tools.addWidget(QLabel("Configurazione"))
-        self.simulator_configuration = self.make_robot_configuration_selector()
-        tools.addWidget(self.simulator_configuration)
-        layout.addLayout(tools)
+            toggles.addWidget(box)
         splitter = QSplitter()
         layout.addWidget(splitter,1)
         self.large_bench = BenchViewport(self.session)
         splitter.addWidget(self.large_bench)
         panel = QWidget()
         stack = QVBoxLayout(panel)
-        title = QLabel("Controllo articolazioni")
-        title.setObjectName("heading")
-        stack.addWidget(title)
         self.robot_telemetry = QLabel()
         self.robot_telemetry.setObjectName("metric")
         self.robot_telemetry.setWordWrap(True)
         stack.addWidget(self.robot_telemetry)
         self.joints = []
         self.joint_sliders = []
+        joints = QWidget()
+        joint_controls = QVBoxLayout(joints)
         form = QFormLayout()
         for label, (lo, hi), angle in zip(("Base","Spalla","Gomito","Polso","Rotazione","Pinza"),
                                         self.session.sim.profile.arm.limits,self.session.arm_pose.joints):
@@ -429,13 +634,17 @@ class MainWindow(QMainWindow):
             row.addWidget(slider,1)
             row.addWidget(field)
             form.addRow(label,row)
-        stack.addLayout(form)
-        stack.addWidget(button("Copia gli angoli correnti",self.copy_joints))
-        stack.addWidget(button("Esegui movimento articolare",lambda:self.action(self.jog_joints),"primary"))
-        fingers = QHBoxLayout()
+        joint_controls.addLayout(form)
+        joint_controls.addWidget(button("Copia gli angoli correnti",self.copy_joints))
+        joint_controls.addWidget(button("Esegui movimento articolare",lambda:self.action(self.jog_joints),"primary"))
+        stack.addWidget(Disclosure("Controllo articolazioni", joints))
+        gripper = QWidget()
+        fingers = QHBoxLayout(gripper)
         fingers.addWidget(button("Apri pinza",lambda:self.action(lambda:self.move_gripper(False))))
         fingers.addWidget(button("Chiudi pinza",lambda:self.action(lambda:self.move_gripper(True))))
-        stack.addLayout(fingers)
+        stack.addWidget(Disclosure("Pinza", gripper))
+        cartesian = QWidget()
+        cartesian_layout = QVBoxLayout(cartesian)
         xyz = QHBoxLayout()
         self.xyz = [number(value) for value in self.session.sim.position]
         for axis, field in zip("XYZ",self.xyz):
@@ -444,13 +653,19 @@ class MainWindow(QMainWindow):
             field.setAccessibleName(f"Utensile {axis} in millimetri")
             xyz.addWidget(field)
         xyz.addStretch()
-        stack.addLayout(xyz)
-        stack.addWidget(button("Sposta utensile XYZ",lambda:self.action(self.jog)))
-        stack.addWidget(button("Ripristina scena confermata",lambda:self.action(self.recover)))
-        stack.addWidget(button("Riprova la mossa interrotta…", lambda: self.action(self.retry_robot_move)))
+        cartesian_layout.addLayout(xyz)
+        cartesian_layout.addWidget(button("Sposta utensile XYZ",lambda:self.action(self.jog)))
+        stack.addWidget(Disclosure("Posizionamento XYZ", cartesian))
+        stack.addWidget(Disclosure("Visualizzazione", options))
         self.robot_plan_detail = QLabel()
         self.robot_plan_detail.setWordWrap(True)
         stack.addWidget(self.robot_plan_detail)
+        recovery = QWidget()
+        recovery_layout = QVBoxLayout(recovery)
+        recovery_layout.addWidget(button("Ripristina scena confermata",lambda:self.action(self.recover)))
+        recovery_layout.addWidget(button("Riprova la mossa interrotta…", lambda: self.action(self.retry_robot_move)))
+        stack.addWidget(Disclosure("Ripristino e traiettorie", recovery))
+        self.robot_controls = stack
         stack.addStretch()
         control_scroll = QScrollArea()
         control_scroll.setWidgetResizable(True)
@@ -503,15 +718,24 @@ class MainWindow(QMainWindow):
     def make_diagnostics(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
-        self.diagnostics_view = QTextBrowser()
-        layout.addWidget(self.diagnostics_view, 1)
-        layout.addWidget(self.optics.diagnostic_tools)
-        self.optics.diagnostic_tools.show()
-        controls = QHBoxLayout()
+        title = QLabel("Diagnostica")
+        title.setObjectName("heading")
+        layout.addWidget(title)
+        self.diagnostics_status = QTextBrowser()
+        layout.addWidget(self.diagnostics_status, 1)
+        details = QWidget()
+        events = QVBoxLayout(details)
+        events.setContentsMargins(0, 0, 0, 0)
         self.event_filter = QComboBox()
         self.event_filter.addItems(["Tutti gli eventi","Evento","Avviso","Errore"])
         self.event_filter.currentIndexChanged.connect(lambda _:self.refresh_status())
-        controls.addWidget(self.event_filter)
+        events.addWidget(self.event_filter, alignment=Qt.AlignmentFlag.AlignLeft)
+        self.diagnostics_view = QTextBrowser()
+        events.addWidget(self.diagnostics_view)
+        layout.addWidget(Disclosure("Registro degli eventi", details))
+        layout.addWidget(Disclosure("Controlli tecnici della visione", self.optics.diagnostic_tools))
+        controls = QHBoxLayout()
+        controls.addWidget(button("Connessione e diagnostica robot", self.open_robot_diagnostics))
         controls.addWidget(button("Esporta rapporto…",lambda:self.action(self.export_diagnostics)))
         controls.addWidget(button("Rapporto delle prove", lambda: self.action(self.show_test_report)))
         controls.addWidget(button("Benchmark e modelli", lambda: show_report(
@@ -538,8 +762,31 @@ class MainWindow(QMainWindow):
 
     def settings(self) -> QWidget:
         page = QWidget()
-        grid = QGridLayout(page)
-        engine = QGroupBox("Motore locale")
+        layout = QVBoxLayout(page)
+        title = QLabel("Impostazioni")
+        title.setObjectName("pageTitle")
+        layout.addWidget(title)
+        categories = QTabWidget()
+        categories.setUsesScrollButtons(True)
+        layout.addWidget(categories, 1)
+        save = button("Salva preferenze", lambda: self.action(self.save_preferences))
+        layout.addWidget(save, alignment=Qt.AlignmentFlag.AlignRight)
+
+        def category(label, *groups):
+            content = QWidget()
+            row = QHBoxLayout(content)
+            panels = QWidget()
+            panels.setMaximumWidth(740)
+            column = QVBoxLayout(panels)
+            column.setContentsMargins(0, 0, 0, 0)
+            for group in groups:
+                column.addWidget(group)
+            column.addStretch()
+            row.addWidget(panels, 1)
+            row.addStretch()
+            categories.addTab(scroll_area(content), label)
+
+        engine = QGroupBox("Stockfish")
         form = QFormLayout(engine)
         self.engine_field = QLineEdit(self.engine_path)
         form.addRow("Stockfish", self.engine_field)
@@ -562,8 +809,7 @@ class MainWindow(QMainWindow):
         presets.activated.connect(lambda index: self.skill.setValue(presets.itemData(index)) if index else None)
         self.skill.valueChanged.connect(lambda value: presets.setCurrentIndex(max(0, presets.findData(value))))
         form.addRow("Livello avversario", presets)
-        form.addRow("Skill Level (0–20)", self.skill)
-        grid.addWidget(engine, 0, 0)
+        form.addRow("Abilità (0–20)", self.skill)
         match = QGroupBox("Prossima partita")
         form = QFormLayout(match)
         self.game_mode = QComboBox()
@@ -577,31 +823,61 @@ class MainWindow(QMainWindow):
         self.clock_minutes.setSuffix(" min")
         form.addRow("Tempo per giocatore", self.clock_minutes)
         form.addRow(button("Avvia nuova partita",lambda:self.action(self.new_game)))
-        grid.addWidget(match,0,1)
         prefs = QGroupBox("Preferenze locali")
         form = QFormLayout(prefs)
-        self.appearance = QComboBox()
-        self.appearance.addItems(["Scuro · Ardesia","Scuro · Verde"])
-        self.appearance.currentIndexChanged.connect(self.change_style)
-        form.addRow("Aspetto", self.appearance)
         form.addRow("Lingua",QLabel("Italiano"))
         self.launch_page = QComboBox()
         self.launch_page.addItems(["Partita","Dashboard","Simulatore 3D","Visione AI"])
+        self.launch_page.setCurrentIndex(1)
         form.addRow("Scheda all'avvio",self.launch_page)
         self.files_folder = QLineEdit("")
         form.addRow("Cartella file",self.files_folder)
-        form.addRow(button("Salva preferenze",lambda:self.action(self.save_preferences)))
-        grid.addWidget(prefs,1,0,1,2)
+        category("Generale", match, prefs)
+
+        appearance = QGroupBox("Tema dell’applicazione")
+        form = QFormLayout(appearance)
+        self.appearance = QComboBox()
+        self.appearance.addItems(THEMES)
+        self.appearance.currentIndexChanged.connect(self.change_style)
+        form.addRow("Tema", self.appearance)
+        category("Aspetto", appearance)
+
+        board = QGroupBox("Aspetto scacchiera")
+        form = QFormLayout(board)
+        self.board_theme = QComboBox()
+        self.board_theme.addItems(BOARD_THEMES)
+        self.board_coordinates = QCheckBox("Mostra coordinate")
+        self.board_highlight = QCheckBox("Evidenzia l’ultima mossa")
+        self.board_scale = QSpinBox()
+        self.board_scale.setRange(70, 100)
+        self.board_scale.setSuffix(" %")
+        self.board_scale.setValue(100)
+        self.board_coordinates.setChecked(True)
+        self.board_highlight.setChecked(True)
+        form.addRow("Palette della scacchiera", self.board_theme)
+        form.addRow("Dimensione utile", self.board_scale)
+        form.addRow(self.board_coordinates)
+        form.addRow(self.board_highlight)
+        for signal in (self.board_theme.currentIndexChanged, self.board_scale.valueChanged,
+                       self.board_coordinates.toggled, self.board_highlight.toggled):
+            signal.connect(self.change_board_appearance)
+        category("Scacchiera", board)
+
         vision = QGroupBox("Visione e webcam")
         form = QFormLayout(vision)
         form.addRow(self.optics.camera_tools)
         self.optics.camera_tools.show()
         form.addRow("Accelerazione inferenza", QLabel("Automatica · backend compatibile"))
         form.addRow(button("Ripristina impostazioni predefinite", lambda: self.action(self.restore_vision_defaults)))
-        grid.addWidget(vision, 2, 0, 1, 2)
-        grid.setColumnStretch(0, 1)
-        grid.setColumnStretch(1, 1)
-        grid.setRowStretch(3, 1)
+        category("Webcam e visione", vision)
+        category("Motore", engine)
+
+        links = QGroupBox("Altre impostazioni")
+        form = QVBoxLayout(links)
+        for label, target in (("Audio e voce", "voice_panel"), ("Account online", "online"),
+                              ("Configurazione robotica", "hardware"), ("Diagnostica e rapporti", "diagnostics")):
+            form.addWidget(button(label, lambda name=target: self.tabs.setCurrentWidget(getattr(self, name))))
+        category("Altre sezioni", links)
         return page
 
     def notify(self, message: str, level: str = "Evento"):
@@ -738,6 +1014,7 @@ class MainWindow(QMainWindow):
                                altitude=camera[2]-center[2])
         self.autonomy = AutonomousGame(self.session,settings,mode=mode,
                                        stability=self.optics.virtual_stability)
+        self.scene_toggle.setChecked(True)
         self.play_camera.show()
         self.queue_virtual(self.session.sim.inventory)
         self.notify("Ciclo ottico virtuale avviato.")
@@ -1140,6 +1417,15 @@ class MainWindow(QMainWindow):
 
     def physical_sync_controls(self):
         physical = self.physical
+        board_views = self.optics.board_views
+        self.physical_board.analysis_board = physical.board if physical else None
+        if board_views.isTabVisible(0) != bool(physical):
+            board_views.setTabVisible(0, bool(physical))
+            board_views.setCurrentIndex(0 if physical else 1)
+            self.optics.acquisition_settings.toggle.setChecked(not physical)
+        if physical and board_views.currentWidget() is self.physical_board:
+            self.physical_board.orientation = physical.human
+            self.physical_board.update()
         playing = bool(physical and not physical.game.finished)
         self.optics.physical_move_status.setVisible(physical is not None)
         self.optics.live_sync.setVisible(physical is not None)
@@ -1319,10 +1605,19 @@ class MainWindow(QMainWindow):
                 self.autonomy.finish()
             self.notify(game.status)
             self.refresh()
-        if self.clock.initial:
-            label = f"Bianco   {self.clock.label(chess.WHITE)}       Nero   {self.clock.label(chess.BLACK)}"
-            if self.clock_text.text() != label:
-                self.clock_text.setText(label)
+        if self.tabs.currentWidget() is self.play_page and self.clock.initial:
+            self.update_local_players()
+
+    def update_local_players(self):
+        game = self.session.game
+        bottom = self.board.white_at_bottom()
+        for card, color in zip(self.local_players, (not bottom, bottom)):
+            name = ("Giocatore" if color == self.session.human_color or self.physical and self.physical.mirror
+                    else "Stockfish")
+            side = "Bianco" if color else "Nero"
+            active = not (fair_play.active or game.finished or self.session.fault) and game.board.turn == color
+            display = self.clock.label(color) if self.clock.initial else ""
+            card.set_player(side, name, display, active)
 
     def cancel_work(self) -> None:
         if self.visual_batch is not None:
@@ -1557,6 +1852,7 @@ class MainWindow(QMainWindow):
 
     def online_safety(self, locked):
         if locked:
+            self.board.selected = None
             self.probe_timer.stop()
             if self.engine_probe:
                 self.engine_probe[2].cancel()
@@ -1709,6 +2005,8 @@ class MainWindow(QMainWindow):
         if not keep_source:
             self.optics.stop()
         self.optics.observed = None
+        if self.session.human_color != new_session.human_color:
+            self.board.orientation = None
         self.session = new_session
         self.voice_panel.reset_game(new_session.game)
         self.clock = clock
@@ -1904,10 +2202,18 @@ class MainWindow(QMainWindow):
             mode = "Digitale" if self.session.digital else "Simulazione · 32 pezzi"
         self.mode_label.setText(mode)
         self.bench.setVisible(not self.session.digital)
-        self.coords.setVisible(not self.session.digital)
+        self.board.setEnabled(not fair_play.active)
+        self.update_play_scene()
         self.tabs.setTabEnabled(self.tabs.indexOf(self.robot_page),not self.session.digital)
+        self.sidebar.sync(self.tabs)
+        self.dashboard_actions[-1].setEnabled(not self.session.digital)
+        self.dashboard_actions[3].setEnabled(not fair_play.active)
+        self.dashboard_actions[4].setEnabled(not fair_play.active)
+        self.coach_action.setEnabled(not fair_play.active)
         self.digital_continue.setVisible(not self.session.digital and bool(self.session.fault))
         self.turn.setText("Arresto attivo" if self.session.fault else game.status)
+        self.local_difficulty.setText(f"Stockfish · abilità {self.skill.value()}/20")
+        self.local_difficulty.setVisible(not fair_play.active and not (self.physical and self.physical.mirror))
         if self.physical:
             message = self.physical_message or self.physical.phase.value
         elif self.session.fault:
@@ -1950,25 +2256,37 @@ class MainWindow(QMainWindow):
             self.history_key = history_key
             self.log.setRowCount(0)
             board = game.board.root()
+            digital_captures = []
             for move in game.board.move_stack:
                 if board.turn or not self.log.rowCount():
                     row = self.log.rowCount()
                     self.log.insertRow(row)
                     self.log.setItem(row, 0, QTableWidgetItem(str(board.fullmove_number)))
-                self.log.setItem(self.log.rowCount()-1, 1 if board.turn else 2, QTableWidgetItem(board.san(move)))
+                item = QTableWidgetItem(board.san(move))
+                self.log.setItem(self.log.rowCount()-1, 1 if board.turn else 2, item)
+                if self.session.digital:
+                    square = move.to_square
+                    if board.is_en_passant(move):
+                        square += -8 if board.turn else 8
+                    if captured := board.piece_at(square):
+                        digital_captures.append(captured.unicode_symbol())
                 board.push(move)
+            if game.board.move_stack:
+                font = item.font()
+                font.setBold(True)
+                item.setFont(font)
+                item.setToolTip("Ultima mossa confermata")
             self.log.scrollToBottom()
             if self.physical:
                 captured = [r.piece.unicode_symbol() for r in self.physical.stock.records if r.state is PieceState.STORED]
                 self.captured_text.setText("Scacchiera fisica · 32 originali\nCatturati  " + (" ".join(captured) or "—"))
             elif self.session.digital:
-                self.captured_text.setText("Partita digitale · promozioni secondo le regole")
+                self.captured_text.setText("Catturati  " + (" ".join(digital_captures) or "—"))
             else:
                 captured = [r.piece.unicode_symbol() for r in sim.stock.records if r.state is PieceState.STORED]
                 available = [r.piece.unicode_symbol() for r in sim.stock.records if r.promotable]
                 self.captured_text.setText("Catturati  " + (" ".join(captured) or "—") +
                                            "\nRecuperabili per promozione  " + (" ".join(available) or "—"))
-        self.clock_text.setVisible(self.clock.initial > 0)
         self.pause_button.setText("Riprendi" if self.session.paused else "Pausa")
         self.step_button.setEnabled(self.session.active and not self.session.fault)
         self.refresh_optical_status()
@@ -1982,6 +2300,7 @@ class MainWindow(QMainWindow):
                 + ("Pezzo in presa" if sim.held else f"Pinza {degrees(pose.joints[-1]):.1f}°"))
             self.large_bench.update()
         if self.tabs.currentWidget() is self.play_page:
+            self.update_local_players()
             self.board.update()
             self.bench.update()
         if self.tabs.currentWidget() is self.calibration_page and self.calibration_key != sim.profile:
@@ -2035,11 +2354,15 @@ class MainWindow(QMainWindow):
                      f"{sum(c.transfer for c in survey.cells)}/64 complete"
                      if survey and survey.profile == sim.profile else "Analisi del profilo attivo da eseguire")
         return {"Sistema":self.session.fault or "Pronto", "Stockfish":self.engine_state if self.engine_field.text().strip() else "Da configurare",
-                "Simulatore":self.prompt.text(), "Telecamera":"Webcam autorizzata" if self.optics.live else
+                "Simulatore":self.prompt.text(), "Telecamera":"Webcam attiva" if self.optics.live else
                 "Sorgente locale" if self.optics.video is not None else
-                "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
-                "Configurazione robotica":sim.profile.configuration,
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.7",
+                "Virtuale 3D" if self.autonomy else "Webcam spenta",
+                "Visione AI":self.optics.neural_selector.currentText() + " · " + self.optics.analysis_selector.currentText(),
+                "Assistente vocale":self.voice_panel.speech_status.text(),
+                "Lichess":self.online.controller.connection,
+                "Chess.com":"Profili e storico pubblici",
+                "Configurazione robotica":dict(CONFIGURATIONS)[sim.profile.configuration],
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":VERSION,
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
@@ -2048,7 +2371,7 @@ class MainWindow(QMainWindow):
                 f"{sum(r.state is PieceState.STORED for r in stock)} catturati",
                 "Depositi":f"{len(sim.profile.deposit_sites)-in_tray} liberi / {len(sim.profile.deposit_sites)}",
                 "Ultima collisione":self.collision_summary(),
-                "Prove e limiti":"Rapporto 0.4.1 in Diagnostica · verifica fisica pendente",
+                "Prove e limiti":"Rapporto delle prove in Diagnostica · verifica fisica pendente",
                 "Ciclo ottico":self.autonomy.phase.value if self.autonomy else "Da avviare in Visione AI"}
 
     def collision_summary(self) -> str:
@@ -2076,17 +2399,42 @@ class MainWindow(QMainWindow):
 
     def refresh_status(self):
         states = self.component_states()
-        for name,label in self.system_metrics.items():
-            label.setText(f"{name}\n{states[name]}")
         lines = [f"{event['ora'][11:19]}  {event['livello']}  {event['descrizione']}" for event in reversed(self.events)]
-        self.dashboard_events.setPlainText("\n".join(lines[:12]))
+        if self.tabs.currentWidget() is self.dashboard:
+            for name, label in self.system_metrics.items():
+                status = f"{name}\n{states[name]}"
+                if label.text() != status:
+                    label.setText(status)
+            local = self.session.game
+            online = self.online.controller.game
+            summary = []
+            if local.board.move_stack or local.finished:
+                summary.append(f"Locale · {local.status} · {len(local.board.move_stack)} semimosse")
+            if online and online.finished:
+                summary.append(f"Lichess · {online.result}")
+            details = "Partite recenti in questa sessione\n" + "\n".join(summary) if summary else ""
+            if details != self.last_game.text():
+                self.last_game.setText(details)
+            self.last_game.setVisible(bool(details))
+            log = "\n".join(lines[:12])
+            if log != self.dashboard_events.toPlainText():
+                self.dashboard_events.setPlainText(log)
+            return
+        summary = "\n".join(f"{name} · {state}" for name, state in states.items())
+        if summary != self.diagnostics_status.toPlainText():
+            self.diagnostics_status.setPlainText(summary)
         choice = self.event_filter.currentText()
         filtered = [line for event,line in zip(reversed(self.events),lines)
                     if self.event_filter.currentIndex()==0 or event["livello"]==choice]
-        self.diagnostics_view.setPlainText("\n".join(f"{name} · {state}" for name,state in states.items())
-                                          +"\n\n"+"\n".join(filtered)
-                                          + ("\n\n"+"\n".join(f"{e.number} · {e.phase.value} · {e.detail}"
-                                               for e in self.autonomy.events) if self.autonomy else ""))
+        log = "\n".join(filtered)
+        if self.autonomy:
+            log += "\n\n" + "\n".join(f"{e.number} · {e.phase.value} · {e.detail}" for e in self.autonomy.events)
+        if log != self.diagnostics_view.toPlainText():
+            self.diagnostics_view.setPlainText(log)
+
+    def update_dashboard_if_visible(self):
+        if self.tabs.currentWidget() is self.dashboard:
+            self.refresh_status()
 
     def export_diagnostics(self):
         path,_ = QFileDialog.getSaveFileName(self,"Esporta diagnostica",self.output_path("diagnostica.json"),"JSON (*.json)")
@@ -2116,14 +2464,27 @@ class MainWindow(QMainWindow):
         folder = self.files_folder.text().strip()
         return str(Path(folder)/name) if folder else name
 
-    def change_style(self,index: int):
-        alternate = {"#141a24":"#14201c","#192332":"#192b26","#29374b":"#263d33",
-                     "#202b3b":"#213a30","#78a8f8":"#a1c6a9","#7aaeff":"#8cb999"}
-        style = self.normal_style
-        if index == 1:
-            for old,new in alternate.items():
-                style=style.replace(old,new)
-        self.setStyleSheet(style)
+    def change_style(self, _index: int):
+        theme = THEMES.get(self.appearance.currentText(), DEFAULT_THEME)
+        self.setPalette(qt_palette(theme))
+        self.setStyleSheet(stylesheet(theme))
+        self.sidebar.update_icons(theme.text)
+        for control, symbol in ((self.menu_button, "menu"), (self.focus_button, "focus"),
+                                (self.settings_button, "settings")):
+            control.setIcon(icon(symbol, theme.text))
+        for shortcut in self.dashboard_actions:
+            shortcut.setIcon(icon(shortcut.property("symbol"), theme.accent))
+        for board in (self.board, self.online.board, self.coach.preview, self.physical_board):
+            board.coordinate_color = theme.text
+            board.update()
+
+    def change_board_appearance(self, *_):
+        for board in (self.board, self.online.board, self.coach.preview, self.physical_board):
+            board.board_theme = BOARD_THEMES[self.board_theme.currentText()]
+            board.coordinates = self.board_coordinates.isChecked()
+            board.highlight_last = self.board_highlight.isChecked()
+            board.board_scale = self.board_scale.value()
+            board.update()
 
     def save_preferences(self, *, quiet: bool = False):
         if self.preferences is None:
@@ -2140,6 +2501,10 @@ class MainWindow(QMainWindow):
                    "skill":self.skill.value(),"automatic":self.automatic.isChecked(),
                    "speed":self.speed.currentIndex(),"mode":self.game_mode.currentIndex(),
                    "minutes":self.clock_minutes.value(),"theme":self.appearance.currentIndex(),
+                   "board_appearance":{"theme": self.board_theme.currentText(),
+                                       "coordinates": self.board_coordinates.isChecked(),
+                                       "highlight_last": self.board_highlight.isChecked(),
+                                       "scale": self.board_scale.value()},
                    "digital":self.digital_mode.isChecked(),
                    "launch":self.launch_page.currentIndex(),"files":self.files_folder.text(),
                    "camera_options":asdict(self.optics.options),"camera_index":self.optics.camera_index.value(),
@@ -2172,7 +2537,19 @@ class MainWindow(QMainWindow):
             self.game_mode.setCurrentIndex(value["mode"])
             self.digital_mode.setChecked(value.get("digital",False))
             self.clock_minutes.setValue(value["minutes"])
-            self.appearance.setCurrentIndex(value["theme"])
+            theme_index = value.get("theme", 0)
+            if type(theme_index) is int and 0 <= theme_index < self.appearance.count():
+                self.appearance.setCurrentIndex(theme_index)
+            board_appearance = value.get("board_appearance")
+            if isinstance(board_appearance, dict):
+                index = self.board_theme.findText(str(board_appearance.get("theme", "")))
+                if index >= 0:
+                    self.board_theme.setCurrentIndex(index)
+                for checkbox, key in ((self.board_coordinates, "coordinates"), (self.board_highlight, "highlight_last")):
+                    if type(board_appearance.get(key)) is bool:
+                        checkbox.setChecked(board_appearance[key])
+                if type(board_appearance.get("scale")) is int:
+                    self.board_scale.setValue(board_appearance["scale"])
             self.launch_page.setCurrentIndex(value["launch"])
             self.files_folder.setText(value["files"])
             self.optics.options = CameraOptions(**value.get("camera_options",{}))
@@ -2228,6 +2605,8 @@ class MainWindow(QMainWindow):
                        self.optics.neural_boxes.toggled,
                        self.optics.hybrid_confirmation.toggled, self.skill.valueChanged, self.clock_minutes.valueChanged,
                        self.game_mode.currentIndexChanged, self.appearance.currentIndexChanged,
+                       self.board_theme.currentIndexChanged, self.board_scale.valueChanged,
+                       self.board_coordinates.toggled, self.board_highlight.toggled,
                        self.launch_page.currentIndexChanged, self.optics.preferences_changed):
             signal.connect(lambda *_: self.action(lambda: self.save_preferences(quiet=True)))
 
@@ -2282,15 +2661,13 @@ class MainWindow(QMainWindow):
 def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("RoboChess AI")
+    app.setApplicationVersion(VERSION)
+    app.setWindowIcon(QIcon(str(LOGO)))
     translator = QTranslator(app)
     if translator.load("qtbase_it", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
         app.installTranslator(translator)
     app.setStyle("Fusion")
-    app.setStyleSheet(STYLE)
     preferences = Path(".local/settings.json")
     window = MainWindow(preferences=preferences)
-    if not preferences.exists():
-        window.launch_page.setCurrentIndex(3)
-        window.tabs.setCurrentWidget(window.optics)
     window.show()
     return app.exec()

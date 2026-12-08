@@ -1,5 +1,10 @@
 # Stato del progetto
 
+## UI & UX Edition · 0.4.7.post1
+
+- **CORE e VISION.** Dashboard, menu laterale, viste di gioco, temi, Concentrazione e pannelli tecnici integrati con i backend esistenti. Il simulatore conserva il selettore dei quattro montaggi. [Schermate native](docs/ui/INTERFACCIA.md)
+- **Ripresa.** Il ramo `codex/hybrid` conserva la baseline `baseline-ui-ux-0.4.7`. Il collaudo amichevole con webcam dell’utilizzatore rimane la prossima verifica fisica. [Procedura](docs/common/ONLINE_MULTIPLAYER.md)
+
 ## Physical Online Chess · 0.4.7
 
 - **CORE e VISION.** La webcam Lichess usa i profili di calibrazione esistenti, ChessQ Lite V6 e la verifica della posizione completa. Lichess conferma l’invio e mantiene orologi, posizione e storico. I test simulano entrambi i colori, replica, recupero, promozione e passaggio controllato al gioco digitale. [Prove](TEST_REPORT.md)

@@ -50,7 +50,7 @@ LABELS = {"green":"Verde", "yellow":"Giallo", "red":"Rosso", "gray":"Grigio"}
 
 
 def map_style(status: str) -> str:
-    return f"background:{COLORS[status]};padding:4px 6px"
+    return f"background:{COLORS[status]};color:#f1f5f9;padding:4px 6px"
 
 
 class NumberField(QWidget):

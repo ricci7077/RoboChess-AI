@@ -6,6 +6,7 @@ from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import (QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel,
                                QPlainTextEdit, QPushButton, QVBoxLayout)
 
+from .design import fit_dialog, make_scrollable
 from .protocol import ArmFault
 from .robot_diagnostics import DiagnosticState, MODES, SCENARIOS, TITLE
 
@@ -34,7 +35,6 @@ class DiagnosticsDialog(QDialog):
         super().__init__(window)
         self.controller = window.robot_diagnostics
         self.setWindowTitle(TITLE)
-        self.resize(690, 540)
         layout = QVBoxLayout(self)
         form = QFormLayout()
         self.mode = QComboBox()
@@ -79,6 +79,8 @@ class DiagnosticsDialog(QDialog):
         self.timer = QTimer(self, interval=200)
         self.timer.timeout.connect(self.refresh)
         self.refresh()
+        make_scrollable(self)
+        fit_dialog(self, 690, 540)
 
     def update_mode_controls(self):
         usb = self.mode.currentData() == "usb"

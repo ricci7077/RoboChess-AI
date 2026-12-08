@@ -17,6 +17,7 @@ from threading import Thread
 from urllib.parse import parse_qs
 
 from PySide6.QtCore import QObject, Qt, Signal
+from ..design import WEB_STYLE
 
 from ..teach import MAX_PROFILE_BYTES
 from ..teach_web import page as teach_page
@@ -31,8 +32,8 @@ def coach_page(state, _token, _message):
     return f"""<!doctype html><html lang="it">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{COACH_TITLE}</title>
-<style>body{{font:1rem system-ui;color:#e5ebf6;background:#141a24;margin:0}}
-main{{max-width:45rem;margin:10vh auto;padding:1.5rem}}a{{color:#9bc3ff}}
+<style>{WEB_STYLE}
+main{{max-width:45rem;margin:10vh auto;padding:1.5rem}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}}</style>
 <main><h1>{COACH_TITLE}</h1>
 <p>{escape(state["mode"])}</p><p role="status">{escape(state["status"])}</p>
@@ -199,20 +200,22 @@ class RobotWebView(QObject):
                 self.respond(409 if message and isinstance(message,tuple) else 200, f"""<!doctype html><html lang="it">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RoboChess AI · Configurazione robotica</title>
-<style>body{{font:1rem system-ui;color:#e5ebf6;background:#141a24;margin:0}}
+<style>{WEB_STYLE}
 main{{max-width:35rem;margin:12vh auto;padding:1.5rem}}form{{display:grid;gap:1rem}}
-a{{color:#9bc3ff}}.frame-fields{{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.5rem;padding:.75rem 0;align-items:center}}
-textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;padding:.75rem;border-radius:.4rem}}[role=status]{{white-space:pre-wrap;overflow-wrap:anywhere}}button{{background:#2461d8;color:white;border:0}}</style>
+.frame-fields{{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.5rem;padding:.75rem 0;align-items:center}}
+textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;padding:.75rem;border-radius:.4rem}}
+select,input{{background:var(--control);color:var(--text);border:1px solid var(--border)}}
+[role=status]{{white-space:pre-wrap;overflow-wrap:anywhere}}button{{background:var(--accent);color:var(--on-accent);border:0}}</style>
 <main><h1>Configurazione robotica</h1><p>Attiva: {escape(active)} · Simulazione</p>
 {status}<form method="post">
 <label for="mode">RoArm-M3-S</label><select id="mode" name="mode">{options}</select>
 <input type="hidden" name="token" value="{token}"><button>Applica configurazione</button></form>
-{frame_form}<p><a href="/teach">Apprendimento manuale del robot — Teach &amp; Playback</a></p>
+{frame_form}<nav aria-label="Vista web locale"><p><a href="/teach">Teach &amp; Playback</a></p>
 <p><a href="/diagnostica">Connessione e diagnostica robot</a></p>
 <p><a href="/calibrazione">Calibrazione guidata intelligente</a></p>
-<p><a href="/allenatore">Smart Chess Assistant</a></p>
-<p><a href="/online">Online</a></p>
-<p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
+<p><a href="/allenatore">Allenatore AI</a></p>
+<p><a href="/online">Gioca online</a></p>
+<p><a href="/">Aggiorna stato</a></p></nav></main></html>""", "text/html; charset=utf-8")
 
             def auxiliary_route(self, panel, action=None, fields=None):
                 if self.headers.get("Host") != bridge.host:

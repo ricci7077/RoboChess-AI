@@ -1,4 +1,10 @@
-# RoboChess AI — Passaggio a Overhead Hybrid & Teach Playback
+# RoboChess AI · Passaggio di consegne
+
+## UI & UX Edition · 0.4.7.post1
+
+La revisione continua da `c562429` sul ramo locale `codex/hybrid`. Il tag `baseline-ui-ux-0.4.7` identifica il riferimento prima del redesign. Il nuovo menu conserva i pannelli desktop e la transizione tra lobby e partita. Il flusso online mantiene Lichess come fonte autorevole e il blocco centrale Fair Play. Profili robotici, salvataggi e archivi rimangono compatibili con le versioni precedenti.
+
+La palette e la navigazione condivise sono in `robochess/design.py`. Le preferenze della scacchiera si aggiungono al JSON locale esistente. Gli indici precedenti del tema e della pagina di avvio restano validi. [Guida operativa](docs/ui/INTERFACCIA.md) · [Sistema grafico](docs/ui/DESIGN_SYSTEM.md) · [Verifiche](TEST_REPORT.md)
 
 ## Physical Online Chess · 0.4.7
 

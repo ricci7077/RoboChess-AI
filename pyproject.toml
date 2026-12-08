@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robochess-ai"
-version = "0.4.7"
+version = "0.4.7.post1"
 description = "Postazione desktop per gli scacchi robotizzati"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -30,6 +30,7 @@ robochess = "robochess.gui:main"
 include = ["robochess*"]
 
 [tool.setuptools.package-data]
+"robochess" = ["assets/*.svg", "assets/*.ico"]
 "robochess.robotics" = ["data/hybrid_p01.json.gz"]
 
 [tool.setuptools.data-files]
@@ -46,6 +47,8 @@ include = ["robochess*"]
 "share/robochess-ai/docs/desktop" = ["docs/desktop/*.md"]
 "share/robochess-ai/docs/overhead" = ["docs/overhead/*.md"]
 "share/robochess-ai/docs/common" = ["docs/common/*.md"]
+"share/robochess-ai/docs/ui" = ["docs/ui/*.md"]
+"share/robochess-ai/docs/ui/screenshots" = ["docs/ui/screenshots/*.png"]
 "share/robochess-ai/hardware/desktop/lateral_500" = ["hardware/desktop/lateral_500/*.md",
                                                      "hardware/desktop/lateral_500/*.svg",
                                                      "hardware/desktop/lateral_500/*.json"]

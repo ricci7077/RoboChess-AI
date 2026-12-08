@@ -6,8 +6,9 @@ import chess
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout,
                                QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit,
-                               QProgressBar, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+                               QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSplitter, QVBoxLayout, QWidget)
 
+from .design import fit_dialog, make_scrollable, restyle
 from .game import write_json
 from .guided_calibration import REFERENCE_HEIGHT_MM, STEPS, TITLE
 from .robotics.hybrid import CONFIGURATIONS
@@ -134,16 +135,20 @@ class GuidedCalibrationDialog(QDialog):
         super().__init__(window)
         self.window = window
         self.setWindowTitle(TITLE)
-        self.resize(1080, 765)
         main = QHBoxLayout(self)
+        splitter = QSplitter()
+        splitter.setChildrenCollapsible(False)
+        main.addWidget(splitter)
         scroll = QScrollArea(widgetResizable=True)
-        scroll.setMinimumWidth(475)
+        scroll.setMinimumWidth(365)
         container = QWidget()
         scroll.setWidget(container)
         panel = QVBoxLayout(container)
-        main.addWidget(scroll, 4)
-        details = QVBoxLayout()
-        main.addLayout(details, 5)
+        splitter.addWidget(scroll)
+        display = QWidget()
+        details = QVBoxLayout(display)
+        splitter.addWidget(display)
+        splitter.setSizes([435, 560])
         self.mode = QComboBox()
         for value, label in CONFIGURATIONS:
             self.mode.addItem(label, value)
@@ -163,13 +168,17 @@ class GuidedCalibrationDialog(QDialog):
         self.squares = {}
         for i, square in enumerate(chess.SQUARE_NAMES):
             tile = QPushButton(square)
+            tile.setObjectName("squareTile")
+            tile.setProperty("light", bool((i // 8 + i % 8) % 2))
             tile.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
             tile.setMinimumWidth(39)
             tile.clicked.connect(lambda checked=False, site=square: self.run("select", site=site))
             self.squares[square] = tile
             squares.addWidget(tile, 7-i//8, i % 8)
         panel.addLayout(squares)
-        panel.addWidget(QLabel("R · registrata   C · corretta   ✓ · verificata   ! · da controllare"))
+        legend = QLabel("R · registrata   C · corretta   ✓ · verificata   ! · da controllare")
+        legend.setWordWrap(True)
+        panel.addWidget(legend)
         self.selected = QLabel()
         self.selected.setWordWrap(True)
         panel.addWidget(self.selected)
@@ -231,6 +240,8 @@ class GuidedCalibrationDialog(QDialog):
         self.timer = QTimer(self, interval=200)
         self.timer.timeout.connect(self.refresh)
         self.refresh()
+        make_scrollable(self)
+        fit_dialog(self, 1080, 765)
 
     def action_row(self, layout, actions, widget=None):
         row = QHBoxLayout()
@@ -291,14 +302,12 @@ class GuidedCalibrationDialog(QDialog):
         self.step_label.setText(heading(state))
         self.instructions.setText(instruction(state))
         rows = {row["site"]: row for row in state["rows"]}
-        for index, (square, button) in enumerate(self.squares.items()):
+        for square, button in self.squares.items():
             row = rows[square]
             button.setText(marker(row))
             button.setAccessibleName(f"{square} · {point_status(row)}")
             button.setEnabled(square in state["allowed"] and not state["busy"])
-            background = "#374861" if (index//8 + index%8) % 2 else "#253247"
-            border = "border: 2px solid #61cab0;" if square == state["site"] and square in state["allowed"] else ""
-            button.setStyleSheet(f"QPushButton {{background: {background}; {border}}}")
+            restyle(button, "chosen", square == state["site"] and square in state["allowed"])
         self.selected.setText(selected_text(state, rows))
         self.targets.clear()
         self.targets.addItem("Seleziona una postazione", "")
