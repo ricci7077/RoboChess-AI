@@ -1,5 +1,9 @@
 # Guida utente · RoboChess AI
 
+## Assistente vocale italiano · 0.4.5
+
+Apri **Voce**, attiva l’assistente e premi **Prova voce**. La scheda **Allenatore** apre lo stesso pannello disponibile nella barra superiore. Con Vosk puoi chiedere un indizio, ripetere una mossa e ottenere una valutazione con **Premi per parlare**. [Configurazione e comandi](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+
 ## Smart Chess Assistant · 0.4.4
 
 Premi **Allenatore** e spunta **Attiva allenatore**. Parti da un indizio generale o scegli la mossa completa con le relative varianti. **Analisi libera** accetta una FEN e **Revisione partita** usa la cronologia della partita corrente o aperta con **Apri…**. [Guida all’allenatore](docs/common/SMART_CHESS_ASSISTANT.md)

@@ -41,7 +41,9 @@ def test_settings_restore_and_all_tabs(window):
     for index in range(window.tabs.count()):
         window.tabs.setCurrentIndex(index)
         window.refresh()
-    assert window.tabs.count() == 9
+    assert window.tabs.count() == 11
+    assert window.tabs.tabText(window.tabs.indexOf(window.coach)) == "Allenatore"
+    assert window.tabs.tabText(window.tabs.indexOf(window.voice_panel)) == "Voce"
     assert window.inventory_table.rowCount() == 32
     assert isinstance(window.bench,BenchViewport) and isinstance(window.large_bench,BenchViewport)
     assert window.bench.session is window.large_bench.session is window.session

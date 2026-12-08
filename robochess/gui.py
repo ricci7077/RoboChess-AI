@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 
 from .desktop_state import ChessClock, archived_color
 from .autonomy import AutonomousGame, Phase, RecognitionMode
-from .coach_qt import CoachDock
+from .coach_qt import CoachPanel
 from .engine import BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, locate_engine, probe_engine
 from .game import Game, write_json
 from .geometry import Point
@@ -49,6 +49,7 @@ from .viewport import BenchViewport
 from .vision import AmbiguousMove, CameraOptions, colors
 from .virtual_camera import VirtualCameraSettings
 from .vision_panel import CLASSIC_MODEL, DEFAULT_MODEL, Preview, VisionPanel, vision_action_icon
+from .voice_qt import VoicePanel
 
 
 STYLE = """
@@ -128,7 +129,6 @@ class MainWindow(QMainWindow):
         self.calibrating_robot = False
         self.autonomy: AutonomousGame | None = None
         self.physical: PhysicalGame | None = None
-        self.coach: CoachDock | None = None
         self.coach_observation: tuple[PhysicalGame, OpticalReading] | None = None
         self.physical_message = ""
         self.visual_batch: Future | None = None
@@ -156,7 +156,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.4 · Anteprima")
+        brand = QLabel("RoboChess AI 0.4.5 · Anteprima")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -313,6 +313,13 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.diagnostics, "Diagnostica")
         self.controls = self.settings()
         self.tabs.addTab(self.controls, "Impostazioni")
+        self.coach = CoachPanel(self)
+        self.tabs.insertTab(2, self.coach, "Allenatore")
+        self.voice_panel = VoicePanel(self)
+        self.tabs.insertTab(3, self.voice_panel, "Voce")
+        self.coach.result_ready.connect(self.voice_panel.coach_result)
+        self.coach.analysis_error.connect(self.voice_panel.coach_error)
+        self.coach.context_changed.connect(self.voice_panel.discard_coach_audio)
         self.tabs.currentChanged.connect(lambda idx:self.refresh())
         self.statusBar().setSizeGripEnabled(False)
         self.notify("Simulatore pronto.")
@@ -593,6 +600,7 @@ class MainWindow(QMainWindow):
         except (OSError, ValueError, RuntimeError) as exc:
             if isinstance(exc,EngineError):
                 self.engine_state = "Errore · " + str(exc)
+                self.voice_panel.say("Stockfish non è disponibile. Controlla il motore nelle impostazioni.", "warnings")
             self.notify(str(exc),"Errore")
         self.refresh()
 
@@ -899,6 +907,7 @@ class MainWindow(QMainWindow):
         game = Game(settings={"human":human,"clock":0 if mirror else self.clock_minutes.value()*60})
         physical = PhysicalGame(game,human,profile,mirror=mirror)
         self.replace(Session(game,profile,human,digital=True),keep_source=True)
+        self.voice_panel.new_game(deferred=True)
         self.attach_physical(physical)
         self.notify("Partita fisica. Disponi tutti i 32 originali nella posizione iniziale.")
 
@@ -914,8 +923,7 @@ class MainWindow(QMainWindow):
         self.optics.invalidate_live("Mostra la posizione confermata e attendi la verifica di 64 caselle.")
         self.tabs.setCurrentWidget(self.optics)
         self.update_physical_views()
-        if self.coach is not None:
-            self.coach.sync()
+        self.coach.sync()
 
     def physical_alignment_reference(self):
         return self.physical.confirmed_image if self.physical and self.physical.mirror else None
@@ -1073,6 +1081,7 @@ class MainWindow(QMainWindow):
         if physical is None:
             self.physical_sync_controls()
             return
+        self.voice_panel.sync_game()
         move = physical.requested
         capture = physical.capture_square(move) if move else None
         marked = move or (physical.proposal.moves[0] if physical.proposal else physical.last)
@@ -1098,6 +1107,11 @@ class MainWindow(QMainWindow):
             self.optics.live_sync.setText(message)
             if physical.proposal or physical.sync_conflict or "Replica diversa" in message or "Nessuna mossa legale" in message:
                 self.optics.log_live(message.splitlines()[0])
+        verify = (physical.sync_conflict or physical.unavailable or physical.proposal and physical.proposal.conflicts
+                  or message.startswith(("Replica diversa", "Nessuna mossa legale", "Tipo di pezzo da verificare",
+                                         "Ripristina la posizione", "Verifica sorgente")))
+        self.voice_panel.physical_warning("Posizione da verificare. Controlla la scacchiera e la vista della webcam."
+                                          if verify else "")
         self.optics.observed_board.update()
         self.optics.preview.redraw()
         self.physical_sync_controls()
@@ -1188,8 +1202,7 @@ class MainWindow(QMainWindow):
         path = self.engine_field.text().strip()
         if not path:
             raise EngineError("Seleziona Stockfish nelle impostazioni.")
-        if self.coach is not None:
-            self.coach.cancel()
+        self.coach.cancel()
         self.engine_cancellation = SearchCancellation()
         self.future = self.executor.submit(best_move, game.board.copy(), path, self.search_time.value(),
                                            self.skill.value(),self.engine_cancellation)
@@ -1514,18 +1527,9 @@ class MainWindow(QMainWindow):
         QDesktopServices.openUrl(QUrl(self.robot_web.url))
 
     def open_coach(self):
-        if self.coach is None:
-            self.coach = CoachDock(self)
-            self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.coach)
-            self.resizeDocks([self.coach], [405], Qt.Orientation.Horizontal)
-            if self.physical is None:
-                self.tabs.setCurrentWidget(self.play_page)
-        self.coach.show()
-        self.coach.raise_()
+        self.tabs.setCurrentWidget(self.coach)
 
     def coach_web_snapshot(self) -> dict[str, str]:
-        if self.coach is None:
-            return {"mode": "", "status": "Apri Allenatore nella finestra desktop.", "result": ""}
         return self.coach.web_snapshot()
 
     def open_robot_diagnostics(self):
@@ -1660,6 +1664,7 @@ class MainWindow(QMainWindow):
             self.optics.stop()
         self.optics.observed = None
         self.session = new_session
+        self.voice_panel.reset_game(new_session.game)
         self.clock = clock
         self.clock.timestamp = None
         self.board.selected = None
@@ -1683,8 +1688,7 @@ class MainWindow(QMainWindow):
         if self.hardware.preset.currentIndex() == 0:
             self.hardware.set_profile(new_session.sim.profile)
         self.history_key = None
-        if self.coach is not None:
-            self.coach.sync()
+        self.coach.sync()
 
     def can_replace(self) -> bool:
         self.unlocked()
@@ -1698,6 +1702,7 @@ class MainWindow(QMainWindow):
             human = (chess.WHITE,chess.BLACK,None)[self.game_mode.currentIndex()]
             game = Game(settings={"human":human,"clock":self.clock_minutes.value()*60})
             self.replace(Session(game,self.session.sim.profile,human,digital=self.digital_mode.isChecked()))
+            self.voice_panel.new_game()
             self.tabs.setCurrentWidget(self.play_page)
             self.notify("Nuova partita. Muove il Bianco.")
             if human != chess.WHITE and self.automatic.isChecked():
@@ -1842,6 +1847,7 @@ class MainWindow(QMainWindow):
 
     def refresh(self):
         sim, game = self.session.sim, self.session.game
+        self.voice_panel.sync_game()
         self.mode_label.setText("Scacchiera fisica · webcam" if self.physical else
                                 "Digitale" if self.session.digital else "Simulazione · 32 pezzi")
         self.bench.setVisible(not self.session.digital)
@@ -1978,7 +1984,7 @@ class MainWindow(QMainWindow):
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
                 "Configurazione robotica":sim.profile.configuration,
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.4.dev0",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.5.dev0",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
@@ -2074,6 +2080,7 @@ class MainWindow(QMainWindow):
         write_json(self.preferences,{"robot_configuration":self.session.sim.profile.configuration,
                    "robot_profiles":{key:asdict(profile) for key,profile in self.robot_profiles.items()},
                    "hybrid_display":self.hybrid_display,
+                   "voice":self.voice_panel.preferences(),
                    "engine":engine,"seconds":self.search_time.value(),
                    "skill":self.skill.value(),"automatic":self.automatic.isChecked(),
                    "speed":self.speed.currentIndex(),"mode":self.game_mode.currentIndex(),
@@ -2098,6 +2105,7 @@ class MainWindow(QMainWindow):
             return
         try:
             value = json.loads(self.preferences.read_text(encoding="utf-8"))
+            self.voice_panel.restore_preferences(value.get("voice", {}))
             engine = value["engine"]
             if Path(engine) == BUNDLED_STOCKFISH:
                 engine = str(BUNDLED_STOCKFISH.resolve())
@@ -2178,9 +2186,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.timer.stop()
-        if self.coach is not None:
-            self.coach.timer.stop()
-            self.coach.cancel()
+        self.voice_panel.shutdown()
+        self.coach.timer.stop()
+        self.coach.cancel()
         if self.guided_dialog is not None:
             self.guided_dialog.close()
         if self.diagnostics_dialog is not None:

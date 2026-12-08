@@ -1,5 +1,9 @@
 # Milestone
 
+## Assistente vocale italiano · 0.4.5.dev0
+
+- Anteprima Qt con annunci e lettura delle spiegazioni tramite le voci italiane Windows, scheda Allenatore e riconoscimento vocale locale con Vosk e push-to-talk. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
+
 ## Smart Chess Assistant · 0.4.4.dev0
 
 - Anteprima locale in Qt per partita digitale e confermata via webcam, allenamento, analisi FEN e revisione su richiesta. La vista web locale mostra il risultato corrente in sola lettura. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
@@ -27,7 +31,7 @@
 | Attività | Risultato previsto |
 |---|---|
 | Smart Chess Assistant | Anteprima disponibile con analisi Stockfish, spiegazioni e revisione per singola mossa |
-| Assistente vocale italiano locale | Provare comandi e risposte offline su una partita digitale |
+| Assistente vocale italiano locale | Anteprima disponibile con sintesi e comandi controllati offline |
 | Archivio delle partite | Salvare, indicizzare e riaprire partite e metadati in locale |
 | Statistiche | Calcolare riepiloghi dalle partite archiviate con dati di prova |
 | Stabilizzazione del programma | Consolidare installazione, recupero dagli errori e regressioni dei flussi digitali e simulati |

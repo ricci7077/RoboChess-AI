@@ -246,6 +246,9 @@ def test_web_coach_is_read_only_and_shares_visible_qt_result(desktop, monkeypatc
         future = pool.submit(fetch, Request(url, b"action=analyse"))
         _wait(app, future.done)
         assert future.result()[0] == 405
+        future = pool.submit(fetch, Request(url, b""))
+        _wait(app, future.done)
+        assert future.result()[0] == 405
         coach.active.setChecked(False)
         future = pool.submit(fetch, url)
         _wait(app, future.done)

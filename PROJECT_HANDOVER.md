@@ -1,6 +1,10 @@
 # RoboChess AI — Passaggio a Overhead Hybrid & Teach Playback
 
-## Anteprima corrente · 0.4.4.dev0
+## Anteprima corrente · 0.4.5.dev0
+
+Le schede **Allenatore** e **Voce** integrano l’assistente vocale nello stesso desktop Qt. La sintesi italiana usa le voci locali Windows OneCore. Il riconoscimento opzionale usa Vosk Small italiano e PortAudio con acquisizione a pulsante. La voce legge mosse confermate e risultati dello stesso allenatore Stockfish. [Guida e installazione](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Rapporto dei test](TEST_REPORT.md)
+
+## Baseline di gioco · 0.4.4.dev0
 
 Il ramo operativo è `codex/hybrid` in `C:\Users\utente\Documents\ChatGPT\RoboChess-AI-Hybrid`. Smart Chess Assistant aggiunge analisi locale Stockfish 19 e python-chess per partita digitale, partita fisica confermata, posizioni FEN e revisione. Qt condivide un solo esecutore UCI con l’avversario, annulla richieste obsolete e mostra le varianti con la prospettiva esplicita. Il web locale espone in sola lettura lo stesso risultato. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Rapporto dei test](TEST_REPORT.md)
 

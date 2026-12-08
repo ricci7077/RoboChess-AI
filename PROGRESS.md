@@ -1,5 +1,9 @@
 # Stato del progetto
 
+## Assistente vocale italiano · 0.4.5.dev0
+
+- Annunci e spiegazioni con voci Windows locali. Comandi controllati con Vosk e push-to-talk. Il pulsante Allenatore apre la nuova scheda omonima. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Test](TEST_REPORT.md)
+
 ## Smart Chess Assistant · 0.4.4.dev0
 
 - Suggerimenti a tre livelli, analisi MultiPV, revisione per singola mossa e spiegazioni italiane con Stockfish 19 locale. Qt usa la scacchiera confermata e il web locale legge il risultato corrente. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Test](TEST_REPORT.md)

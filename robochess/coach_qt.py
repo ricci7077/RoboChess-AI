@@ -5,9 +5,9 @@ from concurrent.futures import Future
 from dataclasses import dataclass
 
 import chess
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDockWidget, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel,
+    QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QListWidget, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
@@ -32,6 +32,7 @@ class CoachJob:
     action: str
     level: int
     variations: bool
+    voice: bool = False
 
 
 def _perspective(turn: chess.Color) -> str:
@@ -61,9 +62,14 @@ def _description(facts) -> str:
     return "\n".join(facts.details[:6])
 
 
-class CoachDock(QDockWidget):
+class CoachPanel(QWidget):
+    result_ready = Signal(object, object)
+    analysis_error = Signal(str, bool)
+    context_changed = Signal()
+
     def __init__(self, window):
-        super().__init__(TITLE, window)
+        super().__init__(window)
+        self.setWindowTitle(TITLE)
         self.window = window
         self.analyzer = CoachAnalyzer()
         self.job: CoachJob | None = None
@@ -74,10 +80,13 @@ class CoachDock(QDockWidget):
         self.level_marks: tuple[int, ...] = ()
         self.move_arrow: chess.Move | None = None
         self.review_labels: dict[int, str] = {}
-        self.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
-        panel = QWidget()
-        layout = QVBoxLayout(panel)
-        self.setWidget(panel)
+        columns = QHBoxLayout(self)
+        layout = QVBoxLayout()
+        columns.addLayout(layout, 2)
+        heading = QLabel(TITLE)
+        heading.setObjectName("heading")
+        heading.setWordWrap(True)
+        layout.addWidget(heading)
         form = QFormLayout()
         layout.addLayout(form)
         self.active = QCheckBox("Attiva allenatore")
@@ -125,10 +134,9 @@ class CoachDock(QDockWidget):
         layout.addWidget(self.history)
         self.preview = BoardView(window.session)
         self.preview.setAccessibleName("Scacchiera di analisi")
-        self.preview.setMinimumSize(230, 230)
-        self.preview.setMaximumHeight(270)
+        self.preview.setMinimumSize(280, 280)
         self.preview.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        layout.addWidget(self.preview)
+        columns.addWidget(self.preview, 2)
 
         actions = QHBoxLayout()
         self.hint = QPushButton("Suggerimento")
@@ -162,7 +170,6 @@ class CoachDock(QDockWidget):
                        self.variations.toggled, self.history.currentRowChanged):
             signal.connect(self.sync)
         self.overlay.toggled.connect(self.update_overlay)
-        self.visibilityChanged.connect(self.update_overlay)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(120)
@@ -263,7 +270,7 @@ class CoachDock(QDockWidget):
                     self.preview.analysis_board.pop()
             except ValueError:
                 self.preview.analysis_board = None
-        elif active and self.window.physical is not None and self.window.coach_position_confirmed():
+        elif active and self.window.coach_position_confirmed():
             self.preview.analysis_board = game_board.copy(stack=1)
         self.preview.update()
         self.status.setText(self._idle_message())
@@ -282,6 +289,7 @@ class CoachDock(QDockWidget):
         self.explain.setEnabled(active and mode in (NORMAL, TRAINING) and bool(game_board.move_stack))
         self.analyse.setText("Analizza mossa selezionata" if mode == REVIEW else "Analizza posizione")
         self.update_overlay()
+        self.context_changed.emit()
 
     def _idle_message(self) -> str:
         if not self.active.isChecked():
@@ -293,14 +301,15 @@ class CoachDock(QDockWidget):
             return "Apri una partita salvata o gioca una mossa per iniziare la revisione."
         return CHOOSE_ACTION
 
-    def request(self, action: str, *, board: chess.Board | None = None):
+    def request(self, action: str, *, board: chess.Board | None = None,
+                level_override: int | None = None, voice: bool = False):
         self.sync()
         if not self.active.isChecked():
             return
-        level = self.level.currentIndex() + 1
+        level = level_override if level_override is not None else self.level.currentIndex() + 1
         variations = self.variations.isChecked()
-        if self.job is not None and (self.job.action, self.job.level, self.job.variations) == (
-                action, level, variations):
+        if self.job is not None and (self.job.action, self.job.level, self.job.variations, self.job.voice) == (
+                action, level, variations, voice):
             return
         self._drop_job()
         self.level_marks, self.move_arrow = (), None
@@ -311,12 +320,13 @@ class CoachDock(QDockWidget):
                 board = self._position(action)
         except ValueError as exc:
             self.status.setText(str(exc))
+            self.analysis_error.emit(str(exc), voice)
             return
         limits = AnalysisLimits(self.seconds.value(), self.depth.value())
         cancellation = SearchCancellation()
         future = self.window.executor.submit(self.analyzer.run, board, self.window.engine_field.text().strip(),
                                              limits, cancellation, review=action in ("review", "last", "auto"))
-        self.job = CoachJob(future, cancellation, board, self.context, action, level, variations)
+        self.job = CoachJob(future, cancellation, board, self.context, action, level, variations, voice)
         self.status.setText("Analisi Stockfish in corso o in attesa del motore locale…")
         self.cancel_button.setEnabled(True)
 
@@ -344,12 +354,14 @@ class CoachDock(QDockWidget):
             result = job.future.result()
         except (EngineError, ValueError) as exc:
             self.status.setText(str(exc))
+            self.analysis_error.emit("Analisi non disponibile. Controlla lo stato di Stockfish nell’allenatore.", job.voice)
             return
         if job.context == self.context:
             self.show_result(job, result)
+            self.result_ready.emit(job, result)
 
     def _training(self):
-        if (not self.isVisible() or not self.active.isChecked() or self.mode.currentIndex() != TRAINING
+        if (not self.active.isChecked() or self.mode.currentIndex() != TRAINING
                 or not self.auto.isChecked()):
             self.training_cursor = None
             return
@@ -443,7 +455,7 @@ class CoachDock(QDockWidget):
         self.output.setPlainText(text)
 
     def update_overlay(self, *_):
-        display = self.overlay.isChecked() and self.active.isChecked() and self.isVisible()
+        display = self.overlay.isChecked() and self.active.isChecked()
         marks, arrow = (self.level_marks, self.move_arrow) if display else ((), None)
         on_main = self.mode.currentIndex() in (NORMAL, TRAINING)
         if on_main:

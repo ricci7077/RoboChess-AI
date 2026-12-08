@@ -269,17 +269,18 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 
             def do_POST(self):
                 try:
-                    if self.path == "/allenatore":
-                        self.respond(405, "Il pannello dell’allenatore è in sola lettura.")
-                        return
                     size = int(self.headers.get("Content-Length", "0"))
                     teaching = self.path == "/teach"
                     diagnostics = self.path == "/diagnostica"
                     calibrating = self.path == "/calibrazione"
-                    if not 1 <= size <= (3*MAX_PROFILE_BYTES + 4096 if teaching else 4096):
+                    coaching = self.path == "/allenatore"
+                    if not (0 if coaching else 1) <= size <= (3*MAX_PROFILE_BYTES + 4096 if teaching else 4096):
                         raise ValueError
                     self.connection.settimeout(2)
                     raw = self.rfile.read(size)
+                    if coaching:
+                        self.respond(405, "Il pannello dell’allenatore è in sola lettura.")
+                        return
                     if self.headers.get("Host") != bridge.host or self.headers.get("Origin") != bridge.url.rstrip("/"):
                         self.respond(403, "Origine non autorizzata.")
                         return

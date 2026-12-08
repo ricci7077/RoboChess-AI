@@ -1,5 +1,31 @@
 # Rapporto prove
 
+## Assistente vocale italiano · 0.4.5.dev0
+
+**84 test mirati superati in 16,51 s**, zero falliti e zero saltati nell’esecuzione finale. Ambiente Windows x64, Python 3.13.18, Qt offscreen, Stockfish 19, server HTTP locale, Windows Speech OneCore, Vosk 0.3.45 con il modello italiano Small 0.22 e sounddevice 0.5.6. I canali standard reindirizzati sono stati verificati anche con il launcher `pythonw.exe`.
+
+| Area | Verifica |
+|---|---|
+| Pronuncia | Case e pezzi, catture, en passant, arrocco corto e lungo, promozione, scacco, matto, turno e patta. Sintesi reale in memoria con Microsoft Cosimo ed Elsa. |
+| Riconoscimento | Intenzioni ammesse e rifiuto di comandi sconosciuti o incerti. Vosk reale sui campioni «Analizza la posizione», «A chi tocca?», «Spiega la mossa» e «Accendi il robot». Quest’ultimo campione è stato rifiutato. Nel controllo esteso la pronuncia sintetica di «Spiegami la mossa» è stata trascritta in modo incerto. La variante «Spiega la mossa» ha superato la soglia. |
+| Audio e Qt | Microfono simulato con apertura su pressione e chiusura al rilascio, limite di acquisizione, interruzione, coda, annullamento dei consigli obsoleti, errore audio, prevenzione dell’autoascolto e ripristino delle preferenze. Le nuove schede conservano la dimensione minima della finestra di riferimento nel confronto offscreen. |
+| Gioco | Stesso allenatore Qt e Stockfish per tutti i livelli di aiuto, analisi libera, allenamento, revisione, partita digitale e conferma fisica con doppio ottico. Verificate le preferenze esistenti, il web locale in sola lettura e la continuazione digitale dopo un blocco simulato. |
+
+Durante lo sviluppo, un test ha rilevato che il riepilogo vocale del cavallo ometteva l’attacco al pedone. Il riepilogo ora include quel fatto. La regressione web ha inoltre rilevato una chiusura TCP su Windows prima del codice HTTP 405. Il server ora consuma il corpo limitato della richiesta prima di rispondere. Microfono, altoparlanti, webcam e robot fisici sono rimasti fuori dalle prove. [Guida e componenti](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+
+```powershell
+$env:QT_QPA_PLATFORM = 'offscreen'
+$env:QT_QPA_FONTDIR = 'C:/Windows/Fonts'
+$env:PYTHONIOENCODING = 'utf-8'
+$env:NO_PROXY = '127.0.0.1,localhost'
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --basetemp .local/voice045-final-02 `
+    tests/test_voice.py tests/test_voice_qt.py tests/test_coach.py tests/test_coach_qt.py `
+    tests/test_engine.py tests/test_game.py `
+    tests/test_control_center.py::test_settings_restore_and_all_tabs `
+    tests/test_control_center.py::test_assisted_game_from_frames_preserves_pending_reply_and_blocks_simulation `
+    tests/test_control_center.py::test_digital_continuation_reuses_blocked_stockfish_move
+```
+
 ## Smart Chess Assistant · 0.4.4.dev0
 
 **45 test mirati superati in 11,79 s**, zero falliti e zero saltati nell’esecuzione finale. Ambiente Windows x64, Python 3.13.18, Qt offscreen, Stockfish 19 locale e server web su `127.0.0.1`. I test con l’UCI reale hanno ottenuto tre varianti legali, stime WDL, un matto in una del Nero e la valutazione esatta dopo il matto. Un controllo Qt separato con il motore reale ha mostrato suggerimento in italiano, punteggi, freccia e varianti.

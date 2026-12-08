@@ -5,7 +5,7 @@ L’anteprima RoboChess AI **0.4.4.dev0** analizza partite e posizioni in italia
 ## Prima prova
 
 1. Avvia RoboChess. Per giocare sullo schermo, attiva **Partita solo digitale** in **Impostazioni** e premi **Nuova**.
-2. Premi **Allenatore** nella barra superiore e spunta **Attiva allenatore**.
+2. Apri la scheda **Allenatore** o usa il pulsante omonimo nella barra superiore. Spunta **Attiva allenatore**.
 3. Premi **Suggerimento** al livello 1 per un indizio generale. Ripeti al livello 2 per il pezzo e la casa di partenza. Al livello 3 vedrai la mossa in notazione italiana, le due case, il punteggio e gli elementi della posizione che la spiegano.
 4. Spunta **Evidenzia sulla scacchiera** per mostrare la partenza al livello 2 e la freccia con entrambe le case al livello 3. Con **Mostra continuazioni nel suggerimento completo** puoi aggiungere fino a tre varianti. **Analizza posizione** mostra direttamente le continuazioni disponibili.
 

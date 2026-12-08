@@ -1,5 +1,11 @@
 # Cronologia
 
+## 0.4.5.dev0 · Assistente vocale italiano
+
+- Scheda **Voce** con voci italiane Windows locali, annunci dopo la conferma, spiegazioni dell’allenatore, regolazioni e preferenze salvate.
+- Comandi italiani offline con Vosk e pulsante **Premi per parlare**. Coda limitata, annullamento, filtro delle frasi e blocco dell’ascolto durante la sintesi.
+- Scheda **Allenatore** e pulsante superiore collegati allo stesso pannello. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+
 ## 0.4.4.dev0 · Smart Chess Assistant
 
 - Dock Qt con quattro modalità, tre livelli di aiuto, scacchiera di analisi e freccia su richiesta. Partita fisica live legata alla posizione confermata.
