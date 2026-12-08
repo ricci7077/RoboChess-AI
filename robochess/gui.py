@@ -1891,8 +1891,15 @@ class MainWindow(QMainWindow):
     def refresh(self):
         sim, game = self.session.sim, self.session.game
         self.voice_panel.sync_game()
-        self.mode_label.setText(FAIR_PLAY_MESSAGE if fair_play.active else "Scacchiera fisica · webcam" if self.physical else
-                                "Digitale" if self.session.digital else "Simulazione · 32 pezzi")
+        if fair_play.active:
+            mode = FAIR_PLAY_MESSAGE
+        elif self.tabs.currentWidget() is self.online:
+            mode = "Online"
+        elif self.physical:
+            mode = "Scacchiera fisica · webcam"
+        else:
+            mode = "Digitale" if self.session.digital else "Simulazione · 32 pezzi"
+        self.mode_label.setText(mode)
         self.bench.setVisible(not self.session.digital)
         self.coords.setVisible(not self.session.digital)
         self.tabs.setTabEnabled(self.tabs.indexOf(self.robot_page),not self.session.digital)

@@ -1,5 +1,10 @@
 # Cronologia
 
+## 0.4.6.dev0 · Correzione del primo turno online
+
+- La scacchiera di una partita sincronizzata accetta il turno anche durante il recupero delle notifiche dell’account. Gli invii si sospendono se perde il flusso della partita.
+- Indicazioni per i due clic, conto alla rovescia della prima mossa e stato dell’ultimo invio visibili sotto la scacchiera.
+
 ## 0.4.6.dev0 · Online Multiplayer
 
 - Scheda **Online** con account personale Lichess, controlli Rapid e Classical, Blitz per le sfide dirette compatibili, ricerca annullabile, sfide ricevute e ripresa delle partite.

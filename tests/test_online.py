@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-from threading import Thread
+from threading import Event, Thread
 from time import monotonic
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -208,6 +208,17 @@ def test_black_castling_promotions_en_passant_and_clocks():
     assert game.moves == ()
 
 
+def test_first_move_deadline_is_independent_of_the_main_clocks():
+    game = OnlineGame(game_full("d2d4", black=True, expiration={"idleMillis": 1400, "millisToMove": 20000}),
+                      "bianco", now=10.0)
+    assert game.first_move_ms(now=12.0) == 16600
+    assert game.clock_ms(chess.BLACK, now=12.0) == 899000
+    assert game.first_move_ms(now=40.0) == 0 and not game.finished
+    game.update(state("d2d4 e7e5"), now=41.0)
+    assert game.first_move_ms(now=42.0) is None
+    assert game.clock_ms(chess.WHITE, now=42.0) == 899000
+
+
 @pytest.mark.parametrize(("status", "winner", "expected"), [
     ("outoftime", "black", "0–1 · Tempo esaurito"),
     ("mate", "white", "1–0 · Scacco matto"),
@@ -298,25 +309,47 @@ def test_rejected_and_divergent_moves_preserve_authoritative_board(backend):
     assert "cronologia diversa" in controller.message
 
 
-def test_resume_existing_game_and_block_queued_move_when_event_stream_drops(backend):
+def test_first_reply_uses_the_game_stream_during_an_account_event_outage(backend):
     controller, http = backend
     account(controller, http, ongoing=(ongoing(),))
     assert fair_play.active and not controller.can_pair and not controller.can_move
     controller.resume(ID)
     stream = http.last("/api/board/game/stream/")
-    stream.record(game_full("e2e4 e7e5"))
-    controller.play(chess.Move.from_uci("g1f3"))
+    stream.record(game_full(black=True))
+    http.last("/api/stream/event").reply(503)
+    stream.record(state("d2d4", expiration={"idleMillis": 200, "millisToMove": 20000}))
+    assert not controller.ready and controller.can_move and fair_play.active
+    controller.play(chess.Move.from_uci("e7e5"))
     request = http.last("/api/board/game/" + ID + "/move/")
     assert request.fields["permitted"]()
-    http.last("/api/stream/event").reply(503)
-    assert not request.fields["permitted"]() and not controller.can_move and fair_play.active
-    request.done(Response(problem="Invio annullato", sent=False))
-    assert controller.pending is None and controller.game.moves == ("e2e4", "e7e5")
+    request.reply(data={"ok": True})
+    stream.record(state("d2d4 e7e5"))
+    assert controller.pending is None and controller.game.moves == ("d2d4", "e7e5")
+    stream.record(state("d2d4 e7e5 d4e5"))
+    controller.play(chess.Move.from_uci("b8c6"))
+    queued = http.last("/api/board/game/" + ID + "/move/")
+    stream.reply(503)
+    assert not queued.fields["permitted"]() and not controller.can_move and fair_play.active
+    queued.done(Response(problem="Invio annullato", sent=False))
+    assert controller.pending is None and controller.game.moves == ("d2d4", "e7e5", "d4e5")
     controller._open_events()
     http.last("/api/stream/event").open()
     http.last("/api/account/playing").reply(data={"nowPlaying": [ongoing()]})
+    http.last("/api/board/game/stream/").record(game_full("d2d4 e7e5 d4e5", black=True))
     assert controller.can_move
-    assert len([item for item in http.requests if "/move/" in item.path]) == 1
+    assert len([item for item in http.requests if "/move/" in item.path]) == 2
+
+
+def test_move_rejection_remains_visible_after_early_abort(backend):
+    controller, http = backend
+    account(controller, http)
+    stream = open_game(controller, http, "d2d4", black=True)
+    controller.play(chess.Move.from_uci("e7e5"))
+    http.last(f"/api/board/game/{ID}/move/").reply(403)
+    stream.record(state("d2d4", "aborted"))
+    assert controller.game.result == "Annullata"
+    assert "HTTP 403" in controller.move_issue
+    assert not controller.can_move and not fair_play.active
 
 
 def test_logout_invalidates_a_queued_action_before_aborting_earlier_request(backend):
@@ -493,6 +526,7 @@ def _wait(condition, seconds=4):
 
 def test_qt_http_transport_records_forms_auth_serial_requests_and_429(app):
     posted = []
+    release_stream = Event()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -500,11 +534,14 @@ def test_qt_http_transport_records_forms_auth_serial_requests_and_429(app):
 
         def do_GET(self):
             if self.path == "/events":
-                body = b'\n{"type":"first"}\r\n\n{"type":"second"}'
+                first, last = b'\n{"type":"first"}\r\n\n', b'{"type":"second"}'
                 self.send_response(200)
-                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Content-Length", str(len(first) + len(last)))
                 self.end_headers()
-                self.wfile.write(body)
+                self.wfile.write(first)
+                self.wfile.flush()
+                if release_stream.wait(timeout=8):
+                    self.wfile.write(last)
             else:
                 self.send_response(429)
                 self.send_header("Retry-After", "75")
@@ -524,21 +561,29 @@ def test_qt_http_transport_records_forms_auth_serial_requests_and_429(app):
     try:
         records, finished, opened = [], [], []
         client.send("/events", finished.append, record=records.append, opened=lambda: opened.append(True))
+        _wait(lambda: len(records) == 1)
         client.send("/write", finished.append, token=TOKEN, form={"rated": "false"})
-        _wait(lambda: len(finished) == 2)
-        assert opened == [True] and [item["type"] for item in records] == ["first", "second"]
+        _wait(lambda: len(finished) == 1)
+        assert opened == [True]
         assert posted[0][0:2] == ("Bearer " + TOKEN, b"rated=false")
         assert "RoboChess AI" in posted[0][2]
         client.send("/write", finished.append, form={}, permitted=lambda: False)
-        _wait(lambda: len(finished) == 3)
+        _wait(lambda: len(finished) == 2)
         assert not finished[-1].sent and not finished[-1].uncertain and len(posted) == 1
+        client.send("/write", finished.append, token=TOKEN, form={})
+        _wait(lambda: len(finished) == 3)
+        assert finished[-1].ok and posted[-1][0:2] == ("Bearer " + TOKEN, b"")
+        release_stream.set()
+        _wait(lambda: len(finished) == 4)
+        assert [item["type"] for item in records] == ["first", "second"]
         client.send("/limit", finished.append)
         client.send("/write", finished.append, token=TOKEN, form={})
-        _wait(lambda: len(finished) == 5)
-        assert client.request_delay_ms() > 74000 and len(posted) == 1
+        _wait(lambda: len(finished) == 6)
+        assert client.request_delay_ms() > 74000 and len(posted) == 2
         assert all(result.status == 429 for result in finished[-2:])
     finally:
         client.close()
+        release_stream.set()
         server.shutdown()
         server.server_close()
         thread.join(timeout=1)
@@ -560,7 +605,10 @@ def test_qt_online_tab_move_rotation_pg_review_and_local_web_fair_play(app, tmp_
         window.coach.active.setChecked(True)
         window.coach.output.setPlainText("Suggerimento locale precedente")
         c.start_search(panel.control())
-        stream = open_game(c, transport, "e2e4", black=True)
+        stream = open_game(c, transport, "d2d4", black=True)
+        stream.record(state("d2d4", expiration={"idleMillis": 300, "millisToMove": 20000}))
+        assert "Tua prima mossa" in panel.first_move_clock.text()
+        assert "Clicca un tuo pezzo" in panel.position_status.text()
         assert not panel.board.white_at_bottom() and not window.reply_button.isEnabled()
         assert window.coach.output.toPlainText() == "" and not window.coach.analyse.isEnabled()
         window.tabs.setCurrentWidget(window.coach)
@@ -590,11 +638,13 @@ def test_qt_online_tab_move_rotation_pg_review_and_local_web_fair_play(app, tmp_
                              pos=QPoint(round(x + (column + .5) * size), round(y + (row + .5) * size)))
 
         click_black(chess.E7)
+        assert "Origine e7 selezionata" in panel.position_status.text()
         click_black(chess.E5)
         transport.last("/api/board/game/" + ID + "/move/").reply(data={"ok": True})
         assert panel.board.analysis_board.piece_at(chess.E7) == chess.Piece(chess.PAWN, chess.BLACK)
-        stream.record(state("e2e4 e7e5"))
+        stream.record(state("d2d4 e7e5"))
         assert panel.board.analysis_board.piece_at(chess.E5) == chess.Piece(chess.PAWN, chess.BLACK)
+        assert panel.first_move_clock.text() == ""
         assert not window.session.game.board.move_stack
         panel.rotate.click()
         assert panel.board.white_at_bottom()
@@ -618,7 +668,7 @@ def test_qt_online_tab_move_rotation_pg_review_and_local_web_fair_play(app, tmp_
             assert FAIR_PLAY_MESSAGE in online.result() and FAIR_PLAY_MESSAGE in coach.result()
             assert "Suggerimento locale precedente" not in coach.result()
             assert blocked_post.result() == 405
-        stream.record(state("e2e4 e7e5", "resign", winner="black"))
+        stream.record(state("d2d4 e7e5", "resign", winner="black"))
         assert window.coach.analyse.isEnabled()
         panel.history.set_entries(read_history(PGN))
         panel.history.open_review()

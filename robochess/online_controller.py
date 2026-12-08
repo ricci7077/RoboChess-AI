@@ -59,6 +59,7 @@ class OnlineController(QObject):
         self.selected_id = ""
         self.game = None
         self.pending = None
+        self.move_issue = ""
         self.confirmation_late = False
         self.action_pending = False
         self._checking_results = set()
@@ -153,7 +154,10 @@ class OnlineController(QObject):
 
     def _connected_game(self, identifier):
         game = self.game
-        return bool(self.ready and game and game.id == identifier and game.connected and not game.finished)
+        # Le notifiche dell'account servono alla lobby. La posizione giocabile
+        # e la conferma delle mosse arrivano dallo stream della singola partita.
+        return bool(self.profile and self.game_stream is not None and identifier in self.active_games
+                    and game and game.id == identifier and game.connected and not game.finished)
 
     @property
     def can_move(self):
@@ -166,6 +170,8 @@ class OnlineController(QObject):
         if not self.profile:
             return "Account disconnesso"
         if not self.ready:
+            if self._connected_game(self.selected_id):
+                return "Partita collegata · notifiche account in ripristino"
             return "Connessione in ripristino"
         if self.selected_id and (self.game is None or not self.game.connected and not self.game.finished):
             return "Sincronizzazione della partita"
@@ -555,6 +561,7 @@ class OnlineController(QObject):
         if self.selected_id != identifier:
             self.game = None
             self.action_pending = False
+            self.move_issue = ""
         self.selected_id = identifier
         self._game_backoff = 1000
         self._open_game_stream()
@@ -629,6 +636,8 @@ class OnlineController(QObject):
             self._cancel("game_stream")
             self._game_retry.stop()
             self._move_timer.stop()
+            if self.pending is not None:
+                self.move_issue = self.move_issue or "La partita è terminata prima della conferma della mossa."
             self.pending = None
             self.action_pending = False
             if not self.game:
@@ -643,6 +652,7 @@ class OnlineController(QObject):
         pending = PendingMove(self.game.moves, move.uci())
         identifier = self.game.id
         self.pending = pending
+        self.move_issue = ""
         self.confirmation_late = False
         self._publish("Mossa inviata. In attesa della conferma del server…")
 
@@ -652,11 +662,13 @@ class OnlineController(QObject):
             if response.ok:
                 self._move_timer.start(6000)
             elif response.uncertain or response.status in (400, 409):
+                self.move_issue = response.message
                 self._refresh_uncertain_move()
                 if not response.uncertain:
                     self._publish(response.message + " Recupero la posizione dal server.")
             else:
                 self.pending = None
+                self.move_issue = response.message
                 self._publish(response.message)
 
         self.api.move(self._token, identifier, move, self._current(done), permitted=self._permitted(lambda: (
@@ -668,13 +680,20 @@ class OnlineController(QObject):
             return
         ply = len(pending.before)
         if self.game.moves[:ply] != pending.before or len(self.game.moves) > ply:
+            confirmed = self.game.moves[:ply + 1] == (*pending.before, pending.uci)
             self.pending = None
             self._move_timer.stop()
-            self._publish("Mossa confermata da Lichess." if self.game.moves[:ply + 1] == (*pending.before, pending.uci)
-                          else "Il server ha confermato una cronologia diversa. Scacchiera riallineata.")
+            if self.game.finished and not confirmed:
+                self.move_issue = self.move_issue or "La partita è terminata prima della conferma della mossa."
+            else:
+                self.move_issue = "" if confirmed else "Il server ha confermato una cronologia diversa."
+            self._publish("Mossa confermata da Lichess." if confirmed
+                          else f"{self.move_issue} Scacchiera riallineata.")
         elif full and self.confirmation_late:
             self.pending = None
             self._move_timer.stop()
+            if self.game.finished and not self.move_issue:
+                self.move_issue = "La partita è terminata prima della conferma della mossa."
             self._publish("Mossa assente nello stato recuperato. Controlla la posizione prima di giocare.")
 
     def _refresh_uncertain_move(self):

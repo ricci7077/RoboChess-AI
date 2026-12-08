@@ -132,7 +132,11 @@ class OnlineGame:
         self.status = status
         self.winner = winner
         self.draw_offers = bool(record.get("bdraw")), bool(record.get("wdraw"))
-        self.expiration = record.get("expiration") is not None
+        expiration = record.get("expiration")
+        idle = expiration.get("idleMillis") if isinstance(expiration, dict) else None
+        limit = expiration.get("millisToMove") if isinstance(expiration, dict) else None
+        self.opening_budget = (max(0, limit - idle)
+                               if type(idle) is int and type(limit) is int and min(idle, limit) >= 0 else None)
         self.connected = True
 
     @property
@@ -151,12 +155,20 @@ class OnlineGame:
             score = ""
         return " · ".join(filter(None, (score, FINISH_LABELS[self.status])))
 
+    def _elapsed_ms(self, now):
+        elapsed = (monotonic() if now is None else now) - self.clock_sample
+        return max(0, round(elapsed * 1000))
+
+    def first_move_ms(self, *, now=None):
+        if self.connected and self.status == "started" and len(self.moves) < 2 and self.opening_budget is not None:
+            return max(0, self.opening_budget - self._elapsed_ms(now))
+        return None
+
     def clock_ms(self, color, *, now=None):
         value = self.clocks[color]
-        if (value is not None and self.connected and self.status == "started" and not self.expiration
+        if (value is not None and self.connected and self.status == "started" and self.opening_budget is None
                 and len(self.moves) >= 2 and self.board.turn == color and self.speed != "correspondence"):
-            elapsed = (monotonic() if now is None else now) - self.clock_sample
-            return max(0, value - max(0, round(elapsed * 1000)))
+            return max(0, value - self._elapsed_ms(now))
         return value
 
     def clock_label(self, color):

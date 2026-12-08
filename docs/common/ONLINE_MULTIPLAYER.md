@@ -15,13 +15,13 @@ L’autenticazione di questa anteprima usa il token personale ufficiale. OAuth2 
 
 1. In **Abbinamento** lascia **15+10**, **Casuale** e **Amichevole**. Premi **Cerca avversario**. Puoi interrompere l’attesa con **Annulla ricerca o sfida**.
 2. Quando Lichess forma la coppia, RoboChess apre la partita e orienta la scacchiera con il tuo colore in basso. Usa **Ruota** per cambiare lato. I nomi e gli orologi sono sopra e sotto la scacchiera.
-3. Quando tocca a te, seleziona il pezzo e la destinazione. Per la promozione, scegli il pezzo nella finestra. La scacchiera cambia posizione dopo la conferma di Lichess. La scheda **Mosse** riporta la cronologia confermata.
+3. Quando compare **Tocca a te**, clicca una volta sul tuo pezzo e una volta sulla destinazione. Se Lichess impone un limite per la prima mossa, sotto la scacchiera compare il conto alla rovescia separato dagli orologi della partita. Per la promozione, scegli il pezzo nella finestra. La scacchiera cambia posizione dopo la conferma di Lichess. La scheda **Mosse** riporta la cronologia confermata.
 4. Usa **Offri patta**, **Accetta patta** o **Abbandona** secondo la situazione. L’esito appare quando il server conferma la conclusione.
 5. In **Storico partite** premi **Carica storico Lichess**. Seleziona una partita conclusa per rivederla nell’Allenatore o esportarla in PGN.
 
 Sono disponibili **10+5**, **15+10**, **20+10**, **30+0**, **30+20** e **60+0**, amichevole o classificata, con Bianco, Nero o Casuale. Il tempo personalizzato usa minuti interi e un incremento in secondi. La ricerca pubblica accetta Rapid e Classical. Blitz è disponibile nelle sfide dirette compatibili. Il gioco da RoboChess supporta gli scacchi standard in tempo reale. [Cadenze Lichess](https://lichess.org/faq#time-controls) · [Regole Board API](https://lichess.org/page/eboards)
 
-Per una sfida diretta imposta la cadenza, inserisci lo username, premi **Sfida un amico** e verifica il riepilogo prima di confermare. Per una sfida ricevuta selezionala e scegli **Accetta** o **Rifiuta**. Se una partita è già aperta sul tuo account, usa **Aggiorna** e **Riprendi partita in corso**. Le mosse rimangono in attesa durante una riconnessione. Attendi il riallineamento prima di decidere la prossima mossa.
+Per una sfida diretta imposta la cadenza, inserisci lo username, premi **Sfida un amico** e verifica il riepilogo prima di confermare. Per una sfida ricevuta selezionala e scegli **Accetta** o **Rifiuta**. Se una partita è già aperta sul tuo account, usa **Aggiorna** e **Riprendi partita in corso**. Se si interrompe il flusso della partita, la scacchiera sospende l’invio fino al riallineamento. Un’interruzione delle sole notifiche dell’account lascia giocabile la partita già sincronizzata.
 
 ## Fair Play, web e voce
 

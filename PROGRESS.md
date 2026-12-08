@@ -2,6 +2,7 @@
 
 ## Online Multiplayer · 0.4.6.dev0
 
+- **Primo turno del Nero.** Il collaudo dell’utilizzatore ha confermato l’abbinamento Lichess e la ricezione di 1.d4. La partita è stata annullata con una sola semimossa. La correzione mantiene giocabile lo stream della partita durante il recupero delle notifiche dell’account e mostra il limite della prima mossa. [Prove](TEST_REPORT.md)
 - **CORE.** Scheda Online, Board API Lichess, gioco digitale, Fair Play, web locale, voce tecnica e storico pubblico Chess.com. Connessione pubblica verificata su Lichess e Chess.com. Il collaudo con account umano, avversario e partita reale resta aperto. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Prove](TEST_REPORT.md)
 - **Ripresa.** Aprire il ramo `codex/hybrid` e seguire il collaudo amichevole. La webcam online e la replica robotica restano in roadmap. [Roadmap](ROADMAP.md)
 

@@ -1,5 +1,15 @@
 # Rapporto prove
 
+## Primo turno online del Nero · 0.4.6.dev0
+
+Il primo collaudo con l’utilizzatore ha mostrato abbinamento Lichess, colore Nero, orologi da 10 minuti e ricezione di 1.d4. L’istantanea disponibile mostra la partita annullata dal server. La causa esatta dell’annullamento e lo stato dei clic prima della conclusione restano da verificare.
+
+La regressione riproduce 1.d4 e i due clic del Nero in Qt. Verifica una prima mossa durante l’interruzione delle notifiche dell’account, mentre il flusso della partita è ancora attivo. Se cade il flusso della partita, l’invio in coda viene annullato. Il tempo della prima mossa usa i campi `idleMillis` e `millisToMove` inviati da Lichess. Un test HTTP su loopback verifica anche il POST con corpo vuoto mentre un flusso NDJSON rimane aperto. [Schema ufficiale Lichess](https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/schemas/GameStateEvent.yaml)
+
+**Qt nativo Windows** · 42 superati in 14,22 s, 0 falliti, 0 saltati. Python 3.13.18, PySide6 6.12, Stockfish locale disponibile e doppio di rete su loopback.
+
+**Regressione Windows completa con Qt offscreen** · 497 superati in 16 min 37,11 s, 0 falliti, 0 saltati.
+
 ## Online Multiplayer · 0.4.6.dev0
 
 Windows x64, Python 3.13.18, PySide6 6.12 e TLS Schannel. Per la revisione e le regressioni UCI è disponibile Stockfish 19 locale. L’anteprima parte dal commit `b455258` su `codex/hybrid`, con profili robotici e sorgenti ottiche di prova. Le prove del gioco online non richiedono un account, una sessione remota o dispositivi fisici.

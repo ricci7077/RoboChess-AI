@@ -273,6 +273,10 @@ class OnlinePanel(QWidget):
         game.addWidget(self.bottom_player)
         self.position_status = _label()
         game.addWidget(self.position_status)
+        self.first_move_clock = _label()
+        self.first_move_clock.setStyleSheet("color:#ffc270;font-weight:600;")
+        self.first_move_clock.hide()
+        game.addWidget(self.first_move_clock)
         self.draw = _button("Offri patta", lambda: self.game_action("draw/yes"))
         self.decline_draw = _button("Rifiuta patta", lambda: self.game_action("draw/no"))
         self.resign = _button("Abbandona", lambda: self.game_action("resign", "Vuoi abbandonare la partita?"))
@@ -444,6 +448,7 @@ class OnlinePanel(QWidget):
         if board.color_at(square) == game.color:
             self.board.selected = None if self.board.selected == square else square
             self.board.update()
+            self._update_position_status()
             return
         origin = self.board.selected
         if origin is None:
@@ -585,20 +590,36 @@ class OnlinePanel(QWidget):
         self.draw.setText("Accetta patta" if opponent_draw else "Offri patta")
         self.decline_draw.setVisible(opponent_draw)
         self.decline_draw.setEnabled(c.can_act)
-        if game:
-            side = "Bianco" if game.color else "Nero"
-            turn = "Bianco" if game.board.turn else "Nero"
-            last = f" · Ultima: {game.notation[-1]}" if game.moves else ""
-            turn_status = f"Turno: {turn}"
-            if c.can_move:
-                turn_status += " · Tocca a te"
-            if game.board.is_check():
-                turn_status += " · Scacco"
-            self.position_status.setText(f"{game.id} · Giochi con il {side}\n" +
-                                         (game.result or turn_status) + last)
-        else:
-            self.position_status.setText("Nessuna partita aperta.")
+        self._update_position_status()
         self.update_clocks()
+
+    def _update_position_status(self):
+        c = self.controller
+        game = c.game
+        if game is None:
+            self.position_status.setText("Nessuna partita aperta.")
+            return
+        side = "Bianco" if game.color else "Nero"
+        last = f" · Ultima: {game.notation[-1]}" if game.moves else ""
+        if game.finished:
+            status = game.result
+        elif not game.connected:
+            status = "Scacchiera in pausa. Attendi il riallineamento con Lichess."
+        elif c.pending:
+            status = "Mossa in attesa di conferma da Lichess."
+        elif c.can_move:
+            square = self.board.selected
+            instruction = ("Clicca un tuo pezzo, poi la casella di destinazione." if square is None
+                           else f"Origine {chess.square_name(square)} selezionata. Clicca la destinazione.")
+            status = f"Tocca a te. {instruction}"
+        elif game.board.turn != game.color:
+            status = "Attendi la mossa dell’avversario."
+        else:
+            status = "Attendi la conferma di Lichess."
+        if not game.finished and game.board.is_check():
+            status += " · Scacco"
+        issue = f"\nUltimo invio: {c.move_issue}" if c.move_issue else ""
+        self.position_status.setText(f"{game.id} · Giochi con il {side}{last}\n{status}{issue}")
 
     def update_clocks(self):
         game = self.controller.game
@@ -610,6 +631,14 @@ class OnlinePanel(QWidget):
                 text = f"{side} · {game.players[color].label}     {game.clock_label(color)}"
             if text != label.text():
                 label.setText(text)
+        remaining = game.first_move_ms() if game else None
+        warning = ""
+        if remaining is not None:
+            side = "Tua prima mossa" if game.board.turn == game.color else "Prima mossa dell’avversario"
+            warning = f"{side} · {(remaining + 999) // 1000} s prima dell’annullamento"
+        if warning != self.first_move_clock.text():
+            self.first_move_clock.setText(warning)
+            self.first_move_clock.setVisible(bool(warning))
 
     def shutdown(self):
         self.timer.stop()
