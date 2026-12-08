@@ -7,11 +7,12 @@ from time import monotonic
 
 import chess
 from PySide6.QtCore import Qt, QTimer, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QMessageBox, QPushButton, QScrollArea, QSpinBox, QSplitter,
-    QStackedWidget, QTabWidget, QVBoxLayout, QWidget,
+    QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame,
+    QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QMenu, QMessageBox,
+    QPushButton, QScrollArea, QSpinBox, QStackedWidget, QTableWidget, QTableWidgetItem, QTabWidget,
+    QVBoxLayout, QWidget,
 )
 
 from .fair_play import FairPlayError, fair_play
@@ -19,6 +20,27 @@ from .online import OnlineError, PRESETS, Provider, TimeControl, read_history, u
 from .online_http import MAX_RESPONSE
 from .online_providers import CHESS_COM_APPLICATION, TOKEN_PAGE
 from .views import BoardView
+
+
+MATCH_GAP = 18
+PLAYER_RAIL_WIDTH = 360
+ONLINE_STYLE = """
+QFrame#matchState, QFrame#playerClock {
+    background:#1b2635;border:1px solid #34445b;border-radius:10px;
+}
+QFrame#matchState[state="turn"], QFrame#playerClock[active="true"] {
+    background:#18333a;border-color:#4b9e93;
+}
+QFrame#matchState[state="wait"] {background:#30291f;border-color:#936d3f;}
+QFrame#matchState[state="result"] {background:#222e46;border-color:#587bb4;}
+QFrame#matchState QLabel, QFrame#playerClock QLabel {background:transparent;}
+QLabel#matchTitle {font-size:18pt;font-weight:700;color:#f1f5fc;}
+QLabel#playerName {font-size:11pt;font-weight:600;}
+QLabel#playerTime {font:700 23pt Consolas;color:#f1f5fc;}
+QLabel#onlineSection {font-size:11pt;font-weight:650;}
+QLabel#firstMoveClock {color:#ffd59e;font-weight:650;}
+QTableWidget#onlineMoves {padding:0;alternate-background-color:#202c3d;}
+"""
 
 
 def _label(text=""):
@@ -48,8 +70,63 @@ def _row(*widgets):
 def _scroll(widget):
     area = QScrollArea()
     area.setWidgetResizable(True)
+    area.setFrameShape(QFrame.Shape.NoFrame)
     area.setWidget(widget)
     return area
+
+
+def _restyle(widget, name, value):
+    if widget.property(name) != value:
+        widget.setProperty(name, value)
+        widget.style().unpolish(widget)
+        widget.style().polish(widget)
+        widget.update()
+
+
+class PlayerClock(QFrame):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("playerClock")
+        row = QHBoxLayout(self)
+        row.setContentsMargins(12, 7, 12, 7)
+        identity = QVBoxLayout()
+        identity.setSpacing(0)
+        self.role = _label()
+        self.role.setObjectName("muted")
+        self.name = _label()
+        self.name.setObjectName("playerName")
+        identity.addWidget(self.role)
+        identity.addWidget(self.name)
+        row.addLayout(identity, 1)
+        self.clock = _label("—")
+        self.clock.setObjectName("playerTime")
+        self.clock.setWordWrap(False)
+        self.clock.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.clock)
+
+    def set_player(self, role, name, display, active):
+        if self.role.text() != role:
+            self.clock.setAccessibleName(f"Orologio · {role}")
+        for label, value in ((self.role, role), (self.name, name), (self.clock, display)):
+            if label.text() != value:
+                label.setText(value)
+        _restyle(self, "active", active)
+
+
+class MatchPage(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.content = QWidget()
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 3, 0, 0)
+        layout.addStretch()
+        layout.addWidget(self.content, 20)
+        layout.addStretch()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # A square board and a fixed controls column stay together on wide screens.
+        self.content.setMaximumWidth(event.size().height() + MATCH_GAP + PLAYER_RAIL_WIDTH)
 
 
 class HistoryPane(QWidget):
@@ -230,10 +307,13 @@ class OnlinePanel(QWidget):
     def __init__(self, window, controller, chess_com):
         super().__init__()
         self.window, self.controller = window, controller
+        self.setStyleSheet(ONLINE_STYLE)
         self._board_key = None
         self._lobby_key = None
         self._connection_ready = False
         self._shown_game = None
+        self._selected_game = ""
+        self._last_match_message = None
         self._start_board = chess.Board()
         self._input_trace = deque(maxlen=32)
         self._trace_started = monotonic()
@@ -244,7 +324,14 @@ class OnlinePanel(QWidget):
         header.addWidget(_label("Piattaforma"))
         self.provider = QComboBox()
         self.provider.addItems([Provider.LICHESS, Provider.CHESS_COM])
-        header.addWidget(self.provider, 1)
+        self.provider.setMinimumWidth(140)
+        header.addWidget(self.provider)
+        self.view_switch = _button("Torna alla lobby", self._switch_view)
+        header.addWidget(self.view_switch)
+        header.addStretch()
+        self.connection = _label()
+        self.connection.setObjectName("mode")
+        header.addWidget(self.connection)
         root.addLayout(header)
         self.stack = QStackedWidget()
         root.addWidget(self.stack, 1)
@@ -252,7 +339,7 @@ class OnlinePanel(QWidget):
         self.chess_com = ChessComPane(window, chess_com)
         self.stack.addWidget(self.lichess)
         self.stack.addWidget(self.chess_com)
-        self.provider.currentIndexChanged.connect(self.stack.setCurrentIndex)
+        self.provider.currentIndexChanged.connect(self._show_provider)
         controller.changed.connect(self.refresh)
         controller.history_ready.connect(self.history.set_entries)
         controller.move_event.connect(self._trace)
@@ -262,73 +349,143 @@ class OnlinePanel(QWidget):
         self.refresh()
 
     def _make_lichess(self):
-        split = QSplitter()
-        left = QWidget()
-        game = QVBoxLayout(left)
-        self.connection = _label()
-        self.connection.setObjectName("mode")
-        game.addWidget(self.connection)
-        self.top_player = _label()
-        self.top_player.setStyleSheet("font-weight:600;")
-        game.addWidget(self.top_player)
-        self.board = BoardView(self.window.session)
-        self.board.setAccessibleName("Scacchiera digitale online")
-        self.board.allow_drag = True
-        self.board.clicked.connect(self.select)
-        self.board.dragged.connect(self.drag)
-        game.addWidget(self.board, 1)
-        self.bottom_player = _label()
-        self.bottom_player.setStyleSheet("font-weight:600;")
-        game.addWidget(self.bottom_player)
-        self.position_status = _label()
-        game.addWidget(self.position_status)
-        self.first_move_clock = _label()
-        self.first_move_clock.setStyleSheet("color:#ffc270;font-weight:600;")
-        self.first_move_clock.hide()
-        game.addWidget(self.first_move_clock)
-        self.draw = _button("Offri patta", lambda: self.game_action("draw/yes"))
-        self.decline_draw = _button("Rifiuta patta", lambda: self.game_action("draw/no"))
-        self.resign = _button("Abbandona", lambda: self.game_action("resign", "Vuoi abbandonare la partita?"))
-        self.abort = _button("Annulla partita", lambda: self.game_action("abort", "Vuoi annullare la partita?"))
-        self.rotate = _button("Ruota", self.rotate_board)
-        game.addLayout(_row(self.draw, self.decline_draw, self.resign, self.abort, self.rotate))
-        split.addWidget(left)
+        self.stage = QStackedWidget()
+        self.lobby_page = self._make_lobby()
+        self.match_page = self._make_match()
+        self.stage.addWidget(self.lobby_page)
+        self.stage.addWidget(self.match_page)
+        return self.stage
 
-        right = QWidget()
-        controls = QVBoxLayout(right)
+    def _make_lobby(self):
+        page = QWidget()
+        row = QHBoxLayout(page)
+        row.setContentsMargins(0, 4, 0, 0)
+        row.addStretch()
+        center = QWidget()
+        center.setMaximumWidth(700)
+        controls = QVBoxLayout(center)
+        controls.setContentsMargins(12, 8, 12, 8)
+        title = _label("Gioca su Lichess")
+        title.setObjectName("heading")
+        controls.addWidget(title)
         self.status = _label()
+        self.status.setObjectName("muted")
         controls.addWidget(self.status)
         self.lobby = QTabWidget()
-        controls.addWidget(self.lobby, 3)
+        controls.addWidget(self.lobby, 1)
         self.lobby.addTab(_scroll(self._make_account()), "Collegamento")
         self.lobby.addTab(_scroll(self._make_pairing()), "Abbinamento")
         archive = QWidget()
         archive_layout = QVBoxLayout(archive)
         self.history_load = _button("Carica storico Lichess", lambda: self.run(self.controller.history))
         archive_layout.addWidget(self.history_load)
-        self.history = HistoryPane(self.window, self.status.setText)
+        self.history = HistoryPane(self.window, self._show_message)
         archive_layout.addWidget(self.history, 1)
         self.lobby.addTab(archive, "Storico partite")
-        self.lobby.addTab(self._make_moves(), "Mosse")
-        split.addWidget(right)
-        split.setStretchFactor(0, 3)
-        split.setStretchFactor(1, 2)
-        return split
+        row.addWidget(center, 16)
+        row.addStretch()
+        return page
+
+    def _make_match(self):
+        page = MatchPage()
+        columns = QHBoxLayout(page.content)
+        columns.setSpacing(MATCH_GAP)
+        columns.setContentsMargins(0, 0, 0, 0)
+        left = QWidget()
+        board_layout = QVBoxLayout(left)
+        board_layout.setContentsMargins(0, 0, 0, 0)
+        self.board = BoardView(self.window.session)
+        self.board.setAccessibleName("Scacchiera digitale online")
+        self.board.allow_drag = True
+        self.board.clicked.connect(self.select)
+        self.board.dragged.connect(self.drag)
+        board_layout.addWidget(self.board, 1)
+        columns.addWidget(left, 1)
+
+        rail = QWidget()
+        rail.setFixedWidth(PLAYER_RAIL_WIDTH)
+        layout = QVBoxLayout(rail)
+        layout.setContentsMargins(0, 4, 0, 4)
+        layout.setSpacing(8)
+        self.match_state = QFrame()
+        self.match_state.setObjectName("matchState")
+        state = QVBoxLayout(self.match_state)
+        state.setContentsMargins(13, 9, 13, 10)
+        state.setSpacing(2)
+        self.match_title = _label()
+        self.match_title.setObjectName("matchTitle")
+        state.addWidget(self.match_title)
+        self.position_status = _label()
+        state.addWidget(self.position_status)
+        self.first_move_clock = _label()
+        self.first_move_clock.setObjectName("firstMoveClock")
+        self.first_move_clock.hide()
+        state.addWidget(self.first_move_clock)
+        layout.addWidget(self.match_state)
+        self.top_player = PlayerClock()
+        self.bottom_player = PlayerClock()
+        layout.addWidget(self.top_player)
+        layout.addWidget(self.bottom_player)
+        layout.addWidget(self._make_moves(), 1)
+
+        self.match_feedback = _label()
+        self.match_feedback.setObjectName("muted")
+        layout.addWidget(self.match_feedback)
+        self.draw_answer = QWidget()
+        self.accept_draw = _button("Accetta patta", lambda: self.game_action("draw/yes"))
+        self.decline_draw = _button("Rifiuta", lambda: self.game_action("draw/no"))
+        self.draw_answer.setLayout(_row(self.accept_draw, self.decline_draw))
+        self.draw_answer.layout().setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.draw_answer)
+        self.rotate = _button("Ruota scacchiera", self.rotate_board)
+        self.actions = QPushButton("Azioni partita")
+        menu = QMenu(self.actions)
+        self.draw = menu.addAction("Offri patta", lambda: self.game_action("draw/yes"))
+        self.resign = menu.addAction("Abbandona", lambda: self.game_action("resign", "Vuoi abbandonare la partita?"))
+        self.abort = menu.addAction("Annulla partita", lambda: self.game_action("abort", "Vuoi annullare la partita?"))
+        self.action_divider = menu.addSeparator()
+        self.copy_input_report = menu.addAction("Copia verifica della mossa", self.copy_move_report)
+        self.actions.setMenu(menu)
+        layout.addLayout(_row(self.rotate, self.actions))
+        self.new_game = _button("Nuova partita", self._open_lobby)
+        self.new_game.setObjectName("primary")
+        layout.addWidget(self.new_game)
+        columns.addWidget(rail)
+        return page
 
     def _make_moves(self):
         panel = QWidget()
         layout = QVBoxLayout(panel)
-        self.moves = QListWidget()
+        layout.setSpacing(5)
+        layout.setContentsMargins(0, 0, 0, 0)
+        title = _label("Mosse")
+        title.setObjectName("onlineSection")
+        layout.addWidget(title)
+        self.moves = QTableWidget(0, 3)
+        self.moves.setObjectName("onlineMoves")
         self.moves.setAccessibleName("Mosse confermate da Lichess")
-        layout.addWidget(self.moves)
+        self.moves.setHorizontalHeaderLabels(("N.", "Bianco", "Nero"))
+        header = self.moves.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        self.moves.verticalHeader().hide()
+        self.moves.verticalHeader().setDefaultSectionSize(24)
+        self.moves.setShowGrid(False)
+        self.moves.setAlternatingRowColors(True)
+        self.moves.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.moves.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self.moves.setMinimumHeight(72)
+        self.keyboard = QWidget()
         self.move_entry = QLineEdit()
         self.move_entry.setAccessibleName("Mossa online in coordinate")
-        self.move_entry.setPlaceholderText("Mossa in coordinate UCI")
+        self.move_entry.setPlaceholderText("Origine e destinazione")
         self.move_entry.returnPressed.connect(self.submit_keyboard)
-        self.send_move = _button("Invia mossa", self.submit_keyboard)
-        layout.addLayout(_row(self.move_entry, self.send_move))
-        self.copy_input_report = _button("Copia verifica della mossa", self.copy_move_report)
-        layout.addWidget(self.copy_input_report)
+        self.send_move = _button("Invia", self.submit_keyboard)
+        self.send_move.setAccessibleName("Invia mossa da tastiera")
+        self.keyboard.setLayout(_row(self.move_entry, self.send_move))
+        self.keyboard.layout().setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.keyboard)
+        layout.addWidget(self.moves, 1)
         return panel
 
     def _make_account(self):
@@ -358,7 +515,8 @@ class OnlinePanel(QWidget):
     def _make_pairing(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        form = QFormLayout()
+        pairing = QGroupBox("Cerca una partita")
+        form = QFormLayout(pairing)
         self.play_mode = QComboBox()
         self.play_mode.addItems(("Scacchiera digitale", "Scacchiera fisica e webcam · sperimentale",
                                 "Scacchiera fisica e robot · disabilitata"))
@@ -391,30 +549,41 @@ class OnlinePanel(QWidget):
         self.rated = QComboBox()
         self.rated.addItems(("Amichevole", "Classificata"))
         form.addRow("Tipo", self.rated)
-        layout.addLayout(form)
         self.seek = _button("Cerca avversario", lambda: self.run(lambda: self.controller.start_search(self.control())))
+        self.seek.setObjectName("primary")
         self.cancel_seek = _button("Annulla ricerca o sfida", lambda: self.run(self.controller.cancel_matching))
-        layout.addLayout(_row(self.seek, self.cancel_seek))
+        form.addRow(_row(self.seek, self.cancel_seek))
+        layout.addWidget(pairing)
+        direct = QGroupBox("Sfida diretta")
+        direct_controls = QVBoxLayout(direct)
         self.opponent = QLineEdit()
         self.opponent.setPlaceholderText("Username Lichess")
         self.challenge = _button("Sfida un amico", self.send_challenge)
-        layout.addLayout(_row(self.opponent, self.challenge))
-        layout.addWidget(_label("Sfide ricevute"))
+        direct_controls.addLayout(_row(self.opponent, self.challenge))
+        layout.addWidget(direct)
+        self.received_challenges = QGroupBox("Sfide ricevute")
+        incoming = QVBoxLayout(self.received_challenges)
         self.challenges = QComboBox()
         self.challenges.setAccessibleName("Sfide ricevute")
         self.accept = _button("Accetta", lambda: self.respond(True))
         self.decline = _button("Rifiuta", lambda: self.respond(False))
         self.challenges.currentIndexChanged.connect(self.update_lobby_buttons)
-        layout.addWidget(self.challenges)
-        layout.addLayout(_row(self.accept, self.decline))
+        incoming.addWidget(self.challenges)
+        incoming.addLayout(_row(self.accept, self.decline))
+        layout.addWidget(self.received_challenges)
+        self.running_games = QGroupBox("Partite in corso")
+        running = QVBoxLayout(self.running_games)
         self.ongoing = QComboBox()
         self.ongoing.setAccessibleName("Partite in corso")
         self.ongoing.currentIndexChanged.connect(self.update_lobby_buttons)
-        layout.addWidget(self.ongoing)
+        running.addWidget(self.ongoing)
+        self.no_running_game = _label("Nessuna partita in corso")
+        self.no_running_game.setObjectName("muted")
         self.resume = _button("Riprendi partita in corso",
                               lambda: self.run(lambda: self.controller.resume(self.ongoing.currentData() or "")))
-        self.refresh_games = _button("Aggiorna", self.controller.refresh_games)
-        layout.addLayout(_row(self.resume, self.refresh_games))
+        self.refresh_games = _button("Aggiorna partite", self.controller.refresh_games)
+        running.addLayout(_row(self.no_running_game, self.resume, self.refresh_games))
+        layout.addWidget(self.running_games)
         layout.addStretch()
         return page
 
@@ -426,12 +595,50 @@ class OnlinePanel(QWidget):
         try:
             action()
         except (ValueError, OSError, FairPlayError) as exc:
-            self.status.setText(str(exc))
+            self._show_message(str(exc))
+
+    def _show_message(self, message):
+        if self.stage.currentWidget() is self.match_page:
+            self._set_match_feedback(message)
+        else:
+            self.status.setText(message)
+
+    def _set_match_feedback(self, message):
+        self.match_feedback.setText(message)
+        self.match_feedback.setVisible(bool(message))
+
+    def _show_provider(self, index):
+        self.stack.setCurrentIndex(index)
+        self.connection.setVisible(index == 0)
+        self._update_view_switch()
+
+    def _update_view_switch(self):
+        c = self.controller
+        viewing_match = self.stage.currentWidget() is self.match_page
+        finished = bool(c.game and c.game.finished)
+        self.view_switch.setVisible(self.provider.currentIndex() == 0 and bool(c.selected_id)
+                                    and (not viewing_match or not finished))
+        if viewing_match:
+            self.view_switch.setText("Torna alla lobby")
+        else:
+            self.view_switch.setText("Vedi ultimo risultato" if finished else "Torna alla partita")
+
+    def _open_lobby(self):
+        self.stage.setCurrentWidget(self.lobby_page)
+        self.lobby.setCurrentIndex(1 if self.controller.profile else 0)
+        self._update_view_switch()
+
+    def _switch_view(self):
+        if self.stage.currentWidget() is self.match_page:
+            self._open_lobby()
+        else:
+            self.stage.setCurrentWidget(self.match_page)
+            self._update_view_switch()
 
     def login(self, *, saved=False):
         token = "" if saved else self.token.text()
         if not saved and not token.strip():
-            self.status.setText("Inserisci il token Lichess nel campo protetto.")
+            self._show_message("Inserisci il token Lichess nel campo protetto.")
             return
         self.token.clear()
         self.run(lambda: self.controller.login(token, remember=self.remember.isChecked() and not saved))
@@ -488,7 +695,7 @@ class OnlinePanel(QWidget):
         moves = [move for move in board.legal_moves if move.from_square == origin and move.to_square == square]
         if not moves:
             self._trace("Destinazione non legale.")
-            self.status.setText("Seleziona una destinazione legale.")
+            self._show_message("Seleziona una destinazione legale.")
             return
         move = moves[0]
         if len(moves) > 1:
@@ -510,7 +717,7 @@ class OnlinePanel(QWidget):
                 raise ValueError
         except ValueError:
             self._trace("Coordinate da tastiera rifiutate localmente.")
-            self.status.setText("Inserisci origine e destinazione in coordinate UCI. Per promuovere aggiungi q, r, b o n.")
+            self._show_message("Inserisci origine e destinazione senza spazi. Per promuovere aggiungi q, r, b o n.")
             return
 
         def send():
@@ -529,7 +736,7 @@ class OnlinePanel(QWidget):
 
     def copy_move_report(self):
         QApplication.clipboard().setText(self.move_report())
-        self.status.setText("Verifica della mossa copiata.")
+        self._show_message("Verifica della mossa copiata.")
 
     def _board_gate(self):
         c = self.controller
@@ -601,6 +808,11 @@ class OnlinePanel(QWidget):
             self._lobby_key = key
             self._fill_combo(self.challenges, "Nessuna sfida ricevuta", challenges)
             self._fill_combo(self.ongoing, "Nessuna partita riprendibile", ongoing)
+        self.received_challenges.setVisible(bool(challenges))
+        self.running_games.setVisible(bool(c.profile))
+        self.ongoing.setVisible(bool(ongoing))
+        self.resume.setVisible(bool(ongoing))
+        self.no_running_game.setVisible(not ongoing)
         self.update_lobby_buttons()
 
     def refresh(self):
@@ -631,6 +843,7 @@ class OnlinePanel(QWidget):
             self.profile.setText("Usa un token personale con il permesso board:play.")
         self.seek.setEnabled(c.can_pair)
         self.challenge.setEnabled(c.can_pair)
+        self.cancel_seek.setVisible(bool(c.matchmaking))
         self.cancel_seek.setEnabled(c.match_stream is not None)
         self.history_load.setEnabled(bool(profile) and not fair_play.active)
         self._refresh_lobby()
@@ -644,6 +857,14 @@ class OnlinePanel(QWidget):
     def _refresh_game(self):
         c = self.controller
         game = c.game
+        if c.selected_id != self._selected_game:
+            self._selected_game = c.selected_id
+            if c.selected_id:
+                self.provider.setCurrentIndex(0)
+                self.stage.setCurrentWidget(self.match_page)
+            else:
+                self.stage.setCurrentWidget(self.lobby_page)
+        self._update_view_switch()
         if c.selected_id and self._trace_game != c.selected_id:
             self._trace_game = c.selected_id
             self._input_trace.clear()
@@ -657,8 +878,6 @@ class OnlinePanel(QWidget):
         if identifier != self._shown_game:
             self._shown_game = identifier
             self.board.orientation = game.color if game else chess.WHITE
-            if game:
-                self.lobby.setCurrentIndex(3)
         board = game.board if game else self._start_board
         key = identifier, board.fen(), game.moves if game else ()
         if key != self._board_key or not c.can_move:
@@ -668,65 +887,103 @@ class OnlinePanel(QWidget):
             self.move_entry.clear()
             self.board.analysis_board = board
             self.board.update()
-            self.moves.clear()
-            if game:
-                self.moves.addItems(game.notation)
-                self.moves.scrollToBottom()
+            self._fill_move_table(game)
         self.board.setEnabled(game is not None)
         self.board.setCursor(Qt.CursorShape.PointingHandCursor if c.can_move else Qt.CursorShape.ArrowCursor)
         self.move_entry.setEnabled(c.can_move)
         self.send_move.setEnabled(c.can_move)
+        live = bool(game and not game.finished)
+        self.keyboard.setVisible(live)
+        self.new_game.setVisible(bool(game and game.finished))
         self.copy_input_report.setEnabled(bool(self._input_trace))
         self.rotate.setEnabled(game is not None)
+        opponent_draw = bool(live and game.draw_offers[not game.color])
+        self.draw.setVisible(live and not opponent_draw)
         self.draw.setEnabled(c.can_act)
+        self.resign.setVisible(live)
         self.resign.setEnabled(c.can_act)
-        self.abort.setVisible(bool(game and not game.finished and len(game.moves) < 2))
+        self.abort.setVisible(live and len(game.moves) < 2 if game else False)
         self.abort.setEnabled(c.can_act)
-        opponent_draw = bool(game and not game.finished and game.draw_offers[not game.color])
-        self.draw.setText("Accetta patta" if opponent_draw else "Offri patta")
-        self.decline_draw.setVisible(opponent_draw)
+        self.action_divider.setVisible(live)
+        self.actions.setText("Azioni partita" if live else "Strumenti")
+        self.draw_answer.setVisible(opponent_draw)
+        self.accept_draw.setEnabled(c.can_act)
         self.decline_draw.setEnabled(c.can_act)
+        if self._last_match_message != (identifier, c.message, c.move_issue):
+            self._last_match_message = identifier, c.message, c.move_issue
+            hidden = ("Partita sincronizzata.", "Conclusione verificata da Lichess.",
+                      "Mossa in attesa di conferma da Lichess…", "Mossa confermata da Lichess.")
+            self._set_match_feedback(c.move_issue or ("" if c.message in hidden else c.message))
         self._update_position_status()
         self.update_clocks()
+
+    def _fill_move_table(self, game):
+        self.moves.clearContents()
+        if game is None or not game.notation:
+            self.moves.setRowCount(0)
+            return
+        initial_ply = game.board.root().ply()
+        first_number = initial_ply // 2 + 1
+        rows = (initial_ply % 2 + len(game.notation) + 1) // 2
+        self.moves.setRowCount(rows)
+        for row in range(rows):
+            self.moves.setItem(row, 0, QTableWidgetItem(str(first_number + row)))
+        for index, notation in enumerate(game.notation):
+            row, color = divmod(initial_ply % 2 + index, 2)
+            item = QTableWidgetItem(notation.split(maxsplit=1)[1])
+            if index == len(game.notation) - 1:
+                item.setBackground(QColor("#26495a"))
+                item.setForeground(QColor("#effaff"))
+            self.moves.setItem(row, 1 + color, item)
+        self.moves.scrollToBottom()
 
     def _update_position_status(self):
         c = self.controller
         game = c.game
+        style = "neutral"
         if game is None:
-            self.position_status.setText("Nessuna partita aperta.")
-            return
-        side = "Bianco" if game.color else "Nero"
-        last = f" · Ultima: {game.notation[-1]}" if game.moves else ""
-        if game.finished:
-            status = game.result
-        elif not game.connected:
-            status = "Scacchiera in pausa. Attendi il riallineamento con Lichess."
+            title, detail, style = "Caricamento partita", "Attendi la posizione da Lichess.", "wait"
+        elif game.finished:
+            style = "result"
+            if game.winner:
+                title = "Hai vinto" if game.winner == ("white" if game.color else "black") else "Hai perso"
+            elif game.result.startswith("½–½"):
+                title = "Patta"
+            elif game.status == "aborted":
+                title = "Partita annullata"
+            else:
+                title = "Partita conclusa"
+            detail = game.result if game.result != "Annullata" else ""
+        elif not game.connected or c.profile is None:
+            title, detail, style = "Scacchiera in pausa", "Riallineamento con Lichess.", "wait"
         elif c.pending:
-            status = "Mossa in attesa di conferma da Lichess."
+            title, detail, style = "Mossa in attesa", "Attendi la conferma di Lichess.", "wait"
         elif c.can_move:
             square = self.board.selected
-            instruction = ("Clicca un tuo pezzo, poi la casella di destinazione." if square is None
-                           else f"Origine {chess.square_name(square)} selezionata. Clicca la destinazione.")
-            status = f"Tocca a te. {instruction}"
+            title, style = "Tocca a te", "turn"
+            detail = ("Clicca un tuo pezzo, poi la destinazione, oppure trascinalo." if square is None
+                      else f"Origine {chess.square_name(square)} selezionata. Clicca la destinazione.")
         elif game.board.turn != game.color:
-            status = "Attendi la mossa dell’avversario."
+            title, detail = "Turno dell’avversario", ""
         else:
-            status = "Attendi la conferma di Lichess."
-        if not game.finished and game.board.is_check():
-            status += " · Scacco"
-        issue = f"\nUltimo invio: {c.move_issue}" if c.move_issue else ""
-        self.position_status.setText(f"{game.id} · Giochi con il {side}{last}\n{status}{issue}")
+            title, detail, style = "In attesa di Lichess", "", "wait"
+        if game and not game.finished and game.board.is_check() and style in ("turn", "neutral"):
+            title += " · Scacco"
+        self.match_title.setText(title)
+        self.position_status.setText(detail)
+        self.position_status.setVisible(bool(detail))
+        _restyle(self.match_state, "state", style)
 
     def update_clocks(self):
         game = self.controller.game
         bottom = self.board.white_at_bottom()
-        for label, color in ((self.bottom_player, bottom), (self.top_player, not bottom)):
-            text = ""
+        for card, color in ((self.bottom_player, bottom), (self.top_player, not bottom)):
+            card.setVisible(game is not None)
             if game:
                 side = "Bianco" if color else "Nero"
-                text = f"{side} · {game.players[color].label}     {game.clock_label(color)}"
-            if text != label.text():
-                label.setText(text)
+                role = "Tu" if game.color == color else "Avversario"
+                active = game.connected and game.status == "started" and game.board.turn == color
+                card.set_player(f"{role} · {side}", game.players[color].label, game.clock_label(color), active)
         remaining = game.first_move_ms() if game else None
         warning = ""
         if remaining is not None:

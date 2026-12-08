@@ -784,7 +784,7 @@ def test_native_board_click_through_streaming_http_after_c4(app, tmp_path):
         assert "Clic sulla scacchiera. Turno dell’avversario." in panel.move_report()
         moves.put(state("c2c4", expiration={"idleMillis": 50, "millisToMove": 20000}))
         _wait(lambda: controller.can_move)
-        assert "Tocca a te" in panel.position_status.text()
+        assert "Tocca a te" in panel.match_title.text()
         assert panel.first_move_clock.isVisible()
         click(chess.E7)
         assert panel.board.selected == chess.E7
@@ -823,3 +823,52 @@ def test_native_board_click_through_streaming_http_after_c4(app, tmp_path):
         server.shutdown()
         server.server_close()
         thread.join(timeout=1)
+
+
+def test_online_view_keeps_match_controls_and_result_in_context(app, tmp_path):
+    transport = MockHTTP()
+    window = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False,
+                        online_api=MockProvider(transport), chess_com_api=ChessComAPI(MockHTTP()))
+    try:
+        panel = window.online
+        c = panel.controller
+        window.tabs.setCurrentWidget(panel)
+        window.show()
+        app.processEvents()
+        assert panel.stage.currentWidget() is panel.lobby_page
+        account(c, transport)
+        stream = open_game(c, transport, "c2c4 e7e5 b1c3", black=True)
+        assert panel.stage.currentWidget() is panel.match_page
+        assert panel.match_title.text() == "Tocca a te"
+        assert panel.match_state.property("state") == "turn"
+        assert panel.bottom_player.role.text() == "Tu · Nero"
+        assert panel.top_player.role.text() == "Avversario · Bianco"
+        assert panel.bottom_player.property("active") is True
+        assert panel.moves.rowCount() == 2
+        assert panel.moves.item(0, 1).text() == "c4"
+        assert panel.moves.item(0, 2).text() == "e5"
+        assert panel.moves.item(1, 1).text() == "Cc3"
+        assert panel.keyboard.isVisible() and not panel.new_game.isVisible()
+        assert not panel.lobby.isVisible() and panel.resign.isVisible()
+        panel.rotate.click()
+        assert panel.top_player.role.text() == "Tu · Nero"
+
+        stream.record(state("c2c4 e7e5 b1c3", wdraw=True))
+        assert panel.draw_answer.isVisible() and not panel.draw.isVisible()
+        stream.record(state("c2c4 e7e5 b1c3", "resign", winner="white"))
+        assert panel.match_title.text() == "Hai perso"
+        assert panel.position_status.text() == "1–0 · Abbandono"
+        assert panel.moves.rowCount() == 2 and panel.new_game.isVisible()
+        assert not panel.keyboard.isVisible() and not panel.resign.isVisible()
+        assert panel.copy_input_report.isEnabled() and not fair_play.active
+        count = len(transport.requests)
+        panel.new_game.click()
+        assert panel.stage.currentWidget() is panel.lobby_page
+        assert panel.lobby.tabText(panel.lobby.currentIndex()) == "Abbinamento"
+        assert panel.view_switch.text() == "Vedi ultimo risultato"
+        panel.view_switch.click()
+        assert panel.stage.currentWidget() is panel.match_page
+        assert panel.match_title.text() == "Hai perso"
+        assert len(transport.requests) == count
+    finally:
+        window.close()

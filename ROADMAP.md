@@ -1,10 +1,10 @@
 # Milestone
 
-## Online Multiplayer · 0.4.6.dev1
+## Online Multiplayer · 0.4.6.dev2
 
 - Partita digitale standard, ricerca e sfide tramite Lichess Board API. Autenticazione con token personale. Fair Play centrale, voce tecnica e vista web locale in sola lettura. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
 - Chess.com via PubAPI per profili e partite concluse. Connected Board e OAuth Chess.com richiedono approvazione. [Guida](docs/common/CHESS_COM_ONLINE.md)
-- A seguire, collaudo con account Lichess e valutazione di OAuth2 PKCE. La conferma webcam online e la replica robotica richiedono attività separate. La replica robotica richiede il collaudo del banco.
+- Una partita Lichess completa è stata confermata dall’utilizzatore con l’Anteprima 2. Resta da valutare OAuth2 PKCE. La conferma webcam online e la replica robotica richiedono attività separate. La replica robotica richiede il collaudo del banco.
 
 ## Assistente vocale italiano · 0.4.5.dev0
 

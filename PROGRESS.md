@@ -1,6 +1,9 @@
 # Stato del progetto
 
-## Online Multiplayer · 0.4.6.dev1
+## Online Multiplayer · 0.4.6.dev2
+
+- **Interfaccia Online.** La vista partita riunisce turno, orologi, mosse e comandi accanto alla scacchiera. Il risultato rimane visibile fino alla scelta di un nuovo abbinamento o al ritorno alla lobby. [Guida](docs/common/ONLINE_MULTIPLAYER.md)
+- **Collaudo reale dell’Anteprima 2.** L’utilizzatore ha confermato di aver completato una partita Lichess. Lo screenshot mostra l’esito di scacco matto e la cronologia confermata dal server.
 
 - **Secondo collaudo del Nero.** Lichess ha mostrato una nuova partita annullata dopo 1.c4. Il clic nella partita reale resta da ricostruire. L’Anteprima 2 supporta anche trascinamento e coordinate UCI e conserva il resoconto tecnico della mossa. Verificato il percorso completo Qt e HTTP con 1.c4 sintetica. [Prove](TEST_REPORT.md)
 

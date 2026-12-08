@@ -1,5 +1,15 @@
 # Rapporto prove
 
+## Interfaccia partita Online · 0.4.6.dev2
+
+L’utilizzatore ha riferito di aver completato una partita Lichess con l’Anteprima 2. Il risultato mostrato nello screenshot è uno scacco matto. Questa è un’osservazione della versione precedente al nuovo layout.
+
+L’Anteprima 3 è stata provata in Qt nativo con dati sintetici. Le prove verificano il passaggio dalla lobby alla partita, il cambio di turno, l’orientamento e l’orologio evidenziato, la cronologia a due colori, la risposta alla patta e la conclusione. Dopo l’esito, **Nuova partita** torna all’abbinamento e **Vedi ultimo risultato** riapre la stessa posizione senza inviare richieste. I test su loopback verificano ancora due clic, trascinamento, tastiera e conferma delle mosse.
+
+**Qt nativo Windows** · 44 superati in 18,68 s, 0 falliti, 0 saltati. Python 3.13.18, PySide6 6.12. Verifica visiva separata di lobby, partita e risultato con dati sintetici, con finestra da circa 1084 a 1440 px.
+
+**Regressione Windows completa con Qt offscreen** · 499 superati in 29 min 18,03 s, 0 falliti, 0 saltati.
+
 ## Comandi di gioco online · 0.4.6.dev1
 
 Il secondo tentativo reale del Nero ha mostrato 1.c4 e lo stato finale «Annullata». L’esito finale non documenta il turno visualizzato prima dell’annullamento né la consegna del clic. La causa del caso reale resta da determinare.

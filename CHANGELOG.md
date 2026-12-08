@@ -1,5 +1,11 @@
 # Cronologia
 
+## 0.4.6.dev2 · Anteprima 3
+
+- Vista partita Online separata dalla lobby, con scacchiera più grande, turno in evidenza e orologio attivo riconoscibile.
+- Cronologia a colonne Bianco e Nero, ultima mossa evidenziata e tastiera accanto alla scacchiera. Patta ricevuta con risposta diretta e azioni secondarie raccolte nel menu.
+- Risultato in primo piano e pulsante **Nuova partita** per tornare all’abbinamento. L’ultimo risultato resta consultabile dalla lobby.
+
 ## 0.4.6.dev1 · Anteprima 2
 
 - La scacchiera riceve due clic o il trascinamento. Nella scheda **Mosse** si può inviare la mossa scelta con coordinate UCI.

@@ -162,7 +162,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.6 · Anteprima 2")
+        brand = QLabel("RoboChess AI 0.4.6 · Anteprima 3")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -2036,7 +2036,7 @@ class MainWindow(QMainWindow):
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
                 "Configurazione robotica":sim.profile.configuration,
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.6.dev1",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.6.dev2",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else

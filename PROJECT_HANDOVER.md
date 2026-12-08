@@ -1,6 +1,8 @@
 # RoboChess AI — Passaggio a Overhead Hybrid & Teach Playback
 
-## Anteprima corrente · 0.4.6.dev1
+## Anteprima corrente · 0.4.6.dev2
+
+L’Anteprima 3 separa la vista partita dalla lobby e mette in evidenza turno, orologi, cronologia ed esito. **Nuova partita** torna all’abbinamento e **Vedi ultimo risultato** riapre la posizione finale. L’utilizzatore ha completato una partita Lichess reale con l’Anteprima 2. [Guida Online](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
 
 L’Anteprima 2 aggiunge trascinamento, invio con coordinate UCI e un resoconto copiabile, separando clic, invio e conferma. Due tentativi reali hanno raggiunto la prima mossa avversaria, seguita da annullamento. La prova in Qt nativo usa il client HTTP effettivo con un server locale di test e riproduce 1.c4 con il Nero. [Esiti del collaudo](TEST_REPORT.md)
 

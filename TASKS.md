@@ -7,10 +7,11 @@
 | V46-01 | CORE | Verificare token e identità, abbinare, accettare mosse solo dallo stream e ripristinare orologi e posizione | [Mock HTTP e Qt](TEST_REPORT.md) |
 | V46-02 | CORE | Bloccare UCI, allenamento, revisione, voce strategica e web fino alla conclusione verificata | [Fair Play](docs/common/ONLINE_FAIR_PLAY.md) |
 | V46-03 | CORE | Sfide esplicite, recupero, profilo Chess.com, storico concluso e PGN nello stesso flusso di revisione | [Mock e API pubbliche](TEST_REPORT.md) |
-| V46-04 | CORE | Collegamento dell’account personale e partita amichevole con verifica dei due orologi | Abbinamento e mossa avversaria osservati. Restano l’invio della prima risposta e una partita completa |
+| V46-04 | CORE | Collegamento dell’account personale e partita amichevole | Partita completa confermata dall’utilizzatore con l’Anteprima 2 |
 | V46-05 | VISION e robotica | Conferma webcam senza suggerimenti e futura replica robotica di una mossa avversaria confermata | In roadmap. Collaudo robotico separato |
 | V46-06 | CORE | Dopo 1.d4, verificare dal lato del Nero selezione, invio, conferma e conto alla rovescia. Gestire la perdita del solo flusso notifiche e bloccare l’invio se cade il flusso della partita | [Regressione del primo turno](TEST_REPORT.md) |
-| V46-07 | CORE | Riprodurre 1.c4 con flussi HTTP reali su loopback, finestra massimizzata e invio da clic, trascinamento e tastiera. Mantenere un resoconto tecnico anche alla conclusione | Verificato in Qt nativo con dati sintetici. Resta la prova con account reale |
+| V46-07 | CORE | Riprodurre 1.c4 con flussi HTTP reali su loopback, finestra massimizzata e invio da clic, trascinamento e tastiera. Mantenere un resoconto tecnico anche alla conclusione | Verificato con dati sintetici. Una partita reale è stata completata dall’utilizzatore |
+| V46-08 | CORE | Rendere riconoscibili turno, orologi e risultato. Tenere disponibili mosse e comandi, rientrare nell’abbinamento senza avviare una ricerca | [Verifiche Qt dell’Anteprima 3](TEST_REPORT.md) |
 
 | Attività | Ambito | Stato | File e verifica |
 |---|---|---|---|
