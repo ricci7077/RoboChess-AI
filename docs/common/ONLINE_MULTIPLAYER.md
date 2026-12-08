@@ -1,6 +1,6 @@
-# Giocare online con RoboChess AI 0.4.6
+# Giocare online con RoboChess AI 0.4.7
 
-La scheda **Online** accanto a **Partita** usa la scacchiera digitale di RoboChess per giocare contro una persona su Lichess.org. Serve un account Lichess personale e la connessione a Internet. Per le mosse e il risultato fa fede la Board API. La partita locale conserva il proprio archivio. [Board API ufficiale](https://lichess.org/api#tag/board)
+La scheda **Online** accanto a **Partita** permette di giocare contro una persona su Lichess.org con la scacchiera digitale o con la scacchiera fisica e la webcam. Serve un account Lichess personale e la connessione a Internet. Per le mosse, gli orologi e il risultato fa fede la Board API. La partita locale conserva il proprio archivio. [Board API ufficiale](https://lichess.org/api#tag/board)
 
 ## Collega il tuo account Lichess
 
@@ -9,7 +9,7 @@ La scheda **Online** accanto a **Partita** usa la scacchiera digitale di RoboChe
 3. Incolla il token nel campo protetto di RoboChess e premi **Accedi**. Il pannello mostra username, rating disponibili, partite per cadenza e permessi verificati. Attendi **Collegato**.
 4. Se vuoi riutilizzare il token, attiva **Salva nel Gestore credenziali Windows** prima di accedere. Al prossimo avvio premi **Usa token salvato**. Il collegamento funziona per la sola sessione se il gestore è assente o il salvataggio fallisce. **Disconnetti account** rimuove l’eventuale copia del token da RoboChess. Dal sito puoi revocarlo. [Pagina Lichess dei token personali](https://lichess.org/account/oauth/token)
 
-L’autenticazione di questa anteprima usa il token personale ufficiale. OAuth2 con PKCE resta una possibilità per una versione successiva. Conserva il token nel campo dell'applicazione o nel gestore credenziali.
+L’autenticazione usa il token personale ufficiale. Se hai già collegato l’account nella 0.4.6 e il token ha il permesso `board:play`, puoi usare lo stesso token. Conserva il token nel campo dell’applicazione o nel gestore credenziali.
 
 ## Prima partita amichevole digitale
 
@@ -23,9 +23,20 @@ Sono disponibili **10+5**, **15+10**, **20+10**, **30+0**, **30+20** e **60+0**,
 
 Per una sfida diretta imposta la cadenza, inserisci lo username, premi **Sfida un amico** e verifica il riepilogo prima di confermare. Per una sfida ricevuta selezionala e scegli **Accetta** o **Rifiuta**. Se una partita è già aperta sul tuo account, usa **Aggiorna** e **Riprendi partita in corso**. Se si interrompe il flusso della partita, la scacchiera sospende l’invio fino al riallineamento. Un’interruzione delle sole notifiche dell’account lascia giocabile la partita già sincronizzata.
 
+## Prima partita amichevole con scacchiera fisica e webcam
+
+1. Disponi i **32 pezzi originali** nella posizione iniziale. Il banco di riferimento ha una tavola da **500 × 500 mm**, area di gioco **440 × 440 mm**, caselle da **55 mm** e re alto **95 mm** con base di **30 mm**. Inquadra tutta l’area 8×8 con un margine visibile e lascia ferma la webcam. Le misure servono come riferimento per il banco, mentre la calibrazione usa i quattro vertici reali dell’area di gioco.
+2. Nella lobby Lichess seleziona **Scacchiera fisica e webcam** e premi **Attiva webcam**. Accetta la richiesta di acquisizione locale. Per scegliere il dispositivo o calibrare, usa **Calibra in Visione AI**. Se serve, seleziona i vertici nell’ordine **a8, h8, h1, a1** e conferma l’orientamento. Torna in **Online** e aspetta **Posizione iniziale verificata**. I pesi di ChessQ Lite V6 devono essere disponibili in locale. [Calibrazione webcam](../../LIVE_CAMERA_SETUP.md)
+3. Imposta **Amichevole** e scegli, per la prima prova, **30+20** o **60+0**. Una sfida concordata con **Sfida un amico** consente di avvisare l’altra persona che replicherai le mosse a mano. La scacchiera digitale si orienta per il tuo colore. La calibrazione della webcam continua a identificare gli stessi quadrati per entrambi i colori.
+4. Quando compare **Tocca a te**, esegui la mossa sul tavolo e togli la mano. Nella scheda **Webcam** verifica la mossa visualizzata e premi **Conferma mossa rilevata**. La scacchiera digitale si aggiorna quando Lichess conferma. **Mostra anteprima webcam** apre la ripresa locale in una finestra spostabile. La scheda **Mosse** conserva la cronologia della partita.
+5. Quando compare **Riproduci la mossa dell’avversario**, esegui sul tavolo la mossa confermata indicata sotto **Ultima ricevuta**. In caso di cattura rimuovi il pezzo catturato. Per l’arrocco sposta entrambi i pezzi. Aspetta che la posizione venga verificata prima di muovere di nuovo.
+6. Se la lettura è incerta, libera l’inquadratura e usa **Ripeti acquisizione**. Dopo una disconnessione o un invio rifiutato, usa la scacchiera digitale per ripristinare la posizione confermata e attendi la verifica. **Continua in digitale** chiede conferma e riprende la stessa partita dallo stato Lichess. Il tempo del server continua a scorrere durante ogni verifica.
+
+Per una promozione usa un pezzo originale dello stesso colore e tipo già catturato. Se il pezzo richiesto manca, continua in digitale. La modalità **Scacchiera fisica e robot** è disabilitata. Le prove della webcam online sono simulate. Il riconoscimento del proprio set, le prestazioni della webcam e la partita Lichess con scacchiera fisica richiedono il collaudo personale. [Prove eseguite](../../TEST_REPORT.md)
+
 ## Fair Play, web e voce
 
-La barra mostra **PARTITA ONLINE — FAIR PLAY ATTIVO** mentre è necessaria la protezione. L’Allenatore e Stockfish ritornano disponibili dopo la conferma di conclusione. La voce già presente nella 0.4.5 può annunciare la mossa ricevuta, il turno, la perdita del collegamento e il risultato. Con i comandi vocali abilitati puoi chiedere **Quanto tempo rimane?** o **Ripeti la mossa**. [Blocco Fair Play](ONLINE_FAIR_PLAY.md) · [Voce italiana](ITALIAN_VOICE_ASSISTANT.md)
+La barra mostra **PARTITA ONLINE — FAIR PLAY ATTIVO** mentre è necessaria la protezione. L’Allenatore e Stockfish ritornano disponibili dopo la conferma di conclusione. In **Voce** puoi attivare gli annunci tecnici e gli avvisi. In modalità webcam la voce può leggere la mossa ricevuta per la replica, avvisare quando la posizione è sincronizzata e annunciare l’invio confermato da Lichess. Con i comandi vocali abilitati puoi chiedere **Quanto tempo rimane?** o **Ripeti la mossa**. [Blocco Fair Play](ONLINE_FAIR_PLAY.md) · [Voce italiana](ITALIAN_VOICE_ASSISTANT.md) · [Regole Lichess](https://lichess.org/page/fair-play)
 
 Da **Hardware → Vista web locale → Online** puoi seguire scacchiera, orologi, mosse e stato del collegamento. Il gioco e l’accesso all’account si effettuano nella finestra Qt. [Chess.com e storico pubblico](CHESS_COM_ONLINE.md)
 
@@ -36,5 +47,3 @@ Da **Hardware → Vista web locale → Online** puoi seguire scacchiera, orologi
 3. Verifica che il risultato e il PGN corrispondano alla partita visibile su Lichess. Apri la revisione e controlla che la partita locale precedente sia ancora disponibile.
 
 Se i clic sembrano non produrre effetti, apri **Azioni partita → Copia verifica della mossa**. A partita conclusa la voce si trova in **Strumenti**. Il resoconto indica se la scacchiera ha abilitato il turno, se il clic è arrivato, se è partita una richiesta HTTP e se Lichess ha confermato la mossa. Rimane in memoria per l’ultima partita e contiene soltanto tempi relativi ed esiti tecnici.
-
-La webcam online resta sperimentale e indisponibile nel pannello. Il flusso previsto riusa ChessQ Lite V6 per riconoscere una mossa già decisa e spostata dall’utilizzatore. Una lettura univoca consente di chiedere conferma prima dell’invio. Per la risposta avversaria, il programma prenderà la mossa confermata da Lichess e la mostrerà per la replica manuale. Un futuro collegamento al braccio richiederà collaudo supervisionato, inventario, pianificazione e collisioni per ciascuna configurazione robotica. La modalità robotica online è disabilitata. [Prove eseguite](../../TEST_REPORT.md)

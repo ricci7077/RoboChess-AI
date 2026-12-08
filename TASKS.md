@@ -1,5 +1,13 @@
 # Registro attività
 
+## 0.4.7 · Physical Online Chess
+
+| Attività | Ambito | Accettazione | Evidenza |
+|---|---|---|---|
+| V47-01 | CORE e VISION | Per Bianco e Nero, confermare una mossa fisica univoca, attendere Lichess e verificare la replica prima di abilitare la successiva | [Prove simulate](TEST_REPORT.md) |
+| V47-02 | CORE e VISION | Verificare errori, mosse speciali, inventario originale, riconnessione, passaggio al digitale e Fair Play | [Prove simulate](TEST_REPORT.md) |
+| V47-03 | VISION | Provare una partita amichevole con l’account, il set e la webcam dell’utilizzatore | [Collaudo personale da eseguire](docs/common/ONLINE_MULTIPLAYER.md) |
+
 ## 0.4.6 · Online Multiplayer
 
 | Attività | Ambito | Accettazione | Evidenza |
@@ -8,7 +16,7 @@
 | V46-02 | CORE | Bloccare UCI, allenamento, revisione, voce strategica e web fino alla conclusione verificata | [Fair Play](docs/common/ONLINE_FAIR_PLAY.md) |
 | V46-03 | CORE | Sfide esplicite, recupero, profilo Chess.com, storico concluso e PGN nello stesso flusso di revisione | [Mock e API pubbliche](TEST_REPORT.md) |
 | V46-04 | CORE | Collegamento dell’account personale e partita amichevole | Partita completa confermata dall’utilizzatore con l’Anteprima 2 |
-| V46-05 | VISION e robotica | Conferma webcam senza suggerimenti e futura replica robotica di una mossa avversaria confermata | In roadmap. Collaudo robotico separato |
+| V46-05 | VISION e robotica | Conferma webcam senza suggerimenti e futura replica robotica di una mossa avversaria confermata | Webcam trattata in V47. Collaudo robotico separato |
 | V46-06 | CORE | Dopo 1.d4, verificare dal lato del Nero selezione, invio, conferma e conto alla rovescia. Gestire la perdita del solo flusso notifiche e bloccare l’invio se cade il flusso della partita | [Regressione del primo turno](TEST_REPORT.md) |
 | V46-07 | CORE | Riprodurre 1.c4 con flussi HTTP reali su loopback, finestra massimizzata e invio da clic, trascinamento e tastiera. Mantenere un resoconto tecnico anche alla conclusione | Verificato con dati sintetici. Una partita reale è stata completata dall’utilizzatore |
 | V46-08 | CORE | Rendere riconoscibili turno, orologi e risultato. Tenere disponibili mosse e comandi, rientrare nell’abbinamento senza avviare una ricerca | [Verifiche Qt dell’Anteprima 3](TEST_REPORT.md) |

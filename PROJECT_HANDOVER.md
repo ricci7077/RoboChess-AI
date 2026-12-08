@@ -1,12 +1,18 @@
 # RoboChess AI — Passaggio a Overhead Hybrid & Teach Playback
 
-## Anteprima corrente · 0.4.6.dev2
+## Physical Online Chess · 0.4.7
+
+La scheda **Online** su `codex/hybrid` integra la webcam per partite Lichess con i 32 pezzi originali. La validazione richiede una lettura stabile, un confronto univoco dei colori e dei tipi con la posizione verificata e una conferma manuale prima dell’invio. Il flusso di gioco conserva le conferme e gli orologi Lichess. La replica manuale di ogni mossa avversaria è verificata prima di consentire una nuova proposta. In caso di promozione impossibile o di problemi ottici si può continuare in digitale nella stessa partita.
+
+Il controllo Fair Play resta comune a entrambe le modalità. Il percorso webcam è verificato attraverso simulazioni in Qt e un provider Lichess di prova. Il prossimo passaggio è una partita amichevole supervisionata dall’utilizzatore con il proprio set. La modalità robotica online è disabilitata. [Procedura e collaudo](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
+
+## Baseline multiplayer · 0.4.6.dev2
 
 L’Anteprima 3 separa la vista partita dalla lobby e mette in evidenza turno, orologi, cronologia ed esito. **Nuova partita** torna all’abbinamento e **Vedi ultimo risultato** riapre la posizione finale. L’utilizzatore ha completato una partita Lichess reale con l’Anteprima 2. [Guida Online](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
 
 L’Anteprima 2 aggiunge trascinamento, invio con coordinate UCI e un resoconto copiabile, separando clic, invio e conferma. Due tentativi reali hanno raggiunto la prima mossa avversaria, seguita da annullamento. La prova in Qt nativo usa il client HTTP effettivo con un server locale di test e riproduce 1.c4 con il Nero. [Esiti del collaudo](TEST_REPORT.md)
 
-Il ramo operativo `codex/hybrid` parte dall’anteprima vocale `b455258`. La scheda **Online** usa la Board API Lichess per partite standard digitali, matchmaking, sfide, riconnessione e storico. La PubAPI Chess.com copre profilo, statistiche e archivio PGN. Stockfish, Allenatore, suggerimenti vocali e analisi nel web locale condividono il blocco Fair Play. Restano da collaudare accesso, partita e orologi con un account reale e un avversario. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Rapporto delle prove](TEST_REPORT.md)
+Il ramo operativo `codex/hybrid` parte dall’anteprima vocale `b455258`. La scheda **Online** usa la Board API Lichess per partite standard, matchmaking, sfide, riconnessione e storico. La PubAPI Chess.com copre profilo, statistiche e archivio PGN. Stockfish, Allenatore, suggerimenti vocali e analisi nel web locale condividono il blocco Fair Play. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Rapporto delle prove](TEST_REPORT.md)
 
 ## Baseline vocale · 0.4.5.dev0
 

@@ -1,5 +1,10 @@
 # Stato del progetto
 
+## Physical Online Chess · 0.4.7
+
+- **CORE e VISION.** La webcam Lichess usa i profili di calibrazione esistenti, ChessQ Lite V6 e la verifica della posizione completa. Lichess conferma l’invio e mantiene orologi, posizione e storico. I test simulano entrambi i colori, replica, recupero, promozione e passaggio controllato al gioco digitale. [Prove](TEST_REPORT.md)
+- **Ripresa.** Provare la partita amichevole con il set dell’utilizzatore. [Guida](docs/common/ONLINE_MULTIPLAYER.md)
+
 ## Online Multiplayer · 0.4.6.dev2
 
 - **Interfaccia Online.** La vista partita riunisce turno, orologi, mosse e comandi accanto alla scacchiera. Il risultato rimane visibile fino alla scelta di un nuovo abbinamento o al ritorno alla lobby. [Guida](docs/common/ONLINE_MULTIPLAYER.md)
@@ -9,7 +14,6 @@
 
 - **Primo turno del Nero.** Il collaudo dell’utilizzatore ha confermato l’abbinamento Lichess e la ricezione di 1.d4. La partita è stata annullata con una sola semimossa. La correzione mantiene giocabile lo stream della partita durante il recupero delle notifiche dell’account e mostra il limite della prima mossa. [Prove](TEST_REPORT.md)
 - **CORE.** Scheda Online, Board API Lichess, gioco digitale, Fair Play, web locale, voce tecnica e storico pubblico Chess.com. Connessione pubblica verificata su Lichess e Chess.com. Il collaudo con account umano, avversario e partita reale resta aperto. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Prove](TEST_REPORT.md)
-- **Ripresa.** Aprire il ramo `codex/hybrid` e seguire il collaudo amichevole. La webcam online e la replica robotica restano in roadmap. [Roadmap](ROADMAP.md)
 
 ## Assistente vocale italiano · 0.4.5.dev0
 

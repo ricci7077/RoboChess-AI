@@ -1,10 +1,16 @@
 # Milestone
 
+## Physical Online Chess · 0.4.7
+
+- Lichess Board API con scacchiera fisica, ChessQ Lite V6, conferma manuale e verifica ottica della replica della mossa avversaria.
+- Modalità digitale disponibile anche a partita in corso. Annunci vocali tecnici e Fair Play centralizzato.
+- Collaudo amichevole con il set dell’utilizzatore da eseguire. La futura replica robotica richiede il collaudo del banco. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
+
 ## Online Multiplayer · 0.4.6.dev2
 
 - Partita digitale standard, ricerca e sfide tramite Lichess Board API. Autenticazione con token personale. Fair Play centrale, voce tecnica e vista web locale in sola lettura. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
 - Chess.com via PubAPI per profili e partite concluse. Connected Board e OAuth Chess.com richiedono approvazione. [Guida](docs/common/CHESS_COM_ONLINE.md)
-- Una partita Lichess completa è stata confermata dall’utilizzatore con l’Anteprima 2. Resta da valutare OAuth2 PKCE. La conferma webcam online e la replica robotica richiedono attività separate. La replica robotica richiede il collaudo del banco.
+- Una partita Lichess completa è stata confermata dall’utilizzatore con l’Anteprima 2. Resta da valutare OAuth2 PKCE.
 
 ## Assistente vocale italiano · 0.4.5.dev0
 

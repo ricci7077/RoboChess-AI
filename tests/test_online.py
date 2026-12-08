@@ -1,8 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from pathlib import Path
 from queue import Empty, Queue
 from threading import Event, Thread
 from time import monotonic
@@ -10,6 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import chess
+import numpy as np
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -22,11 +24,15 @@ from robochess.coach_explain import explain_move
 from robochess.engine import EngineError, SearchCancellation, best_move, probe_engine
 from robochess.fair_play import FAIR_PLAY_MESSAGE, FairPlayError, fair_play
 from robochess.gui import MainWindow, STYLE
+from robochess.neural_vision import ChessQLiteClassifier, NEURAL_MODELS, NeuralFreeOptics
 from robochess.online import OnlineError, OnlineGame, PRESETS, Provider, TimeControl, read_history
 from robochess.online_controller import OnlineController
 from robochess.online_http import NDJSON, OnlineHTTP, Response
+from robochess.online_physical import PhysicalOnline, PhysicalOnlinePhase
 from robochess.online_providers import ChessComAPI, LichessAPI
+from robochess.optics import OpticalReading
 from robochess.robotics.web import RobotWebView
+from robochess.vision import RECTIFIED, Calibration, FrameAssessment
 
 
 TOKEN = "fixture_session_token"
@@ -157,6 +163,265 @@ def open_game(controller, http, moves="", *, black=False):
     stream = http.last("/api/board/game/stream/")
     stream.record(game_full(moves, black=black))
     return stream
+
+
+def physical_frame(moves="", *, fen=chess.STARTING_FEN, uncertain=(), untyped=None, size=RECTIFIED):
+    board = chess.Board(fen)
+    for move in moves.split():
+        board.push_uci(move)
+    pieces = board.piece_map()
+    frame = np.zeros((size, size, 3), dtype=np.uint8)
+    tile = size // 8
+    margin = tile // 5
+    for square, piece in pieces.items():
+        row, col = 7 - chess.square_rank(square), chess.square_file(square)
+        frame[row*tile + margin:(row + 1)*tile - margin, col*tile + margin:(col + 1)*tile - margin] = (
+            220 if piece.color else 100)
+    return OpticalReading(frame, FrameAssessment({sq: p.color for sq, p in pieces.items()}, uncertain, 0.),
+                          {sq: p.piece_type for sq, p in pieces.items() if sq != untyped}, 2., 40.)
+
+
+@pytest.mark.parametrize("turns", range(4))
+def test_online_chessq_preserves_whole_frame_and_rotates_by_calibration(monkeypatch, turns):
+    source = physical_frame("e2e4", size=80).rectified
+    corners = ((0, 0), (79, 0), (79, 79), (0, 79))
+    calibration = Calibration(80, 80, corners).rotated(turns)
+    camera = np.rot90(source, -turns)
+    received = []
+    model = object.__new__(ChessQLiteClassifier)
+    board = chess.Board()
+    board.push_uci("e2e4")
+    probabilities = np.zeros((64, 13))
+    for square in chess.SQUARES:
+        piece = board.piece_at(square)
+        probabilities[square, model.classes.index(piece.symbol()) if piece else 0] = 1.
+    monkeypatch.setattr(model, "classify", lambda frame: received.append(frame) or probabilities)
+    monkeypatch.setattr("robochess.neural_vision._free_backend", lambda *args: model)
+    default = NeuralFreeOptics(calibration, NEURAL_MODELS[2], Path("."))
+    online = NeuralFreeOptics(calibration, NEURAL_MODELS[2], Path("."), orient_chessq=True)
+    default.read(camera)
+    reading = online.read(camera)
+    assert np.array_equal(received[0], camera) and np.array_equal(received[1], source)
+    assert reading.types[chess.E4] == chess.PAWN and reading.assessment.pieces[chess.E4] == chess.WHITE
+
+
+@pytest.mark.parametrize("black", [False, True])
+def test_physical_full_move_cycle_from_simulated_camera(app, tmp_path, monkeypatch, black):
+    import robochess.online_qt as ui
+
+    transport = MockHTTP()
+    window = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False,
+                        online_api=MockProvider(transport), chess_com_api=ChessComAPI(MockHTTP()))
+    try:
+        panel, optics = window.online, window.optics
+        controller = panel.controller
+        camera = type("SimulatedCamera", (), {"close": lambda self: None})()
+        monkeypatch.setattr(optics, "open_camera", lambda: setattr(optics, "video", camera))
+        spoken = []
+        monkeypatch.setattr(window.voice_panel, "say", lambda msg, channel: spoken.append((msg, channel)))
+        now = monotonic()
+        monkeypatch.setattr(ui, "monotonic", lambda: now)
+
+        def capture(moves, **options):
+            nonlocal now
+            reading = physical_frame(moves, **options)
+            for _ in range(5):
+                now += .3
+                optics.consume(reading.rectified, reading, None)
+
+        panel.play_mode.setCurrentIndex(1)
+        assert optics.video is None
+        panel.lobby_camera.click()
+        assert optics.video is camera
+        panel.camera_preview_toggle.setChecked(True)
+        assert panel.camera_preview_window.isVisible()
+        panel.camera_preview_window.close()
+        assert not panel.camera_preview_toggle.isChecked()
+        capture("")
+        assert panel.physical_setup_ready
+        account(controller, transport)
+        before = "e2e4" if black else ""
+        our_move = "e7e5" if black else "e2e4"
+        opponent = "g1f3" if black else "e7e5"
+        updated = " ".join(filter(None, (before, our_move)))
+        stream = open_game(controller, transport, before, black=black)
+        assert panel.uses_physical and panel.board.white_at_bottom() is not black and fair_play.active
+        assert panel.match_details.currentWidget() is panel.physical_controls
+        if black:
+            assert panel.physical.phase is PhysicalOnlinePhase.REPLICA
+            capture(updated)
+            assert not panel.confirm_observed.isEnabled()
+        capture(before)
+        assert panel.physical.phase is PhysicalOnlinePhase.USER
+        assert panel.match_title.text() == "Tocca a te"
+        panel.select(chess.E7 if black else chess.E2)
+        panel.drag(chess.E7 if black else chess.E2, chess.E5 if black else chess.E4)
+        panel.move_entry.setText(our_move)
+        panel.submit_keyboard()
+        capture(updated, uncertain=(chess.B1,))
+        assert not panel.confirm_observed.isEnabled()
+        capture(updated, untyped=chess.E5 if black else chess.E4)
+        assert not panel.confirm_observed.isEnabled()
+        capture(updated)
+        assert panel.physical.phase is PhysicalOnlinePhase.CONFIRM
+        path = f"/api/board/game/{ID}/move/{our_move}"
+        assert not any(job.path == path for job in transport.requests)
+        now += 6
+        panel.update_clocks()
+        assert not panel.confirm_observed.isEnabled()
+        capture(updated)
+        panel.confirm_observed.click()
+        panel.confirm_observed.click()
+        assert sum(job.path == path for job in transport.requests) == 1
+        assert panel.physical.phase is PhysicalOnlinePhase.PENDING and controller.game.moves == tuple(before.split())
+        transport.last(path).reply(data={"ok": True})
+        assert controller.game.moves == tuple(before.split())
+        stream.record(state(updated))
+        assert controller.game.moves == tuple(updated.split())
+        capture(updated)
+        after = f"{updated} {opponent}"
+        stream.record(state(after))
+        assert panel.physical.phase is PhysicalOnlinePhase.REPLICA and panel.physical.last_received
+        assert not panel.confirm_observed.isEnabled()
+        capture(updated)
+        assert not panel.confirm_observed.isEnabled()
+        capture(after)
+        assert panel.physical.phase is PhysicalOnlinePhase.USER
+        assert sum(job.path == path for job in transport.requests) == 1
+        assert any("Mossa confermata da Lichess" in msg for msg, _ in spoken)
+        assert any("Riproduci" in msg for msg, _ in spoken)
+        assert any("Tocca a te" in msg for msg, _ in spoken)
+
+        window.tabs.setCurrentWidget(window.coach)
+        stream.reply(503)
+        assert panel.physical.phase is PhysicalOnlinePhase.OFFLINE and fair_play.active
+        with pytest.raises(EngineError, match=FAIR_PLAY_MESSAGE):
+            probe_engine("unused", SearchCancellation())
+        assert not window.coach.analyse.isEnabled() and not window.reply_button.isEnabled()
+        controller._open_game_stream()
+        stream = transport.last("/api/board/game/stream/")
+        stream.record(game_full(after, black=black))
+        assert panel.physical.phase is PhysicalOnlinePhase.VERIFY
+        capture(after)
+        assert panel.physical.phase is PhysicalOnlinePhase.USER
+        optics.stop()  # La sorgente simulata sparisce sotto la pipeline esistente.
+        assert panel.physical.phase is PhysicalOnlinePhase.VERIFY
+        assert not panel.confirm_observed.isEnabled()
+
+        monkeypatch.setattr(panel, "confirm", lambda *args: False)
+        panel._continue_digital()
+        assert panel.uses_physical
+        monkeypatch.setattr(panel, "confirm", lambda *args: True)
+        panel._continue_digital()
+        assert not panel.uses_physical and controller.selected_id == ID and controller.game.moves == tuple(after.split())
+        assert panel.send_move.isEnabled() and fair_play.active
+        assert not panel.match_details.isTabVisible(0) and panel.match_details.currentIndex() == 1
+        stream.record(state(after, "resign", winner="black"))
+        assert not fair_play.active
+    finally:
+        window.close()
+
+
+@pytest.mark.parametrize(("moves", "move", "black"), [
+    ("e2e4 d7d5", "e4d5", False),
+    ("e2e4 e7e5 g1f3 b8c6 f1e2 g8f6", "e1g1", False),
+    ("d2d4 d7d5 b1c3 g8f6 c1f4 e7e6 d1d2 f8e7", "e1c1", False),
+    ("e2e4 a7a6 e4e5 d7d5", "e5d6", False),
+    ("e2e4 d7d5 a2a4 g8f6 d1h5 f6h5 a4a5 h7h6 a5a6 b8c6 a6b7 c8e6", "b7a8q", False),
+    ("e2e4 e7e5 d1h5 a7a6", "h5f7", False),
+    ("f2f3 e7e5 g2g4", "d8h4", True),
+])
+def test_physical_special_moves_require_exact_replication_and_confirmation(backend, moves, move, black):
+    controller, http = backend
+    observation = PhysicalOnline()
+    account(controller, http)
+    stream = open_game(controller, http, moves, black=black)
+    game = controller.game
+    observation.update_server(game, controller.pending)
+    proposal = f"{moves} {move}"
+    observation.capture(physical_frame(proposal), 1)
+    assert observation.proposal is None
+    observation.capture(physical_frame(moves), 2)
+    observation.capture(physical_frame(proposal), 3)
+    assert observation.proposal == chess.Move.from_uci(move)
+    observation.confirm(controller, 3)
+    http.last(f"/api/board/game/{ID}/move/{move}").reply(data={"ok": True})
+    assert controller.game.moves == tuple(moves.split())
+    stream.record(state(proposal))
+    observation.update_server(game, controller.pending)
+    observation.capture(physical_frame(proposal), 4)
+    assert observation.stock.board_view == game.board.piece_map()
+    assert len(observation.stock.records) == 32
+    assert observation.phase is PhysicalOnlinePhase.OPPONENT
+
+
+def test_physical_unavailable_promotion_blocks_both_sides_and_cannot_guess_type(backend):
+    controller, http = backend
+    moves = "a2a4 h7h5 a4a5 h5h4 a5a6 h4h3 a6b7 h3g2"
+    promoted = f"{moves} b7a8q"
+    account(controller, http)
+    stream = open_game(controller, http, moves)
+    physical = PhysicalOnline()
+    physical.update_server(controller.game, None)
+    physical.capture(physical_frame(moves), 1)
+    physical.capture(physical_frame(promoted, untyped=chess.A8), 2)
+    assert physical.phase is PhysicalOnlinePhase.RECOGNIZING and physical.proposal is None
+    physical.capture(physical_frame(promoted), 3)
+    assert physical.phase is PhysicalOnlinePhase.UNAVAILABLE
+    with pytest.raises(OnlineError):
+        physical.confirm(controller, 3)
+    stream.record(state(promoted))
+    remote = PhysicalOnline()
+    other_side = OnlineGame(game_full(promoted, black=True), "bianco")
+    other_side.connected = True
+    remote.update_server(other_side, None)
+    remote.capture(physical_frame(promoted), 4)
+    assert remote.unavailable and remote.phase is PhysicalOnlinePhase.UNAVAILABLE
+    assert not any("/move/" in job.path for job in http.requests)
+
+
+def test_physical_rejected_move_requires_restore_and_fresh_confirmation(backend):
+    controller, http = backend
+    account(controller, http)
+    open_game(controller, http)
+    physical = PhysicalOnline()
+    physical.update_server(controller.game, controller.pending)
+    physical.capture(physical_frame(""), 1)
+    invented = replace(physical_frame("e2e4"), rectified=physical_frame("").rectified)
+    physical.capture(invented, 2)
+    assert physical.phase is PhysicalOnlinePhase.RECOGNIZING and not physical.proposal
+    physical.capture(physical_frame("e2e4 e7e5"), 2.5)
+    assert physical.phase is PhysicalOnlinePhase.RECOGNIZING and not physical.proposal
+    physical.capture(physical_frame("e2e4"), 3)
+    physical.confirm(controller, 3)
+    path = f"/api/board/game/{ID}/move/e2e4"
+    http.last(path).reply(422)
+    physical.update_server(controller.game, controller.pending)
+    physical.capture(physical_frame("e2e4"), 4)
+    assert physical.phase is PhysicalOnlinePhase.VERIFY and not physical.proposal
+    assert controller.game.moves == () and sum(job.path == path for job in http.requests) == 1
+    physical.capture(physical_frame(""), 5)
+    physical.capture(physical_frame("e2e4"), 6)
+    assert physical.ready(controller, 6)
+
+
+@pytest.mark.parametrize(("status", "winner"), [("mate", "black"), ("draw", None), ("resign", "white"),
+                                              ("outoftime", "black"), ("aborted", None)])
+def test_physical_terminal_state_blocks_confirmation(backend, status, winner):
+    controller, http = backend
+    account(controller, http)
+    moves = "f2f3 e7e5 g2g4"
+    stream = open_game(controller, http, moves, black=True)
+    physical = PhysicalOnline()
+    physical.update_server(controller.game, controller.pending)
+    physical.capture(physical_frame(moves), 1)
+    last = f"{moves} d8h4"
+    physical.capture(physical_frame(last), 2)
+    assert physical.ready(controller, 2)
+    stream.record(state(last if status == "mate" else moves, status, winner=winner))
+    physical.update_server(controller.game, controller.pending)
+    assert physical.phase is PhysicalOnlinePhase.FINISHED and not physical.ready(controller, 2)
+    assert not fair_play.active
 
 
 @pytest.mark.parametrize(("minutes", "increment"), PRESETS)
@@ -601,7 +866,8 @@ def test_qt_online_tab_move_rotation_pg_review_and_local_web_fair_play(app, tmp_
         assert window.tabs.indexOf(panel) == window.tabs.indexOf(window.play_page) + 1
         assert panel.control() == TimeControl()
         assert panel.provider.count() == 2
-        assert panel.play_mode.count() == 3 and not panel.play_mode.model().item(1).isEnabled()
+        assert panel.play_mode.count() == 3 and panel.play_mode.model().item(1).isEnabled()
+        assert not panel.play_mode.model().item(2).isEnabled()
         account(c, transport)
         window.coach.active.setChecked(True)
         window.coach.output.setPlainText("Suggerimento locale precedente")

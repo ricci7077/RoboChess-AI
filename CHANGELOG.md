@@ -1,5 +1,11 @@
 # Cronologia
 
+## 0.4.7 · Physical Online Chess
+
+- Scacchiera fisica e webcam in **Online → Lichess.org**, con proposta ottica, conferma esplicita e replica manuale verificata.
+- Calibrazione riutilizzabile, anteprima locale, stato della lettura e annunci vocali tecnici.
+- Ripristino dopo disconnessione o errore ottico. **Continua in digitale** conserva la partita e la posizione confermata da Lichess.
+
 ## 0.4.6.dev2 · Anteprima 3
 
 - Vista partita Online separata dalla lobby, con scacchiera più grande, turno in evidenza e orologio attivo riconoscibile.

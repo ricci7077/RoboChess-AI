@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from collections import deque
+from dataclasses import replace
+from math import nextafter
 from pathlib import Path
 from time import monotonic
 
@@ -9,7 +11,7 @@ import chess
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame,
+    QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QFrame,
     QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QMenu, QMessageBox,
     QPushButton, QScrollArea, QSpinBox, QStackedWidget, QTableWidget, QTableWidgetItem, QTabWidget,
     QVBoxLayout, QWidget,
@@ -18,14 +20,17 @@ from PySide6.QtWidgets import (
 from .fair_play import FairPlayError, fair_play
 from .online import OnlineError, PRESETS, Provider, TimeControl, read_history, username_part
 from .online_http import MAX_RESPONSE
+from .online_physical import PhysicalOnline, PhysicalOnlinePhase, observed_position
 from .online_providers import CHESS_COM_APPLICATION, TOKEN_PAGE
+from .optics import OpticalStability, OpticalState
 from .views import BoardView
+from .vision_panel import ASSISTED_STABILITY, Preview
 
 
 MATCH_GAP = 18
 PLAYER_RAIL_WIDTH = 360
 ONLINE_STYLE = """
-QFrame#matchState, QFrame#playerClock {
+QFrame#matchState, QFrame#playerClock, QFrame#physicalControls {
     background:#1b2635;border:1px solid #34445b;border-radius:10px;
 }
 QFrame#matchState[state="turn"], QFrame#playerClock[active="true"] {
@@ -33,8 +38,11 @@ QFrame#matchState[state="turn"], QFrame#playerClock[active="true"] {
 }
 QFrame#matchState[state="wait"] {background:#30291f;border-color:#936d3f;}
 QFrame#matchState[state="result"] {background:#222e46;border-color:#587bb4;}
-QFrame#matchState QLabel, QFrame#playerClock QLabel {background:transparent;}
+QFrame#matchState QLabel, QFrame#playerClock QLabel,
+QFrame#physicalControls QLabel, QFrame#physicalControls QCheckBox {background:transparent;}
+QTabWidget#matchDetails::pane {border:0;}
 QLabel#matchTitle {font-size:18pt;font-weight:700;color:#f1f5fc;}
+QLabel#physicalTitle {font-size:12pt;font-weight:700;color:#f1f5fc;}
 QLabel#playerName {font-size:11pt;font-weight:600;}
 QLabel#playerTime {font:700 23pt Consolas;color:#f1f5fc;}
 QLabel#onlineSection {font-size:11pt;font-weight:650;}
@@ -319,6 +327,13 @@ class OnlinePanel(QWidget):
         self._trace_started = monotonic()
         self._trace_game = ""
         self._trace_gate = ""
+        self.physical = PhysicalOnline()
+        self.physical_game_id = ""
+        self.physical_gate = OpticalStability(ASSISTED_STABILITY, max_gap=5.)
+        self.physical_source = None
+        self.physical_voice_key = None
+        self.announced_physical_move = None
+        self.physical_setup_ready = False
         root = QVBoxLayout(self)
         header = QHBoxLayout()
         header.addWidget(_label("Piattaforma"))
@@ -426,7 +441,11 @@ class OnlinePanel(QWidget):
         self.bottom_player = PlayerClock()
         layout.addWidget(self.top_player)
         layout.addWidget(self.bottom_player)
-        layout.addWidget(self._make_moves(), 1)
+        self.match_details = QTabWidget()
+        self.match_details.setObjectName("matchDetails")
+        self.match_details.addTab(self._make_physical_controls(), "Webcam")
+        self.match_details.addTab(self._make_moves(), "Mosse")
+        layout.addWidget(self.match_details, 1)
 
         self.match_feedback = _label()
         self.match_feedback.setObjectName("muted")
@@ -520,9 +539,17 @@ class OnlinePanel(QWidget):
         self.play_mode = QComboBox()
         self.play_mode.addItems(("Scacchiera digitale", "Scacchiera fisica e webcam · sperimentale",
                                 "Scacchiera fisica e robot · disabilitata"))
-        for index in (1, 2):
-            self.play_mode.model().item(index).setEnabled(False)
+        self.play_mode.model().item(2).setEnabled(False)
         form.addRow("Modalità", self.play_mode)
+        self.camera_setup = QWidget()
+        setup = QVBoxLayout(self.camera_setup)
+        setup.setContentsMargins(0, 0, 0, 0)
+        self.setup_status = _label()
+        setup.addWidget(self.setup_status)
+        self.lobby_camera = _button("Attiva webcam", self._toggle_physical_camera)
+        setup.addLayout(_row(self.lobby_camera, _button("Calibra in Visione AI", self._open_camera_settings)))
+        form.addRow(self.camera_setup)
+        self.play_mode.currentIndexChanged.connect(self._physical_mode_changed)
         self.time = QComboBox()
         for minutes, increment in PRESETS:
             self.time.addItem(f"{minutes}+{increment}", (minutes, increment))
@@ -586,6 +613,189 @@ class OnlinePanel(QWidget):
         layout.addWidget(self.running_games)
         layout.addStretch()
         return page
+
+    def _make_physical_controls(self):
+        self.physical_controls = QFrame()
+        self.physical_controls.setObjectName("physicalControls")
+        self.physical_controls.setMinimumHeight(252)
+        controls = QVBoxLayout(self.physical_controls)
+        controls.setContentsMargins(12, 9, 12, 10)
+        mode = _label("Scacchiera fisica · webcam")
+        mode.setObjectName("muted")
+        controls.addWidget(mode)
+        self.physical_title = _label()
+        self.physical_title.setObjectName("physicalTitle")
+        self.physical_detail = _label()
+        self.last_replica = _label()
+        self.confirm_observed = _button("Conferma mossa rilevata", self._confirm_physical_move)
+        self.confirm_observed.setObjectName("primary")
+        self.camera_preview_toggle = QCheckBox("Mostra anteprima webcam")
+        self.camera_preview_window = QDialog(self)
+        self.camera_preview_window.setWindowTitle("Anteprima webcam online")
+        self.camera_preview_window.resize(420, 340)
+        self.camera_preview = Preview()
+        QVBoxLayout(self.camera_preview_window).addWidget(self.camera_preview)
+        self.camera_preview_toggle.toggled.connect(self.camera_preview_window.setVisible)
+        self.camera_preview_window.finished.connect(lambda _: self.camera_preview_toggle.setChecked(False))
+        self.match_camera = _button("Attiva webcam", self._toggle_physical_camera)
+        for widget in (self.physical_title, self.physical_detail, self.last_replica, self.confirm_observed):
+            controls.addWidget(widget)
+        controls.addLayout(_row(self.match_camera, _button("Ripeti acquisizione", self._repeat_capture)))
+        controls.addWidget(self.camera_preview_toggle)
+        controls.addLayout(_row(_button("Calibra in Visione AI", self._open_camera_settings),
+                                _button("Continua in digitale", self._continue_digital)))
+        for button in self.physical_controls.findChildren(QPushButton):
+            button.setMinimumHeight(33)
+        controls.addStretch()
+        return self.physical_controls
+
+    @property
+    def uses_physical(self):
+        return bool(self.physical_game_id and self.physical_game_id == self.controller.selected_id)
+
+    def _physical_mode_changed(self, index):
+        if index != 1 and not self.uses_physical:
+            self._stop_physical_camera()
+        self._refresh_physical()
+
+    def _open_camera_settings(self):
+        self.window.tabs.setCurrentWidget(self.window.optics)
+
+    def _toggle_physical_camera(self):
+        if self.window.optics.online_observer:
+            self._stop_physical_camera()
+        else:
+            self.run(self._start_physical_camera)
+        self._refresh_physical()
+
+    def _start_physical_camera(self):
+        optics = self.window.optics
+        if getattr(self.window, "physical", None) is not None or optics.video is not None:
+            raise OnlineError("Termina la sessione fisica locale e arresta la sorgente in Visione AI prima di attivare la webcam online.")
+        optics.online_observer = self._observe_physical
+        try:
+            optics.open_camera()
+            self.physical_source = optics.video
+        finally:
+            if self.physical_source is None:
+                optics.online_observer = None
+
+    def _stop_physical_camera(self):
+        optics = self.window.optics
+        if optics.online_observer:
+            optics.online_observer = None
+            if self.physical_source is not None and optics.video is self.physical_source:
+                optics.stop()
+        self.physical_source = None
+        self.physical_setup_ready = False
+        self.physical_gate.reset()
+        self.physical.capture(None, monotonic())
+        self.camera_preview_toggle.setChecked(False)
+        self.camera_preview.frame = None
+        self.camera_preview.setText("Webcam non attiva.")
+
+    def _observe_physical(self, reading, frame):
+        optics = self.window.optics
+        if self.physical_source is not None and optics.video is not self.physical_source:
+            self._stop_physical_camera()
+            self._refresh_physical()
+            return
+        if self.camera_preview_toggle.isChecked() and frame is not None:
+            self.camera_preview.show_frame(reading.rectified if reading is not None else frame)
+        now = monotonic()
+        state = None
+        if reading is None:
+            self.physical_gate.reset()
+        else:
+            previous = self.physical_gate.last_time
+            if previous is not None and now <= previous:
+                now = nextafter(previous, float("inf"))
+            reading = replace(reading, neural_support=tuple(sorted(reading.types)))
+            state = self.physical_gate.update(reading, now)
+        stable = state is OpticalState.STABLE
+        self.physical_setup_ready = bool(stable and observed_position(reading) == self._start_board.piece_map())
+        if self.uses_physical:
+            self.physical.capture(reading if stable or state is OpticalState.UNCERTAIN else None, now,
+                                  unstable=reading is not None)
+            self._announce_physical()
+        self._refresh_physical()
+
+    def _repeat_capture(self):
+        self.physical_gate.reset()
+        self.physical.capture(None, monotonic(), unstable=True)
+        self._refresh_physical()
+
+    def _confirm_physical_move(self):
+        if self.uses_physical:
+            self.run(lambda: self.physical.confirm(self.controller, monotonic()))
+            self._refresh_physical()
+
+    def _continue_digital(self):
+        identifier = self.physical_game_id
+        if self.confirm("Continua in digitale", "Vuoi continuare questa partita usando la scacchiera digitale?"):
+            if self.uses_physical and identifier == self.physical_game_id:
+                self.physical_game_id = ""
+                self.play_mode.setCurrentIndex(0)
+                self._stop_physical_camera()
+                self._refresh_game()
+
+    def _announce_physical(self):
+        physical = self.physical
+        if physical.confirmed_move and physical.confirmed_move != self.announced_physical_move:
+            self.announced_physical_move = physical.confirmed_move
+            self.window.voice_panel.say("Mossa confermata da Lichess.", "online")
+        key = physical.seen, physical.phase
+        messages = {
+            PhysicalOnlinePhase.REPLICA: f"{physical.replica} Riproduci la mossa sulla scacchiera.",
+            PhysicalOnlinePhase.USER: "Scacchiera sincronizzata. Tocca a te.",
+            PhysicalOnlinePhase.CONFIRM: "Mossa riconosciuta. Conferma per inviarla.",
+            PhysicalOnlinePhase.OPPONENT: "Scacchiera sincronizzata.",
+            PhysicalOnlinePhase.VERIFY: "La posizione fisica non corrisponde alla partita. Verifica la webcam e la scacchiera.",
+        }
+        previous = self.physical_voice_key
+        if key == previous:
+            return
+        self.physical_voice_key = key
+        if key[1] in messages and not (key[1] is PhysicalOnlinePhase.USER and previous
+                                       and previous[0] == key[0] and previous[1] is PhysicalOnlinePhase.RECOGNIZING):
+            self.window.voice_panel.say(messages[key[1]], "online")
+
+    def announce_server(self, message, category):
+        if not self.uses_physical or category != "online" or message.startswith("Partita conclusa."):
+            self.window.voice_panel.say(message, category)
+
+    def _refresh_physical(self):
+        optics = self.window.optics
+        active = optics.online_observer is not None
+        self.camera_setup.setVisible(self.play_mode.currentIndex() == 1)
+        physical_mode = self.uses_physical
+        if self.match_details.isTabVisible(0) != physical_mode:
+            self.match_details.setTabVisible(0, physical_mode)
+            self.match_details.tabBar().setVisible(physical_mode)
+            self.match_details.setCurrentIndex(0 if physical_mode else 1)
+        text = "Disattiva webcam" if active else "Attiva webcam"
+        self.lobby_camera.setText(text)
+        self.match_camera.setText(text)
+        self.camera_preview_toggle.setEnabled(active)
+        if not active:
+            setup = "Disponi i 32 pezzi. Attiva e calibra la webcam prima di cercare una partita."
+        elif not optics.orientation_confirmed:
+            setup = "In Visione AI calibra la griglia e conferma l’orientamento di a8."
+        elif self.physical_setup_ready:
+            setup = "Posizione iniziale verificata. Puoi cercare una partita."
+        else:
+            setup = "Attendo una lettura stabile dei 32 pezzi. Verifica la posizione in Visione AI."
+        self.setup_status.setText(setup)
+        self.physical_title.setText(self.physical.phase)
+        detail = self.physical.detail
+        if self.physical.phase is PhysicalOnlinePhase.REPLICA:
+            detail = "Replica e lascia libera l’inquadratura."
+        self.physical_detail.setText(detail or (setup if not active else ""))
+        self.last_replica.setText(f"Ultima ricevuta · {self.physical.last_received}" if self.physical.last_received else "")
+        self.last_replica.setVisible(bool(self.physical.last_received))
+        self.confirm_observed.setEnabled(active and self.physical.ready(self.controller, monotonic()))
+        if physical_mode:
+            self._update_position_status()
 
     def control(self):
         minutes, increment = self.time.currentData() or (self.minutes.value(), self.increment.value())
@@ -665,7 +875,7 @@ class OnlinePanel(QWidget):
 
     def select(self, square):
         controller = self.controller
-        if not controller.can_move:
+        if self.uses_physical or not controller.can_move:
             self._trace(f"Clic sulla scacchiera. {self._board_gate()}")
             return
         game = controller.game
@@ -684,11 +894,13 @@ class OnlinePanel(QWidget):
 
     def drag(self, origin, square):
         c = self.controller
-        if c.can_move and c.game.board.color_at(origin) == c.game.color:
+        if not self.uses_physical and c.can_move and c.game.board.color_at(origin) == c.game.color:
             self._trace("Trascinamento ricevuto.")
             self._submit_squares(origin, square)
 
     def _submit_squares(self, origin, square):
+        if self.uses_physical:
+            return
         controller = self.controller
         game = controller.game
         board = game.board
@@ -709,7 +921,7 @@ class OnlinePanel(QWidget):
 
     def submit_keyboard(self):
         controller = self.controller
-        if not controller.can_move:
+        if self.uses_physical or not controller.can_move:
             return
         try:
             move = controller.game.board.parse_uci(self.move_entry.text().strip().lower())
@@ -859,12 +1071,25 @@ class OnlinePanel(QWidget):
         game = c.game
         if c.selected_id != self._selected_game:
             self._selected_game = c.selected_id
+            self.physical_game_id = c.selected_id if self.play_mode.currentIndex() == 1 else ""
+            self.physical = PhysicalOnline()
+            self.physical_voice_key = None
+            self.announced_physical_move = None
+            self.physical_gate.reset()
             if c.selected_id:
                 self.provider.setCurrentIndex(0)
                 self.stage.setCurrentWidget(self.match_page)
+                if self.uses_physical:
+                    self.match_details.setCurrentIndex(0)
             else:
                 self.stage.setCurrentWidget(self.lobby_page)
         self._update_view_switch()
+        if self.uses_physical:
+            self.physical.update_server(game if game and game.id == c.selected_id else None, c.pending)
+            self._announce_physical()
+            if game and game.id == c.selected_id and game.finished and self.window.optics.online_observer:
+                self._stop_physical_camera()
+        self._refresh_physical()
         if c.selected_id and self._trace_game != c.selected_id:
             self._trace_game = c.selected_id
             self._input_trace.clear()
@@ -889,11 +1114,12 @@ class OnlinePanel(QWidget):
             self.board.update()
             self._fill_move_table(game)
         self.board.setEnabled(game is not None)
-        self.board.setCursor(Qt.CursorShape.PointingHandCursor if c.can_move else Qt.CursorShape.ArrowCursor)
-        self.move_entry.setEnabled(c.can_move)
-        self.send_move.setEnabled(c.can_move)
+        digital_input = c.can_move and not self.uses_physical
+        self.board.setCursor(Qt.CursorShape.PointingHandCursor if digital_input else Qt.CursorShape.ArrowCursor)
+        self.move_entry.setEnabled(digital_input)
+        self.send_move.setEnabled(digital_input)
         live = bool(game and not game.finished)
-        self.keyboard.setVisible(live)
+        self.keyboard.setVisible(live and not self.uses_physical)
         self.new_game.setVisible(bool(game and game.finished))
         self.copy_input_report.setEnabled(bool(self._input_trace))
         self.rotate.setEnabled(game is not None)
@@ -958,6 +1184,14 @@ class OnlinePanel(QWidget):
             title, detail, style = "Scacchiera in pausa", "Riallineamento con Lichess.", "wait"
         elif c.pending:
             title, detail, style = "Mossa in attesa", "Attendi la conferma di Lichess.", "wait"
+        elif self.uses_physical:
+            if game.board.turn != game.color:
+                title, style = "Turno dell’avversario", "neutral"
+            elif self.physical.phase in (PhysicalOnlinePhase.USER, PhysicalOnlinePhase.CONFIRM):
+                title, style = "Tocca a te", "turn"
+            else:
+                title, style = "Verifica la scacchiera", "wait"
+            detail = ""
         elif c.can_move:
             square = self.board.selected
             title, style = "Tocca a te", "turn"
@@ -975,6 +1209,9 @@ class OnlinePanel(QWidget):
         _restyle(self.match_state, "state", style)
 
     def update_clocks(self):
+        if self.uses_physical:
+            self.confirm_observed.setEnabled(self.window.optics.online_observer is not None
+                                             and self.physical.ready(self.controller, monotonic()))
         game = self.controller.game
         bottom = self.board.white_at_bottom()
         for card, color in ((self.bottom_player, bottom), (self.top_player, not bottom)):
@@ -995,5 +1232,6 @@ class OnlinePanel(QWidget):
 
     def shutdown(self):
         self.timer.stop()
+        self._stop_physical_camera()
         self.chess_com.close()
         self.controller.close()

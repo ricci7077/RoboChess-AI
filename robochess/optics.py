@@ -227,8 +227,9 @@ class StabilitySettings:
 
 
 class OpticalStability:
-    def __init__(self, settings: StabilitySettings | None = None) -> None:
+    def __init__(self, settings: StabilitySettings | None = None, *, max_gap: float = 2.) -> None:
         self.settings = settings or StabilitySettings()
+        self.max_gap = max_gap
         self.reset()
 
     def reset(self) -> None:
@@ -245,7 +246,7 @@ class OpticalStability:
         if self.last_time is not None and now <= self.last_time:
             self.reset()
             raise VisionError("Fotogramma ripetuto o con orario incoerente.")
-        if self.last_time is not None and now-self.last_time > 2.:
+        if self.last_time is not None and now-self.last_time > self.max_gap:
             self.reset()
         self.last_time = now
         sample = reading.assessment

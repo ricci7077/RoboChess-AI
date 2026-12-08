@@ -162,7 +162,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.6 · Anteprima 3")
+        brand = QLabel("RoboChess AI 0.4.7 · Physical Online")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -333,7 +333,7 @@ class MainWindow(QMainWindow):
         self.online = OnlinePanel(self, online, public)
         self.tabs.insertTab(self.tabs.indexOf(play) + 1, self.online, "Online")
         online.safety_changed.connect(self.online_safety)
-        online.announcement.connect(self.voice_panel.say)
+        online.announcement.connect(self.online.announce_server)
         self.tabs.currentChanged.connect(lambda idx:self.refresh())
         self.statusBar().setSizeGripEnabled(False)
         self.notify("Simulatore pronto.")
@@ -910,7 +910,8 @@ class MainWindow(QMainWindow):
         self.begin_physical(chess.WHITE if side.currentIndex() == 0 else chess.BLACK)
 
     def can_follow_start(self) -> bool:
-        return (self.physical is None and self.autonomy is None and not self.future and not self.preflight
+        return (self.optics.online_observer is None and not fair_play.active
+                and self.physical is None and self.autonomy is None and not self.future and not self.preflight
                 and not self.session.fault
                 and not self.session.active and not self.session.game.finished
                 and not self.session.game.board.move_stack and self.session.game.board.fen() == chess.STARTING_FEN)
@@ -920,6 +921,8 @@ class MainWindow(QMainWindow):
         self.optics.log_live("Posizione iniziale riconosciuta. Attendi la conferma prima di muovere.")
 
     def begin_physical(self, human: chess.Color, *, mirror: bool = False):
+        if self.optics.online_observer:
+            raise ValueError("Arresta la webcam della partita online prima di avviare una sessione fisica locale.")
         if not mirror:
             fair_play.require_local()
         profile = self.session.sim.profile
@@ -2036,7 +2039,7 @@ class MainWindow(QMainWindow):
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
                 "Configurazione robotica":sim.profile.configuration,
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.6.dev2",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.7",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else

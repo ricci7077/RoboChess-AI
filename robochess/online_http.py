@@ -12,7 +12,7 @@ from PySide6.QtCore import QObject, QTimer, QUrl
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 
 
-USER_AGENT = b"RoboChess AI/0.4.6 (+https://github.com/ricci7077/RoboChess-AI)"
+USER_AGENT = b"RoboChess AI/0.4.7 (+https://github.com/ricci7077/RoboChess-AI)"
 MAX_RESPONSE = 12 * 1024 * 1024
 MAX_LINE = 1024 * 1024
 

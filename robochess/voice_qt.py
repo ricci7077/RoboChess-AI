@@ -477,7 +477,8 @@ class VoicePanel(QWidget):
         coach.request(action, voice=True)
 
     def _online_command(self, intent):
-        game = self.window.online.controller.game
+        online = self.window.online
+        game = online.controller.game
         if intent not in ("turn", "repeat", "clock"):
             self.say(FAIR_PLAY_MESSAGE, "manual")
         elif game is None or not game.connected and not game.finished:
@@ -496,6 +497,8 @@ class VoicePanel(QWidget):
             self.say(spoken_move(board, move), "manual")
         elif intent == "repeat":
             self.say("Nessuna mossa online confermata.", "manual")
+        elif online.uses_physical and not game.finished:
+            self.say(f"{online.physical.phase}. {online.physical.detail}", "manual")
         else:
             self.say(game.result if game.finished else turn_text(game), "manual")
 

@@ -1,5 +1,20 @@
 # Rapporto prove
 
+## Physical Online Chess · 0.4.7
+
+**Windows x64, Qt nativo, 8 dicembre 2026.** Python 3.13.18, PySide6 6.12.0, OpenCV 5.1.0, ONNX Runtime 1.32.0. La regressione mirata di Online, Visione AI e voce ha dato **114 superati, 0 falliti, 0 saltati** in 44,53 s. Una prova di sintesi Windows e Vosk è stata esclusa dal comando. La regressione generale e le campagne robotiche sono fuori da questa verifica.
+
+| Area | Evidenza simulata |
+|---|---|
+| Partita fisica, Bianco e Nero | Webcam sostituita da un doppio, fotogrammi sintetici distinti e provider Lichess di prova. Conferma manuale, un invio anche con doppio clic, risposta HTTP distinta dall’eco dello stream, replica avversaria verificata, proposta scaduta, disconnessione, rifiuto e ripresa |
+| Riconoscimento e inventario | Quattro orientamenti, pezzo incerto o senza tipo, cambiamento ottico assente, posizione fisica errata, cattura, arrocco corto e lungo, en passant, promozione con originale catturato e promozione impossibile |
+| Online digitale e Fair Play | Server HTTP in loopback, selezione, trascinamento e tastiera. Il passaggio esplicito dalla webcam al digitale conserva la partita. Blocco UCI, Allenatore e suggerimenti anche dopo perdita dello stream e cambio di scheda. Scacco, matto, patta, resa, tempo esaurito e annullamento |
+| Voce e schermata | Test della consegna dei messaggi tecnici all’assistente esistente, finestre Qt con dati sintetici e controllo di apertura e chiusura dell’anteprima. Ispezione della schermata con una finestra di 1150 × 818 px. Le verifiche vocali usano doppi di prova |
+
+**Prova separata dei pesi reali, senza webcam.** Il modello ChessQ Lite V6 è stato eseguito in CPU su due immagini schematiche di `render_scene`. La posizione iniziale aveva 30 tipi restituiti e 2 caselle incerte. Dopo e2e4 il modello ha restituito 31 tipi e 1 casella incerta. Il criterio di lettura completa rifiuta entrambe le immagini. I tempi osservati sono stati 5,39 s a freddo e 3,24 s al secondo fotogramma. Il test del flusso di gioco fornisce invece alla pipeline immagini e letture sintetiche controllate, per verificare in modo riproducibile anche i casi positivi. Il risultato su immagini schematiche indica la necessità di misurare accuratezza e latenza sul set reale.
+
+**Collaudo personale ancora aperto.** Webcam e illuminazione del banco, effettiva distinzione dei pezzi, voce riprodotta, orologi e scambio di mosse con un avversario Lichess reale. Le partite precedenti riferite dall’utilizzatore riguardano il flusso digitale. [Procedura di prova](docs/common/ONLINE_MULTIPLAYER.md)
+
 ## Interfaccia partita Online · 0.4.6.dev2
 
 L’utilizzatore ha riferito di aver completato una partita Lichess con l’Anteprima 2. Il risultato mostrato nello screenshot è uno scacco matto. Questa è un’osservazione della versione precedente al nuovo layout.
