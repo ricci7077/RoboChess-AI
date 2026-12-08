@@ -1,0 +1,628 @@
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from threading import Thread
+from time import monotonic
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+import chess
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QLineEdit
+
+from robochess.coach import AnalysisLimits, CoachAnalyzer
+from robochess.coach_explain import explain_move
+from robochess.engine import EngineError, SearchCancellation, best_move, probe_engine
+from robochess.fair_play import FAIR_PLAY_MESSAGE, FairPlayError, fair_play
+from robochess.gui import MainWindow
+from robochess.online import OnlineError, OnlineGame, PRESETS, Provider, TimeControl, read_history
+from robochess.online_controller import OnlineController
+from robochess.online_http import NDJSON, OnlineHTTP, Response
+from robochess.online_providers import ChessComAPI, LichessAPI
+from robochess.robotics.web import RobotWebView
+
+
+TOKEN = "fixture_session_token"
+ID = "abcD5678"
+PROFILE = {"id": "bianco", "username": "Bianco", "perfs": {"rapid": {"rating": 1500, "games": 12}}}
+PGN = """[Event "Prova sintetica"]
+[White "Bianco"]
+[Black "Nero"]
+[Date "2026.12.08"]
+[Result "1-0"]
+
+1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0
+
+"""
+
+
+@dataclass
+class MockRequest:
+    path: str
+    done: object
+    fields: dict
+    cancelled: bool = False
+
+    def cancel(self):
+        self.cancelled = True
+        if callback := self.fields.get("on_cancel"):
+            callback()
+
+    def open(self):
+        assert not self.cancelled
+        self.fields["opened"]()
+
+    def record(self, value):
+        assert not self.cancelled
+        self.fields["record"](value)
+
+    def reply(self, status=200, data=None, headers=None, problem=""):
+        assert not self.cancelled
+        body = data if isinstance(data, bytes) else json.dumps(data).encode()
+        self.done(Response(status, body, headers or {}, problem))
+
+
+class MockHTTP:
+    def __init__(self):
+        self.requests = []
+        self.delay = 0
+
+    def send(self, path, done, **fields):
+        job = MockRequest(path, done, fields)
+        self.requests.append(job)
+        return job
+
+    def last(self, path):
+        return next(request for request in reversed(self.requests) if request.path.startswith(path))
+
+    def request_delay_ms(self):
+        return self.delay
+
+    def close(self):
+        for request in self.requests:
+            request.cancel()
+
+
+class MockProvider(LichessAPI):
+    provider = Provider.ONLINE_MOCK
+
+
+class MockCredentials:
+    token = None
+
+    def read(self):
+        return self.token
+
+    def save(self, token, _username):
+        self.token = token
+
+    def delete(self):
+        self.token = None
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def backend(app, tmp_path):
+    http = MockHTTP()
+    controller = OnlineController(MockProvider(http), tmp_path / "local" / "recovery.json", MockCredentials())
+    yield controller, http
+    controller.close()
+    assert not fair_play.active
+
+
+def account(controller, http, *, board_scope="board:play", remember=False, ongoing=(), token=TOKEN):
+    controller.login(token, remember=remember)
+    http.last("/api/token/test").reply(data={TOKEN: {"userId": "bianco", "scopes": board_scope}})
+    if "board:play" not in board_scope:
+        return
+    http.last("/api/account").reply(data=PROFILE)
+    http.last("/api/stream/event").open()
+    http.last("/api/account/playing").reply(data={"nowPlaying": list(ongoing)})
+
+
+def state(moves="", status="started", **fields):
+    return {"type": "gameState", "moves": moves, "wtime": 900000, "btime": 899000,
+            "winc": 10000, "binc": 10000, "status": status, **fields}
+
+
+def game_full(moves="", status="started", *, black=False, fen="startpos", **fields):
+    players = ({"id": "bianco", "name": "Bianco", "rating": 1500},
+               {"id": "nero", "name": "Nero", "rating": 1520})
+    if black:
+        players = tuple(reversed(players))
+    return {"type": "gameFull", "id": ID, "variant": {"key": "standard"}, "speed": "rapid",
+            "initialFen": fen, "white": players[0], "black": players[1], "state": state(moves, status, **fields)}
+
+
+def ongoing(identifier=ID, *, variant="standard", speed="rapid"):
+    return {"gameId": identifier, "variant": {"key": variant}, "speed": speed, "color": "white",
+            "opponent": {"username": "Nero", "rating": 1520}, "compat": {"board": True}}
+
+
+def open_game(controller, http, moves="", *, black=False):
+    events = http.last("/api/stream/event")
+    events.record({"type": "gameStart", "game": ongoing()})
+    controller.resume(ID)
+    stream = http.last("/api/board/game/stream/")
+    stream.record(game_full(moves, black=black))
+    return stream
+
+
+@pytest.mark.parametrize(("minutes", "increment"), PRESETS)
+def test_board_presets(minutes, increment):
+    selected = TimeControl(minutes, increment, "black", True)
+    fields = selected.fields()
+    assert fields["time"] == minutes and fields["increment"] == increment
+    assert fields["color"] == "black" and fields["rated"] == "true" and fields["variant"] == "standard"
+    assert selected.fields(direct=True)["clock.limit"] == minutes * 60
+
+
+def test_time_rules_and_increment_units():
+    with pytest.raises(OnlineError):
+        TimeControl(5, 0).fields()
+    with pytest.raises(OnlineError):
+        TimeControl(1, 0).fields(direct=True)
+    assert TimeControl(5, 0).fields(direct=True)["clock.limit"] == 300
+    assert TimeControl(8, 0).fields()["time"] == 8
+    with pytest.raises(OnlineError):
+        TimeControl(15, 5, "magenta").fields()
+
+
+def test_ndjson_chunking_blank_lines_partial_tail_and_invalid_object():
+    parser = NDJSON()
+    assert list(parser.feed(b'\n{"mo')) == []
+    assert list(parser.feed(b've":1}\r\n\n{"move":2}')) == [{"move": 1}]
+    assert list(parser.feed(b"", final=True)) == [{"move": 2}]
+    with pytest.raises(ValueError):
+        list(parser.feed(b"[]\n"))
+
+
+def test_black_castling_promotions_en_passant_and_clocks():
+    game = OnlineGame(game_full("e2e4 e7e5", black=True), "bianco", now=10.0)
+    assert game.color == chess.BLACK and game.players[chess.WHITE].name == "Nero"
+    assert game.clock_ms(chess.WHITE, now=11.2) == 898800
+    assert game.clock_ms(chess.BLACK, now=11.2) == 899000
+    game.update(state("e2e4 a7a6 e4e5 d7d5 e5d6"), now=12.0)
+    assert game.board.piece_at(chess.D5) is None
+    assert game.board.piece_at(chess.D6) == chess.Piece(chess.PAWN, chess.WHITE)
+    castle = OnlineGame(game_full("e8a8", black=True, fen="r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"), "bianco")
+    assert castle.board.king(chess.BLACK) == chess.C8
+    assert castle.board.piece_at(chess.D8) == chess.Piece(chess.ROOK, chess.BLACK)
+    assert castle.moves == ("e8c8",)
+    promotion = OnlineGame(game_full("a7a8n", fen="8/P6k/8/8/8/8/8/7K w - - 0 1"), "bianco")
+    assert promotion.board.piece_at(chess.A8) == chess.Piece(chess.KNIGHT, chess.WHITE)
+    game.update({"moves": "", "status": "started"}, now=12.2)
+    assert game.clock_ms(chess.WHITE) is None and game.clock_label(chess.BLACK) == "—"
+    with pytest.raises(ValueError):
+        game.update(state("e2e5"))
+    assert game.moves == ()
+
+
+@pytest.mark.parametrize(("status", "winner", "expected"), [
+    ("outoftime", "black", "0–1 · Tempo esaurito"),
+    ("mate", "white", "1–0 · Scacco matto"),
+    ("resign", "black", "0–1 · Abbandono"),
+    ("draw", None, "½–½ · Patta"),
+    ("aborted", None, "Annullata"),
+])
+def test_verified_results(status, winner, expected):
+    game = OnlineGame(game_full(status=status, winner=winner), "bianco")
+    assert game.finished and game.result == expected
+
+
+def test_authentication_scope_recovery_and_optional_credentials(backend):
+    controller, http = backend
+    account(controller, http, board_scope="challenge:read")
+    assert controller.profile is None and "board:play" in controller.message
+    assert len(http.requests) == 1 and not fair_play.active
+    account(controller, http, remember=True)
+    assert controller.ready and controller.scopes == ("board:play",)
+    assert controller.credentials.token == TOKEN and not controller.safety_path.exists()
+    assert http.last("/api/account").fields["token"] == TOKEN
+    assert http.last("/api/token/test").fields["body"] == TOKEN.encode()
+    controller.logout()
+    assert controller.credentials.token is None and not fair_play.active
+
+
+def test_seek_is_cancellable_and_close_before_start_still_loads_pairing(backend):
+    controller, http = backend
+    account(controller, http)
+    controller.start_search(TimeControl())
+    seek = http.last("/api/board/seek")
+    assert seek.fields["form"] == TimeControl().fields() and fair_play.active
+    seek.open()
+    controller.cancel_matching()
+    assert seek.cancelled and fair_play.active
+    controller.refresh_games()
+    http.last("/api/account/playing").reply(data={"nowPlaying": []})
+    assert controller.can_pair and not fair_play.active
+    controller.start_search(TimeControl())
+    http.last("/api/board/seek").reply()
+    http.last("/api/stream/event").record({"type": "gameStart", "game": ongoing()})
+    http.last("/api/board/game/stream/").record(game_full())
+    assert controller.can_move and fair_play.active
+    assert TOKEN not in controller.safety_path.read_text(encoding="utf-8")
+
+
+def test_move_requires_stream_confirmation_and_can_never_retry_itself(backend):
+    controller, http = backend
+    account(controller, http)
+    stream = open_game(controller, http)
+    first = chess.Move.from_uci("e2e4")
+    controller.play(first)
+    request = http.last("/api/board/game/" + ID + "/move/")
+    assert request.path.endswith("/e2e4")
+    request.reply(data={"ok": True})
+    assert controller.game.moves == () and not controller.can_move
+    stream.record(state("e2e4"))
+    assert controller.game.moves == ("e2e4",) and controller.pending is None
+    stream.record(state("e2e4 e7e5"))
+    assert controller.can_move
+    controller.play(chess.Move.from_uci("g1f3"))
+    http.last("/api/board/game/" + ID + "/move/").reply(status=0, problem="Connessione scaduta.")
+    assert stream.cancelled and not controller.can_move and fair_play.active
+    reopened = http.last("/api/board/game/stream/")
+    assert reopened is not stream
+    reopened.record(game_full("e2e4 e7e5 g1f3 b8c6"))
+    assert controller.pending is None and controller.can_move
+    assert len([item for item in http.requests if "/move/" in item.path]) == 2
+    reopened.record(state("e2e4 e7e5 g1f3 b8c6", "outoftime", winner="white"))
+    assert controller.game.finished and not fair_play.active
+    assert not controller.safety_path.exists()
+
+
+def test_rejected_and_divergent_moves_preserve_authoritative_board(backend):
+    controller, http = backend
+    account(controller, http)
+    stream = open_game(controller, http)
+    controller.play(chess.Move.from_uci("e2e4"))
+    http.last("/api/board/game/" + ID + "/move/").reply(status=400)
+    assert controller.game.moves == () and not controller.can_move and "HTTP 400" in controller.message
+    assert stream.cancelled
+    stream = http.last("/api/board/game/stream/")
+    stream.record(game_full())
+    assert controller.can_move
+    controller.play(chess.Move.from_uci("e2e4"))
+    stream.record(state("d2d4 d7d5"))
+    assert controller.game.moves == ("d2d4", "d7d5") and controller.pending is None
+    assert "cronologia diversa" in controller.message
+
+
+def test_resume_existing_game_and_block_queued_move_when_event_stream_drops(backend):
+    controller, http = backend
+    account(controller, http, ongoing=(ongoing(),))
+    assert fair_play.active and not controller.can_pair and not controller.can_move
+    controller.resume(ID)
+    stream = http.last("/api/board/game/stream/")
+    stream.record(game_full("e2e4 e7e5"))
+    controller.play(chess.Move.from_uci("g1f3"))
+    request = http.last("/api/board/game/" + ID + "/move/")
+    assert request.fields["permitted"]()
+    http.last("/api/stream/event").reply(503)
+    assert not request.fields["permitted"]() and not controller.can_move and fair_play.active
+    request.done(Response(problem="Invio annullato", sent=False))
+    assert controller.pending is None and controller.game.moves == ("e2e4", "e7e5")
+    controller._open_events()
+    http.last("/api/stream/event").open()
+    http.last("/api/account/playing").reply(data={"nowPlaying": [ongoing()]})
+    assert controller.can_move
+    assert len([item for item in http.requests if "/move/" in item.path]) == 1
+
+
+def test_logout_invalidates_a_queued_action_before_aborting_earlier_request(backend):
+    controller, http = backend
+    account(controller, http)
+    open_game(controller, http)
+    controller.refresh_games()
+    sync = http.last("/api/account/playing")
+    controller.perform("resign")
+    action = http.last(f"/api/board/game/{ID}/resign")
+    assert action.fields["permitted"]()
+    calls = []
+    sync.fields["on_cancel"] = lambda: calls.append(action.fields["permitted"]())
+    controller.logout()
+    assert calls == [False]
+    assert not action.fields["permitted"]() and fair_play.active
+    del sync.fields["on_cancel"]
+
+
+def test_disconnect_relogin_and_terminal_export_restore_fair_play(backend):
+    controller, http = backend
+    account(controller, http)
+    stream = open_game(controller, http, "e2e4 e7e5")
+    stream.reply(503)
+    assert fair_play.active and not controller.can_move
+    controller.logout()
+    assert fair_play.active and controller.safety_path.exists()
+    recovered_http = MockHTTP()
+    recovered = OnlineController(MockProvider(recovered_http), controller.safety_path)
+    controller.close()
+    assert fair_play.active and ID in recovered.active_games
+    try:
+        account(recovered, recovered_http)
+        assert fair_play.active
+        recovered_http.last("/game/export/").reply(data={"id": ID, "status": "started"})
+        assert fair_play.active
+        recovered.refresh_games()
+        recovered_http.last("/api/account/playing").reply(data={"nowPlaying": []})
+        recovered_http.last("/game/export/").reply(data={"id": ID, "status": "resign", "winner": "black"})
+        assert not fair_play.active and not recovered.safety_path.exists()
+    finally:
+        recovered.close()
+
+
+def test_http_401_403_429_do_not_remove_active_game(backend):
+    controller, http = backend
+    account(controller, http)
+    stream = open_game(controller, http)
+    controller.play(chess.Move.from_uci("e2e4"))
+    http.last("/api/board/game/" + ID + "/move/").reply(403)
+    assert controller.can_move and "HTTP 403" in controller.message
+    http.delay = 62000
+    stream.reply(429)
+    assert controller._game_retry.remainingTime() > 59500
+    assert fair_play.active and not controller.can_move
+    http.last("/api/stream/event").reply(401)
+    assert controller.profile is None and fair_play.active and ID in controller.active_games
+
+
+def test_confirmed_challenges_and_draw_actions(backend):
+    controller, http = backend
+    account(controller, http)
+    with pytest.raises(OnlineError):
+        controller.send_challenge("Nero", TimeControl())
+    controller.send_challenge("Nero", TimeControl(5, 0), confirmed=True)
+    outgoing = http.last("/api/challenge/Nero")
+    assert outgoing.fields["form"]["keepAliveStream"] == "true"
+    controller.cancel_matching()
+    assert outgoing.cancelled
+    controller.refresh_games()
+    http.last("/api/account/playing").reply(data={"nowPlaying": []})
+    event = http.last("/api/stream/event")
+    challenge = {"id": ID, "challenger": {"id": "nero", "name": "Nero"}, "destUser": {"id": "bianco"},
+                 "variant": {"key": "standard"}, "speed": "rapid", "timeControl": {"type": "clock", "show": "15+10"}}
+    event.record({"type": "challenge", "challenge": challenge})
+    controller.respond_challenge(ID, False)
+    http.last(f"/api/challenge/{ID}/decline").reply()
+    assert not controller.challenges
+    event.record({"type": "challenge", "challenge": challenge})
+    with pytest.raises(OnlineError):
+        controller.respond_challenge(ID, True)
+    controller.respond_challenge(ID, True, confirmed=True)
+    http.last(f"/api/challenge/{ID}/accept").reply()
+    game_stream = http.last("/api/board/game/stream/")
+    game_stream.record(game_full(bdraw=True))
+    assert controller.game.draw_offers[chess.BLACK]
+    controller.perform("draw/yes")
+    http.last(f"/api/board/game/{ID}/draw/yes").reply()
+    assert not controller.game.finished and fair_play.active
+    game_stream.record(state(status="draw"))
+    assert controller.game.finished and not fair_play.active
+
+
+def test_late_event_finish_requires_authoritative_game_state(backend):
+    controller, http = backend
+    account(controller, http)
+    stream = open_game(controller, http, "e2e4")
+    event = http.last("/api/stream/event")
+    event.record({"type": "gameFinish", "game": {**ongoing(), "status": {"name": "resign"}}})
+    assert fair_play.active
+    stream.record(state("e2e4 e7e5", "resign", winner="white"))
+    assert controller.game.moves == ("e2e4", "e7e5")
+    assert not fair_play.active and not controller.can_move
+
+
+def test_completed_history_and_chess_com_serial_cache(backend):
+    controller, http = backend
+    account(controller, http)
+    captured = []
+    controller.history_ready.connect(captured.extend)
+    controller.history()
+    request = http.last("/api/games/user/bianco?")
+    assert "ongoing=false" in request.path and request.fields["accept"] == "application/x-chess-pgn"
+    request.reply(data=(PGN + PGN.replace('1-0', '*')).encode())
+    assert len(captured) == 1 and captured[0].board().is_checkmate()
+    assert not read_history(PGN.replace("Qxf7#", "Qh8#"))
+    assert not read_history(PGN.replace("Qxf7# 1-0", "Qxf7# *"))
+    public = MockHTTP()
+    api = ChessComAPI(public)
+    profiles = []
+    api.profile("Nero", lambda *args: profiles.append(args))
+    assert len(public.requests) == 1 and public.requests[0].path == "/pub/player/nero"
+    public.requests[0].reply(data={"username": "Nero"}, headers={b"etag": b"v1", b"cache-control": b"max-age=0"})
+    assert public.requests[1].path.endswith("/stats")
+    public.requests[1].reply(data={"chess_rapid": {"last": {"rating": 1800}}},
+                             headers={b"cache-control": b"max-age=1800"})
+    api.profile("Nero", lambda *args: profiles.append(args))
+    assert public.requests[2].fields["headers"] == {b"If-None-Match": b"v1"}
+    public.requests[2].reply(304, headers={b"cache-control": b"max-age=100"})
+    assert len(profiles) == 2 and profiles[0] == profiles[1] and len(public.requests) == 3
+    months = []
+    api.archives("Nero", lambda entries, error: months.extend(entries))
+    public.last("/pub/player/nero/games/archives").reply(data={"archives": [
+        "https://api.chess.com/pub/player/nero/games/2026/10",
+        "https://api.chess.com/pub/player/nero/games/2026/12",
+        "https://example.test/pub/player/nero/games/2026/11",
+    ]})
+    assert months == ["2026/12", "2026/10"]
+    api.history("Nero", months[0], lambda entries, error: captured.extend(entries))
+    public.last("/pub/player/nero/games/2026/12").reply(data={"games": [{"rules": "chess", "pgn": PGN}]})
+    assert len(captured) == 2
+    assert all("token" not in request.fields for request in public.requests)
+
+
+def test_fair_play_cancels_running_jobs_and_blocks_engines_coach_and_explanations(backend, monkeypatch):
+    controller, http = backend
+    account(controller, http)
+    opening_calls = []
+    monkeypatch.setattr(chess.engine.SimpleEngine, "popen_uci", lambda *_args, **_kw: opening_calls.append(1))
+    board = chess.Board()
+    opening = chess.Move.from_uci("e2e4")
+    cancel = SearchCancellation()
+    with pytest.raises(FairPlayError):
+        with fair_play.calculation(cancel.cancel):
+            open_game(controller, http)
+            assert cancel.event.is_set()
+    with pytest.raises(EngineError, match="FAIR PLAY|annullato"):
+        best_move(board, "Stockfish.exe")
+    with pytest.raises(EngineError, match="FAIR PLAY"):
+        probe_engine("Stockfish.exe", SearchCancellation())
+    with pytest.raises(EngineError, match="FAIR PLAY"):
+        CoachAnalyzer().run(board, "Stockfish.exe", AnalysisLimits(), SearchCancellation())
+    with pytest.raises(FairPlayError):
+        explain_move(board, opening)
+    assert opening_calls == []
+
+
+def _wait(condition, seconds=4):
+    until = monotonic() + seconds
+    while not condition() and monotonic() < until:
+        QTest.qWait(20)
+    assert condition()
+
+
+def test_qt_http_transport_records_forms_auth_serial_requests_and_429(app):
+    posted = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_GET(self):
+            if self.path == "/events":
+                body = b'\n{"type":"first"}\r\n\n{"type":"second"}'
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(429)
+                self.send_header("Retry-After", "75")
+                self.end_headers()
+
+        def do_POST(self):
+            fields = self.rfile.read(int(self.headers["Content-Length"]))
+            posted.append((self.headers["Authorization"], fields, self.headers["User-Agent"]))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"ok":true}')
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = Thread(target=server.serve_forever, kwargs={"poll_interval": .05}, daemon=True)
+    thread.start()
+    client = OnlineHTTP(f"http://127.0.0.1:{server.server_port}")
+    try:
+        records, finished, opened = [], [], []
+        client.send("/events", finished.append, record=records.append, opened=lambda: opened.append(True))
+        client.send("/write", finished.append, token=TOKEN, form={"rated": "false"})
+        _wait(lambda: len(finished) == 2)
+        assert opened == [True] and [item["type"] for item in records] == ["first", "second"]
+        assert posted[0][0:2] == ("Bearer " + TOKEN, b"rated=false")
+        assert "RoboChess AI" in posted[0][2]
+        client.send("/write", finished.append, form={}, permitted=lambda: False)
+        _wait(lambda: len(finished) == 3)
+        assert not finished[-1].sent and not finished[-1].uncertain and len(posted) == 1
+        client.send("/limit", finished.append)
+        client.send("/write", finished.append, token=TOKEN, form={})
+        _wait(lambda: len(finished) == 5)
+        assert client.request_delay_ms() > 74000 and len(posted) == 1
+        assert all(result.status == 429 for result in finished[-2:])
+    finally:
+        client.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=1)
+
+
+def test_qt_online_tab_move_rotation_pg_review_and_local_web_fair_play(app, tmp_path, monkeypatch):
+    transport = MockHTTP()
+    window = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False,
+                        online_api=MockProvider(transport), chess_com_api=ChessComAPI(MockHTTP()))
+    try:
+        panel = window.online
+        c = panel.controller
+        assert panel.token.echoMode() == QLineEdit.EchoMode.Password
+        assert window.tabs.indexOf(panel) == window.tabs.indexOf(window.play_page) + 1
+        assert panel.control() == TimeControl()
+        assert panel.provider.count() == 2
+        assert panel.play_mode.count() == 3 and not panel.play_mode.model().item(1).isEnabled()
+        account(c, transport)
+        window.coach.active.setChecked(True)
+        window.coach.output.setPlainText("Suggerimento locale precedente")
+        c.start_search(panel.control())
+        stream = open_game(c, transport, "e2e4", black=True)
+        assert not panel.board.white_at_bottom() and not window.reply_button.isEnabled()
+        assert window.coach.output.toPlainText() == "" and not window.coach.analyse.isEnabled()
+        window.tabs.setCurrentWidget(window.coach)
+        app.processEvents()
+        window.coach.request("analyse")
+        assert window.coach.job is None
+        voice = window.voice_panel
+        spoken = []
+        monkeypatch.setattr(voice, "say", lambda text, category: spoken.append((text, category)))
+        voice.enabled.setChecked(True)
+        voice.commands.setChecked(True)
+        voice.dispatch("hint")
+        assert window.coach.job is None and not voice._allowed("explanations")
+        assert spoken[-1][0] == FAIR_PLAY_MESSAGE
+        voice.dispatch("clock")
+        assert "Bianco, 15 minuti" in spoken[-1][0]
+        voice.enabled.setChecked(False)
+        window.tabs.setCurrentWidget(panel)
+        window.show()
+        QTest.qWait(20)
+
+        def click_black(square):
+            x, y, size = panel.board.geometry_cells()
+            column = 7 - chess.square_file(square)
+            row = chess.square_rank(square)
+            QTest.mouseClick(panel.board, Qt.MouseButton.LeftButton,
+                             pos=QPoint(round(x + (column + .5) * size), round(y + (row + .5) * size)))
+
+        click_black(chess.E7)
+        click_black(chess.E5)
+        transport.last("/api/board/game/" + ID + "/move/").reply(data={"ok": True})
+        assert panel.board.analysis_board.piece_at(chess.E7) == chess.Piece(chess.PAWN, chess.BLACK)
+        stream.record(state("e2e4 e7e5"))
+        assert panel.board.analysis_board.piece_at(chess.E5) == chess.Piece(chess.PAWN, chess.BLACK)
+        assert not window.session.game.board.move_stack
+        panel.rotate.click()
+        assert panel.board.white_at_bottom()
+        window.robot_web = RobotWebView(window, window.switch_robot_configuration)
+
+        def fetch(path):
+            with urlopen(window.robot_web.url + path, timeout=4) as response:
+                return response.read().decode()
+
+        def reject_write():
+            with pytest.raises(HTTPError) as response:
+                urlopen(Request(window.robot_web.url + "online", data=b"", method="POST"), timeout=4)
+            return response.value.code
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            online = pool.submit(fetch, "online")
+            coach = pool.submit(fetch, "allenatore")
+            blocked_post = pool.submit(reject_write)
+            _wait(lambda: online.done() and coach.done() and blocked_post.done())
+            assert TOKEN not in online.result() and "e5" in online.result()
+            assert FAIR_PLAY_MESSAGE in online.result() and FAIR_PLAY_MESSAGE in coach.result()
+            assert "Suggerimento locale precedente" not in coach.result()
+            assert blocked_post.result() == 405
+        stream.record(state("e2e4 e7e5", "resign", winner="black"))
+        assert window.coach.analyse.isEnabled()
+        panel.history.set_entries(read_history(PGN))
+        panel.history.open_review()
+        assert window.coach.review_archive.is_checkmate()
+        assert not window.session.game.board.move_stack
+    finally:
+        window.close()

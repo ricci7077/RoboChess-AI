@@ -28,11 +28,17 @@ from .desktop_state import ChessClock, archived_color
 from .autonomy import AutonomousGame, Phase, RecognitionMode
 from .coach_qt import CoachPanel
 from .engine import BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, locate_engine, probe_engine
+from .fair_play import FAIR_PLAY_MESSAGE, fair_play
 from .game import Game, write_json
 from .geometry import Point
 from .guided_calibration import TITLE as GUIDED_TITLE, GuidedCalibration
 from .hardware_panel import HardwarePanel, show_report
 from .motion import MotionProfile
+from .online_controller import OnlineController
+from .online_credentials import system_credentials
+from .online_http import OnlineHTTP
+from .online_providers import CHESS_COM_ORIGIN, LICHESS_ORIGIN, ChessComAPI, LichessAPI
+from .online_qt import OnlinePanel
 from .optics import OpticalReading, OpticalStability, StabilitySettings, guard_neural_changes
 from .inventory import InventoryError, PhysicalInventory, PieceState, PromotionUnavailable, alternatives
 from .physical_game import PIECE_NAMES, PhysicalGame, PhysicalPhase
@@ -110,7 +116,7 @@ def number(value: float = 0, low: float = -3000, high: float = 3000) -> QDoubleS
 
 class MainWindow(QMainWindow):
     def __init__(self, session: Session | None = None, preferences: Path | None = None, *,
-                 verify_engine: bool = True) -> None:
+                 verify_engine: bool = True, online_api=None, chess_com_api=None) -> None:
         super().__init__()
         self.session = session or Session()
         self.robot_diagnostics = RobotDiagnostics(lambda: self.bind_teach().arm_pose)
@@ -156,7 +162,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(20, 12, 20, 8)
         top = QHBoxLayout()
-        brand = QLabel("RoboChess AI 0.4.5 · Anteprima")
+        brand = QLabel("RoboChess AI 0.4.6 · Anteprima")
         brand.setObjectName("brand")
         identity = QVBoxLayout()
         identity.setSpacing(1)
@@ -320,6 +326,14 @@ class MainWindow(QMainWindow):
         self.coach.result_ready.connect(self.voice_panel.coach_result)
         self.coach.analysis_error.connect(self.voice_panel.coach_error)
         self.coach.context_changed.connect(self.voice_panel.discard_coach_audio)
+        lichess = online_api or LichessAPI(OnlineHTTP(LICHESS_ORIGIN, self))
+        public = chess_com_api or ChessComAPI(OnlineHTTP(CHESS_COM_ORIGIN, self))
+        safety_path = preferences.parent / "online-recovery.json" if preferences else None
+        online = OnlineController(lichess, safety_path, system_credentials(), self)
+        self.online = OnlinePanel(self, online, public)
+        self.tabs.insertTab(self.tabs.indexOf(play) + 1, self.online, "Online")
+        online.safety_changed.connect(self.online_safety)
+        online.announcement.connect(self.voice_panel.say)
         self.tabs.currentChanged.connect(lambda idx:self.refresh())
         self.statusBar().setSizeGripEnabled(False)
         self.notify("Simulatore pronto.")
@@ -339,6 +353,7 @@ class MainWindow(QMainWindow):
         self.probe_timer.timeout.connect(self.check_engine)
         self.engine_field.textChanged.connect(lambda _:self.schedule_probe())
         self.schedule_probe()
+        self.coach.sync()
         self.refresh()
 
     def make_dashboard(self) -> QWidget:
@@ -618,13 +633,13 @@ class MainWindow(QMainWindow):
         if self.engine_probe is not None:
             self.engine_probe[2].cancel()
             self.engine_probe = None
-        if self.verify_engine:
+        if self.verify_engine and not fair_play.active:
             self.engine_state = "Verifica UCI in corso…" if self.engine_field.text().strip() else "Da configurare"
             self.probe_timer.start(150)
 
     def check_engine(self):
         path = self.engine_field.text().strip()
-        if not path:
+        if not path or fair_play.active:
             return
         cancellation = SearchCancellation()
         self.engine_probe = (path,self.executor.submit(probe_engine,path,cancellation),cancellation)
@@ -666,9 +681,9 @@ class MainWindow(QMainWindow):
             move = moves[0]
         self.play_human(move)
 
-    def promotion_choice(self, moves=()) -> int | None:
+    def promotion_choice(self, moves=(), *, digital=False) -> int | None:
         available = set(PROMOTIONS.values())
-        if moves and not self.session.digital:
+        if moves and not (self.session.digital or digital):
             available = {m.promotion for m in alternatives(self.session.game.board,moves[0],self.session.sim.stock)}
         labels = {f"{name}{' · assente dal deposito' if piece not in available else ''}":piece
                   for name,piece in PROMOTIONS.items()}
@@ -706,6 +721,7 @@ class MainWindow(QMainWindow):
         self.queue_virtual(stock.occupancy)
 
     def start_autonomy(self):
+        fair_play.require_local()
         self.unlocked()
         if self.autonomy is not None:
             raise ValueError("Il ciclo è già attivo per questa partita.")
@@ -847,6 +863,7 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def configure_physical_game(self) -> None:
+        fair_play.require_local()
         if not self.optics.assisted_camera or self.optics.ready_at is None or self.physical:
             raise ValueError("Attendi che venga verificata la posizione iniziale.")
         if not self.engine_field.text().strip():
@@ -903,6 +920,8 @@ class MainWindow(QMainWindow):
         self.optics.log_live("Posizione iniziale riconosciuta. Attendi la conferma prima di muovere.")
 
     def begin_physical(self, human: chess.Color, *, mirror: bool = False):
+        if not mirror:
+            fair_play.require_local()
         profile = self.session.sim.profile
         game = Game(settings={"human":human,"clock":0 if mirror else self.clock_minutes.value()*60})
         physical = PhysicalGame(game,human,profile,mirror=mirror)
@@ -1185,10 +1204,11 @@ class MainWindow(QMainWindow):
         self.board.selected = None
         self.clock.timestamp = None
         self.notify(f"Mossa riconosciuta · {move.uci()}")
-        if (self.autonomy or self.automatic.isChecked()) and not self.session.game.finished:
+        if not fair_play.active and (self.autonomy or self.automatic.isChecked()) and not self.session.game.finished:
             self.request_reply()
 
     def request_reply(self):
+        fair_play.require_local()
         if self.physical and self.physical.mirror:
             raise ValueError("Muovi entrambi i colori sulla scacchiera fisica.")
         self.unlocked()
@@ -1285,7 +1305,7 @@ class MainWindow(QMainWindow):
 
     def update_clock(self) -> None:
         game = self.session.game
-        running = not (game.finished or self.session.active or self.preflight or self.session.fault
+        running = not (fair_play.active or game.finished or self.session.active or self.preflight or self.session.fault
                        or self.session.paused or self.physical and (
                            self.physical.paused or self.physical.phase not in (PhysicalPhase.HUMAN,PhysicalPhase.ENGINE)
                        )) and (game.board.turn == self.session.human_color or self.future is not None)
@@ -1531,6 +1551,29 @@ class MainWindow(QMainWindow):
 
     def coach_web_snapshot(self) -> dict[str, str]:
         return self.coach.web_snapshot()
+
+    def online_safety(self, locked):
+        if locked:
+            self.probe_timer.stop()
+            if self.engine_probe:
+                self.engine_probe[2].cancel()
+                self.engine_probe[1].cancel()
+                self.engine_probe = None
+            if self.future:
+                if self.engine_cancellation:
+                    self.engine_cancellation.cancel()
+                self.future.cancel()
+                self.future = self.engine_cancellation = None
+            if self.preflight:
+                self.preflight[3].set()
+                self.preflight[2].cancel()
+                self.preflight = None
+            self.voice_panel.discard_coach_audio()
+        else:
+            self.schedule_probe()
+        self.clock.timestamp = None
+        self.coach.sync()
+        self.refresh()
 
     def open_robot_diagnostics(self):
         from .robot_diagnostics_views import DiagnosticsDialog
@@ -1848,7 +1891,7 @@ class MainWindow(QMainWindow):
     def refresh(self):
         sim, game = self.session.sim, self.session.game
         self.voice_panel.sync_game()
-        self.mode_label.setText("Scacchiera fisica · webcam" if self.physical else
+        self.mode_label.setText(FAIR_PLAY_MESSAGE if fair_play.active else "Scacchiera fisica · webcam" if self.physical else
                                 "Digitale" if self.session.digital else "Simulazione · 32 pezzi")
         self.bench.setVisible(not self.session.digital)
         self.coords.setVisible(not self.session.digital)
@@ -1867,6 +1910,8 @@ class MainWindow(QMainWindow):
             message = "In pausa" if self.session.paused else sim.phase if sim.active else "Movimento articolare"
         elif game.finished:
             message = "Partita conclusa."
+        elif fair_play.active:
+            message = FAIR_PLAY_MESSAGE
         elif game.board.turn == self.session.human_color:
             message = "Seleziona un pezzo e la sua destinazione."
         else:
@@ -1884,7 +1929,7 @@ class MainWindow(QMainWindow):
             detail = ""
         self.robot_plan_detail.setText(detail)
         self.robot_plan_detail.setVisible(bool(detail))
-        self.reply_button.setEnabled(not (self.session.fault or self.session.active or self.future or
+        self.reply_button.setEnabled(not (fair_play.active or self.session.fault or self.session.active or self.future or
                                          self.preflight or game.finished or game.board.turn == self.session.human_color
                                          or self.physical and (self.physical.paused or
                                                                self.physical.phase is not PhysicalPhase.ENGINE)))
@@ -1984,7 +2029,7 @@ class MainWindow(QMainWindow):
                 "Sorgente locale" if self.optics.video is not None else
                 "Virtuale 3D" if self.autonomy else "Sintetica · anteprima spenta",
                 "Configurazione robotica":sim.profile.configuration,
-                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.5.dev0",
+                "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":"0.4.6.dev0",
                 "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
@@ -2186,6 +2231,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.timer.stop()
+        if self.online.timer.isActive():
+            self.online.controller.safety_changed.disconnect(self.online_safety)
+            self.online.shutdown()
         self.voice_panel.shutdown()
         self.coach.timer.stop()
         self.coach.cancel()

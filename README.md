@@ -1,7 +1,8 @@
-# RoboChess AI 0.4.5 · Assistente vocale italiano in anteprima
+# RoboChess AI 0.4.6 · Online Multiplayer in anteprima
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
 
+Apri **Online** per collegare il tuo account Lichess e giocare partite standard in tempo reale con la Board API. La partita usa la scacchiera digitale e attiva Fair Play. La scheda Chess.com legge profili e partite concluse dalla PubAPI. [Collegamento e prima partita](docs/common/ONLINE_MULTIPLAYER.md) · [Chess.com](docs/common/CHESS_COM_ONLINE.md) · [Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
 In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](LIVE_CAMERA_SETUP.md) · [Prima partita](PHYSICAL_CHESS_MODE.md)
 
 Apri **Allenatore** per chiedere aiuti a tre livelli, analizzare fino a tre varianti e rivedere le mosse di una partita con Stockfish 19 ed esposizione in italiano. Funziona offline in partita digitale, con una posizione fisica confermata o su una posizione FEN. [Guida allo Smart Chess Assistant](docs/common/SMART_CHESS_ASSISTANT.md)
@@ -20,7 +21,7 @@ Estrai tutto lo ZIP Windows in una cartella scrivibile e apri **Avvia RoboChess.
 
 Per un’installazione senza rete con la cache verificata di una precedente installazione, usa `scripts/portable_windows.ps1 -AssetCache "percorso-cache" -Offline` nella cartella estratta. Il manifesto `scripts/portable_windows.lock.json` specifica versioni e hash dei componenti.
 
-Agli avvii successivi, apri lo stesso file. Gioco e visione funzionano offline. In una nuova installazione, **Visione AI** parte con ChessQ Lite V6 e il profilo Default. Scegli la webcam dal menu e premi **Attiva webcam**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
+Agli avvii successivi, apri lo stesso file. Gioco locale e visione funzionano offline. In una nuova installazione, **Visione AI** parte con ChessQ Lite V6 e il profilo Default. Scegli la webcam dal menu e premi **Attiva webcam**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
 
 ## Avvio da una copia del codice
 

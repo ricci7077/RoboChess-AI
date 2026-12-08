@@ -9,6 +9,7 @@ import chess
 import chess.engine as uci
 
 from .coach_explain import PIECES, explain_move
+from .fair_play import fair_play
 
 COMMANDS = {
     "suggerimento": "hint",
@@ -20,6 +21,7 @@ COMMANDS = {
     "quali sono le mosse migliori": "analyse",
     "come sta andando la partita": "score",
     "a chi tocca": "turn",
+    "quanto tempo rimane": "clock",
     "attiva allenatore": "coach_on",
     "disattiva allenatore": "coach_off",
     "interrompi la voce": "stop",
@@ -136,6 +138,7 @@ def result_text(game) -> str:
 def coach_speech(job, result) -> str:
     """Usa esclusivamente lo snapshot e il risultato già validati dall’allenatore."""
     from .coach import MoveReview
+    fair_play.require_local()
 
     board = job.board.copy()
     if isinstance(result, MoveReview):

@@ -1,0 +1,7 @@
+# Chess.com in RoboChess AI
+
+Apri **Online → Chess.com** e inserisci lo username pubblico. **Consulta profilo** mostra rating disponibili e il conteggio di vittorie, sconfitte e patte per cadenza tramite la Published Data API. Scegli un mese e premi **Scarica partite del mese** per consultare le partite standard concluse. Puoi esportare un PGN, importare un PGN di partite concluse oppure aprirlo nella revisione dell’Allenatore quando Fair Play è inattivo. [Documentazione PubAPI](https://www.chess.com/news/view/published-data-api)
+
+Le letture usano un identificativo del client, richieste seriali, cache in memoria e convalida HTTP con ETag o Last-Modified quando disponibili. Rating e statistiche riflettono i dati pubblicati dalla piattaforma e la sua cache. [Guida ufficiale PubAPI](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it)
+
+**Gioco online integrato in attesa di autorizzazione Chess.com.** La PubAPI consente le letture pubbliche. L’accesso OAuth e il gioco tramite Connected Board richiedono approvazione separata. Il pulsante **Accesso per sviluppatori** apre la procedura ufficiale. **Apri Chess.com** apre il sito nel browser. RoboChess applica il blocco all’analisi locale mentre gestisce una partita online attiva. Le regole Fair Play si applicano anche quando giochi direttamente sul sito. [Richiesta OAuth e Connected Board](https://www.chess.com/blog/CHESScom/chess-com-oauth-login-connected-board-application) · [Regole Fair Play Chess.com](https://www.chess.com/legal/fair-play)

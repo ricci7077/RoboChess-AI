@@ -1,6 +1,10 @@
 # RoboChess AI — Passaggio a Overhead Hybrid & Teach Playback
 
-## Anteprima corrente · 0.4.5.dev0
+## Anteprima corrente · 0.4.6.dev0
+
+Il ramo operativo `codex/hybrid` parte dall’anteprima vocale `b455258`. La scheda **Online** usa la Board API Lichess per partite standard digitali, matchmaking, sfide, riconnessione e storico. La PubAPI Chess.com copre profilo, statistiche e archivio PGN. Stockfish, Allenatore, suggerimenti vocali e analisi nel web locale condividono il blocco Fair Play. Restano da collaudare accesso, partita e orologi con un account reale e un avversario. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Rapporto delle prove](TEST_REPORT.md)
+
+## Baseline vocale · 0.4.5.dev0
 
 Le schede **Allenatore** e **Voce** integrano l’assistente vocale nello stesso desktop Qt. La sintesi italiana usa le voci locali Windows OneCore. Il riconoscimento opzionale usa Vosk Small italiano e PortAudio con acquisizione a pulsante. La voce legge mosse confermate e risultati dello stesso allenatore Stockfish. [Guida e installazione](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Rapporto dei test](TEST_REPORT.md)
 

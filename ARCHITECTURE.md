@@ -1,5 +1,11 @@
 # Architettura
 
+## Gioco online da 0.4.6
+
+`OnlineController` coordina l’account, gli stream e gli invii Qt. `OnlineGame` ricostruisce la posizione legale da FEN e cronologia UCI del server. I provider condividono il trasporto asincrono, il modello dello storico e la revisione. Lichess fornisce il gioco, Chess.com legge dati pubblici e il provider mock esiste nella suite offline. La scacchiera Qt riusa `BoardView` con orientamento e posizione online separati dalla sessione locale. Il web su loopback legge uno snapshot senza credenziali.
+
+Il blocco Fair Play viene applicato centralmente agli ingressi di analisi. Interrompe i calcoli attivi prima di mostrare la partita e rimane attivo durante il recupero. Il file di recupero locale contiene solo account e partite da verificare. [Guida Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
+
 Il montaggio robotico è selezionato dal profilo e dal modello cinematico della sessione. [Architettura Desktop, Overhead e CORE](docs/common/SHARED_ARCHITECTURE.md)
 
 Nel preflight 0.4.3, `MoveRequest` può produrre due ordini per l'arrocco standard. `ArticulatedRun` restituisce la rotta verificata e conserva, se c'è una variante, i waypoint originari per la vista 3D. L'archivio di un arresto conserva l'ultima posizione confermata e un rilievo separato della scena parziale. Il ripristino simulato parte dall'inventario confermato. [Pianificazione e misure](MOTION_PLANNING_REPORT.md)

@@ -24,6 +24,7 @@ from ..protocol import ArmFault
 from ..robot_diagnostics_views import diagnostics_page
 from ..guided_calibration_views import guided_page
 from ..coach_qt import TITLE as COACH_TITLE
+from ..online_web import page as online_page, snapshot as online_snapshot
 
 
 def coach_page(state, _token, _message):
@@ -210,6 +211,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
 <p><a href="/diagnostica">Connessione e diagnostica robot</a></p>
 <p><a href="/calibrazione">Calibrazione guidata intelligente</a></p>
 <p><a href="/allenatore">Smart Chess Assistant</a></p>
+<p><a href="/online">Online</a></p>
 <p><a href="/" style="color:#9bc3ff">Aggiorna stato</a></p></main></html>""", "text/html; charset=utf-8")
 
             def auxiliary_route(self, panel, action=None, fields=None):
@@ -230,7 +232,7 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                                  attachment=f"{name}-{state['configuration']}.json")
                     return
                 render = {"teach": teach_page, "diagnostics": diagnostics_page, "calibration": guided_page,
-                          "coach": coach_page}[panel]
+                          "coach": coach_page, "online": online_page}[panel]
                 self.respond(status, render(state, token, message), "text/html; charset=utf-8")
 
             def do_GET(self):
@@ -245,6 +247,9 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     return
                 if self.path == "/allenatore":
                     self.auxiliary_route("coach")
+                    return
+                if self.path == "/online":
+                    self.auxiliary_route("online")
                     return
                 if self.path == f"/calibrazione/export?token={token}":
                     self.auxiliary_route("calibration", "export")
@@ -273,13 +278,13 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
                     teaching = self.path == "/teach"
                     diagnostics = self.path == "/diagnostica"
                     calibrating = self.path == "/calibrazione"
-                    coaching = self.path == "/allenatore"
-                    if not (0 if coaching else 1) <= size <= (3*MAX_PROFILE_BYTES + 4096 if teaching else 4096):
+                    read_only = self.path in ("/allenatore", "/online")
+                    if not (0 if read_only else 1) <= size <= (3*MAX_PROFILE_BYTES + 4096 if teaching else 4096):
                         raise ValueError
                     self.connection.settimeout(2)
                     raw = self.rfile.read(size)
-                    if coaching:
-                        self.respond(405, "Il pannello dell’allenatore è in sola lettura.")
+                    if read_only:
+                        self.respond(405, "La vista locale è in sola lettura.")
                         return
                     if self.headers.get("Host") != bridge.host or self.headers.get("Origin") != bridge.url.rstrip("/"):
                         self.respond(403, "Origine non autorizzata.")
@@ -357,6 +362,9 @@ textarea{{box-sizing:border-box;width:100%}}select,input,button{{font:inherit;pa
             return
         if isinstance(mode, tuple) and mode[0] == "coach":
             result.set_result((200, self.window.coach_web_snapshot(), ""))
+            return
+        if isinstance(mode, tuple) and mode[0] == "online":
+            result.set_result((200, online_snapshot(self.window.online), ""))
             return
         if isinstance(mode, tuple) and mode[0] == "teach":
             _, action, fields = mode

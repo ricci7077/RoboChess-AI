@@ -1,5 +1,10 @@
 # Stato del progetto
 
+## Online Multiplayer · 0.4.6.dev0
+
+- **CORE.** Scheda Online, Board API Lichess, gioco digitale, Fair Play, web locale, voce tecnica e storico pubblico Chess.com. Connessione pubblica verificata su Lichess e Chess.com. Il collaudo con account umano, avversario e partita reale resta aperto. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Prove](TEST_REPORT.md)
+- **Ripresa.** Aprire il ramo `codex/hybrid` e seguire il collaudo amichevole. La webcam online e la replica robotica restano in roadmap. [Roadmap](ROADMAP.md)
+
 ## Assistente vocale italiano · 0.4.5.dev0
 
 - Annunci e spiegazioni con voci Windows locali. Comandi controllati con Vosk e push-to-talk. Il pulsante Allenatore apre la nuova scheda omonima. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Test](TEST_REPORT.md)

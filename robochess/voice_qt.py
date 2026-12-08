@@ -7,6 +7,7 @@ import json
 import sys
 from time import monotonic
 
+import chess
 from PySide6.QtCore import QProcess, QTimer, Qt
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSpinBox,
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from .coach_qt import FREE, REVIEW
+from .fair_play import FAIR_PLAY_MESSAGE, fair_play
 from .voice import VoiceSettings, coach_speech, spoken_move, turn_text, voice_intent
 from .voice_recognition import model_path
 from .voice_windows import windows_speech_command
@@ -312,7 +314,10 @@ class VoicePanel(QWidget):
     def _allowed(self, category: str) -> bool:
         if not self.enabled.isChecked() or self.kind == "listen":
             return False
-        check = {"moves": self.moves, "explanations": self.explanations, "warnings": self.warnings}.get(category)
+        if fair_play.active and category in COACH_AUDIO | {"moves"}:
+            return False
+        check = {"moves": self.moves, "online": self.moves, "explanations": self.explanations,
+                 "warnings": self.warnings}.get(category)
         return check is None or check.isChecked()
 
     def say(self, text: str, category: str):
@@ -431,6 +436,10 @@ class VoicePanel(QWidget):
         if intent == "stop":
             self.stop()
             return
+        online_tab = self.window.tabs.currentWidget() is self.window.online
+        if fair_play.active or online_tab and intent in ("turn", "repeat", "clock"):
+            self._online_command(intent)
+            return
         if intent == "turn":
             self.say(turn_text(self.window.session.game), "manual")
             return
@@ -447,6 +456,8 @@ class VoicePanel(QWidget):
             self._coach_command(coach, intent)
 
     def _coach_command(self, coach, intent: str):
+        if fair_play.active:
+            return
         if not coach.active.isChecked():
             self.say("Attiva l’allenatore per chiedere questa analisi.", "manual")
             return
@@ -464,6 +475,29 @@ class VoicePanel(QWidget):
         else:
             action = intent
         coach.request(action, voice=True)
+
+    def _online_command(self, intent):
+        game = self.window.online.controller.game
+        if intent not in ("turn", "repeat", "clock"):
+            self.say(FAIR_PLAY_MESSAGE, "manual")
+        elif game is None or not game.connected and not game.finished:
+            self.say("Partita online in sincronizzazione.", "manual")
+        elif intent == "clock":
+            clocks = []
+            for name, color in (("Bianco", chess.WHITE), ("Nero", chess.BLACK)):
+                value = game.clock_ms(color)
+                if value is not None:
+                    minutes, seconds = divmod((value + 999) // 1000, 60)
+                    clocks.append(f"{name}, {minutes} minuti e {seconds} secondi.")
+            self.say(" ".join(clocks) or "Orologio del server non disponibile.", "manual")
+        elif intent == "repeat" and game.moves:
+            board = game.board.copy()
+            move = board.pop()
+            self.say(spoken_move(board, move), "manual")
+        elif intent == "repeat":
+            self.say("Nessuna mossa online confermata.", "manual")
+        else:
+            self.say(game.result if game.finished else turn_text(game), "manual")
 
     def _last_confirmed(self) -> str:
         board = self.window.session.game.board.copy()

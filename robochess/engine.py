@@ -10,6 +10,8 @@ from contextlib import contextmanager
 import chess
 import chess.engine
 
+from .fair_play import FairPlayError, fair_play
+
 BUNDLED_STOCKFISH = Path(".local/stockfish/stockfish/stockfish-windows-x86-64-universal.exe")
 
 
@@ -63,13 +65,15 @@ def probe_engine(executable: str, cancellation: SearchCancellation) -> str:
     if cancellation.event.is_set():
         raise EngineError("Verifica annullata.")
     try:
-        with chess.engine.SimpleEngine.popen_uci(executable,timeout=4) as engine, cancellation.attached(engine):
+        with (fair_play.calculation(cancellation.cancel),
+              chess.engine.SimpleEngine.popen_uci(executable, timeout=4) as engine,
+              cancellation.attached(engine)):
             name = engine.id.get("name","")
             if "stockfish" not in name.lower():
                 raise EngineError("L'eseguibile UCI non si identifica come Stockfish.")
             engine.ping()
             return name
-    except (OSError,TimeoutError,chess.engine.EngineError) as exc:
+    except (OSError, TimeoutError, chess.engine.EngineError, FairPlayError) as exc:
         raise EngineError(f"Verifica Stockfish fallita: {exc}") from exc
 
 
@@ -89,7 +93,9 @@ def best_move(board: chess.Board, executable: str, seconds: float = 0.25, skill:
     if cancellation.event.is_set():
         raise EngineError("Calcolo Stockfish annullato.")
     try:
-        with chess.engine.SimpleEngine.popen_uci(executable, timeout=8) as engine, cancellation.attached(engine):
+        with (fair_play.calculation(cancellation.cancel),
+              chess.engine.SimpleEngine.popen_uci(executable, timeout=8) as engine,
+              cancellation.attached(engine)):
             if "stockfish" not in engine.id.get("name", "").lower():
                 raise EngineError("L’eseguibile UCI selezionato non si identifica come Stockfish.")
             limit = chess.engine.Limit(time=seconds) if nodes is None else chess.engine.Limit(nodes=nodes)
@@ -98,7 +104,7 @@ def best_move(board: chess.Board, executable: str, seconds: float = 0.25, skill:
             if result.move not in board.legal_moves:
                 raise EngineError("Stockfish ha restituito una risposta illegale o vuota.")
             return result.move
-    except (OSError, TimeoutError, chess.engine.EngineError) as exc:
+    except (OSError, TimeoutError, chess.engine.EngineError, FairPlayError) as exc:
         if cancellation.event.is_set():
             raise EngineError("Calcolo Stockfish annullato.") from exc
         raise EngineError(f"Comunicazione con Stockfish interrotta: {exc}") from exc

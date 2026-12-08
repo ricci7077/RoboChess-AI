@@ -18,6 +18,7 @@ class BoardView(QWidget):
         self.session = session
         self.selected: int | None = None
         self.analysis_board: chess.Board | None = None
+        self.orientation: chess.Color | None = None
         self.coach_marks: tuple[int, ...] = ()
         self.coach_arrow: chess.Move | None = None
         self.setMinimumSize(320, 320)
@@ -32,12 +33,17 @@ class BoardView(QWidget):
             self.coach_marks, self.coach_arrow = marks, arrow
             self.update()
 
+    def white_at_bottom(self):
+        if self.orientation is not None:
+            return self.orientation
+        return self.analysis_board is not None or self.session.human_color is not chess.BLACK
+
     def mousePressEvent(self, event):
         x, y, size = self.geometry_cells()
         col = math.floor((event.position().x() - x) / size)
         row = math.floor((event.position().y() - y) / size)
         if 0 <= col < 8 and 0 <= row < 8:
-            white = self.session.human_color is not chess.BLACK
+            white = self.white_at_bottom()
             self.clicked.emit(chess.square(col, 7-row) if white else chess.square(7-col,row))
 
     def paintEvent(self, event):
@@ -48,7 +54,7 @@ class BoardView(QWidget):
         scene = self.session.scene if self.analysis_board is None else board.piece_map()
         last = board.peek() if board.move_stack else None
         legal = {m.to_square for m in board.legal_moves if m.from_square == self.selected}
-        white = self.analysis_board is not None or self.session.human_color is not chess.BLACK
+        white = self.white_at_bottom()
         coach_color = QColor("#175d9b")
         centers = {}
         for i in range(8):

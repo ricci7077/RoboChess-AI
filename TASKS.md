@@ -1,5 +1,15 @@
 # Registro attività
 
+## 0.4.6 · Online Multiplayer
+
+| Attività | Ambito | Accettazione | Evidenza |
+|---|---|---|---|
+| V46-01 | CORE | Verificare token e identità, abbinare, accettare mosse solo dallo stream e ripristinare orologi e posizione | [Mock HTTP e Qt](TEST_REPORT.md) |
+| V46-02 | CORE | Bloccare UCI, allenamento, revisione, voce strategica e web fino alla conclusione verificata | [Fair Play](docs/common/ONLINE_FAIR_PLAY.md) |
+| V46-03 | CORE | Sfide esplicite, recupero, profilo Chess.com, storico concluso e PGN nello stesso flusso di revisione | [Mock e API pubbliche](TEST_REPORT.md) |
+| V46-04 | CORE | Collegamento dell’account personale e partita amichevole concordata con verifica dei due orologi | In attesa del collaudo dell’utilizzatore |
+| V46-05 | VISION e robotica | Conferma webcam senza suggerimenti e futura replica robotica di una mossa avversaria confermata | In roadmap. Collaudo robotico separato |
+
 | Attività | Ambito | Stato | File e verifica |
 |---|---|---|---|
 | Smart Chess Assistant | CORE e aggancio alla posizione fisica confermata | Anteprima 0.4.4 sul ramo `codex/hybrid` | [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Test](TEST_REPORT.md) |

@@ -8,6 +8,8 @@ from pathlib import Path
 import chess
 import chess.engine as uci
 
+from .fair_play import FairPlayError, fair_play
+
 from .coach_explain import MoveFacts, explain_move
 from .engine import EngineError, SearchCancellation
 
@@ -138,6 +140,13 @@ class CoachAnalyzer:
 
     def run(self, board: chess.Board, executable: str, limits: AnalysisLimits,
             cancellation: SearchCancellation, *, review: bool = False) -> Analysis | MoveReview:
+        try:
+            with fair_play.calculation(cancellation.cancel):
+                return self._run(board, executable, limits, cancellation, review=review)
+        except FairPlayError as exc:
+            raise EngineError(str(exc)) from exc
+
+    def _run(self, board, executable, limits, cancellation, *, review):
         if board.chess960 or not board.is_valid():
             raise ValueError("Serve una posizione valida di scacchi standard.")
         if review and not board.move_stack:

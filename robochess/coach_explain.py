@@ -6,6 +6,8 @@ import re
 
 import chess
 
+from .fair_play import fair_play
+
 PIECES = ("", "pedone", "cavallo", "alfiere", "torre", "donna", "re")
 SAN_LETTERS = str.maketrans("KQRBN", "RDTAC")
 CENTER = frozenset((chess.D4, chess.E4, chess.D5, chess.E5))
@@ -64,6 +66,7 @@ def _skewer(board: chess.Board, square: int, king: int, color: chess.Color) -> i
 
 
 def explain_move(board: chess.Board, move: chess.Move) -> MoveFacts:
+    fair_play.require_local()
     if move not in board.legal_moves:
         raise ValueError("La mossa da spiegare è illegale.")
     source, target = move.from_square, move.to_square

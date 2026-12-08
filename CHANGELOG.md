@@ -1,5 +1,12 @@
 # Cronologia
 
+## 0.4.6.dev0 · Online Multiplayer
+
+- Scheda **Online** con account personale Lichess, controlli Rapid e Classical, Blitz per le sfide dirette compatibili, ricerca annullabile, sfide ricevute e ripresa delle partite.
+- Scacchiera digitale riutilizzata con colore, orologi, mosse e risultato confermati dal server. Recupero dello stream e invii incerti verificati prima di accettare ulteriori mosse.
+- Fair Play condiviso da Stockfish, Allenatore, voce e web locale. Annunci tecnici delle partite online e conservazione locale del recupero delle partite aperte.
+- Chess.com PubAPI per profilo, rating, statistiche, storico e revisione o esportazione PGN. [Guida Lichess](docs/common/ONLINE_MULTIPLAYER.md) · [Guida Chess.com](docs/common/CHESS_COM_ONLINE.md)
+
 ## 0.4.5.dev0 · Assistente vocale italiano
 
 - Scheda **Voce** con voci italiane Windows locali, annunci dopo la conferma, spiegazioni dell’allenatore, regolazioni e preferenze salvate.

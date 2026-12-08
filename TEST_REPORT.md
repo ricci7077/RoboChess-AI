@@ -1,5 +1,38 @@
 # Rapporto prove
 
+## Online Multiplayer · 0.4.6.dev0
+
+Windows x64, Python 3.13.18, PySide6 6.12 e TLS Schannel. Per la revisione e le regressioni UCI è disponibile Stockfish 19 locale. L’anteprima parte dal commit `b455258` su `codex/hybrid`, con profili robotici e sorgenti ottiche di prova. Le prove del gioco online non richiedono un account, una sessione remota o dispositivi fisici.
+
+**Regressione Windows completa con Qt offscreen** · 495 superati in 10 min 17,98 s, zero falliti e zero saltati.
+
+**Qt nativo Windows** · 126 superati in 41,43 s, zero falliti e zero saltati. Stockfish locale verificato separatamente tramite risposta UCI `id name Stockfish 19`.
+
+| Area | Evidenza |
+|---|---|
+| Lichess con mock | Token e scope, stream degli eventi, abbinamento con annullamento, sfide esplicite, partita esistente, mosse e orologi confermati dal server. Scacco matto, abbandono, patta e tempo esaurito. Catture comprese en passant, arrocco lungo e promozione. |
+| Errori e recupero | NDJSON frammentato e righe vuote, timeout, HTTP 400, 401, 403, 429 e 503. Invio annullato quando cade lo stream prima della spedizione, cronologia divergente, ripristino senza reinvio automatico, conservazione del blocco dopo disconnessione o riavvio. |
+| Fair Play e interfaccia | Annullamento delle ricerche, blocco UCI anche dietro richiesta diretta, blocco delle analisi e della voce strategica, revisione dopo l’esito verificato. Selezione delle caselle con scacchiera dal lato Nero. Vista HTTP e rifiuto delle richieste di modifica su `/online`. |
+| Chess.com con mock | Profilo, rating, mesi, PGN conclusivi e cache condizionale ETag/304. Importazione con rifiuto di risultato PGN incompleto o discordante. |
+| API ufficiali reali | Il trasporto Qt ha ricevuto HTTP 200 da `/api/version` di Lichess e `/pub/titled/GM` di Chess.com. Il provider Chess.com ha letto profilo e statistiche dell’account pubblico usato come esempio nella documentazione, 234 mesi di indice e 103 PGN standard conclusivi in un archivio mensile. Nessuna credenziale usata. |
+| Collaudo aperto | Token di un account reale e scrittura nel Gestore credenziali durante il collegamento, abbinamento o sfida amichevole con una persona, orologi e mosse nei due sensi, riconnessione su una partita reale. Webcam online e robot fuori dal collaudo di questa fase. |
+
+Il primo tentativo nella sandbox Windows ha incontrato limiti per la directory temporanea e i socket loopback. La regressione usa una directory temporanea ignorata dal repository, `-E` per ignorare la configurazione Python ereditata di `SSLKEYLOGFILE` e l’accesso a `127.0.0.1` per la sola suite. Le prove pubbliche HTTPS sono state eseguite separatamente. I test aggiunti conservano i casi che hanno rilevato il blocco dell’allenatore ancora invocabile dalla GUI, la riconciliazione dopo una sfida accettata, il comando vocale del tempo e l’invalidazione delle richieste in coda al logout.
+
+```powershell
+$env:QT_QPA_PLATFORM = 'offscreen'
+$env:QT_QPA_FONTDIR = 'C:/Windows/Fonts'
+$env:NO_PROXY = '127.0.0.1,localhost'
+.\.venv\Scripts\python -E -m pytest -q -rs --basetemp .local/online046-regression-staged
+
+$env:QT_QPA_PLATFORM = 'windows'
+.\.venv\Scripts\python -E -m pytest -q -rs --basetemp .local/online046-native-staged `
+    tests/test_online.py tests/test_coach.py tests/test_coach_qt.py tests/test_voice.py `
+    tests/test_voice_qt.py tests/test_engine.py tests/test_game.py tests/test_control_center.py
+```
+
+[Guida Lichess e collaudo amichevole](docs/common/ONLINE_MULTIPLAYER.md) · [Guida Chess.com](docs/common/CHESS_COM_ONLINE.md) · [Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
+
 ## Assistente vocale italiano · 0.4.5.dev0
 
 **84 test mirati superati in 16,51 s**, zero falliti e zero saltati nell’esecuzione finale. Ambiente Windows x64, Python 3.13.18, Qt offscreen, Stockfish 19, server HTTP locale, Windows Speech OneCore, Vosk 0.3.45 con il modello italiano Small 0.22 e sounddevice 0.5.6. I canali standard reindirizzati sono stati verificati anche con il launcher `pythonw.exe`.

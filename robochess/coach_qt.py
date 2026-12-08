@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from .coach import Analysis, AnalysisLimits, CoachAnalyzer, MoveReview, RELIABLE_DEPTH, score_gap, score_text
 from .coach_explain import PIECES, explain_move, italian_line, italian_san
 from .engine import EngineError, SearchCancellation
+from .fair_play import FAIR_PLAY_MESSAGE, FairPlayError, fair_play
 from .views import BoardView
 
 TITLE = "Smart Chess Assistant — Allenatore intelligente"
@@ -80,6 +81,7 @@ class CoachPanel(QWidget):
         self.level_marks: tuple[int, ...] = ()
         self.move_arrow: chess.Move | None = None
         self.review_labels: dict[int, str] = {}
+        self.review_archive: chess.Board | None = None
         columns = QHBoxLayout(self)
         layout = QVBoxLayout()
         columns.addLayout(layout, 2)
@@ -165,6 +167,9 @@ class CoachPanel(QWidget):
         self.explain.clicked.connect(lambda: self.request("last"))
         self.cancel_button.clicked.connect(self.cancel)
         self.history.itemDoubleClicked.connect(lambda _item: self.request("review"))
+        self.close_archive = QPushButton("Torna alla revisione locale")
+        self.close_archive.clicked.connect(self.clear_archive)
+        layout.insertWidget(layout.indexOf(self.history) + 1, self.close_archive)
         for signal in (self.active.toggled, self.mode.currentIndexChanged, self.level.currentIndexChanged,
                        self.seconds.valueChanged, self.depth.valueChanged, self.fen.textChanged,
                        self.variations.toggled, self.history.currentRowChanged):
@@ -182,27 +187,46 @@ class CoachPanel(QWidget):
 
     def copy_position(self):
         try:
+            fair_play.require_local()
             board = self._live_board()
             self.fen.setText(board.fen())
-        except ValueError as exc:
+        except (ValueError, FairPlayError) as exc:
             self.status.setText(str(exc))
+
+    def open_review(self, board: chess.Board):
+        fair_play.require_local()
+        if not board.move_stack:
+            raise ValueError("Il PGN non contiene mosse da rivedere.")
+        self.review_archive = board.copy()
+        self.mode.setCurrentIndex(REVIEW)
+        self.active.setChecked(True)
+        self.sync()
+
+    def clear_archive(self):
+        self.review_archive = None
+        self.sync()
+
+    def _review_board(self):
+        return self.review_archive if self.review_archive is not None else self.window.session.game.board
 
     def _context(self) -> tuple:
         mode = self.mode.currentIndex()
-        if not self.active.isChecked():
-            return (False, mode)
+        if fair_play.active or not self.active.isChecked():
+            return (False, mode, fair_play.active)
         base = (mode, self.window.engine_field.text().strip(), self.depth.value(), self.seconds.value(),
                 self.level.currentIndex(), self.variations.isChecked())
         if mode == FREE:
             return (*base, self.fen.text().strip())
         game = self.window.session.game
-        board = game.board
+        board = self._review_board() if mode == REVIEW else game.board
         confirmed = mode == REVIEW or self.window.coach_position_confirmed()
-        return (*base, id(game), len(board.move_stack), board.fen(), confirmed,
+        return (*base, id(self.review_archive if mode == REVIEW and self.review_archive is not None else game),
+                len(board.move_stack), board.fen(), confirmed,
                 self.history.currentRow() if mode == REVIEW else None)
 
     def _review_scope(self) -> tuple:
-        return (id(self.window.session.game), self.window.engine_field.text().strip(),
+        source = self.review_archive if self.review_archive is not None else self.window.session.game
+        return (id(source), self.window.engine_field.text().strip(),
                 self.seconds.value(), self.depth.value())
 
     def _history(self, board: chess.Board):
@@ -226,6 +250,7 @@ class CoachPanel(QWidget):
         self.history.blockSignals(False)
 
     def _position(self, action: str) -> chess.Board:
+        fair_play.require_local()
         mode = self.mode.currentIndex()
         if mode == FREE:
             try:
@@ -236,7 +261,7 @@ class CoachPanel(QWidget):
                 raise ValueError("La FEN non descrive una posizione legale di scacchi standard.")
             return board
         # La cronologia contiene esclusivamente mosse già confermate, anche da un archivio.
-        board = self.window.session.game.board if mode == REVIEW else self._live_board()
+        board = self._review_board() if mode == REVIEW else self._live_board()
         if action in ("last", "auto") and not board.move_stack:
             raise ValueError("Non ci sono ancora mosse confermate.")
         if mode == REVIEW and action == "review":
@@ -251,10 +276,12 @@ class CoachPanel(QWidget):
 
     def sync(self, *_):
         mode = self.mode.currentIndex()
-        active = self.active.isChecked()
+        locked = fair_play.active
+        self.active.setEnabled(not locked)
+        active = self.active.isChecked() and not locked
         game_board = self.window.session.game.board
         if active and mode == REVIEW:
-            self._history(game_board)
+            self._history(self._review_board())
         context = self._context()
         if context == self.context:
             return
@@ -273,9 +300,10 @@ class CoachPanel(QWidget):
         elif active and self.window.coach_position_confirmed():
             self.preview.analysis_board = game_board.copy(stack=1)
         self.preview.update()
-        self.status.setText(self._idle_message())
+        self.status.setText(FAIR_PLAY_MESSAGE if locked else self._idle_message())
         self.fen_panel.setVisible(active and mode == FREE)
         self.history.setVisible(active and mode == REVIEW)
+        self.close_archive.setVisible(active and mode == REVIEW and self.review_archive is not None)
         self.preview.setVisible(active and self.preview.analysis_board is not None)
         self.auto.setVisible(mode == TRAINING)
         self.auto.setEnabled(active)
@@ -292,7 +320,7 @@ class CoachPanel(QWidget):
         self.context_changed.emit()
 
     def _idle_message(self) -> str:
-        if not self.active.isChecked():
+        if fair_play.active or not self.active.isChecked():
             return "Allenatore disattivato."
         mode = self.mode.currentIndex()
         if mode in (NORMAL, TRAINING) and not self.window.coach_position_confirmed():
@@ -304,7 +332,7 @@ class CoachPanel(QWidget):
     def request(self, action: str, *, board: chess.Board | None = None,
                 level_override: int | None = None, voice: bool = False):
         self.sync()
-        if not self.active.isChecked():
+        if fair_play.active or not self.active.isChecked():
             return
         level = level_override if level_override is not None else self.level.currentIndex() + 1
         variations = self.variations.isChecked()
@@ -361,7 +389,7 @@ class CoachPanel(QWidget):
             self.result_ready.emit(job, result)
 
     def _training(self):
-        if (not self.active.isChecked() or self.mode.currentIndex() != TRAINING
+        if (fair_play.active or not self.active.isChecked() or self.mode.currentIndex() != TRAINING
                 or not self.auto.isChecked()):
             self.training_cursor = None
             return
@@ -385,6 +413,8 @@ class CoachPanel(QWidget):
             self.request("auto", board=snapshot)
 
     def show_result(self, job: CoachJob, result: Analysis | MoveReview):
+        if fair_play.active:
+            return
         board = job.board.copy()
         if isinstance(result, MoveReview):
             board.pop()
@@ -455,7 +485,7 @@ class CoachPanel(QWidget):
         self.output.setPlainText(text)
 
     def update_overlay(self, *_):
-        display = self.overlay.isChecked() and self.active.isChecked()
+        display = self.overlay.isChecked() and self.active.isChecked() and not fair_play.active
         marks, arrow = (self.level_marks, self.move_arrow) if display else ((), None)
         on_main = self.mode.currentIndex() in (NORMAL, TRAINING)
         if on_main:
@@ -466,5 +496,7 @@ class CoachPanel(QWidget):
 
     def web_snapshot(self) -> dict[str, str]:
         self.sync()
+        if fair_play.active:
+            return {"mode": "", "status": FAIR_PLAY_MESSAGE, "result": ""}
         return {"mode": self.mode.currentText() if self.active.isChecked() else "",
                 "status": self.status.text(), "result": self.output.toPlainText()}

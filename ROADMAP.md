@@ -1,5 +1,11 @@
 # Milestone
 
+## Online Multiplayer · 0.4.6.dev0
+
+- Partita digitale standard, ricerca e sfide tramite Lichess Board API. Autenticazione con token personale. Fair Play centrale, voce tecnica e vista web locale in sola lettura. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
+- Chess.com via PubAPI per profili e partite concluse. Connected Board e OAuth Chess.com richiedono approvazione. [Guida](docs/common/CHESS_COM_ONLINE.md)
+- A seguire, collaudo con account Lichess e valutazione di OAuth2 PKCE. La conferma webcam online e la replica robotica richiedono attività separate. La replica robotica richiede il collaudo del banco.
+
 ## Assistente vocale italiano · 0.4.5.dev0
 
 - Anteprima Qt con annunci e lettura delle spiegazioni tramite le voci italiane Windows, scheda Allenatore e riconoscimento vocale locale con Vosk e push-to-talk. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
@@ -7,7 +13,7 @@
 ## Smart Chess Assistant · 0.4.4.dev0
 
 - Anteprima locale in Qt per partita digitale e confermata via webcam, allenamento, analisi FEN e revisione su richiesta. La vista web locale mostra il risultato corrente in sola lettura. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
-- L’archivio completo, la persistenza delle valutazioni e le statistiche storiche competono alla 0.4.6.
+- La 0.4.6 aggiunge la revisione delle partite online concluse. Archivio completo, persistenza delle valutazioni e statistiche storiche sono attività successive.
 
 ## Percorsi Desktop e Overhead
 
