@@ -1,5 +1,7 @@
 # RoboChess AI 0.4.7.post1 · UI & UX Edition
 
+Per riprendere lo sviluppo su un secondo PC Windows, segui la procedura con dipendenze fissate, SHA256 e ripristino degli originali. [Guida al ripristino](RESTORE_GUIDE.md) · [Passaggio di consegne Codex](CODEX_HANDOVER.md)
+
 La **Dashboard** riunisce i percorsi di gioco e gli stati della postazione. Il menu laterale raggruppa gioco, analisi, robotica e sistema. Premi **F11** durante il gioco per attivare Concentrazione. [Guida alla nuova interfaccia e schermate](docs/ui/INTERFACCIA.md)
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
@@ -54,7 +56,7 @@ Python 3.13 è supportato. Lo script scarica Stockfish ufficiale e convalida SHA
 
 ## Sviluppo da un altro computer
 
-Autenticarsi su GitHub con un account che ha accesso al repository privato. Copiare l'URL HTTPS dal menu **Code** di GitHub, sostituirlo nel primo comando e seguire i comandi Windows riportati sopra per ricreare l'ambiente.
+Clonare il repository pubblico e seguire la guida al ripristino per ricreare l’ambiente con le versioni fissate. [Guida al ripristino](RESTORE_GUIDE.md)
 
 ```powershell
 git clone https://github.com/PROPRIETARIO/RoboChess-AI.git

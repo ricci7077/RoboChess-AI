@@ -1,5 +1,9 @@
 # RoboChess AI · Passaggio di consegne
 
+## Continuità del progetto su Windows
+
+Usa [RESTORE_GUIDE.md](RESTORE_GUIDE.md) per il ripristino in una cartella nuova, [CODEX_HANDOVER.md](CODEX_HANDOVER.md) per aprire una nuova chat e l’[indice campagne](docs/common/CAMPAIGN_INDEX.md) per recuperare gli esiti già disponibili. Le risorse scaricabili sono attestate dal [manifesto](RESOURCE_MANIFEST.json). Gli originali locali conservano alias, provenienza e hash nel backup complementare.
+
 ## UI & UX Edition · 0.4.7.post1
 
 La revisione continua da `c562429` sul ramo locale `codex/hybrid`. Il tag `baseline-ui-ux-0.4.7` identifica il riferimento prima del redesign. Il nuovo menu conserva i pannelli desktop e la transizione tra lobby e partita. Il flusso online mantiene Lichess come fonte autorevole e il blocco centrale Fair Play. Profili robotici, salvataggi e archivi rimangono compatibili con le versioni precedenti.
@@ -26,7 +30,7 @@ Le schede **Allenatore** e **Voce** integrano l’assistente vocale nello stesso
 
 ## Baseline di gioco · 0.4.4.dev0
 
-Il ramo operativo è `codex/hybrid` in `C:\Users\utente\Documents\ChatGPT\RoboChess-AI-Hybrid`. Smart Chess Assistant aggiunge analisi locale Stockfish 19 e python-chess per partita digitale, partita fisica confermata, posizioni FEN e revisione. Qt condivide un solo esecutore UCI con l’avversario, annulla richieste obsolete e mostra le varianti con la prospettiva esplicita. Il web locale espone in sola lettura lo stesso risultato. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Rapporto dei test](TEST_REPORT.md)
+Il ramo operativo è `codex/hybrid`. Smart Chess Assistant aggiunge analisi locale Stockfish 19 e python-chess per partita digitale, partita fisica confermata, posizioni FEN e revisione. Qt condivide un solo esecutore UCI con l’avversario, annulla richieste obsolete e mostra le varianti con la prospettiva esplicita. Il web locale espone in sola lettura lo stesso risultato. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Rapporto dei test](TEST_REPORT.md)
 
 Il lavoro meccanico è sospeso. Overhead Hybrid resta il riferimento virtuale per la tavola da 50 cm e Desktop Laterale resta sperimentale. Il collaudo con dispositivi reali appartiene a una sessione supervisionata.
 
@@ -34,7 +38,7 @@ Il lavoro meccanico è sospeso. Overhead Hybrid resta il riferimento virtuale pe
 
 RoboChess AI **0.4.3.dev1** è una postazione scacchistica locale per Windows. Offre partita digitale con Stockfish, assistenza via webcam per la scacchiera fisica e simulazione del RoArm-M3-S. La copia Hybrid è il punto di partenza della prossima fase. Lo sviluppo precedente proviene da `codex/printed-overhead`, commit `d949de484d4650de6281d5e855bc42fe7ed3b23c`. La migrazione conserva il tag `baseline-overhead-local-2026-12-07`. Il tag `baseline-pre-hybrid` indica il commit del presente passaggio sul ramo `codex/hybrid`, prima di ogni sviluppo Hybrid.
 
-Origine operativa del lavoro `C:\Users\utente\.codex\visualizations\2026\11\28\01a2210d-a8c1-7cb1-9c46-a7a9afce50e5\RoboChess-AI-0.4.2`. Copia permanente `C:\Users\utente\Documents\ChatGPT\Chess\RoboChess-AI-Hybrid`. La directory `Chess\RoboChess-AI` è un'installazione distinta. La versione effettiva è quella di [pyproject.toml](pyproject.toml).
+La migrazione ibrida proviene dal checkout Overhead 0.4.2. La versione effettiva è quella di [pyproject.toml](pyproject.toml).
 
 ## Architettura e funzioni disponibili
 

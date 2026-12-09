@@ -1,5 +1,15 @@
 # Registro attività
 
+## Continuità del progetto · 0.4.7.post1
+
+| Attività | Ambito | Accettazione |
+|---|---|---|
+| PORT-01 | ALL | Manifesto Windows fissato, checksum delle fonti e ambiente indipendente |
+| PORT-02 | ALL | Backup degli elaborati originali, hash verificati, conservazione della migrazione precedente |
+| PORT-03 | ALL | Rilettura dei 194 checkpoint, indice degli elaborati e limiti della ripresa |
+
+[Ripristino](RESTORE_GUIDE.md) · [Indice campagne](docs/common/CAMPAIGN_INDEX.md) · [Verifiche](TEST_REPORT.md)
+
 ## 0.4.7.post1 · UI & UX Edition
 
 | Attività | Ambito | Accettazione | Evidenza |

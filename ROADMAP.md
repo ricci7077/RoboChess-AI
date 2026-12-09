@@ -1,5 +1,9 @@
 # Milestone
 
+## Continuità di sviluppo · 0.4.7.post1
+
+- Ripristino Windows x64 con tre script locali e dipendenze fissate. Archivio degli originali deduplicato e indice di ripresa delle campagne. [Guida](RESTORE_GUIDE.md) · [Indice](docs/common/CAMPAIGN_INDEX.md)
+
 ## UI & UX Edition · 0.4.7.post1
 
 - Rinnovo del desktop Qt sul ramo `codex/hybrid`, dalla baseline `baseline-ui-ux-0.4.7` del flusso Physical Online Chess.

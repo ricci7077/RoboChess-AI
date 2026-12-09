@@ -1,5 +1,10 @@
 # Cronologia
 
+## Portabilità dello sviluppo · 0.4.7.post1
+
+- Manifesti di risorse e dipendenze Windows. Strumenti di ripristino, verifica e backup locale con integrità SHA256.
+- Indice delle campagne, lettura dei 194 checkpoint e documentazione per riprendere il lavoro. [Guida al ripristino](RESTORE_GUIDE.md)
+
 ## 0.4.7.post1 · UI & UX Edition
 
 - Menu laterale con accessi diretti, nuova Dashboard, barra con accesso alle impostazioni e arresto del robot in evidenza.

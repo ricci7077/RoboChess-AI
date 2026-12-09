@@ -1,5 +1,11 @@
 # Rapporto prove
 
+## Portabilità Windows · 9 dicembre 2026
+
+Su Windows x64, un clone di prova ottenuto dal ramo remoto e dal delta locale ha ricreato l’ambiente virtuale con Python 3.13.18 scaricato e verificato. Il ripristino con CAD ha installato gli artefatti fissati e superato pip check. Il controllo ha verificato 33/33 file esterni installati. La suite mirata di portabilità ha verificato i 194 checkpoint Overhead Printed e le operazioni di backup, hash e protezione dei file preesistenti. I due casi mancanti storici restano registrati. [Ripristino](RESTORE_GUIDE.md) · [Indice campagne](docs/common/CAMPAIGN_INDEX.md)
+
+Il controllo nativo ha caricato ChessQ Lite V6 in CPU, ChessCam LiteRT e Vosk, aperto Qt con quattro configurazioni e completato l’handshake Stockfish. CadQuery 2.8.0, CasADi 3.8.2 e Lib3MF si importano in un processo dedicato. L’import CadQuery nello stesso processo dopo Qt e i runtime di inferenza ha incontrato un conflitto DLL su questa postazione. Il controllo di portabilità separa i processi.
+
 ## UI & UX Edition · 0.4.7.post1
 
 **Ambiente.** Windows 11 x64, Python 3.13.18, PySide6 6.12.0 e OpenCV 5.1.0. Verifica UCI separata con Stockfish 19 locale. Baseline `baseline-ui-ux-0.4.7` sul commit `c562429`.
