@@ -2,6 +2,11 @@
 
 Per le attività da riprendere e i problemi aperti, consulta il [registro di progetto](docs/registro/README.md).
 
+## Collaudo software · dicembre 2026
+
+- **CORE, VISION e OVERHEAD.** Collaudo offline in simulazione degli 870 controlli inventariati (esclusi dall'attivazione i 3 «Attiva webcam»), dei flussi di gioco, della grafica in quattro scale e della robustezza. Nove difetti corretti, ciascuno con test e commit propri: avvio con preferenze illeggibili e copia di sicurezza, archivi fisici danneggiati, errori ottici visibili, navigazione con Tab, Calibrazione compressa, carattere dopo il cambio di tema, finestre modali non rilasciate, STEP Hybrid in CRLF. Regressione 570 superati, 2 falliti (BUG-013), 18 saltati. [Rapporto](reports/COLLAUDO_SOFTWARE.md) · [Prove](TEST_REPORT.md)
+- **Ripresa.** Decidere il criterio di riproducibilità dei 3MF (BUG-013) e la lettura diagnostica asincrona (BUG-014). [Registro](docs/registro/README.md)
+
 ## UI & UX Edition · 0.4.7.post1
 
 - **CORE e VISION.** Dashboard, menu laterale, viste di gioco, temi, Concentrazione e pannelli tecnici integrati con i backend esistenti. Il simulatore conserva il selettore dei quattro montaggi. [Schermate native](docs/ui/INTERFACCIA.md)

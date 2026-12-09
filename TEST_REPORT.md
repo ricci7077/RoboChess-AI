@@ -1,5 +1,19 @@
 # Rapporto prove
 
+## Collaudo software · 9 dicembre 2026
+
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8 (zlib-ng 2.2.4), PySide6 / Qt 6.12.1, pytest 9.2.0, Qt offscreen. Stockfish, CadQuery, SciPy e Vosk assenti. Branch `codex/collaudo-software` dalla base `8599ded`. [Rapporto](reports/COLLAUDO_SOFTWARE.md)
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione completa, baseline `8599ded` | 511 superati, 4 falliti, 18 saltati in 308 s, uscita 1. Falliti: due test Hybrid per i file STEP estratti in CRLF (BUG-012) e due test di riproducibilità 3MF con zlib-ng (BUG-013) |
+| Regressione completa, finale `5e77f60` | **570 superati, 2 falliti, 18 saltati** in 298 s, uscita 1. Falliti: i due test 3MF di BUG-013, bloccato |
+| Saltati | 5 richiedono Stockfish, 10 CadQuery, 2 SciPy, 1 Windows con il modello Vosk |
+| Nuovi test del collaudo | `tests/test_collaudo_ui.py` (50) e `tests/test_collaudo_grafica.py` (7): tutti superati |
+| Selezione mirata: test di visione, calibrazione guidata e `test_desktop_ux.py` | 65 superati, poi `0xC0000005` alla chiusura (BUG-003), uguale con e senza le correzioni |
+
+Le prove richiedono solo Windows con i caratteri di sistema. Nessuna prova ha usato Stockfish, webcam, porte seriali o hardware. Il collaudo ha chiuso BUG-004…BUG-012; BUG-013 e BUG-014 restano bloccati. [Registro](docs/registro/README.md)
+
 ## Portabilità Windows · 9 dicembre 2026
 
 Su Windows x64, un clone di prova ottenuto dal ramo remoto e dal delta locale ha ricreato l’ambiente virtuale con Python 3.13.18 scaricato e verificato. Il ripristino con CAD ha installato gli artefatti fissati e superato pip check. Il controllo ha verificato 33/33 file esterni installati. La suite mirata di portabilità ha verificato i 194 checkpoint Overhead Printed e le operazioni di backup, hash e protezione dei file preesistenti. I due casi mancanti storici restano registrati. [Ripristino](RESTORE_GUIDE.md) · [Indice campagne](docs/common/CAMPAIGN_INDEX.md)

@@ -9,6 +9,7 @@ from datetime import datetime
 import json
 from math import ceil, degrees, radians
 from pathlib import Path
+import shutil
 import sys
 from threading import Event
 from time import monotonic
@@ -124,8 +125,12 @@ class MainWindow(QMainWindow):
         self.focus_mode = False
         self.setWindowTitle(f"RoboChess AI {VERSION} · UI & UX Edition")
         self.setWindowIcon(QIcon(str(LOGO)))
+        # Replacing the window style sheet on a theme change drops the font inherited from the window:
+        # the widgets fall back to the application font, which therefore has to be the same.
+        QApplication.setFont(QFont("Segoe UI", 10))
         self.setFont(QFont("Segoe UI", 10))
-        self.setMinimumSize(744, 430)
+        # 440 px: board (208 px) plus the two clocks fit in Partita without overlapping.
+        self.setMinimumSize(744, 440)
         self.resize(1240, 760)
         root = QWidget()
         root.setObjectName("workspace")
@@ -178,6 +183,9 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.setObjectName("pages")
         self.tabs.tabBar().hide()
+        # The sidebar replaces the hidden tab bar; otherwise Tab stops on the page container.
+        self.tabs.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tabs.tabBar().setFocusPolicy(Qt.FocusPolicy.NoFocus)
         workspace.addWidget(self.tabs, 1)
         self.dashboard = self.make_dashboard()
         self.tabs.addTab(self.dashboard, "Dashboard")
@@ -575,6 +583,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(button("Rapporto delle verifiche", self.show_test_report))
         layout.addWidget(button("Chiudi", page.accept))
         page.exec()
+        page.deleteLater()
 
     def make_robot(self) -> QWidget:
         page = QWidget()
@@ -1172,19 +1181,23 @@ class MainWindow(QMainWindow):
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         form.addRow(buttons)
-        if not dialog.exec():
+        accepted = dialog.exec()
+        side_index, level, minutes = side.currentIndex(), difficulty.value(), clock.value()
+        mode, mode_index = confirmation.currentText(), confirmation.currentIndex()
+        dialog.deleteLater()
+        if not accepted:
             return
         ready = self.optics.ready_at
         if ready is None or monotonic() - ready > 2.:
             raise ValueError("La posizione è cambiata. Attendi che torni pronta e premi Gioca.")
-        self.skill.setValue(difficulty.value())
-        self.clock_minutes.setValue(clock.value())
-        self.game_mode.setCurrentIndex(side.currentIndex())
-        self.optics.assisted_confirmation = RecognitionMode(confirmation.currentText())
-        self.optics.live_mode.setCurrentIndex(confirmation.currentIndex())
+        self.skill.setValue(level)
+        self.clock_minutes.setValue(minutes)
+        self.game_mode.setCurrentIndex(side_index)
+        self.optics.assisted_confirmation = RecognitionMode(mode)
+        self.optics.live_mode.setCurrentIndex(mode_index)
         if self.preferences is not None:
             self.save_preferences(quiet=True)
-        self.begin_physical(chess.WHITE if side.currentIndex() == 0 else chess.BLACK)
+        self.begin_physical(chess.WHITE if side_index == 0 else chess.BLACK)
 
     def can_follow_start(self) -> bool:
         return (self.optics.online_observer is None and not fair_play.active
@@ -1983,6 +1996,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(preview,1)
         layout.addWidget(button("Chiudi",dialog.accept))
         dialog.exec()
+        dialog.deleteLater()
 
     def replace(self, new_session: Session, *, keep_clock: bool = False, keep_source: bool = False) -> None:
         if new_session.sim.profile != self.session.sim.profile:
@@ -2064,7 +2078,12 @@ class MainWindow(QMainWindow):
                 human = archived_color(game.settings)
                 if human is None:
                     raise ValueError("La partita fisica richiede il colore del giocatore.")
-                profile = MotionProfile.from_mapping(game.physical_profile)
+                if not isinstance(game.physical_profile, dict):
+                    raise ValueError("La partita fisica non contiene il profilo robotico.")
+                try:
+                    profile = MotionProfile.from_mapping(game.physical_profile)
+                except TypeError as exc:
+                    raise ValueError("Il profilo robotico della partita fisica non è valido.") from exc
                 stock = PhysicalInventory.load(game.physical,game.board,profile)
                 physical = PhysicalGame(game,human,profile,stock,mirror=game.settings.get("physical_mirror") is True)
                 if (pending := game.settings.get("physical_reply")) and not game.finished:
@@ -2183,8 +2202,9 @@ class MainWindow(QMainWindow):
             accepted = dialog.exec()
         finally:
             self.calibrating_robot = False
+        points = [tuple(field.value() for field in row) for row in fields]
+        dialog.deleteLater()
         if accepted:
-            points = [tuple(field.value() for field in row) for row in fields]
             calibrated = profile.calibrated(*points)
             self.apply_profile(calibrated)
             self.notify("Calibrazione virtuale applicata. Esporta il profilo per conservarla.")
@@ -2524,7 +2544,9 @@ class MainWindow(QMainWindow):
         if self.preferences is None or not self.preferences.is_file():
             return
         try:
-            value = json.loads(self.preferences.read_text(encoding="utf-8"))
+            value = json.loads(self.preferences.read_text(encoding="utf-8-sig"))
+            if not isinstance(value, dict):
+                raise ValueError("il file non contiene un oggetto JSON.")
             self.voice_panel.restore_preferences(value.get("voice", {}))
             engine = value["engine"]
             if Path(engine) == BUNDLED_STOCKFISH:
@@ -2595,7 +2617,19 @@ class MainWindow(QMainWindow):
             elif selected in loaded and loaded[selected] != self.session.sim.profile:
                 self.apply_profile(loaded[selected])
         except (TypeError,ValueError,KeyError,IndexError,OSError) as exc:
-            self.notify(f"Preferenze locali illeggibili · {exc}","Errore")
+            self.notify(f"Preferenze locali illeggibili · {exc}{self.keep_unreadable_preferences()}","Errore")
+
+    def keep_unreadable_preferences(self) -> str:
+        """Copy the file before the next save replaces robot profiles and calibrations with defaults."""
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        name = lambda attempt: f"{self.preferences.stem}.illeggibile-{stamp}{f'-{attempt}' if attempt else ''}.json"
+        copy = next(self.preferences.with_name(name(attempt)) for attempt in range(1000)
+                    if not self.preferences.with_name(name(attempt)).exists())
+        try:
+            shutil.copy2(self.preferences, copy)
+        except OSError as exc:
+            return f" · copia non riuscita: {exc}"
+        return f" · copia conservata in {copy.name}"
 
     def connect_vision_preferences(self) -> None:
         if self.preferences is None:

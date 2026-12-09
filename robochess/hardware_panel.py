@@ -536,5 +536,6 @@ def show_report(parent: QWidget, filename: str, title: str) -> None:
             close.clicked.connect(dialog.accept)
             layout.addWidget(close)
             dialog.exec()
+            dialog.deleteLater()
             return
     raise ValueError("Rapporto non presente nella distribuzione.")

@@ -193,3 +193,4 @@ def show_panel(window):
         button.clicked.connect(lambda _, callback=call: callback())
         buttons.addWidget(button)
     dialog.exec()
+    dialog.deleteLater()

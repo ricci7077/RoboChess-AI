@@ -19,6 +19,8 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 | BUG-001 | OVERHEAD | Media | Confermato | [Timeout durante un trasferimento simulato di Overhead Hybrid](#bug-001--timeout-in-overhead-hybrid). Ripetere il caso e isolare la causa del timeout. |
 | BUG-002 | CORE | Media | Da verificare | [Download Stockfish 19 interrotto su Windows](#bug-002--download-stockfish-19-interrotto). Riprovare su un'installazione pulita per distinguere una connessione interrotta da un problema di distribuzione. |
 | BUG-003 | CORE | Bassa | Confermato | [Violazione di accesso alla chiusura di Python su Windows](#bug-003--violazione-di-accesso-alla-chiusura). Indagare la causa nella chiusura di Qt nativo. |
+| BUG-013 | OVERHEAD | Bassa | Bloccato | [Piatti 3MF non identici byte per byte con zlib-ng](#bug-013--3mf-e-versione-di-zlib). Serve una decisione di progetto sul criterio di riproducibilità. |
+| BUG-014 | CORE | Bassa | Bloccato | [Scenario «Timeout» dell'emulatore attende 300 ms nel thread grafico](#bug-014--attesa-dellemulatore-nel-thread-grafico). La lettura diagnostica è sincrona anche per l'USB reale: renderla asincrona richiede una decisione di progetto e la verifica al banco. |
 
 ### BUG-001 · Timeout in Overhead Hybrid
 
@@ -42,6 +44,83 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 - **Atteso per chiudere:** isolare quale test o risorsa Qt lascia l'oggetto aperto alla chiusura e ottenere uscita 0 del processo, oppure documentare la causa nell'ambiente Qt.
 - **Evidenza:** [Suite mirate Windows](../../TEST_REPORT.md).
 
+I problemi BUG-004…BUG-014 provengono dal collaudo software del 9 dicembre 2026 sul branch `codex/collaudo-software` (base `8599ded`). Ambiente: Windows 11 Pro, Python 3.14.8, PySide6 6.12.1, solo simulazione e sorgenti sintetiche. [Rapporto](../../reports/COLLAUDO_SOFTWARE.md)
+
+### BUG-004 · Avvio interrotto da preferenze non oggetto
+
+- **Passi:** scrivere in `settings.json` un JSON valido che non sia un oggetto (`[]`, `null`, `"testo"`, `3`) e avviare l'interfaccia.
+- **Osservato:** `load_preferences` solleva `AttributeError` dal costruttore della finestra principale e il programma non si apre.
+- **Atteso:** avviso in italiano, copia del file illeggibile e avvio con i valori predefiniti.
+- **Test:** `tests/test_collaudo_ui.py::test_startup_with_unreadable_preferences_keeps_a_copy`.
+
+### BUG-005 · Calibrazioni sovrascritte dopo una preferenza non valida
+
+- **Passi:** salvare un profilo robot con `square_mm` 37.5, rendere non valido un altro campo delle preferenze, riaprire e chiudere l'interfaccia.
+- **Osservato:** il caricamento si interrompe al primo campo non valido. Alla chiusura `save_preferences` riscrive il file con i valori predefiniti (`square_mm` 36.0) senza conservare l'originale.
+- **Atteso:** il file illeggibile resta disponibile come `settings.illeggibile-AAAAMMGG-HHMMSS.json` e l'evento d'errore lo indica.
+- **Test:** `tests/test_collaudo_ui.py::test_invalid_preference_does_not_overwrite_robot_calibration`.
+
+### BUG-006 · Archivio fisico con profilo danneggiato
+
+- **Passi:** aprire un archivio di partita fisica assistita privo di `physical_profile` o con un campo estraneo nel profilo.
+- **Osservato:** `MotionProfile.from_mapping` solleva `TypeError`, che `MainWindow.action` non intercetta.
+- **Atteso:** rifiuto dell'archivio con un messaggio in italiano e partita corrente invariata.
+- **Test:** `tests/test_collaudo_ui.py::test_damaged_physical_archive_reports_error`.
+
+### BUG-007 · Errori ottici invisibili fuori da Visione AI
+
+- **Passi:** dalla pagina Calibrazione o Diagnostica usare «Salva profilo ottico…», «Rileva griglia», «Osserva una foto…» o «Esporta FEN…» senza i dati necessari.
+- **Osservato:** l'errore compare solo nell'etichetta di stato della pagina Visione AI, non visibile.
+- **Atteso:** lo stesso messaggio nella barra di stato e nel registro eventi.
+- **Test:** `tests/test_collaudo_ui.py::test_vision_tools_report_errors_on_the_page_that_hosts_them`.
+
+### BUG-008 · Tab bloccato sul menu laterale
+
+- **Passi:** con la finestra attiva premere più volte Tab dalla pagina Partita locale.
+- **Osservato:** il fuoco resta sull'area scorrevole del menu laterale perché la barra nascosta delle pagine accetta il fuoco.
+- **Atteso:** il ciclo raggiunge menu laterale, campo UCI e pulsanti principali.
+- **Test:** `tests/test_collaudo_ui.py::test_keyboard_reaches_main_play_controls`.
+
+### BUG-009 · Strumenti ottici compressi in Calibrazione
+
+- **Passi:** aprire la pagina Calibrazione a 1280 × 720 o più, scala 100 %, 125 % o 150 %.
+- **Osservato:** i sette pulsanti ottici sono alti 13 px invece di 29 e l'anteprima copre «Calibrazione · da eseguire» e il dettaglio della casella. L'anteprima usa la politica `Ignored` anche in verticale e il calcolo altezza-per-larghezza la conta zero.
+- **Atteso:** nessun controllo compresso né sovrapposto.
+- **Test:** `tests/test_collaudo_grafica.py::test_pages_dialogs_and_board_render_without_layout_defects`.
+
+### BUG-010 · Carattere ridotto dopo il cambio di tema
+
+- **Passi:** cambiare tema in Impostazioni.
+- **Osservato:** i widget della finestra passano da Segoe UI 10 pt al carattere dell'applicazione (9 pt su Windows, «Sans Serif» offscreen). La sostituzione del foglio di stile interrompe l'ereditarietà del carattere della finestra. Barra di stato e orologi dei giocatori erano a 9 pt già all'avvio.
+- **Atteso:** carattere invariato con ogni tema.
+- **Test:** `tests/test_collaudo_grafica.py::test_theme_change_keeps_interface_font`.
+
+### BUG-011 · Finestre modali non rilasciate
+
+- **Passi:** aprire e chiudere 50 volte guida, rapporto delle prove, confronto, calibrazione a tre centri, impostazioni della sorgente e telecamera virtuale.
+- **Osservato:** ogni apertura lascia in memoria la finestra e i suoi figli (da 9 a 76 oggetti Qt per apertura).
+- **Atteso:** crescita entro 5 oggetti dopo 50 cicli.
+- **Test:** `tests/test_collaudo_ui.py::test_repeated_dialogs_do_not_leak_objects_threads_or_timers`.
+
+### BUG-012 · STEP Hybrid convertiti in CRLF
+
+- **Passi:** clonare su Windows con `core.autocrlf=true` ed eseguire `tests/test_hybrid_configuration.py`.
+- **Osservato:** due test falliscono: l'hash SHA-256 del file STEP letto (`fc2fdd…`) differisce da quello registrato con terminatori LF (`8fa424…`). Solo `hardware/overhead/full_3d_printed` dichiara i CAD come binari.
+- **Atteso:** file CAD identici su ogni sistema.
+
+### BUG-013 · 3MF e versione di zlib
+
+- **Passi:** eseguire `tests/test_printed_overhead.py::test_geometric_3mf_plates_are_reproducible` con Python 3.14.8 per Windows, che usa zlib-ng 2.2.4.
+- **Osservato:** i 13 piatti hanno nomi, CRC, date e contenuto decompresso identici, ma i flussi deflate sono diversi, quindi l'hash dell'archivio cambia.
+- **Bloccato da:** scelta del criterio. Si può confrontare il contenuto decompresso, salvare senza compressione oppure fissare la versione di zlib.
+
+### BUG-014 · Attesa dell'emulatore nel thread grafico
+
+- **Passi:** nella finestra Connessione e diagnostica scegliere l'emulatore con scenario «Timeout» e inviare un comando.
+- **Osservato:** l'emulatore attende 300 ms nel thread grafico (120 ms con «Risposta ritardata»), oltre il limite di 200 ms del collaudo.
+- **Atteso:** risposta simulata senza bloccare l'interfaccia.
+- **Bloccato da:** `RobotDiagnostics.read` è sincrona per l'emulatore e per `DiagnosticUsb` (timeout 0,5 s). Correggere solo l'emulatore lo renderebbe diverso dal percorso reale. Spostare la lettura in un thread di lavoro cambia il percorso USB, che si convalida solo con il banco autorizzato (M11-01).
+
 ## Come aggiornare il registro
 
 1. Cerca una voce esistente prima di aggiungerne una. Riusa l'ID se proviene da [TASKS.md](../../TASKS.md). Per le voci nuove usa il prossimo numero libero `TASK-NNN` o `BUG-NNN`, senza riutilizzare ID già assegnati.
@@ -56,3 +135,12 @@ Aggiorna lo stato operativo qui. [TASKS.md](../../TASKS.md) conserva i criteri e
 | ID | Voce | Esito ed evidenza |
 |---|---|---|
 | V42-01 | Arrocco lungo del Nero e8c8 con il profilo predefinito | Correzione verificata nella scena ricostruita in simulazione. [Rapporto di affidabilità](../../ROBOTICS_RELIABILITY_REPORT.md) |
+| BUG-004 | [Avvio interrotto da preferenze JSON non oggetto](#bug-004--avvio-interrotto-da-preferenze-non-oggetto) | Le preferenze devono essere un oggetto JSON, anche con BOM; altrimenti avviso in italiano e valori predefiniti. Test `test_startup_with_unreadable_preferences_opens_with_defaults` |
+| BUG-005 | [Calibrazioni robot sovrascritte dopo una preferenza non valida](#bug-005--calibrazioni-sovrascritte-dopo-una-preferenza-non-valida) | Il file illeggibile viene copiato in `settings.illeggibile-AAAAMMGG-HHMMSS.json` e l'avviso ne riporta il nome. Test `test_startup_with_unreadable_preferences_keeps_a_copy`, `test_invalid_preference_does_not_overwrite_robot_calibration` |
+| BUG-006 | [Archivio di partita fisica con profilo danneggiato](#bug-006--archivio-fisico-con-profilo-danneggiato) | Profilo mancante o con campi estranei: archivio rifiutato in italiano, partita corrente invariata. Test `test_damaged_physical_archive_reports_error` |
+| BUG-007 | [Errori ottici invisibili fuori da Visione AI](#bug-007--errori-ottici-invisibili-fuori-da-visione-ai) | Gli errori degli strumenti ottici compaiono anche nella barra di stato e negli eventi. Test `test_vision_tools_report_errors_on_the_page_that_hosts_them` |
+| BUG-008 | [Tab bloccato sul menu laterale](#bug-008--tab-bloccato-sul-menu-laterale) | Il contenitore delle pagine e la sua barra nascosta non ricevono più il fuoco; il ciclo raggiunge menu, campo UCI e pulsanti di gioco. Test `test_keyboard_reaches_main_play_controls` |
+| BUG-009 | [Strumenti ottici compressi in Calibrazione](#bug-009--strumenti-ottici-compressi-in-calibrazione) | L'anteprima ha un'altezza preferita tra 160 e 270 px: pulsanti alti 29 px e nessuna sovrapposizione a 100 % e 150 %. Test `test_pages_dialogs_and_board_render_without_layout_defects` |
+| BUG-012 | [STEP Hybrid convertiti in CRLF](#bug-012--step-hybrid-convertiti-in-crlf) | `hardware/overhead/hybrid/.gitattributes` dichiara STEP, STL e 3MF come binari, come in `full_3d_printed`. Dopo un nuovo checkout `tests/test_hybrid_configuration.py` passa su Windows (5 su 5). |
+| BUG-010 | [Carattere ridotto dopo il cambio di tema](#bug-010--carattere-ridotto-dopo-il-cambio-di-tema) | Segoe UI 10 pt è anche il carattere dell'applicazione: resta dopo ogni tema e vale ora anche per barra di stato, orologi e finestre di dialogo, prima a 9 pt. Altezza minima della finestra portata da 430 a 440 px perché in Partita scacchiera e orologi non si sovrappongano. Test `test_theme_change_keeps_interface_font`, `test_pages_dialogs_and_board_render_without_layout_defects` |
+| BUG-011 | [Finestre modali non rilasciate](#bug-011--finestre-modali-non-rilasciate) | Le dieci finestre modali chiamano `deleteLater()` dopo `exec()`, dopo la lettura dei campi. Su 50 cicli la crescita passa da 12 500 oggetti Qt a meno di 5. Test `test_repeated_dialogs_do_not_leak_objects_threads_or_timers` |

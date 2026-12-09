@@ -561,6 +561,9 @@ class VisionPanel(QWidget):
         calibration_layout.addWidget(self.classic_tools)
         self.preview.setMinimumHeight(160)
         self.preview.setMaximumHeight(270)
+        # With a vertical "Ignored" policy the height-for-width layout counted the preview as 0 px,
+        # squashing the buttons and covering the labels below it.
+        self.preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         calibration_layout.addWidget(self.preview)
         self.calibration_state = QLabel("Calibrazione · da eseguire")
         calibration_layout.addWidget(self.calibration_state)
@@ -729,6 +732,8 @@ class VisionPanel(QWidget):
             callback()
         except (ValueError, RuntimeError, OSError, cv2.error) as exc:
             self.status.setText(str(exc))
+            # The tools also live in Calibrazione and Diagnostica, where this label is not visible.
+            self.notify(str(exc))
 
     def stop(self) -> None:
         self.follow_start_requested = False
@@ -1283,12 +1288,15 @@ class VisionPanel(QWidget):
             field.setPlaceholderText(hint)
             form.addRow(title,field)
         self._dialog_buttons(dialog,form)
-        if not dialog.exec():
-            return
+        accepted = dialog.exec()
         values = [field.text().strip() for field in fields]
-        if not turn.currentIndex() or not all(values):
+        turn_index = turn.currentIndex()
+        dialog.deleteLater()
+        if not accepted:
+            return
+        if not turn_index or not all(values):
             raise VisionError("Specifica tutti i metadati FEN.")
-        fen = observed_fen(pieces,reading.types,turn.currentIndex()==1,values[0],values[1],
+        fen = observed_fen(pieces,reading.types,turn_index==1,values[0],values[1],
                            int(values[2]),int(values[3]))
         path,_ = QFileDialog.getSaveFileName(self,"Esporta FEN","","Posizione (*.fen)")
         if path:
@@ -1370,20 +1378,23 @@ class VisionPanel(QWidget):
         frames.setValue(self.physical_stability.frames)
         form.addRow("Fotogrammi stabili minimi",frames)
         self._dialog_buttons(dialog,form)
-        if dialog.exec():
-            values = {key:field.text().strip() for key,field in entries.items()}
-            options = CameraOptions(int(values["width"] or 0),int(values["height"] or 0),float(values["fps"] or 0),
-                                    int(rotation.currentText()),tuple(map(int,roi.text().split(","))) if roi.text().strip() else None,
-                                    float(values["exposure"]) if values["exposure"] else None,
-                                    float(values["brightness"]) if values["brightness"] else None,
-                                    float(values["focus"]) if values["focus"] else None,backend.currentData())
-            self.stop()
-            self.options = options
-            self.MOVE_SETTLE_SECONDS = settle.value()
-            self.physical_stability = StabilitySettings(frames.value(), settle.value())
-            self.physical_gate = OpticalStability(self.physical_stability)
-            self.status.setText("Impostazioni applicate alla prossima acquisizione. Verifica il profilo ottico.")
-            self.preferences_changed.emit()
+        try:
+            if dialog.exec():
+                values = {key:field.text().strip() for key,field in entries.items()}
+                options = CameraOptions(int(values["width"] or 0),int(values["height"] or 0),float(values["fps"] or 0),
+                                        int(rotation.currentText()),tuple(map(int,roi.text().split(","))) if roi.text().strip() else None,
+                                        float(values["exposure"]) if values["exposure"] else None,
+                                        float(values["brightness"]) if values["brightness"] else None,
+                                        float(values["focus"]) if values["focus"] else None,backend.currentData())
+                self.stop()
+                self.options = options
+                self.MOVE_SETTLE_SECONDS = settle.value()
+                self.physical_stability = StabilitySettings(frames.value(), settle.value())
+                self.physical_gate = OpticalStability(self.physical_stability)
+                self.status.setText("Impostazioni applicate alla prossima acquisizione. Verifica il profilo ottico.")
+                self.preferences_changed.emit()
+        finally:
+            dialog.deleteLater()
 
     def configure_virtual(self):
         dialog = QDialog(self)
@@ -1409,10 +1420,13 @@ class VisionPanel(QWidget):
         settle.setValue(self.virtual_stability.seconds)
         form.addRow("Stabilizzazione in secondi",settle)
         self._dialog_buttons(dialog,form)
-        if dialog.exec():
-            self.virtual_settings = VirtualCameraSettings(**{key:field.value() for key,field in fields.items()})
-            self.virtual_stability = StabilitySettings(seconds=settle.value())
-            self.status.setText("Impostazioni applicate al prossimo avvio della camera virtuale.")
+        try:
+            if dialog.exec():
+                self.virtual_settings = VirtualCameraSettings(**{key:field.value() for key,field in fields.items()})
+                self.virtual_stability = StabilitySettings(seconds=settle.value())
+                self.status.setText("Impostazioni applicate al prossimo avvio della camera virtuale.")
+        finally:
+            dialog.deleteLater()
 
     @staticmethod
     def _dialog_buttons(dialog, form):
