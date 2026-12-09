@@ -19,6 +19,10 @@ from .robotics.hybrid import LATERAL
 SAMPLE_MM = 12.
 MAX_INCREMENT = .55
 INTERPOLATION_INCREMENT = radians(5.)
+# Lateral fallback search: gripper rolls around the current one and edges re-checked after a rejection.
+LAYERED_ROLL_INCREMENT = radians(15.)
+LAYERED_ROLL_STEPS = 6
+LAYERED_EDGE_RETRIES = 64
 JOINT_LABELS = ("Base", "Spalla", "Gomito", "Polso", "Rotazione pinza")
 # Inviluppo dei vertici di base_link.stl, Waveshare roarm_ws @ 40dbd84, mm.
 # L'origine della mesh coincide con il primo giunto, non con il piano del banco.
@@ -341,13 +345,18 @@ class ArticulatedRun:
                                                  search=index in search_steps, roll_hint=search_steps.get(index),
                                                  final_pose_ok=final_pose_ok)
                         except TrajectoryError:
-                            if (not _refine_tray_departure or held is not None or not index
+                            if profile.configuration == LATERAL:
+                                # The beam keeps few candidates per sample. Search every checked pose instead.
+                                samples = self._layered_move(profile, step, position, pose, clear, held, cancelled,
+                                                             final_pose_ok=final_pose_ok)
+                            elif (not _refine_tray_departure or held is not None or not index
                                     or plan.steps[index-1].kind!="place" or step.site not in profile.deposit_sites
                                     or step.target[2]<=position[2]):
                                 raise
-                            samples = self._move(profile,step,position,pose,clear,held,cancelled,
-                                                 search=True,roll_hint=None,sampling_mm=SAMPLE_MM/2,
-                                                 final_pose_ok=final_pose_ok)
+                            else:
+                                samples = self._move(profile,step,position,pose,clear,held,cancelled,
+                                                     search=True,roll_hint=None,sampling_mm=SAMPLE_MM/2,
+                                                     final_pose_ok=final_pose_ok)
                     self.samples[id(step)] = samples
                     pose = self.model.forward(samples[-1])
                     position = step.target
@@ -475,6 +484,94 @@ class ArticulatedRun:
                                       constraints=tuple(sorted(constraints)) or ("cinematica inversa",))
             beam = sorted(next_beam.values(), key=lambda entry: entry[0])[:beam_width]
         return beam[0][2]
+
+    def _layered_move(self, profile: MotionProfile, step: Step, start: Point, initial: ArmPose, clear: PoseCheck,
+                      held: chess.Piece | None, cancelled: Event | None, *,
+                      final_pose_ok: Callable[[ArmPose], bool] | None = None) -> tuple[JointPose, ...]:
+        """Search every checked pose of each sample for a continuous sequence.
+
+        Samples, pose checks, continuity and interpolation checks are those of ``_move``.
+        Only the number of retained candidates differs.
+        """
+        length = dist(start, step.target)
+        count = max(1, ceil(length / SAMPLE_MM))
+        pitch_window = self._pitch_window(profile, step, start)
+        grip = initial.joints[5]
+        low, high = self.model.geometry.limits[4]
+        # The roll can change inside a contact column; transit keeps the current roll.
+        span = LAYERED_ROLL_STEPS if step.site else 0
+        rolls = sorted({min(high, max(low, initial.joints[4] + LAYERED_ROLL_INCREMENT*k))
+                        for k in range(-span, span + 1)})
+        targets = [tuple(a + (b-a)*tick/count for a, b in zip(start, step.target)) for tick in range(count + 1)]
+        # Over a vertical column the base cannot turn: the other IK family needs a separate approach.
+        column = dist(start[:2], step.target[:2]) < 1e-8
+        layers: list[tuple[list[JointPose], list[ArmPose]]] = [([initial.joints], [initial])]*(count + 1)
+        # The contact sample is the most constrained: check it first.
+        for tick in range(count, 0, -1):
+            _check_cancelled(cancelled)
+            target = targets[tick]
+            window = pitch_window(target[2])
+            joints_list, poses = [], []
+            exists = False
+            for roll in rolls:
+                for joints in self.model.solutions(target, grip=grip, roll=roll, pitch_window=window):
+                    exists = True
+                    if column and abs(joints[0] - initial.joints[0]) > 1e-6:
+                        continue
+                    pose = self.model.forward(joints)
+                    if (dist(pose.tcp, target) > 1e-5 or not clear(pose, step.site, held)
+                            or tick == count and final_pose_ok is not None and not final_pose_ok(pose)):
+                        continue
+                    joints_list.append(joints)
+                    poses.append(pose)
+            if not joints_list:
+                if column and exists:
+                    raise TrajectoryError(f"Nessun assetto articolare continuo e libero per {target}.", target,
+                                          constraints=("continuità articolare",))
+                raise TrajectoryError(f"Nessun assetto articolare libero per {target}.", target,
+                                      constraints=("collisione nella posa",) if exists else ("cinematica inversa",))
+            layers[tick] = (joints_list, poses)
+        banned: set[tuple[int, int, int]] = set()
+        for _ in range(LAYERED_EDGE_RETRIES):
+            _check_cancelled(cancelled)
+            path = self._layered_path(layers, banned)
+            if path is None:
+                break
+            for tick in range(count):
+                before, after = layers[tick][1][path[tick]], layers[tick+1][1][path[tick+1]]
+                if not self._clear_between(profile, before, after, pitch_window, clear, step.site, held):
+                    banned.add((tick, path[tick], path[tick+1]))
+                    break
+            else:
+                return tuple(layers[tick][0][path[tick]] for tick in range(count + 1))
+        raise TrajectoryError(f"Nessun assetto articolare continuo e libero per {step.target}.", step.target,
+                              constraints=("continuità articolare",))
+
+    def _layered_path(self, layers, banned) -> list[int] | None:
+        """Least-cost path through the layers with joint steps within ``MAX_INCREMENT``."""
+        costs = np.zeros(1)
+        parents = []
+        for tick in range(len(layers) - 1):
+            a = np.asarray([joints[:5] for joints in layers[tick][0]])
+            b = np.asarray([joints[:5] for joints in layers[tick+1][0]])
+            jump = np.linalg.norm(a[:, None, :] - b[None, :, :], axis=2)
+            pitch = np.asarray([self.model.down_error(joints) for joints in layers[tick+1][0]])
+            total = costs[:, None] + 3.*jump + pitch[None, :]
+            total[jump > MAX_INCREMENT] = np.inf
+            for at, first, second in banned:
+                if at == tick:
+                    total[first, second] = np.inf
+            parent = np.argmin(total, axis=0)
+            costs = total[parent, np.arange(len(parent))]
+            if not np.isfinite(costs).any():
+                return None
+            parents.append(parent)
+        index = int(np.argmin(costs))
+        path = [index]
+        for parent in reversed(parents):
+            index = int(parent[index])
+            path.append(index)
+        return path[::-1]
 
     @staticmethod
     def _pitch_window(profile: MotionProfile, step: Step, start: Point) -> Callable[[float],float]:

@@ -15,10 +15,10 @@ from .articulated import ArticulatedRun, JointRun, TrajectoryError, obstacle_che
 from .game import Game, GameError
 from .kinematics import ArmModel, ArmPose, JointPose
 from .geometry import MotionError, Point, number
-from .inventory import GRIP, InventoryError, PhysicalInventory, PromotionUnavailable, alternatives
+from .inventory import GRIP, InventoryError, PhysicalInventory, PromotionUnavailable, alternatives, move_candidates
 from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator, _planar_segment_distance, raised_tray_profile
 from .optics import Optics, TrayOptics
-from .robotics.hybrid import configuration_id
+from .robotics.hybrid import LATERAL, configuration_id
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
 
@@ -26,11 +26,31 @@ class SessionError(ValueError):
     """Operazione incompatibile con la fase corrente."""
 
 
+def _check_lateral_reach(request: MoveRequest) -> None:
+    """Refuse at once a move whose board contacts are outside the lateral arm's reach."""
+    from .robotics.lateral import unreachable_grasps
+
+    transfers, _ = next(move_candidates(request.board, request.move, request.stock, request.profile, choices=1))
+    world = request.stock.occupancy
+    sites = []
+    for transfer in transfers:
+        kind = world[transfer.source].piece_type
+        sites += [(site, kind) for site in (transfer.source, transfer.target) if site in chess.SQUARE_NAMES]
+        world[transfer.target] = world.pop(transfer.source)
+    notes = unreachable_grasps(request.profile, sites)
+    if notes:
+        site, kind = next((site, kind) for site, kind in sites if unreachable_grasps(request.profile, [(site, kind)]))
+        raise MotionError(f"Sequenza non eseguibile per {request.move.uci()}. Presa fuori dalla portata del "
+                          f"montaggio laterale: {'; '.join(notes)}.", target=request.profile.grip_target(site, kind))
+
+
 def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = None) -> ArticulatedRun:
     """Cerca prima uno slot e una sequenza diretta, poi prova le varianti del percorso."""
     failures = []
     direct = []
     profile = request.profile
+    if profile.configuration == LATERAL:
+        _check_lateral_reach(request)
     staged_capture = (profile.two_level_trays and not request.move.promotion
                       and request.board.is_capture(request.move))
 
