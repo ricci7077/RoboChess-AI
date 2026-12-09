@@ -9,6 +9,7 @@ from datetime import datetime
 import json
 from math import ceil, degrees, radians
 from pathlib import Path
+import shutil
 import sys
 from threading import Event
 from time import monotonic
@@ -2597,7 +2598,19 @@ class MainWindow(QMainWindow):
             elif selected in loaded and loaded[selected] != self.session.sim.profile:
                 self.apply_profile(loaded[selected])
         except (TypeError,ValueError,KeyError,IndexError,OSError) as exc:
-            self.notify(f"Preferenze locali illeggibili · {exc}","Errore")
+            self.notify(f"Preferenze locali illeggibili · {exc}{self.keep_unreadable_preferences()}","Errore")
+
+    def keep_unreadable_preferences(self) -> str:
+        """Copy the file before the next save replaces robot profiles and calibrations with defaults."""
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        name = lambda attempt: f"{self.preferences.stem}.illeggibile-{stamp}{f'-{attempt}' if attempt else ''}.json"
+        copy = next(self.preferences.with_name(name(attempt)) for attempt in range(1000)
+                    if not self.preferences.with_name(name(attempt)).exists())
+        try:
+            shutil.copy2(self.preferences, copy)
+        except OSError as exc:
+            return f" · copia non riuscita: {exc}"
+        return f" · copia conservata in {copy.name}"
 
     def connect_vision_preferences(self) -> None:
         if self.preferences is None:
