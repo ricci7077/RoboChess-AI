@@ -98,8 +98,26 @@ Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso co
 .\.venv\Scripts\python -m build
 ```
 
-Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/robochess_ai-0.4.3.dev0-py3-none-any.whl --output dist/RoboChess-AI-0.4.3-Anteprima-robotica-Windows-x64.zip`. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
+Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/<wheel compilata> --output dist/<nome>.zip`, con la wheel prodotta da `python -m build` per la versione di `pyproject.toml` (ora 0.4.7.post1). La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
 
 ## Ciclo ottico virtuale
 
 In **Simulatore 3D** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](USER_GUIDE.md) · [Campagna ottica](VISION_TEST_REPORT.md) · [Requisiti webcam](CAMERA_REQUIREMENTS.md) · [Acquisto](PURCHASE_RECOMMENDATION.md)
+
+## Variabili d'ambiente e comandi di sviluppo
+
+| Nome | Uso |
+|---|---|
+| `ROBOCHESS_STOCKFISH` | Percorso del binario Stockfish, letto da `robochess/engine.py` prima della ricerca automatica. |
+| `ROBOCHESS_VOSK_IT` | Cartella alternativa del modello Vosk italiano per i comandi vocali. [Assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md) |
+| `QT_QPA_PLATFORM=offscreen` | Solo per i test in ambienti senza schermo, come Codex Cloud. |
+
+Altri comandi, tutti offline e senza dispositivi. Il resto di `scripts/` è elencato in [ARCHITECTURE.md](ARCHITECTURE.md#comandi-in-scripts).
+
+```powershell
+.\.venv\Scripts\python -m scripts.development_portability restore --offline --asset-cache <cache>
+.\.venv\Scripts\python -m scripts.development_portability verify --smoke
+.\.venv\Scripts\python -m robochess.bench e2e4 --demo
+```
+
+`development_portability` ha i sottocomandi `restore` (opzioni `--asset-cache`, `--backup`, `--offline`, `--cad`), `verify` (`--backup`, `--smoke`) e `backup` (destinazione, `--legacy`, `--previous`). Usa `.local/` per i dati locali. [Guida al ripristino](RESTORE_GUIDE.md)

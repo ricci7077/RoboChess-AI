@@ -4,6 +4,14 @@
 
 La **Dashboard** è la pagina iniziale delle nuove installazioni. Cerca **Partita locale** o **Gioca online** nel menu laterale. Apri **Impostazioni → Aspetto** per il tema dell’app e **Impostazioni → Scacchiera** per colori e coordinate. Premi **F11** durante una partita per attivare Concentrazione. [Menu, comandi e schermate](docs/ui/INTERFACCIA.md)
 
+## Teach & Playback, calibrazione guidata e diagnostica robot
+
+Questi tre pannelli lavorano solo sul banco virtuale e sul RoArm emulato. Le pose e i profili non sono misure del robot fisico. Dal menu **Robotica** scegli Desktop, Full 3D Printed o Hybrid in **Hardware**. Qt e **Vista web locale** condividono la stessa sessione.
+
+- **Teach & Playback.** Apri **Apprendimento manuale del robot**, scegli una casella, un deposito, **Home** o **Parcheggio** e la fase (**Avvicinamento**, **Presa**, **Sollevamento**, **Rilascio**). Muovi il braccio con gli incrementi cartesiani o articolari e premi **Registra**. **Anteprima** verifica il percorso a braccio fermo, **Riproduci** lo esegue nel simulatore e **Arresta** lo interrompe. **Salva**, **Carica**, **Esporta** e **Importa** gestiscono il profilo JSON in `.local/teach/`. [Guida](docs/common/TEACH_PLAYBACK.md)
+- **Calibrazione guidata.** Da **Hardware → Calibrazione guidata intelligente** premi **Inizia calibrazione**, porta la punta sui riferimenti a1, h1, a8, h8, d4 ed e5 e premi **Registra** per ciascuno. **Stima piano e griglia** calcola i centri delle 64 caselle e rifiuta residui oltre 2 mm. **Verifica percorso** e **Correggi** controllano o rettificano una casella. **Salva progresso**, **Riprendi da disco**, **Salva profilo** ed **Esporta JSON** conservano il lavoro in `.local/calibration/`. [Guida](docs/common/GUIDED_CALIBRATION.md)
+- **Connessione e diagnostica robot.** Seleziona **Emulatore locale**, premi **Collega** e **Leggi feedback**. **Scenario emulato** simula ritardo, timeout, risposta incompleta o perdita del collegamento. **Rileva porte COM** elenca le porte senza aprirle: il collegamento USB reale resta disabilitato e richiede un'autorizzazione esplicita e un collaudo supervisionato. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
+
 ## Assistente vocale italiano · 0.4.5
 
 Apri **Assistente vocale**, attiva l’assistente e premi **Prova voce**. **Allenatore AI** apre il pannello dei suggerimenti e delle spiegazioni. Con Vosk puoi chiedere un indizio, ripetere una mossa e ottenere una valutazione con **Premi per parlare**. [Configurazione e comandi](docs/common/ITALIAN_VOICE_ASSISTANT.md)
