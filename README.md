@@ -1,6 +1,6 @@
 # RoboChess AI 0.4.7.post1 · UI & UX Edition
 
-Per riprendere lo sviluppo su un secondo PC Windows, segui la procedura con dipendenze fissate, SHA256 e ripristino degli originali. [Guida al ripristino](RESTORE_GUIDE.md) · [Passaggio di consegne Codex](CODEX_HANDOVER.md)
+Per riprendere lo sviluppo su un secondo PC Windows, segui la procedura con dipendenze fissate, SHA256 e ripristino degli originali. [Guida al ripristino](RESTORE_GUIDE.md) · [Passaggio di consegne Codex](PROJECT_HANDOVER.md#ripresa-dello-sviluppo)
 
 La **Dashboard** riunisce i percorsi di gioco e gli stati della postazione. Il menu laterale raggruppa gioco, analisi, robotica e sistema. Premi **F11** durante il gioco per attivare Concentrazione. [Guida alla nuova interfaccia e schermate](docs/ui/INTERFACCIA.md)
 

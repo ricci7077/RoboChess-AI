@@ -1,3 +1,0 @@
-# Politica hardware
-
-La sorgente video e il backend di inferenza sono distinti. Default riproduce ONNX Runtime CPU con due thread per ChessQ; gli altri modelli usano i backend locali documentati. L’accelerazione automatica usa il backend distribuito e verificato. Il pacchetto Windows richiede risorse standard della piattaforma x64. Non è stato validato un provider GPU alternativo. La diagnostica riporta CPU logiche, consumo CPU del processo, risoluzione, frequenze e latenza. La modalità fisica assistita richiede webcam e Stockfish e usa movimentazione manuale. Il robot reale richiede il collaudo separato già previsto.

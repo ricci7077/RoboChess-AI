@@ -20,7 +20,7 @@ I quattro profili robotici bonificati del backup precedente sono in .local/resta
 
 Dopo il ripristino scegli il prossimo lavoro dal [registro di progetto](docs/registro/README.md).
 
-Apri il checkout nella nuova chat Codex e indica ramo, commit e cartella del backup. Parti da [CODEX_HANDOVER.md](CODEX_HANDOVER.md), [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md) e dall’[indice campagne](docs/common/CAMPAIGN_INDEX.md). La ripresa automatica richiede la stessa impronta del checkpoint. Se impronta o dati sorgente differiscono, consulta i risultati esistenti e mantieni separato ogni eventuale nuovo studio autorizzato.
+Apri il checkout nella nuova chat Codex e indica ramo, commit e cartella del backup. Parti dalla [ripresa dello sviluppo](PROJECT_HANDOVER.md#ripresa-dello-sviluppo), dal resto di [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md) e dall’[indice campagne](docs/common/CAMPAIGN_INDEX.md). La ripresa automatica richiede la stessa impronta del checkpoint. Se impronta o dati sorgente differiscono, consulta i risultati esistenti e mantieni separato ogni eventuale nuovo studio autorizzato.
 
 ## Creare il backup locale
 

@@ -1,5 +1,7 @@
 # Primo confronto dei modelli ONNX
 
+> Per la nuova interfaccia il riferimento è ChessQ Lite V6 con il profilo Default. La riproduzione su filmati pubblici e la relazione fra precisione per fotogramma e riconoscimento di una sequenza sono in [Misure](PERFORMANCE_BENCHMARK.md). Questa pagina conserva i confronti precedenti fra reti.
+
 Windows con Python 3.12.16, ONNX Runtime CPU 1.32.0 e due thread per sessione. Le stesse immagini e gli stessi vertici sono stati passati ai candidati. Le colonne contano le caselle esatte, inclusi i vuoti, e le posizioni esatte. Il tempo mediano include pre-elaborazione, inferenza e associazione alle caselle. I risultati sono preliminari.
 
 | Dati | Modello | Caselle esatte | Posizioni esatte | Mediana |

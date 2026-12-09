@@ -13,3 +13,7 @@ Collaudo supervisionato: fissare braccio e piano, liberare e delimitare l'area; 
 La base usa l'inviluppo dei vertici STL nel riferimento `base_link`. Nei profili le configurazioni sono riferite alla superficie della tavola. Staffa, morsetto, offset, cavo e ingombro sotto piano sono da dimensionare sul banco. [Modello ROS ufficiale](https://github.com/waveshareteam/roarm_ws/tree/40dbd84b553695212fab713e8465f817ba95454d/src/roarm_main/roarm_description)
 
 La 0.4.0 esercita il driver JSON, seriale e Wi-Fi tramite doppi locali. La documentazione ufficiale Waveshare descrive il modello a cinque assi e pinza e la diagnostica. Per la camera e gli ingombri seguire i due rapporti. [Manuale Waveshare](https://docs.waveshare.net/RoArm-M3/) · [FAQ ufficiali e diagnosi](https://docs.waveshare.net/RoArm-M3/FAQ/) · [Telecamera](CAMERA_REQUIREMENTS.md) · [Raccomandazione](PURCHASE_RECOMMENDATION.md)
+
+## Politica hardware
+
+La sorgente video e il backend di inferenza sono distinti. Default riproduce ONNX Runtime CPU con due thread per ChessQ; gli altri modelli usano i backend locali documentati. L’accelerazione automatica usa il backend distribuito e verificato. Il pacchetto Windows richiede risorse standard della piattaforma x64. Non è stato validato un provider GPU alternativo. La diagnostica riporta CPU logiche, consumo CPU del processo, risoluzione, frequenze e latenza. La modalità fisica assistita richiede webcam e Stockfish e usa movimentazione manuale. Il robot reale richiede il collaudo separato già previsto.
