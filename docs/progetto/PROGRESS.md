@@ -2,6 +2,11 @@
 
 Per le attività da riprendere e i problemi aperti, consulta il [registro di progetto](../registro/README.md).
 
+## Copertura del Desktop Laterale 50 cm · dicembre 2026
+
+- **DESKTOP e CORE (TASK-002, DESKTOP-004E).** Campagna di copertura in simulazione, livelli A–E, passando dalla sessione come il programma. La presa del re passa a 60 mm, perché a 35 mm il corpo della pinza entrava nel re. Una ricerca a strati, solo per il Laterale, sostituisce il fascio quando questo non trova la sequenza. Le prese fuori portata sono respinte subito con la causa. Dopo le correzioni riescono tutte le mosse raggiungibili: 856/856 trasferimenti, 103/103 casi speciali e 1483/1483 mosse di partita, senza timeout. Prima erano 672/1004, 26/126 e 746/1807. Le altre mosse sono escluse per geometria. Il 100 % non è raggiungibile con nessun montaggio laterale provato: al massimo 38/64 caselle, con base e vassoi su un rialzo di 50 mm. Desktop e Overhead riproducono le campagne registrate. [Copertura](../../hardware/desktop/lateral_500/COPERTURA.md) · [Prove](../prove/TEST_REPORT.md)
+- **Ripresa.** Decidere variante di montaggio e rimedi di robustezza: rilascio sopra la superficie e ganasce in diagonale nei vassoi. Il collaudo supervisionato è descritto e non eseguito. [Procedura](../../hardware/desktop/lateral_500/COLLAUDO.md)
+
 ## Riordino della documentazione · dicembre 2026
 
 - **CORE.** La radice conserva solo README, AGENTS, CHANGELOG, configurazione e lanciatori. I documenti sono in `docs/` per argomento e un test controlla i link relativi. Regressione invariata rispetto al collaudo (572 superati, 2 falliti per BUG-013). [Prove](../prove/TEST_REPORT.md) · [Registro](../registro/README.md)

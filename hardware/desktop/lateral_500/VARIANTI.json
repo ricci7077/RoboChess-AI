@@ -404,5 +404,149 @@
       },
       "tutti_i_tipi": 54
     }
+  },
+  "trasferimenti": {
+    "rialzo-vassoi:50": {
+      "comando": "scripts/check_lateral_coverage.py --levels BC --profile rialzo-vassoi:50 --workers 16",
+      "durata_s": 283.1,
+      "sintesi": {
+        "B": {
+          "casi": 2160,
+          "esiti": {
+            "respinto": 1222,
+            "riuscito": 935,
+            "timeout": 3
+          },
+          "cause": {
+            "estensione": 782,
+            "inclinazione": 440,
+            "budget/timeout": 3
+          },
+          "gruppi": {
+            "cattura": {
+              "respinto": 421,
+              "riuscito": 296,
+              "timeout": 3
+            },
+            "lontana": {
+              "respinto": 421,
+              "riuscito": 299
+            },
+            "vicina": {
+              "respinto": 380,
+              "riuscito": 340
+            }
+          },
+          "secondi": {
+            "mediana": 0.009,
+            "massimo": 30.207,
+            "p95": 7.482
+          },
+          "cinematica_dei_piani": {
+            "salto_max_rad": 0.4612,
+            "velocita_max_rad_s": 13.26,
+            "velocita_p95_rad_s": 13.03,
+            "inclinazione_max_in_presa_deg": 65.0
+          },
+          "robustezza": {
+            "verificati": 935,
+            "robusti": 607,
+            "perturbazioni_fallite": {
+              "tavola -2 mm": 296,
+              "base -1°": 56,
+              "base +1°": 55,
+              "base x +5 mm": 25,
+              "pezzi ±3 mm": 12,
+              "base y +5 mm": 3,
+              "base y -5 mm": 1,
+              "presa +3 mm": 1
+            }
+          },
+          "esclusi_per_geometria": 1222,
+          "riusciti_su_raggiungibili": "935/938"
+        },
+        "C": {
+          "casi": 222,
+          "esiti": {
+            "respinto": 107,
+            "riuscito": 115
+          },
+          "cause": {
+            "estensione": 62,
+            "inclinazione": 45
+          },
+          "gruppi": {
+            "arrocco": {
+              "respinto": 2,
+              "riuscito": 2
+            },
+            "catture per coppia": {
+              "respinto": 37,
+              "riuscito": 23
+            },
+            "modalità digitale": {
+              "riuscito": 2
+            },
+            "en passant": {
+              "respinto": 12,
+              "riuscito": 16
+            },
+            "promozione con cattura": {
+              "respinto": 24,
+              "riuscito": 40
+            },
+            "promozione": {
+              "respinto": 32,
+              "riuscito": 32
+            }
+          },
+          "secondi": {
+            "mediana": 1.624,
+            "massimo": 14.875,
+            "p95": 11.865
+          },
+          "cinematica_dei_piani": {
+            "salto_max_rad": 0.454,
+            "velocita_max_rad_s": 13.26,
+            "velocita_p95_rad_s": 13.02,
+            "inclinazione_max_in_presa_deg": 65.0
+          },
+          "robustezza": {
+            "verificati": 113,
+            "robusti": 0,
+            "perturbazioni_fallite": {
+              "tavola -2 mm": 111,
+              "base x +5 mm": 88,
+              "pezzi ±3 mm": 75,
+              "tavola +2 mm": 72,
+              "base +1°": 31,
+              "base x -5 mm": 30,
+              "base -1°": 13,
+              "base y +5 mm": 9
+            }
+          },
+          "esclusi_per_geometria": 107,
+          "riusciti_su_raggiungibili": "115/115"
+        }
+      },
+      "arrocchi": {
+        "C/arrocco/e1c1": {
+          "status": "respinto",
+          "ordini": "non provati: casella fuori portata"
+        },
+        "C/arrocco/e1g1": {
+          "status": "riuscito",
+          "ordini": null
+        },
+        "C/arrocco/e8c8": {
+          "status": "respinto",
+          "ordini": "non provati: casella fuori portata"
+        },
+        "C/arrocco/e8g8": {
+          "status": "riuscito",
+          "ordini": null
+        }
+      }
+    }
   }
 }

@@ -98,6 +98,15 @@ Profili separati e non calibrati, livello A in scena vuota e affollata (esiti ug
 | Base ruotata di 30° | 32 | 28 | Ingombro in collisione |
 | Caselle da 36 mm, scacchiera da 348 mm, montaggio nominale | 54 | — | Restano escluse 10 caselle delle colonne a e b |
 
+Sulla variante con base e vassoi su un rialzo di 50 mm sono stati eseguiti anche i livelli B e C, senza partite.
+
+| Variante | B | C | Livello E (B) | Inclinazione massima del pezzo nei transiti |
+|---|---|---|---|---|
+| Nominale | 856/2160 (856/856), 0 timeout | 103/222 (103/103) | 567/856 | 40° |
+| Base e vassoi su un rialzo di 50 mm | 935/2160 (935/938), 3 timeout | 115/222 (115/115). Arrocco corto di entrambi i colori riuscito con i due ordini, arrocco lungo escluso | 607/935 | 65° |
+
+I 3 timeout della variante non sono stati analizzati, perché il profilo non è adottato.
+
 **Raccomandazione.** Per la partita autonoma completa nessuna variante laterale basta. Conviene un montaggio con il braccio più vicino al centro, Overhead o Desktop originale, già documentati nei rispettivi rapporti. Se si mantiene il Laterale, la variante più utile è base e vassoi su un rialzo di 50 mm: +6 caselle e depositi invariati. Le mosse fuori portata restano manuali o digitali. L'adozione richiede l'approvazione dell'utilizzatore e un nuovo disegno. Un'ulteriore ipotesi non verificata è alzare il soffitto dello spazio di lavoro oltre 260 mm per passare alla famiglia con base ruotata: aggiungerebbe al più d1, d2, d7, d8, c4 e c5. È un cambio di limite e richiede approvazione.
 
 ## Ipotesi da misurare al banco
@@ -112,4 +121,4 @@ $env:QT_QPA_PLATFORM="offscreen"
 .\.venv\Scripts\python scripts\survey_lateral_variants.py
 ```
 
-La campagna «dopo» ha richiesto 369 s su 20 processi. La classificazione di «prima» è stata ricalcolata dal suo checkpoint dopo una correzione della codifica dello script, che registrava i rifiuti per continuità come difetto del pianificatore. Le categorie geometriche e gli esiti non sono cambiati.
+La campagna «dopo» ha richiesto 369 s su 20 processi. La classificazione di «prima» è stata ricalcolata dal suo checkpoint dopo una correzione della codifica dello script, che registrava i rifiuti per continuità come difetto del pianificatore. Le categorie geometriche e gli esiti non sono cambiati. Un secondo difetto dello script impediva la prova dei due ordini dopo un arrocco riuscito. Sul profilo nominale non ha effetto, perché i quattro arrocchi sono esclusi per geometria. Il test `test_castling_cases_try_both_transfer_orders` lo copre.
