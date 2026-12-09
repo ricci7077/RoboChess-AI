@@ -2524,7 +2524,9 @@ class MainWindow(QMainWindow):
         if self.preferences is None or not self.preferences.is_file():
             return
         try:
-            value = json.loads(self.preferences.read_text(encoding="utf-8"))
+            value = json.loads(self.preferences.read_text(encoding="utf-8-sig"))
+            if not isinstance(value, dict):
+                raise ValueError("il file non contiene un oggetto JSON.")
             self.voice_panel.restore_preferences(value.get("voice", {}))
             engine = value["engine"]
             if Path(engine) == BUNDLED_STOCKFISH:

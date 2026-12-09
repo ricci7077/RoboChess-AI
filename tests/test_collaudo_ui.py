@@ -372,8 +372,12 @@ def test_robot_configurations_home_and_stop_in_simulation(desk, configuration):
 
 # --- Fase 4 · robustezza ---------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("content", ["", "{", "[]", "null", "\"testo\"", "3", "﻿{}"])
-def test_startup_with_unreadable_preferences_keeps_a_copy(tmp_path, content):
+UNREADABLE_PREFERENCES = ["", "{", "[]", "null", "\"testo\"", "3", "﻿{}"]
+
+
+@pytest.mark.parametrize("content", UNREADABLE_PREFERENCES)
+def test_startup_with_unreadable_preferences_opens_with_defaults(tmp_path, content):
+    """BUG-004: un JSON valido ma non oggetto non deve impedire l'avvio."""
     application()
     preferences = tmp_path / "settings.json"
     preferences.write_text(content, encoding="utf-8")
@@ -382,8 +386,24 @@ def test_startup_with_unreadable_preferences_keeps_a_copy(tmp_path, content):
         try:
             assert any(e["livello"] == "Errore" and "Preferenze locali illeggibili" in e["descrizione"]
                        for e in window.events)
+            assert window.session.sim.profile.configuration == "DESKTOP"
+        finally:
+            window.close()
+    assert not guard.problems()
+
+
+@pytest.mark.parametrize("content", UNREADABLE_PREFERENCES)
+def test_startup_with_unreadable_preferences_keeps_a_copy(tmp_path, content):
+    """BUG-005: il file illeggibile resta disponibile prima di ogni nuovo salvataggio."""
+    application()
+    preferences = tmp_path / "settings.json"
+    preferences.write_text(content, encoding="utf-8")
+    with guarded() as guard:
+        window = gui_module.MainWindow(preferences=preferences, verify_engine=False)
+        try:
             copies = list(tmp_path.glob("settings.illeggibile-*.json"))
             assert len(copies) == 1 and copies[0].read_text(encoding="utf-8") == content
+            assert any(copies[0].name in e["descrizione"] for e in window.events)
         finally:
             window.close()
     assert not guard.problems()

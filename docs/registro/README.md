@@ -19,7 +19,6 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 | BUG-001 | OVERHEAD | Media | Confermato | [Timeout durante un trasferimento simulato di Overhead Hybrid](#bug-001--timeout-in-overhead-hybrid). Ripetere il caso e isolare la causa del timeout. |
 | BUG-002 | CORE | Media | Da verificare | [Download Stockfish 19 interrotto su Windows](#bug-002--download-stockfish-19-interrotto). Riprovare su un'installazione pulita per distinguere una connessione interrotta da un problema di distribuzione. |
 | BUG-003 | CORE | Bassa | Confermato | [Violazione di accesso alla chiusura di Python su Windows](#bug-003--violazione-di-accesso-alla-chiusura). Indagare la causa nella chiusura di Qt nativo. |
-| BUG-004 | CORE | Alta | Confermato | [Avvio interrotto da preferenze JSON valide ma non oggetto](#bug-004--avvio-interrotto-da-preferenze-non-oggetto). Rifiutare il contenuto con un avviso in italiano e avviare con i valori predefiniti. |
 | BUG-005 | CORE | Alta | Confermato | [Calibrazioni robot sovrascritte dopo una preferenza non valida](#bug-005--calibrazioni-sovrascritte-dopo-una-preferenza-non-valida). Conservare una copia del file illeggibile prima di salvare di nuovo. |
 | BUG-006 | CORE | Media | Confermato | [Archivio di partita fisica con profilo danneggiato non gestito](#bug-006--archivio-fisico-con-profilo-danneggiato). Rifiutare l'archivio con un messaggio in italiano. |
 | BUG-007 | VISION | Media | Confermato | [Errori degli strumenti ottici invisibili in Calibrazione e Diagnostica](#bug-007--errori-ottici-invisibili-fuori-da-visione-ai). Mostrare l'errore anche nella barra di stato e negli eventi. |
@@ -143,3 +142,4 @@ Aggiorna lo stato operativo qui. [TASKS.md](../../TASKS.md) conserva i criteri e
 | ID | Voce | Esito ed evidenza |
 |---|---|---|
 | V42-01 | Arrocco lungo del Nero e8c8 con il profilo predefinito | Correzione verificata nella scena ricostruita in simulazione. [Rapporto di affidabilità](../../ROBOTICS_RELIABILITY_REPORT.md) |
+| BUG-004 | [Avvio interrotto da preferenze JSON non oggetto](#bug-004--avvio-interrotto-da-preferenze-non-oggetto) | Le preferenze devono essere un oggetto JSON, anche con BOM; altrimenti avviso in italiano e valori predefiniti. Test `test_startup_with_unreadable_preferences_opens_with_defaults` |
