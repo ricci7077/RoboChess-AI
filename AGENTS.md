@@ -1,5 +1,7 @@
 # Lavorare su RoboChess AI
 
+Usare il [registro di progetto](docs/registro/README.md) per scegliere la prossima attività aperta e aggiornare lo stato dopo una modifica o una verifica. Riutilizzare gli ID esistenti e collegare le prove quando si chiude una voce.
+
 Per la schermata semplificata usare il tag locale `baseline-vision-default` per la regressione di ChessQ. Conservare l’inferenza CPU originale di Default e misurare con evidenze separate letture per fotogramma, sequenze e integrazione. [Configurazione](PERFORMANCE_PROFILES.md)
 
 Leggere prima PROGRESS.md e TASKS.md, poi ARCHITECTURE.md, PLANS.md e HARDWARE.md. Riprendere dalla prima attività disponibile rispettando le dipendenze. Per ciascuna attività fissare piano e accettazione, implementare, aggiungere test, correggere gli errori, eseguire la regressione e revisionare. Aggiornare registri, risultati e commit locali verificabili. Conservare i test che rivelano problemi.

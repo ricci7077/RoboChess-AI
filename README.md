@@ -53,6 +53,7 @@ Python 3.13 è supportato. Lo script scarica Stockfish ufficiale e convalida SHA
 | Arresti, alternative e replay dei movimenti | [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) · [Pianificazione](MOTION_PLANNING_REPORT.md) |
 | Calibrazione futura e sicurezza | [Procedura del banco fisico](HARDWARE_SETUP.md) |
 | Criteri, risultati e ripresa | [Rapporto prove](TEST_REPORT.md) · [Limitazioni](KNOWN_LIMITATIONS.md) · [Progresso](PROGRESS.md) |
+| Lavori da fare e problemi aperti | [Registro di progetto](docs/registro/README.md) |
 
 ## Sviluppo da un altro computer
 

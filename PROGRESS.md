@@ -1,5 +1,7 @@
 # Stato del progetto
 
+Per le attività da riprendere e i problemi aperti, consulta il [registro di progetto](docs/registro/README.md).
+
 ## UI & UX Edition · 0.4.7.post1
 
 - **CORE e VISION.** Dashboard, menu laterale, viste di gioco, temi, Concentrazione e pannelli tecnici integrati con i backend esistenti. Il simulatore conserva il selettore dei quattro montaggi. [Schermate native](docs/ui/INTERFACCIA.md)

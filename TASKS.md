@@ -1,5 +1,7 @@
 # Registro attività
 
+Per lo stato corrente e le nuove segnalazioni, usa il [registro di progetto](docs/registro/README.md). Qui restano le tappe e i criteri di accettazione per versione.
+
 ## Continuità del progetto · 0.4.7.post1
 
 | Attività | Ambito | Accettazione |
