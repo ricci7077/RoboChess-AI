@@ -125,8 +125,12 @@ class MainWindow(QMainWindow):
         self.focus_mode = False
         self.setWindowTitle(f"RoboChess AI {VERSION} · UI & UX Edition")
         self.setWindowIcon(QIcon(str(LOGO)))
+        # Replacing the window style sheet on a theme change drops the font inherited from the window:
+        # the widgets fall back to the application font, which therefore has to be the same.
+        QApplication.setFont(QFont("Segoe UI", 10))
         self.setFont(QFont("Segoe UI", 10))
-        self.setMinimumSize(744, 430)
+        # 440 px: board (208 px) plus the two clocks fit in Partita without overlapping.
+        self.setMinimumSize(744, 440)
         self.resize(1240, 760)
         root = QWidget()
         root.setObjectName("workspace")

@@ -15,7 +15,7 @@ import threading
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QObject, QProcess, QtMsgType, qInstallMessageHandler
+from PySide6.QtCore import QEvent, QObject, QProcess, QtMsgType, qInstallMessageHandler
 from PySide6.QtGui import QAction, QDesktopServices
 from PySide6.QtWidgets import (
     QAbstractButton, QAbstractItemView, QAbstractSlider, QAbstractSpinBox, QApplication, QCheckBox,
@@ -171,6 +171,15 @@ def build_window(tmp_path: Path, *, size=(1366, 768)):
     window.show()
     QApplication.processEvents()
     return window, transport
+
+
+def dispose(window: QWidget) -> None:
+    """Chiude e distrugge la finestra: i timer di finestre solo chiuse si accumulano nel processo di pytest
+    finché Windows rifiuta nuovi timer precisi."""
+    window.close()
+    window.deleteLater()
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    QApplication.processEvents()
 
 
 INTERACTIVE = (QAbstractButton, QComboBox, QLineEdit, QAbstractSpinBox, QAbstractSlider, QAbstractItemView,

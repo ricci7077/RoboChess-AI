@@ -1,6 +1,6 @@
 # Sistema grafico di RoboChess AI
 
-`robochess/design.py` riunisce i temi, la palette Qt, gli stili QSS, il menu laterale, le icone vettoriali e i pannelli espandibili. L’identità usa Segoe UI per l’interfaccia e Consolas per gli orologi. Il marchio originale rappresenta una torre. Lo SVG locale alimenta l’icona della finestra Qt e il file ICO multirisoluzione è disponibile per i collegamenti Windows.
+`robochess/design.py` riunisce i temi, la palette Qt, gli stili QSS, il menu laterale, le icone vettoriali e i pannelli espandibili. L’identità usa Segoe UI 10 pt per l’interfaccia, impostato anche come carattere dell’applicazione perché finestre di dialogo, barra di stato e cambi di tema lo conservino, e Consolas per gli orologi. La finestra principale misura almeno 744 × 440 px. Il marchio originale rappresenta una torre. Lo SVG locale alimenta l’icona della finestra Qt e il file ICO multirisoluzione è disponibile per i collegamenti Windows.
 
 | Ruolo | Ardesia |
 |---|---|

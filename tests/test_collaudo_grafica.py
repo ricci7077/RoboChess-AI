@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtGui import QIcon
 
 from collaudo_grafica_support import contrast, theme_pairs
-from collaudo_support import application, build_window, guarded
+from collaudo_support import application, build_window, dispose, guarded
 from robochess.design import ICON_PATHS, LOGO, THEMES, icon
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,22 +43,25 @@ def test_icons_logo_and_navigation_images_load(tmp_path):
             assert all(not button.icon().isNull() for button, _, _, _ in window.sidebar.entries)
             assert all(not button.icon().isNull() for button in window.dashboard_actions)
         finally:
-            window.close()
+            dispose(window)
     assert not guard.problems()
 
 
 def test_theme_change_keeps_interface_font(tmp_path):
+    """BUG-010: Segoe UI 10 pt prima e dopo ogni cambio di tema, anche per barra di stato e orologi."""
     application()
     with guarded():
         window, _ = build_window(tmp_path)
         try:
-            before = (window.uci.font().family(), window.uci.font().pointSizeF())
+            def fonts():
+                return {(widget.font().family(), widget.font().pointSizeF()) for widget in
+                        (window.uci, window.simulator_configuration, window.statusBar(), *window.local_players)}
+            assert fonts() == {("Segoe UI", 10.)}
             for theme in (*THEMES, next(iter(THEMES))):
                 window.appearance.setCurrentText(theme)
-                assert (window.uci.font().family(), window.uci.font().pointSizeF()) == before, theme
-                assert window.simulator_configuration.font().pointSizeF() == before[1], theme
+                assert fonts() == {("Segoe UI", 10.)}, theme
         finally:
-            window.close()
+            dispose(window)
 
 
 @pytest.mark.skipif(not FONTS.is_dir(), reason="Richiede i caratteri di Windows per le misure del testo.")

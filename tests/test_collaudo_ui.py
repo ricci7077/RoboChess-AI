@@ -19,7 +19,7 @@ from PySide6.QtCore import QObject, QTimer, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QInputDialog, QMessageBox, QWidget
 
-from collaudo_support import application, build_window, explore_all, guarded
+from collaudo_support import application, build_window, dispose, explore_all, guarded
 from robochess import gui as gui_module
 from robochess.game import Game
 from robochess.robotics.hybrid import CONFIGURATIONS
@@ -34,8 +34,7 @@ def desk(tmp_path):
         try:
             yield window, guard
         finally:
-            window.close()
-            QApplication.processEvents()
+            dispose(window)
         assert not guard.problems(), "\n".join(guard.problems())
 
 
@@ -388,7 +387,7 @@ def test_startup_with_unreadable_preferences_opens_with_defaults(tmp_path, conte
                        for e in window.events)
             assert window.session.sim.profile.configuration == "DESKTOP"
         finally:
-            window.close()
+            dispose(window)
     assert not guard.problems()
 
 
@@ -405,7 +404,7 @@ def test_startup_with_unreadable_preferences_keeps_a_copy(tmp_path, content):
             assert len(copies) == 1 and copies[0].read_text(encoding="utf-8") == content
             assert any(copies[0].name in e["descrizione"] for e in window.events)
         finally:
-            window.close()
+            dispose(window)
     assert not guard.problems()
 
 
@@ -414,14 +413,14 @@ def test_invalid_preference_does_not_overwrite_robot_calibration(tmp_path):
     preferences = tmp_path / "settings.json"
     window = gui_module.MainWindow(preferences=preferences, verify_engine=False)
     window.save_preferences(quiet=True)
-    window.close()
+    dispose(window)
     data = json.loads(preferences.read_text(encoding="utf-8"))
     data["robot_profiles"]["DESKTOP"]["square_mm"] = 37.5
     data["camera_options"] = [1]
     original = json.dumps(data)
     preferences.write_text(original, encoding="utf-8")
     window = gui_module.MainWindow(preferences=preferences, verify_engine=False)
-    window.close()
+    dispose(window)
     copies = list(tmp_path.glob("settings.illeggibile-*.json"))
     assert [json.loads(copy.read_text(encoding="utf-8"))["robot_profiles"]["DESKTOP"]["square_mm"]
             for copy in copies] == [37.5]
@@ -507,6 +506,7 @@ def test_close_is_clean_in_busy_states(tmp_path, monkeypatch):
         release.set()
         assert window.robot_web is None or not getattr(window.robot_web, "thread", None) or \
             not window.robot_web.thread.is_alive()
+        dispose(window)
     assert not guard.problems()
 
 
