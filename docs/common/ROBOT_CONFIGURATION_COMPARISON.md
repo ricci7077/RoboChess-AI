@@ -21,4 +21,4 @@ I dati rappresentano simulazioni riprodotte con i rispettivi profili. Lo storico
 | Ultimo collaudo software | Windows, riferimento 0.4.3.dev0 e regressione comune | Windows, 0.4.3.dev1, solo simulazione |
 | Validazione fisica | Da eseguire | Da verificare anche idoneità del montaggio invertito |
 
-I test di questa anteprima riguardano software, scena virtuale e interfacce. I dati dei due banchi sono disponibili nei rapporti separati. [Desktop](../desktop/DESKTOP_TEST_REPORT.md) · [Overhead](../overhead/OVERHEAD_TEST_REPORT.md) · [Suite completa](../../TEST_REPORT.md)
+I test di questa anteprima riguardano software, scena virtuale e interfacce. I dati dei due banchi sono disponibili nei rapporti separati. [Desktop](../desktop/DESKTOP_TEST_REPORT.md) · [Overhead](../overhead/OVERHEAD_TEST_REPORT.md) · [Suite completa](../prove/TEST_REPORT.md)

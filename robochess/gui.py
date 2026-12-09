@@ -577,7 +577,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(QLabel(f"RoboChess AI {VERSION} · UI & UX Edition"))
         layout.addWidget(button("Guida all’interfaccia", lambda: show_report(
             self, "docs/ui/INTERFACCIA.md", "Guida all’interfaccia")))
-        layout.addWidget(button("Manuale utente", lambda: show_report(self, "USER_GUIDE.md", "Manuale utente")))
+        layout.addWidget(button("Manuale utente", lambda: show_report(self, "docs/guide/USER_GUIDE.md", "Manuale utente")))
         layout.addWidget(button("Guida a Lichess e alla partita fisica",
                                 lambda: show_report(self, "docs/common/ONLINE_MULTIPLAYER.md", "Guida al gioco online")))
         layout.addWidget(button("Rapporto delle verifiche", self.show_test_report))
@@ -748,7 +748,7 @@ class MainWindow(QMainWindow):
         controls.addWidget(button("Esporta rapporto…",lambda:self.action(self.export_diagnostics)))
         controls.addWidget(button("Rapporto delle prove", lambda: self.action(self.show_test_report)))
         controls.addWidget(button("Benchmark e modelli", lambda: show_report(
-            self, "PERFORMANCE_BENCHMARK.md", "Benchmark di Visione AI")))
+            self, "docs/visione/PERFORMANCE_BENCHMARK.md", "Benchmark di Visione AI")))
         controls.addStretch()
         layout.addLayout(controls)
         return page
@@ -2469,7 +2469,7 @@ class MainWindow(QMainWindow):
             self.notify("Rapporto diagnostico esportato.")
 
     def show_test_report(self):
-        show_report(self,"TEST_REPORT.md","Rapporto delle prove")
+        show_report(self,"docs/prove/TEST_REPORT.md","Rapporto delle prove")
 
     def export_pgn(self):
         self.unlocked()

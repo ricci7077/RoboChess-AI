@@ -1,6 +1,6 @@
 # Limitazioni note
 
-Per i problemi aperti e il loro stato consulta il [registro di progetto](docs/registro/README.md).
+Per i problemi aperti e il loro stato consulta il [registro di progetto](../registro/README.md).
 
 ## 0.4.7 · Problemi aperti
 
@@ -9,20 +9,20 @@ Per i problemi aperti e il loro stato consulta il [registro di progetto](docs/re
 - **Annullamento delle mosse.** La partita locale non offre l'annullamento dell'ultima mossa; il collaudo software di dicembre 2026 lo registra come funzione assente, non come difetto.
 - **Piatti 3MF stampati (BUG-013).** Con Python per Windows che usa zlib-ng, gli archivi 3MF rigenerati hanno lo stesso contenuto ma byte compressi diversi; due test di riproducibilità falliscono. Il criterio è da decidere.
 - **Diagnostica robot (BUG-014).** Gli scenari «Risposta ritardata» e «Timeout» dell'emulatore fermano l'interfaccia per 120 e 300 ms, come farebbe la lettura USB reale con il suo timeout.
-- **Overhead Hybrid P01 (BUG-001).** In HYBRID-002 un trasferimento su otto non ha concluso entro il limite di 45 s. Il timeout è indeterminato e non prova che la traiettoria sia impossibile. [Integrazione](hardware/overhead/hybrid/INTEGRAZIONE.md)
+- **Overhead Hybrid P01 (BUG-001).** In HYBRID-002 un trasferimento su otto non ha concluso entro il limite di 45 s. Il timeout è indeterminato e non prova che la traiettoria sia impossibile. [Integrazione](../../hardware/overhead/hybrid/INTEGRAZIONE.md)
 
 ## 0.4.3 · Banco simulato
 
-V42-01 è corretta per la scena ricostruita con il profilo predefinito. Pose e margini restano quelli del modello. Un limite di tentativi esaurito indica che la ricerca configurata non ha trovato una soluzione. L'apertura della pinza, la ripetibilità, i giochi dei servo e i volumi dei cavi richiedono il collaudo supervisionato. [Rapporto](ROBOTICS_RELIABILITY_REPORT.md)
+V42-01 è corretta per la scena ricostruita con il profilo predefinito. Pose e margini restano quelli del modello. Un limite di tentativi esaurito indica che la ricerca configurata non ha trovato una soluzione. L'apertura della pinza, la ripetibilità, i giochi dei servo e i volumi dei cavi richiedono il collaudo supervisionato. [Rapporto](../robotica/ROBOTICS_RELIABILITY_REPORT.md)
 
-Per ChessQ su CPU attendi la conferma di ogni mossa. Brevissimi intervalli fra due mosse possono impedire la conferma. La robustezza dipende da luce, posa della webcam e visibilità dei pezzi. La configurazione personale al momento della prova precedente non è recuperabile dalla copia di lavoro. Il caso robotico e8c8 rimane registrato in V42-01. [Misure](PERFORMANCE_BENCHMARK.md)
+Per ChessQ su CPU attendi la conferma di ogni mossa. Brevissimi intervalli fra due mosse possono impedire la conferma. La robustezza dipende da luce, posa della webcam e visibilità dei pezzi. La configurazione personale al momento della prova precedente non è recuperabile dalla copia di lavoro. Il caso robotico e8c8 rimane registrato in V42-01. [Misure](../visione/PERFORMANCE_BENCHMARK.md)
 
 ## Visione neurale 0.4.2 in sviluppo
 
-- Lo ZIP portatile è stato collaudato su Windows x64. La prima preparazione richiede circa 475 MiB dai fornitori ufficiali. I successivi avvii usano l'installazione locale. Le condizioni dei modelli scaricati per l'anteprima includono l'uso non commerciale. [Pesi e licenze](MODEL_SOURCES.md)
+- Lo ZIP portatile è stato collaudato su Windows x64. La prima preparazione richiede circa 475 MiB dai fornitori ufficiali. I successivi avvii usano l'installazione locale. Le condizioni dei modelli scaricati per l'anteprima includono l'uso non commerciale. [Pesi e licenze](../visione/MODEL_SOURCES.md)
 
-- Sul set locale in legno LeYOLO ha identificato esattamente 80/96 pezzi nelle tre foto provate. La conferma ibrida ha registrato 8/8 e 6/6 mosse nelle due riprese pubbliche. Le misure coprono due inquadrature. Riflessi, coperture e pose diverse richiedono ulteriore verifica. [Misure](AI_MODEL_COMPARISON.md)
-- Con ChessCam MobileNetV4 v2 attivo, il percorso di riserva richiede la posizione iniziale completa e una breve attesa prima di muovere. Riflessi diversi, ombre estese, occlusioni e spostamenti della webcam possono sospendere la conferma. La modalità di riconoscimento libero può leggere posizioni arbitrarie con precisione variabile. [Misure](AI_MODEL_COMPARISON.md)
+- Sul set locale in legno LeYOLO ha identificato esattamente 80/96 pezzi nelle tre foto provate. La conferma ibrida ha registrato 8/8 e 6/6 mosse nelle due riprese pubbliche. Le misure coprono due inquadrature. Riflessi, coperture e pose diverse richiedono ulteriore verifica. [Misure](../visione/AI_MODEL_COMPARISON.md)
+- Con ChessCam MobileNetV4 v2 attivo, il percorso di riserva richiede la posizione iniziale completa e una breve attesa prima di muovere. Riflessi diversi, ombre estese, occlusioni e spostamenti della webcam possono sospendere la conferma. La modalità di riconoscimento libero può leggere posizioni arbitrarie con precisione variabile. [Misure](../visione/AI_MODEL_COMPARISON.md)
 - ChessSight richiede circa 0,8–0,9 secondi per fotogramma sulla CPU misurata. Le licenze e le misure di ogni candidato sono documentate prima della scelta per la distribuzione.
 - Il problema cinematico e8c8 è conservato per la versione dedicata all'affidabilità robotica.
 

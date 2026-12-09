@@ -41,6 +41,6 @@ Percorsi sintetici avviati dal parcheggio `(250; 100; 250)` mm, con il telaio P0
 
 Nel primo passaggio di sviluppo sono stati provati gli stessi otto casi, con 25 s a caso. Sei sono riusciti e due hanno esaurito il tempo. Dopo aver esteso il controllo al pezzo in presa anche al contatto di aggancio, gli otto casi sono stati ripetuti una sola volta, con 45 s a caso. Il rapporto finale contiene sette trasferimenti verificati per **874 campioni conservati** e un caso senza esito. Il timeout è indeterminato e l’esecuzione di quel percorso rimane bloccata. I test statici verificano che l’ingombro di ogni diagonale segue il suo orientamento.
 
-I 12 test software mirati su Windows hanno coperto anche profili precedenti, preferenze, protezione del cambio, Qt, HTTP e scaricamento dell’assieme con verifica SHA-256. [Rapporto delle prove software](../../../TEST_REPORT.md)
+I 12 test software mirati su Windows hanno coperto anche profili precedenti, preferenze, protezione del cambio, Qt, HTTP e scaricamento dell’assieme con verifica SHA-256. [Rapporto delle prove software](../../../docs/prove/TEST_REPORT.md)
 
 Sono ancora aperti la verifica fisica del montaggio invertito, la foratura definitiva, bulloneria e ritegno, il passaggio dei cavi e la copertura cinematica in configurazioni diverse da quella nominale. Il CAD è quello della [Fase 1](README.md) e il rapporto meccanico resta il riferimento per i limiti di costruzione. [Verifiche fisiche](VERIFICHE_MECCANICHE.md)

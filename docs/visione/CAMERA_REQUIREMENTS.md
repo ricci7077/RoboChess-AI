@@ -28,6 +28,6 @@ Usare due luci diffuse laterali. Preferire messa a fuoco e bilanciamento bloccab
 - Logitech C920e. Il produttore indica 1080p a 30 fps, 78° diagonali, autofocus e filetto da 1/4″. Candidata Full HD per la verifica sul banco, compresi i controlli disponibili attraverso OpenCV. [Scheda Logitech C920e](https://www.logitech.com/content/dam/logitech/en_gb/video-collaboration/pdf/c920e-datasheet.pdf)
 - Logitech Brio 4K. Il produttore offre 65°, 78° e 90° e modalità Full HD, 1440p e 4K. Verificare la risoluzione esposta al PC con cavo, porta e driver definitivi. [Specifiche Logitech Brio 4K](https://support.logi.com/hc/en-us/articles/31952740030999-Specification-BRIO-4K)
 
-Misurare campo effettivo, vassoi occlusi, contrasto, latenza e immagini mosse con i pezzi definitivi. [Prove ottiche](VISION_TEST_REPORT.md) · [Decisione d'acquisto](PURCHASE_RECOMMENDATION.md)
+Misurare campo effettivo, vassoi occlusi, contrasto, latenza e immagini mosse con i pezzi definitivi. [Prove ottiche](VISION_TEST_REPORT.md) · [Decisione d'acquisto](../robotica/PURCHASE_RECOMMENDATION.md)
 
 La proiezione con braccio a quota sicura sopra a1, d4 e h8 copre rispettivamente **2, 8 e 14 centri** sulla Dal Negro B e sul 35 mm. Il conteggio usa campioni intorno al centro, quindi i bordi possono risultare coperti anche in altre caselle. Durante il collaudo occorre confermare una posa di osservazione con banco visibile.

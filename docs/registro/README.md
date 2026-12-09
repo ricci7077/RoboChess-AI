@@ -6,11 +6,11 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 
 | ID | Ambito | Priorità | Stato | Prossimo passo e criterio di chiusura |
 |---|---|---|---|---|
-| V47-03 | VISION | Alta | Bloccato | Organizzare un collaudo amichevole avviato dall'utilizzatore. Registrare esito della conferma fisica, invio a Lichess e replica con la webcam e il set effettivi. Le prove simulate sono già disponibili. [Procedura](../common/ONLINE_MULTIPLAYER.md) · [Prove](../../TEST_REPORT.md) |
+| V47-03 | VISION | Alta | Bloccato | Organizzare un collaudo amichevole avviato dall'utilizzatore. Registrare esito della conferma fisica, invio a Lichess e replica con la webcam e il set effettivi. Le prove simulate sono già disponibili. [Procedura](../common/ONLINE_MULTIPLAYER.md) · [Prove](../prove/TEST_REPORT.md) |
 | OVERHEAD-002 | OVERHEAD | Alta | Da fare | Estendere la campagna virtuale a tutte le caselle e documentare la copertura e i casi non riusciti. La validazione fisica dipende dal collaudo al banco. [Rapporto](../overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md) |
-| M11-01 | ALL | Alta | Bloccato | Servono banco e autorizzazione al collaudo. Chiudere con le calibrazioni misurate e firmate. [Procedura](../../HARDWARE_SETUP.md) |
-| M12-01 | ALL | Alta | Bloccato | Dipende da M11-01. Registrare precisione, arresto e collisioni nel collaudo supervisionato. [Procedura](../../HARDWARE_SETUP.md) |
-| M13-01 | ALL | Alta | Bloccato | Dipende da M12-01. Registrare l'esito della partita fisica supervisionata. [Procedura](../../HARDWARE_SETUP.md) |
+| M11-01 | ALL | Alta | Bloccato | Servono banco e autorizzazione al collaudo. Chiudere con le calibrazioni misurate e firmate. [Procedura](../robotica/HARDWARE_SETUP.md) |
+| M12-01 | ALL | Alta | Bloccato | Dipende da M11-01. Registrare precisione, arresto e collisioni nel collaudo supervisionato. [Procedura](../robotica/HARDWARE_SETUP.md) |
+| M13-01 | ALL | Alta | Bloccato | Dipende da M12-01. Registrare l'esito della partita fisica supervisionata. [Procedura](../robotica/HARDWARE_SETUP.md) |
 
 ## Problemi aperti
 
@@ -42,7 +42,7 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 - **Contesto:** Windows 11 x64, Python 3.13.18, PySide6 6.12.0, Qt nativo. Riprodotto anche sulla baseline isolata `c562429`.
 - **Osservato:** le selezioni estese di pytest terminano con tutti i test superati e `pytest.main` restituisce 0, poi il processo si chiude con `0xC0000005`. L'esecuzione di acquisizione delle schermate chiude normalmente.
 - **Atteso per chiudere:** isolare quale test o risorsa Qt lascia l'oggetto aperto alla chiusura e ottenere uscita 0 del processo, oppure documentare la causa nell'ambiente Qt.
-- **Evidenza:** [Suite mirate Windows](../../TEST_REPORT.md).
+- **Evidenza:** [Suite mirate Windows](../prove/TEST_REPORT.md).
 
 I problemi BUG-004…BUG-014 provengono dal collaudo software del 9 dicembre 2026 sul branch `codex/collaudo-software` (base `8599ded`). Ambiente: Windows 11 Pro, Python 3.14.8, PySide6 6.12.1, solo simulazione e sorgenti sintetiche. [Rapporto](../../reports/COLLAUDO_SOFTWARE.md)
 
@@ -123,18 +123,19 @@ I problemi BUG-004…BUG-014 provengono dal collaudo software del 9 dicembre 202
 
 ## Come aggiornare il registro
 
-1. Cerca una voce esistente prima di aggiungerne una. Riusa l'ID se proviene da [TASKS.md](../../TASKS.md). Per le voci nuove usa il prossimo numero libero `TASK-NNN` o `BUG-NNN`, senza riutilizzare ID già assegnati.
+1. Cerca una voce esistente prima di aggiungerne una. Riusa l'ID se proviene da [TASKS.md](../progetto/TASKS.md). Per le voci nuove usa il prossimo numero libero `TASK-NNN` o `BUG-NNN`, senza riutilizzare ID già assegnati.
 2. Scegli l'ambito (`CORE`, `VISION`, `DESKTOP`, `OVERHEAD`, `ALL`) e la priorità. **Alta** per un blocco del flusso principale o di una verifica necessaria, **Media** per un impatto circoscritto, **Bassa** per miglioramenti minori.
 3. Usa **Da fare → In corso → Chiuso** per i lavori e **Da verificare → Confermato → In corso → Chiuso** per i problemi. Usa **Bloccato** quando manca un prerequisito e indica quale. Per un problema specifica versione o commit, profilo, passi, risultato atteso e osservato, distinguendo prove virtuali e fisiche. Tieni dati personali, token e log grezzi in locale.
 4. Alla chiusura sposta la riga in **Chiusi** con l'esito e un link alla prova o al commit. Conserva l'ID. Se la voce si ripresenta, riaprila con la nuova evidenza.
 
-Aggiorna lo stato operativo qui. [TASKS.md](../../TASKS.md) conserva i criteri e le tappe per versione, [PROGRESS.md](../../PROGRESS.md) riepiloga i risultati, [TEST_REPORT.md](../../TEST_REPORT.md) conserva le prove e [KNOWN_LIMITATIONS.md](../../KNOWN_LIMITATIONS.md) descrive i limiti d'uso.
+Aggiorna lo stato operativo qui. [TASKS.md](../progetto/TASKS.md) conserva i criteri e le tappe per versione, [PROGRESS.md](../progetto/PROGRESS.md) riepiloga i risultati, [TEST_REPORT.md](../prove/TEST_REPORT.md) conserva le prove e [KNOWN_LIMITATIONS.md](../guide/KNOWN_LIMITATIONS.md) descrive i limiti d'uso.
 
 ## Chiusi
 
 | ID | Voce | Esito ed evidenza |
 |---|---|---|
-| V42-01 | Arrocco lungo del Nero e8c8 con il profilo predefinito | Correzione verificata nella scena ricostruita in simulazione. [Rapporto di affidabilità](../../ROBOTICS_RELIABILITY_REPORT.md) |
+| TASK-001 | Riordino della radice del progetto (CORE) | 33 documenti spostati in `docs/` per argomento, 4 duplicati accorpati o rimossi, link, rapporti dell'interfaccia, pacchetto e ZIP Windows aggiornati. Test `tests/test_documentation_links.py`; regressione 572 superati, 2 falliti (BUG-013). [Prove](../prove/TEST_REPORT.md#riordino-della-documentazione--9-dicembre-2026) |
+| V42-01 | Arrocco lungo del Nero e8c8 con il profilo predefinito | Correzione verificata nella scena ricostruita in simulazione. [Rapporto di affidabilità](../robotica/ROBOTICS_RELIABILITY_REPORT.md) |
 | BUG-004 | [Avvio interrotto da preferenze JSON non oggetto](#bug-004--avvio-interrotto-da-preferenze-non-oggetto) | Le preferenze devono essere un oggetto JSON, anche con BOM; altrimenti avviso in italiano e valori predefiniti. Test `test_startup_with_unreadable_preferences_opens_with_defaults` |
 | BUG-005 | [Calibrazioni robot sovrascritte dopo una preferenza non valida](#bug-005--calibrazioni-sovrascritte-dopo-una-preferenza-non-valida) | Il file illeggibile viene copiato in `settings.illeggibile-AAAAMMGG-HHMMSS.json` e l'avviso ne riporta il nome. Test `test_startup_with_unreadable_preferences_keeps_a_copy`, `test_invalid_preference_does_not_overwrite_robot_calibration` |
 | BUG-006 | [Archivio di partita fisica con profilo danneggiato](#bug-006--archivio-fisico-con-profilo-danneggiato) | Profilo mancante o con campi estranei: archivio rifiutato in italiano, partita corrente invariata. Test `test_damaged_physical_archive_reports_error` |

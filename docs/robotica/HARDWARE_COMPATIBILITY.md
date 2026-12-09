@@ -62,7 +62,7 @@ I tre profili prioritari riproducono gli esiti meccanici della 0.3.0. Il limite 
 | 35 mm | 44/64 | 34/64 | 18/30 |
 | Dal Negro B, 36 mm | 52/64 | 12/64 | 16/30 |
 
-La proiezione 1080p, campo diagonale 78° a 800 mm, inquadra geometricamente entrambi i vassoi. Il braccio può oscurare siti a seconda della posa. Questa è una verifica distinta dall'accesso meccanico e dall'esito ottico. La proposta di acquisto resta 35 mm per un prototipo e verifica sul banco prima di procedere verso il gioco autonomo. [Telecamera](CAMERA_REQUIREMENTS.md) · [Raccomandazione di acquisto](PURCHASE_RECOMMENDATION.md)
+La proiezione 1080p, campo diagonale 78° a 800 mm, inquadra geometricamente entrambi i vassoi. Il braccio può oscurare siti a seconda della posa. Questa è una verifica distinta dall'accesso meccanico e dall'esito ottico. La proposta di acquisto resta 35 mm per un prototipo e verifica sul banco prima di procedere verso il gioco autonomo. [Telecamera](../visione/CAMERA_REQUIREMENTS.md) · [Raccomandazione di acquisto](PURCHASE_RECOMMENDATION.md)
 
 ## Riferimento 0.3.0
 
@@ -118,7 +118,7 @@ La tavola libera separa l'effetto dell'affollamento dall'accesso geometrico del 
 
 ## Riproduzione
 
-`python -m scripts.hardware_survey --out .local/compatibilita-030` produce i 14 scenari principali. Per la variante 35 usare `--optimize --only-optimized --label 35` e una cartella separata. Per le prove a tavola libera usare `--clear-board --label B --label 35 --label 25`. L'archivio include profili, mappe, esiti, fallimenti per casella e partite registrate. [Evidenze della campagna](reports/robochess-030.json.gz) · [Rapporto prove](TEST_REPORT.md) · [Preparazione del banco](HARDWARE_SETUP.md)
+`python -m scripts.hardware_survey --out .local/compatibilita-030` produce i 14 scenari principali. Per la variante 35 usare `--optimize --only-optimized --label 35` e una cartella separata. Per le prove a tavola libera usare `--clear-board --label B --label 35 --label 25`. L'archivio include profili, mappe, esiti, fallimenti per casella e partite registrate. [Evidenze della campagna](../../reports/robochess-030.json.gz) · [Rapporto prove](../prove/TEST_REPORT.md) · [Preparazione del banco](HARDWARE_SETUP.md)
 
 ## Campagna storica 0.2.0
 

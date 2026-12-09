@@ -34,16 +34,14 @@ include = ["robochess*"]
 "robochess.robotics" = ["data/hybrid_p01.json.gz"]
 
 [tool.setuptools.data-files]
-"share/robochess-ai" = ["HARDWARE_COMPATIBILITY.md", "TEST_REPORT.md", "USER_GUIDE.md", "CAMERA_REQUIREMENTS.md",
-                       "PURCHASE_RECOMMENDATION.md", "VISION_TEST_REPORT.md", "VISION_ARCHITECTURE.md", "DATASET.md",
-                       "LIVE_CAMERA_SETUP.md", "PHYSICAL_CHESS_MODE.md", "KNOWN_LIMITATIONS.md",
-                       "AI_VISION_ARCHITECTURE.md", "AI_MODEL_COMPARISON.md", "AI_VISION_TEST_REPORT.md",
-                       "MODEL_SOURCES.md", "PERFORMANCE_BENCHMARK.md", "PERFORMANCE_PROFILES.md",
-                       "ROBOTICS_RELIABILITY_REPORT.md", "MOTION_PLANNING_REPORT.md"]
 "share/robochess-ai/reports" = ["reports/robochess-030.json.gz", "reports/robochess-040.json.gz",
                                "reports/robochess-041.json", "reports/v42-01-reconstructed.json",
                                "reports/robotics-043-campaign.json.gz", "reports/robotics-043-layout-probes.json.gz",
                                "reports/overhead-043-survey.json.gz", "reports/overhead-043-campaign.json.gz"]
+"share/robochess-ai/docs/guide" = ["docs/guide/*.md"]
+"share/robochess-ai/docs/prove" = ["docs/prove/*.md"]
+"share/robochess-ai/docs/visione" = ["docs/visione/*.md"]
+"share/robochess-ai/docs/robotica" = ["docs/robotica/*.md"]
 "share/robochess-ai/docs/desktop" = ["docs/desktop/*.md"]
 "share/robochess-ai/docs/overhead" = ["docs/overhead/*.md"]
 "share/robochess-ai/docs/common" = ["docs/common/*.md"]

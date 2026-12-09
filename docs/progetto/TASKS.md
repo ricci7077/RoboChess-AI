@@ -1,6 +1,6 @@
 # Registro attività
 
-Per lo stato corrente e le nuove segnalazioni, usa il [registro di progetto](docs/registro/README.md). Qui restano le tappe e i criteri di accettazione per versione.
+Per lo stato corrente e le nuove segnalazioni, usa il [registro di progetto](../registro/README.md). Qui restano le tappe e i criteri di accettazione per versione.
 
 ## Continuità del progetto · 0.4.7.post1
 
@@ -10,42 +10,42 @@ Per lo stato corrente e le nuove segnalazioni, usa il [registro di progetto](doc
 | PORT-02 | ALL | Backup degli elaborati originali, hash verificati, conservazione della migrazione precedente |
 | PORT-03 | ALL | Rilettura dei 194 checkpoint, indice degli elaborati e limiti della ripresa |
 
-[Ripristino](RESTORE_GUIDE.md) · [Indice campagne](docs/common/CAMPAIGN_INDEX.md) · [Verifiche](TEST_REPORT.md)
+[Ripristino](../guide/RESTORE_GUIDE.md) · [Indice campagne](../common/CAMPAIGN_INDEX.md) · [Verifiche](../prove/TEST_REPORT.md)
 
 ## 0.4.7.post1 · UI & UX Edition
 
 | Attività | Ambito | Accettazione | Evidenza |
 |---|---|---|---|
-| UX047-01 | CORE | Baseline locale identificata. Avvio, navigazione e dashboard usano stati e pannelli effettivi | `baseline-ui-ux-0.4.7`, [interfaccia](docs/ui/INTERFACCIA.md) |
-| UX047-02 | CORE e VISION | Due clic, trascinamento, tastiera, rotazione e promozione. Prima risposta del Nero su loopback, conferma dallo stream, Fair Play e webcam simulata | [Rapporto prove](TEST_REPORT.md) |
-| UX047-03 | ALL | Selettore dei quattro profili, pannelli tecnici, preferenze preesistenti e layout adattivo | [Rapporto prove](TEST_REPORT.md) |
-| UX047-04 | CORE | Temi, Concentrazione, screenshot e documentazione riproducibili | [Interfaccia](docs/ui/INTERFACCIA.md) · [Sistema grafico](docs/ui/DESIGN_SYSTEM.md) |
+| UX047-01 | CORE | Baseline locale identificata. Avvio, navigazione e dashboard usano stati e pannelli effettivi | `baseline-ui-ux-0.4.7`, [interfaccia](../ui/INTERFACCIA.md) |
+| UX047-02 | CORE e VISION | Due clic, trascinamento, tastiera, rotazione e promozione. Prima risposta del Nero su loopback, conferma dallo stream, Fair Play e webcam simulata | [Rapporto prove](../prove/TEST_REPORT.md) |
+| UX047-03 | ALL | Selettore dei quattro profili, pannelli tecnici, preferenze preesistenti e layout adattivo | [Rapporto prove](../prove/TEST_REPORT.md) |
+| UX047-04 | CORE | Temi, Concentrazione, screenshot e documentazione riproducibili | [Interfaccia](../ui/INTERFACCIA.md) · [Sistema grafico](../ui/DESIGN_SYSTEM.md) |
 
 ## 0.4.7 · Physical Online Chess
 
 | Attività | Ambito | Accettazione | Evidenza |
 |---|---|---|---|
-| V47-01 | CORE e VISION | Per Bianco e Nero, confermare una mossa fisica univoca, attendere Lichess e verificare la replica prima di abilitare la successiva | [Prove simulate](TEST_REPORT.md) |
-| V47-02 | CORE e VISION | Verificare errori, mosse speciali, inventario originale, riconnessione, passaggio al digitale e Fair Play | [Prove simulate](TEST_REPORT.md) |
-| V47-03 | VISION | Provare una partita amichevole con l’account, il set e la webcam dell’utilizzatore | [Collaudo personale da eseguire](docs/common/ONLINE_MULTIPLAYER.md) |
+| V47-01 | CORE e VISION | Per Bianco e Nero, confermare una mossa fisica univoca, attendere Lichess e verificare la replica prima di abilitare la successiva | [Prove simulate](../prove/TEST_REPORT.md) |
+| V47-02 | CORE e VISION | Verificare errori, mosse speciali, inventario originale, riconnessione, passaggio al digitale e Fair Play | [Prove simulate](../prove/TEST_REPORT.md) |
+| V47-03 | VISION | Provare una partita amichevole con l’account, il set e la webcam dell’utilizzatore | [Collaudo personale da eseguire](../common/ONLINE_MULTIPLAYER.md) |
 
 ## 0.4.6 · Online Multiplayer
 
 | Attività | Ambito | Accettazione | Evidenza |
 |---|---|---|---|
-| V46-01 | CORE | Verificare token e identità, abbinare, accettare mosse solo dallo stream e ripristinare orologi e posizione | [Mock HTTP e Qt](TEST_REPORT.md) |
-| V46-02 | CORE | Bloccare UCI, allenamento, revisione, voce strategica e web fino alla conclusione verificata | [Fair Play](docs/common/ONLINE_FAIR_PLAY.md) |
-| V46-03 | CORE | Sfide esplicite, recupero, profilo Chess.com, storico concluso e PGN nello stesso flusso di revisione | [Mock e API pubbliche](TEST_REPORT.md) |
+| V46-01 | CORE | Verificare token e identità, abbinare, accettare mosse solo dallo stream e ripristinare orologi e posizione | [Mock HTTP e Qt](../prove/TEST_REPORT.md) |
+| V46-02 | CORE | Bloccare UCI, allenamento, revisione, voce strategica e web fino alla conclusione verificata | [Fair Play](../common/ONLINE_FAIR_PLAY.md) |
+| V46-03 | CORE | Sfide esplicite, recupero, profilo Chess.com, storico concluso e PGN nello stesso flusso di revisione | [Mock e API pubbliche](../prove/TEST_REPORT.md) |
 | V46-04 | CORE | Collegamento dell’account personale e partita amichevole | Partita completa confermata dall’utilizzatore con l’Anteprima 2 |
 | V46-05 | VISION e robotica | Conferma webcam senza suggerimenti e futura replica robotica di una mossa avversaria confermata | Webcam trattata in V47. Collaudo robotico separato |
-| V46-06 | CORE | Dopo 1.d4, verificare dal lato del Nero selezione, invio, conferma e conto alla rovescia. Gestire la perdita del solo flusso notifiche e bloccare l’invio se cade il flusso della partita | [Regressione del primo turno](TEST_REPORT.md) |
+| V46-06 | CORE | Dopo 1.d4, verificare dal lato del Nero selezione, invio, conferma e conto alla rovescia. Gestire la perdita del solo flusso notifiche e bloccare l’invio se cade il flusso della partita | [Regressione del primo turno](../prove/TEST_REPORT.md) |
 | V46-07 | CORE | Riprodurre 1.c4 con flussi HTTP reali su loopback, finestra massimizzata e invio da clic, trascinamento e tastiera. Mantenere un resoconto tecnico anche alla conclusione | Verificato con dati sintetici. Una partita reale è stata completata dall’utilizzatore |
-| V46-08 | CORE | Rendere riconoscibili turno, orologi e risultato. Tenere disponibili mosse e comandi, rientrare nell’abbinamento senza avviare una ricerca | [Verifiche Qt dell’Anteprima 3](TEST_REPORT.md) |
+| V46-08 | CORE | Rendere riconoscibili turno, orologi e risultato. Tenere disponibili mosse e comandi, rientrare nell’abbinamento senza avviare una ricerca | [Verifiche Qt dell’Anteprima 3](../prove/TEST_REPORT.md) |
 
 | Attività | Ambito | Stato | File e verifica |
 |---|---|---|---|
-| Smart Chess Assistant | CORE e aggancio alla posizione fisica confermata | Anteprima 0.4.4 sul ramo `codex/hybrid` | [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Test](TEST_REPORT.md) |
-| Assistente vocale italiano | CORE, Windows Speech e Vosk | Anteprima 0.4.5 sul ramo `codex/hybrid` | [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Test](TEST_REPORT.md) |
+| Smart Chess Assistant | CORE e aggancio alla posizione fisica confermata | Anteprima 0.4.4 sul ramo `codex/hybrid` | [Guida](../common/SMART_CHESS_ASSISTANT.md) · [Test](../prove/TEST_REPORT.md) |
+| Assistente vocale italiano | CORE, Windows Speech e Vosk | Anteprima 0.4.5 sul ramo `codex/hybrid` | [Guida](../common/ITALIAN_VOICE_ASSISTANT.md) · [Test](../prove/TEST_REPORT.md) |
 
 ## Configurazioni robotiche indipendenti
 
@@ -54,17 +54,17 @@ Per lo stato corrente e le nuove segnalazioni, usa il [registro di progetto](doc
 | CORE-001 | CORE · Alta | Profili e identificatori indipendenti, dati storici migrabili come Desktop | `geometry.py`, `motion.py`, `session.py`; test di rifiuto incrociato | `8c7091a` |
 | CORE-002 | CORE · Alta | Selettore Qt e HTTP locale con la stessa sessione, cambio bloccato durante il moto | `gui.py`, `hardware_panel.py`, `robotics/web.py`; test di integrazione | `f657fd1` |
 | VISION-001 | VISION · Alta | Regressione dei modelli e della visione assistita. Per Overhead verifica ottica sintetica | Suite `vision` e misure di occlusione | `f657fd1` |
-| DESKTOP-001 | DESKTOP · Alta | Baseline, configurazioni, campagna e prova e8c8 preservate. Verifica hardware aperta | Tag e [rapporto Desktop](docs/desktop/DESKTOP_TEST_REPORT.md) | `5063e35` |
+| DESKTOP-001 | DESKTOP · Alta | Baseline, configurazioni, campagna e prova e8c8 preservate. Verifica hardware aperta | Tag e [rapporto Desktop](../desktop/DESKTOP_TEST_REPORT.md) | `5063e35` |
 | OVERHEAD-001 | OVERHEAD · Alta | Riferimento invertito, piano e 32 originali verificati in simulazione | `robotics/overhead.py`, `test_overhead.py`; confronto diretto e inverso | `8c7091a` |
-| OVERHEAD-002 | OVERHEAD · Alta | Analisi quote, collisioni e vassoi. Copertura integrale e validazione fisica aperte | [Compatibilità Overhead](docs/overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md) | `8c7091a` |
-| OVERHEAD-003 | OVERHEAD · Alta | Struttura virtuale valutata geometricamente, specifiche di sostegno da ottenere | [Struttura Overhead](docs/overhead/OVERHEAD_STRUCTURE_DESIGN.md) | `8c7091a` |
-| HYBRID-001 | Overhead Hybrid · Fase 1 | Progetto meccanico preliminare P01 consegnato, verifiche fisiche aperte | [CAD e distinta](hardware/overhead/hybrid/README.md) | `3931142` |
-| HYBRID-002 | Overhead Hybrid · Fase 2 | Terzo profilo in Qt, web e simulatore 3D. Sette trasferimenti nominali verificati, uno con timeout (BUG-001 nel [registro](docs/registro/README.md)) | [Integrazione e test](hardware/overhead/hybrid/INTEGRAZIONE.md) | Ramo `codex/hybrid` |
-| HYBRID-003 | CORE · Fase 3 | Teach & Playback virtuale per Desktop, Printed e Hybrid in Qt e web locale | [Guida](docs/common/TEACH_PLAYBACK.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
-| HYBRID-004A | CORE · Fase 4A | Diagnostica emulata in Qt e web, acquisizione virtuale in Teach & Playback, USB di sola lettura predisposta | [Guida](docs/common/ROBOT_DIAGNOSTICS.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
-| HYBRID-004B | CORE · Fase 4B | Calibrazione virtuale guidata, stima dei 64 candidati, verifica individuale e salvataggio per geometria e configurazione | [Guida](docs/common/GUIDED_CALIBRATION.md) · [Test](TEST_REPORT.md) | Ramo `codex/hybrid` |
-| DESKTOP-004C | CORE e Desktop · Fase 4C | Profilo Laterale 50 cm e selettore 3D sincronizzato. 38/64 caselle con tutte le prese statiche e 30/30 depositi statici. 0/12 trasferimenti nel campione | [Fattibilità e pianta](hardware/desktop/lateral_500/FATTIBILITA.md) | Ramo `codex/hybrid` |
-| DESKTOP-004D | Desktop Laterale · Fase 4D | Diagnosi di quattro casi e correzione della scelta della presa. h2 → h3 supera il preflight. Il profilo resta sperimentale | [Diagnosi ed evidenze](hardware/desktop/lateral_500/DIAGNOSI_4D.md) | Ramo `codex/hybrid` |
+| OVERHEAD-002 | OVERHEAD · Alta | Analisi quote, collisioni e vassoi. Copertura integrale e validazione fisica aperte | [Compatibilità Overhead](../overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md) | `8c7091a` |
+| OVERHEAD-003 | OVERHEAD · Alta | Struttura virtuale valutata geometricamente, specifiche di sostegno da ottenere | [Struttura Overhead](../overhead/OVERHEAD_STRUCTURE_DESIGN.md) | `8c7091a` |
+| HYBRID-001 | Overhead Hybrid · Fase 1 | Progetto meccanico preliminare P01 consegnato, verifiche fisiche aperte | [CAD e distinta](../../hardware/overhead/hybrid/README.md) | `3931142` |
+| HYBRID-002 | Overhead Hybrid · Fase 2 | Terzo profilo in Qt, web e simulatore 3D. Sette trasferimenti nominali verificati, uno con timeout (BUG-001 nel [registro](../registro/README.md)) | [Integrazione e test](../../hardware/overhead/hybrid/INTEGRAZIONE.md) | Ramo `codex/hybrid` |
+| HYBRID-003 | CORE · Fase 3 | Teach & Playback virtuale per Desktop, Printed e Hybrid in Qt e web locale | [Guida](../common/TEACH_PLAYBACK.md) · [Test](../prove/TEST_REPORT.md) | Ramo `codex/hybrid` |
+| HYBRID-004A | CORE · Fase 4A | Diagnostica emulata in Qt e web, acquisizione virtuale in Teach & Playback, USB di sola lettura predisposta | [Guida](../common/ROBOT_DIAGNOSTICS.md) · [Test](../prove/TEST_REPORT.md) | Ramo `codex/hybrid` |
+| HYBRID-004B | CORE · Fase 4B | Calibrazione virtuale guidata, stima dei 64 candidati, verifica individuale e salvataggio per geometria e configurazione | [Guida](../common/GUIDED_CALIBRATION.md) · [Test](../prove/TEST_REPORT.md) | Ramo `codex/hybrid` |
+| DESKTOP-004C | CORE e Desktop · Fase 4C | Profilo Laterale 50 cm e selettore 3D sincronizzato. 38/64 caselle con tutte le prese statiche e 30/30 depositi statici. 0/12 trasferimenti nel campione | [Fattibilità e pianta](../../hardware/desktop/lateral_500/FATTIBILITA.md) | Ramo `codex/hybrid` |
+| DESKTOP-004D | Desktop Laterale · Fase 4D | Diagnosi di quattro casi e correzione della scelta della presa. h2 → h3 supera il preflight. Il profilo resta sperimentale | [Diagnosi ed evidenze](../../hardware/desktop/lateral_500/DIAGNOSI_4D.md) | Ramo `codex/hybrid` |
 
 
 ## 0.4.3 · Stabilità robotica

@@ -1,13 +1,13 @@
 # RoboChess AI 0.4.7.post1 · UI & UX Edition
 
-Per riprendere lo sviluppo su un secondo PC Windows, segui la procedura con dipendenze fissate, SHA256 e ripristino degli originali. [Guida al ripristino](RESTORE_GUIDE.md) · [Passaggio di consegne Codex](PROJECT_HANDOVER.md#ripresa-dello-sviluppo)
+Per riprendere lo sviluppo su un secondo PC Windows, segui la procedura con dipendenze fissate, SHA256 e ripristino degli originali. [Guida al ripristino](docs/guide/RESTORE_GUIDE.md) · [Passaggio di consegne Codex](docs/progetto/PROJECT_HANDOVER.md#ripresa-dello-sviluppo)
 
 La **Dashboard** riunisce i percorsi di gioco e gli stati della postazione. Il menu laterale raggruppa gioco, analisi, robotica e sistema. Premi **F11** durante il gioco per attivare Concentrazione. [Guida alla nuova interfaccia e schermate](docs/ui/INTERFACCIA.md)
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
 
 Apri **Gioca online** per collegare il tuo account Lichess e giocare partite standard con la scacchiera digitale o con la scacchiera fisica e la webcam. In modalità webcam confermi l’invio della tua mossa e replichi a mano quella dell’avversario. Fair Play si attiva in entrambe le modalità. La scheda Chess.com legge profili e partite concluse dalla PubAPI. [Collegamento e prima partita](docs/common/ONLINE_MULTIPLAYER.md) · [Chess.com](docs/common/CHESS_COM_ONLINE.md) · [Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
-In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](LIVE_CAMERA_SETUP.md) · [Prima partita](PHYSICAL_CHESS_MODE.md)
+In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](docs/visione/LIVE_CAMERA_SETUP.md) · [Prima partita](docs/robotica/PHYSICAL_CHESS_MODE.md)
 
 Apri **Allenatore AI** per chiedere aiuti a tre livelli, analizzare fino a tre varianti e rivedere le mosse di una partita con Stockfish 19 ed esposizione in italiano. Funziona offline in partita digitale, con una posizione fisica confermata o su una posizione FEN. [Guida allo Smart Chess Assistant](docs/common/SMART_CHESS_ASSISTANT.md)
 
@@ -21,11 +21,11 @@ Con Overhead attivo, apri **Struttura 100% stampata in 3D** in Hardware o nel co
 
 ## Anteprima portatile per Windows x64
 
-Estrai tutto lo ZIP Windows in una cartella scrivibile e apri **Avvia RoboChess.cmd**. Al primo avvio servono Internet e circa 475 MiB di download. La preparazione installa Python, Stockfish e i modelli verificati nella sottocartella `.local`. I file e le licenze dei modelli provengono dai rispettivi autori. L'anteprima con questi modelli è destinata all'uso personale e non commerciale. [Pesi e licenze](MODEL_SOURCES.md)
+Estrai tutto lo ZIP Windows in una cartella scrivibile e apri **Avvia RoboChess.cmd**. Al primo avvio servono Internet e circa 475 MiB di download. La preparazione installa Python, Stockfish e i modelli verificati nella sottocartella `.local`. I file e le licenze dei modelli provengono dai rispettivi autori. L'anteprima con questi modelli è destinata all'uso personale e non commerciale. [Pesi e licenze](docs/visione/MODEL_SOURCES.md)
 
 Per un’installazione senza rete con la cache verificata di una precedente installazione, usa `scripts/portable_windows.ps1 -AssetCache "percorso-cache" -Offline` nella cartella estratta. Il manifesto `scripts/portable_windows.lock.json` specifica versioni e hash dei componenti.
 
-Agli avvii successivi, apri lo stesso file. Gioco locale e visione funzionano offline. In una nuova installazione, **Visione AI** parte con ChessQ Lite V6 e il profilo Default. Scegli la webcam dal menu e premi **Attiva webcam**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
+Agli avvii successivi, apri lo stesso file. Gioco locale e visione funzionano offline. In una nuova installazione, **Visione AI** parte con ChessQ Lite V6 e il profilo Default. Scegli la webcam dal menu e premi **Attiva webcam**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](docs/guide/USER_GUIDE.md)
 
 ## Avvio da una copia del codice
 
@@ -48,16 +48,16 @@ Python 3.13 è supportato. Se il download si interrompe, riesegui lo script (ved
 
 | Attività | Dove |
 |---|---|
-| Avvio, PGN, orologio, modalità, controllo 3D e visione | [Guida utente](USER_GUIDE.md) |
-| Mappa di raggiungibilità e acquisto | [Compatibilità](HARDWARE_COMPATIBILITY.md) · [Raccomandazione](PURCHASE_RECOMMENDATION.md) |
-| Arresti, alternative e replay dei movimenti | [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) · [Pianificazione](MOTION_PLANNING_REPORT.md) |
-| Calibrazione futura e sicurezza | [Procedura del banco fisico](HARDWARE_SETUP.md) |
-| Criteri, risultati e ripresa | [Rapporto prove](TEST_REPORT.md) · [Limitazioni](KNOWN_LIMITATIONS.md) · [Progresso](PROGRESS.md) |
+| Avvio, PGN, orologio, modalità, controllo 3D e visione | [Guida utente](docs/guide/USER_GUIDE.md) |
+| Mappa di raggiungibilità e acquisto | [Compatibilità](docs/robotica/HARDWARE_COMPATIBILITY.md) · [Raccomandazione](docs/robotica/PURCHASE_RECOMMENDATION.md) |
+| Arresti, alternative e replay dei movimenti | [Affidabilità robotica](docs/robotica/ROBOTICS_RELIABILITY_REPORT.md) · [Pianificazione](docs/robotica/MOTION_PLANNING_REPORT.md) |
+| Calibrazione futura e sicurezza | [Procedura del banco fisico](docs/robotica/HARDWARE_SETUP.md) |
+| Criteri, risultati e ripresa | [Rapporto prove](docs/prove/TEST_REPORT.md) · [Limitazioni](docs/guide/KNOWN_LIMITATIONS.md) · [Progresso](docs/progetto/PROGRESS.md) |
 | Lavori da fare e problemi aperti | [Registro di progetto](docs/registro/README.md) |
 
 ## Sviluppo da un altro computer
 
-Clonare il repository pubblico e seguire la guida al ripristino per ricreare l’ambiente con le versioni fissate. [Guida al ripristino](RESTORE_GUIDE.md)
+Clonare il repository pubblico e seguire la guida al ripristino per ricreare l’ambiente con le versioni fissate. [Guida al ripristino](docs/guide/RESTORE_GUIDE.md)
 
 ```powershell
 git clone https://github.com/PROPRIETARIO/RoboChess-AI.git
@@ -70,7 +70,7 @@ git switch -c codex/descrizione-breve
 
 Dopo le modifiche, eseguire i test, aggiornare i documenti e fare un commit sul branch di lavoro. Con la pubblicazione autorizzata, inviare il branch al remoto con `git push -u origin HEAD` e aprire una pull request verso `main`. Per riprendere su un altro computer usare `git fetch origin` e aprire lo stesso branch. I tag `v0.1.0`, `v0.2.0` e `v0.3.0` identificano i rilasci esistenti.
 
-Il codice Python è in `robochess/`, con test in `tests/`, comandi di verifica in `scripts/`, manuali in `docs/` e dati della simulazione riproducibile in `reports/`. Per riprendere il lavoro leggere [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) e [TASKS.md](TASKS.md). Conservare preferenze, partite personali, profili reali e credenziali in archivi locali.
+Il codice Python è in `robochess/`, con test in `tests/`, comandi di verifica in `scripts/`, manuali in `docs/` e dati della simulazione riproducibile in `reports/`. In `docs/` la documentazione è divisa per argomento: `progetto/` (stato, attività, architettura, consegne), `guide/` (manuale, ripristino, limiti), `visione/`, `robotica/`, `prove/` (rapporto delle prove), `registro/`, `ui/`, `common/`, `desktop/`, `overhead/` e `storico/`. Nella radice restano README, AGENTS, CHANGELOG, i file di configurazione e i lanciatori Windows. Per riprendere il lavoro leggere [AGENTS.md](AGENTS.md), [PROGRESS.md](docs/progetto/PROGRESS.md) e [TASKS.md](docs/progetto/TASKS.md). Conservare preferenze, partite personali, profili reali e credenziali in archivi locali.
 
 ## Codex Cloud
 
@@ -102,7 +102,7 @@ Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json
 
 ## Ciclo ottico virtuale
 
-In **Simulatore 3D** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](USER_GUIDE.md) · [Campagna ottica](VISION_TEST_REPORT.md) · [Requisiti webcam](CAMERA_REQUIREMENTS.md) · [Acquisto](PURCHASE_RECOMMENDATION.md)
+In **Simulatore 3D** premi **Avvia ciclo virtuale**. Attendi la verifica iniziale, poi gioca dalla scheda **Partita**. Stockfish risponde dopo la verifica dei pixel e dell'inventario. Per riprodurre i risultati usare `python -m scripts.verify_autonomy --seed 31 --seed 11 --seed 16 --seed 59 --seed 1`. [Guida utente](docs/guide/USER_GUIDE.md) · [Campagna ottica](docs/visione/VISION_TEST_REPORT.md) · [Requisiti webcam](docs/visione/CAMERA_REQUIREMENTS.md) · [Acquisto](docs/robotica/PURCHASE_RECOMMENDATION.md)
 
 ## Variabili d'ambiente e comandi di sviluppo
 
@@ -112,7 +112,7 @@ In **Simulatore 3D** premi **Avvia ciclo virtuale**. Attendi la verifica inizial
 | `ROBOCHESS_VOSK_IT` | Cartella alternativa del modello Vosk italiano per i comandi vocali. [Assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md) |
 | `QT_QPA_PLATFORM=offscreen` | Solo per i test in ambienti senza schermo, come Codex Cloud. |
 
-Altri comandi, tutti offline e senza dispositivi. Il resto di `scripts/` è elencato in [ARCHITECTURE.md](ARCHITECTURE.md#comandi-in-scripts).
+Altri comandi, tutti offline e senza dispositivi. Il resto di `scripts/` è elencato in [ARCHITECTURE.md](docs/progetto/ARCHITECTURE.md#comandi-in-scripts).
 
 ```powershell
 .\.venv\Scripts\python -m scripts.development_portability restore --offline --asset-cache <cache>
@@ -120,4 +120,4 @@ Altri comandi, tutti offline e senza dispositivi. Il resto di `scripts/` è elen
 .\.venv\Scripts\python -m robochess.bench e2e4 --demo
 ```
 
-`development_portability` ha i sottocomandi `restore` (opzioni `--asset-cache`, `--backup`, `--offline`, `--cad`), `verify` (`--backup`, `--smoke`) e `backup` (destinazione, `--legacy`, `--previous`). Usa `.local/` per i dati locali. [Guida al ripristino](RESTORE_GUIDE.md)
+`development_portability` ha i sottocomandi `restore` (opzioni `--asset-cache`, `--backup`, `--offline`, `--cad`), `verify` (`--backup`, `--smoke`) e `backup` (destinazione, `--legacy`, `--previous`). Usa `.local/` per i dati locali. [Guida al ripristino](docs/guide/RESTORE_GUIDE.md)

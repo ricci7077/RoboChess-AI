@@ -4,7 +4,7 @@ RoArm-M3-S, ESP32, cinque assi e pinza, seriale USB e rete Wi-Fi. La documentazi
 
 Dati di progetto forniti: tavola nominale 310 × 310 mm, otto caselle da 36 mm per lato (area di gioco 288 mm), pezzi Staunton. Misurare margine, altezza, diametro e quota di presa di ciascun tipo, posa e inclinazione del piano, i due depositi condivisi. Installare la webcam in alto e calibrare sull'area di gioco.
 
-M11–M13 sono bloccate perché il RoArm-M3-S deve essere acquistato. Il riferimento ROS del simulatore e le coordinate dei comandi firmware richiedono la verifica della corrispondenza prima di comandare una posa. [Modello virtuale](docs/SIMULAZIONE.md) · [Protocollo](docs/PROTOCOLLO.md)
+M11–M13 sono bloccate perché il RoArm-M3-S deve essere acquistato. Il riferimento ROS del simulatore e le coordinate dei comandi firmware richiedono la verifica della corrispondenza prima di comandare una posa. [Modello virtuale](../SIMULAZIONE.md) · [Protocollo](../PROTOCOLLO.md)
 
 La campagna 0.3.0 include dieci passi di casella, Dal Negro A e Dal Negro B, e confronta montaggi e accesso ai depositi con tre livelli di occupazione. [Rapporto d’acquisto](HARDWARE_COMPATIBILITY.md) · [Guida al banco supervisionato](HARDWARE_SETUP.md)
 
@@ -12,7 +12,7 @@ Collaudo supervisionato: fissare braccio e piano, liberare e delimitare l'area; 
 
 La base usa l'inviluppo dei vertici STL nel riferimento `base_link`. Nei profili le configurazioni sono riferite alla superficie della tavola. Staffa, morsetto, offset, cavo e ingombro sotto piano sono da dimensionare sul banco. [Modello ROS ufficiale](https://github.com/waveshareteam/roarm_ws/tree/40dbd84b553695212fab713e8465f817ba95454d/src/roarm_main/roarm_description)
 
-La 0.4.0 esercita il driver JSON, seriale e Wi-Fi tramite doppi locali. La documentazione ufficiale Waveshare descrive il modello a cinque assi e pinza e la diagnostica. Per la camera e gli ingombri seguire i due rapporti. [Manuale Waveshare](https://docs.waveshare.net/RoArm-M3/) · [FAQ ufficiali e diagnosi](https://docs.waveshare.net/RoArm-M3/FAQ/) · [Telecamera](CAMERA_REQUIREMENTS.md) · [Raccomandazione](PURCHASE_RECOMMENDATION.md)
+La 0.4.0 esercita il driver JSON, seriale e Wi-Fi tramite doppi locali. La documentazione ufficiale Waveshare descrive il modello a cinque assi e pinza e la diagnostica. Per la camera e gli ingombri seguire i due rapporti. [Manuale Waveshare](https://docs.waveshare.net/RoArm-M3/) · [FAQ ufficiali e diagnosi](https://docs.waveshare.net/RoArm-M3/FAQ/) · [Telecamera](../visione/CAMERA_REQUIREMENTS.md) · [Raccomandazione](PURCHASE_RECOMMENDATION.md)
 
 ## Politica hardware
 

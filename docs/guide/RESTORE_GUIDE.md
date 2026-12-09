@@ -1,6 +1,6 @@
 # Ripristino sviluppo su Windows x64
 
-Questa procedura ripristina RoboChess AI 0.4.7.post1 e i dati già elaborati. Usa il ramo codex/hybrid. Il [manifesto risorse](RESOURCE_MANIFEST.json), il [manifesto degli artefatti](scripts/portable_windows.lock.json) e il [lock di sviluppo](requirements-windows-dev.lock.json) fissano Python 3.13.18, versioni, fonti, dimensioni e SHA256. Le attribuzioni dei pesi sono in [MODEL_SOURCES.md](MODEL_SOURCES.md). Servono Git, PowerShell, spazio per il checkout e connessione alle fonti. Alcune dipendenze native richiedono il runtime Visual C++ x64 di Microsoft.
+Questa procedura ripristina RoboChess AI 0.4.7.post1 e i dati già elaborati. Usa il ramo codex/hybrid. Il [manifesto risorse](../../RESOURCE_MANIFEST.json), il [manifesto degli artefatti](../../scripts/portable_windows.lock.json) e il [lock di sviluppo](../../requirements-windows-dev.lock.json) fissano Python 3.13.18, versioni, fonti, dimensioni e SHA256. Le attribuzioni dei pesi sono in [MODEL_SOURCES.md](../visione/MODEL_SOURCES.md). Servono Git, PowerShell, spazio per il checkout e connessione alle fonti. Alcune dipendenze native richiedono il runtime Visual C++ x64 di Microsoft.
 
     git clone --branch codex/hybrid https://github.com/ricci7077/RoboChess-AI.git
     Set-Location RoboChess-AI
@@ -14,13 +14,13 @@ Lo ZIP degli originali contiene un manifesto con destinazioni e payload deduplic
 
 ## Profili, dispositivi e account
 
-I quattro profili robotici bonificati del backup precedente sono in .local/restauro/settings.portabili.json. Esamina le impostazioni e importale solo in una nuova installazione. Un profilo Teach o una calibrazione ricaricati devono corrispondere al montaggio attivo e alla sua geometria. Le credenziali si riconfigurano nella lobby Online tramite il portachiavi locale. Scegli e calibra la webcam da Visione AI e indica il microfono in Assistente vocale. Usa il simulatore come modalità predefinita. Il controllo automatico usa Qt e Stockfish senza dispositivi o campagne. [Lichess e Fair Play](docs/common/ONLINE_MULTIPLAYER.md) · [Webcam](LIVE_CAMERA_SETUP.md) · [Voce](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+I quattro profili robotici bonificati del backup precedente sono in .local/restauro/settings.portabili.json. Esamina le impostazioni e importale solo in una nuova installazione. Un profilo Teach o una calibrazione ricaricati devono corrispondere al montaggio attivo e alla sua geometria. Le credenziali si riconfigurano nella lobby Online tramite il portachiavi locale. Scegli e calibra la webcam da Visione AI e indica il microfono in Assistente vocale. Usa il simulatore come modalità predefinita. Il controllo automatico usa Qt e Stockfish senza dispositivi o campagne. [Lichess e Fair Play](../common/ONLINE_MULTIPLAYER.md) · [Webcam](../visione/LIVE_CAMERA_SETUP.md) · [Voce](../common/ITALIAN_VOICE_ASSISTANT.md)
 
 ## Riprendere lo sviluppo
 
-Dopo il ripristino scegli il prossimo lavoro dal [registro di progetto](docs/registro/README.md).
+Dopo il ripristino scegli il prossimo lavoro dal [registro di progetto](../registro/README.md).
 
-Apri il checkout nella nuova chat Codex e indica ramo, commit e cartella del backup. Parti dalla [ripresa dello sviluppo](PROJECT_HANDOVER.md#ripresa-dello-sviluppo), dal resto di [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md) e dall’[indice campagne](docs/common/CAMPAIGN_INDEX.md). La ripresa automatica richiede la stessa impronta del checkpoint. Se impronta o dati sorgente differiscono, consulta i risultati esistenti e mantieni separato ogni eventuale nuovo studio autorizzato.
+Apri il checkout nella nuova chat Codex e indica ramo, commit e cartella del backup. Parti dalla [ripresa dello sviluppo](../progetto/PROJECT_HANDOVER.md#ripresa-dello-sviluppo), dal resto di [PROJECT_HANDOVER.md](../progetto/PROJECT_HANDOVER.md) e dall’[indice campagne](../common/CAMPAIGN_INDEX.md). La ripresa automatica richiede la stessa impronta del checkpoint. Se impronta o dati sorgente differiscono, consulta i risultati esistenti e mantieni separato ogni eventuale nuovo studio autorizzato.
 
 ## Creare il backup locale
 

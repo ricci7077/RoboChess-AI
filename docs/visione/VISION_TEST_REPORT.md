@@ -18,7 +18,7 @@ Prova offline su Windows 11 Pro con Ryzen 9 7950X3D, Python 3.13.3 e Stockfish 1
 
 La campagna ha chiuso tre partite da 86, 1 e 5 semimosse. La prima parte dalla posizione iniziale e termina con vittoria del Nero. Le altre partono da finali, una con l'utente simulato col Nero. Su 92 semimosse sono riconosciute 46 mosse del giocatore e verificate 46 repliche Stockfish. Ogni passaggio controlla tutte le 32 identità. I cinque conflitti sono confermati dallo script confrontando il tipo atteso con il tipo vero usato per generare l'immagine.
 
-Per ripetere eseguire `python -m scripts.verify_live_chess --out .local/live-chess-041.json`. Il report versionato conserva conteggi, tempi, FEN e mosse. Le percentuali valgono per queste immagini sintetiche, con ripetizioni di pezzi dello stesso set. Restano da misurare con il set dell'utente la copertura dei tipi, i falsi positivi, la frequenza reale, le condizioni del banco e i due backend. [Dati grezzi](reports/robochess-041.json) · [Collaudo webcam](LIVE_CAMERA_SETUP.md)
+Per ripetere eseguire `python -m scripts.verify_live_chess --out .local/live-chess-041.json`. Il report versionato conserva conteggi, tempi, FEN e mosse. Le percentuali valgono per queste immagini sintetiche, con ripetizioni di pezzi dello stesso set. Restano da misurare con il set dell'utente la copertura dei tipi, i falsi positivi, la frequenza reale, le condizioni del banco e i due backend. [Dati grezzi](../../reports/robochess-041.json) · [Collaudo webcam](LIVE_CAMERA_SETUP.md)
 
 ## 0.4.0 · campagna virtuale
 
@@ -63,7 +63,7 @@ La GUI nativa ha gestito e2e4/e7e5. Primo disegno dopo circa 390 ms, working set
 
 La regressione include orientamento, en passant, arrocchi, promozioni, occlusioni, nitidezza, sequenze, camera disconnessa, inventario incoerente e arresto durante la presa. Il tipo ottico visualizzato è informativo. La scelta della promozione rimane esplicita.
 
-[Riproduzione](DATASET.md) · [Rapporto generale](TEST_REPORT.md)
+[Riproduzione](DATASET.md) · [Rapporto generale](../prove/TEST_REPORT.md)
 ## Visione neurale 0.4.2
 
 Il rapporto neurale registra la riproduzione Qt del caso locale e2e4 e due video pubblici con risultati di 8/8 e 6/6 con la lettura aggiuntiva LeYOLO. La partita assistita ha verificato anche e2e4 e la replica e7e5 di Stockfish 19. Il confronto include 38 sequenze 3D e cinque serie di immagini cronologiche. [Prove Windows](AI_VISION_TEST_REPORT.md) · [Misure per modello](AI_MODEL_COMPARISON.md)

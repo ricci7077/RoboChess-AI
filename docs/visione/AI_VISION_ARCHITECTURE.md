@@ -2,7 +2,7 @@
 
 Il pulsante **Attiva webcam** scorre i fotogrammi recenti su un worker di inferenza. La lettura valida posizione, geometria e orientamento, poi attende la stabilità. Il gioco usa tre letture concordanti e la verifica dei cambiamenti rispetto alla posizione confermata. Cambiare modello invalida le osservazioni precedenti e richiede di verificare la posizione di nuovo. Le reti supplementari possono proporre la geometria, mentre la selezione del classificatore resta esplicita. [Parametri](PERFORMANCE_PROFILES.md)
 
-La cartella di sviluppo è partita dai file effettivamente installati della 0.4.1, inclusi il recupero della casella di partenza di un movimento e il riallineamento della ripresa. `BASELINE-0.4.1.sha256` identifica i contenuti della base locale. La cartella di origine è una copia dei file del progetto senza metadati Git.
+La cartella di sviluppo è partita dai file effettivamente installati della 0.4.1, inclusi il recupero della casella di partenza di un movimento e il riallineamento della ripresa. [`BASELINE-0.4.1.sha256`](../storico/BASELINE-0.4.1.sha256) identifica i contenuti della base locale. La cartella di origine è una copia dei file del progetto senza metadati Git.
 
 L'adattatore di inferenza usa ONNX Runtime CPU senza servizi esterni. OpenCV fornisce acquisizione, griglia, rettifica e associazione geometrica alle caselle. Per i detector usa un punto presso la base del riquadro. Per CrispChess usa due classificatori in batch con ritagli derivati dalle specifiche di ChessCog. I due approcci leggono direttamente occupazione, tipo e colore, anche per una posizione arbitraria. Le regole della partita restano nel motore esistente.
 

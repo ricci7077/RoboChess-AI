@@ -2,7 +2,7 @@
 
 ## Verifica 0.4.3
 
-Cinematica, protocolli, geometria, inventario, recupero e pipeline ottica sono stati riesaminati. Le collisioni nel modello usano capsule, cilindri e campioni di interpolazione. Per il rilascio si verifica anche l'ingombro del pezzo trasportato durante la manovra delle dita. Il caso V42-01 è riproducibile da un rilievo sintetico archiviato. [Rapporto di pianificazione](MOTION_PLANNING_REPORT.md)
+Cinematica, protocolli, geometria, inventario, recupero e pipeline ottica sono stati riesaminati. Le collisioni nel modello usano capsule, cilindri e campioni di interpolazione. Per il rilascio si verifica anche l'ingombro del pezzo trasportato durante la manovra delle dita. Il caso V42-01 è riproducibile da un rilievo sintetico archiviato. [Rapporto di pianificazione](../robotica/MOTION_PLANNING_REPORT.md)
 
 ## Riferimento 0.3.0
 

@@ -1,13 +1,19 @@
 # Cronologia
 
+## Riordino della documentazione
+
+- La radice conserva README, AGENTS, CHANGELOG, configurazione e lanciatori. I 33 documenti di progetto, visione, robotica, guide e prove sono in `docs/progetto`, `docs/visione`, `docs/robotica`, `docs/guide`, `docs/prove` e `docs/storico`. Link, pacchetto, finestre dei rapporti e ZIP Windows puntano ai nuovi percorsi; nello ZIP manuale e fonti dei modelli restano nella radice.
+- Accorpati i documenti duplicati: la ripresa dello sviluppo è in [PROJECT_HANDOVER](docs/progetto/PROJECT_HANDOVER.md#ripresa-dello-sviluppo), la politica hardware in [HARDWARE](docs/robotica/HARDWARE.md#politica-hardware) e il riferimento ChessQ in [AI_MODEL_COMPARISON](docs/visione/AI_MODEL_COMPARISON.md). Rimosso il lanciatore `Avvia anteprima 0.4.2.cmd`.
+- Nuovo test `tests/test_documentation_links.py`: i link relativi Markdown devono puntare a file esistenti e la radice deve contenere solo i documenti d'ingresso.
+
 ## Registro di progetto
 
-- Nuovo [registro operativo](docs/registro/README.md) con lavori da fare, problemi aperti (BUG-001, BUG-002, BUG-003) e voci chiuse. Collegato da README, TASKS, PROGRESS e dai documenti di consegna. Documentati nell'[architettura](ARCHITECTURE.md) la mappa dei moduli e i comandi in `scripts/`; nel README variabili d'ambiente e `development_portability`.
+- Nuovo [registro operativo](docs/registro/README.md) con lavori da fare, problemi aperti (BUG-001, BUG-002, BUG-003) e voci chiuse. Collegato da README, TASKS, PROGRESS e dai documenti di consegna. Documentati nell'[architettura](docs/progetto/ARCHITECTURE.md) la mappa dei moduli e i comandi in `scripts/`; nel README variabili d'ambiente e `development_portability`.
 
 ## Portabilità dello sviluppo · 0.4.7.post1
 
 - Manifesti di risorse e dipendenze Windows. Strumenti di ripristino, verifica e backup locale con integrità SHA256.
-- Indice delle campagne, lettura dei 194 checkpoint e documentazione per riprendere il lavoro. [Guida al ripristino](RESTORE_GUIDE.md)
+- Indice delle campagne, lettura dei 194 checkpoint e documentazione per riprendere il lavoro. [Guida al ripristino](docs/guide/RESTORE_GUIDE.md)
 
 ## 0.4.7.post1 · UI & UX Edition
 

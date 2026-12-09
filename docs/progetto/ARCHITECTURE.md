@@ -4,23 +4,23 @@
 
 `OnlineController` coordina l’account, gli stream e gli invii Qt. `OnlineGame` ricostruisce la posizione legale da FEN e cronologia UCI del server. I provider condividono il trasporto asincrono, il modello dello storico e la revisione. Lichess fornisce il gioco, Chess.com legge dati pubblici e il provider mock esiste nella suite offline. La scacchiera Qt riusa `BoardView` con orientamento e posizione online separati dalla sessione locale. Il web su loopback legge uno snapshot senza credenziali.
 
-Il blocco Fair Play viene applicato centralmente agli ingressi di analisi. Interrompe i calcoli attivi prima di mostrare la partita e rimane attivo durante il recupero. Il file di recupero locale contiene solo account e partite da verificare. [Guida Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
+Il blocco Fair Play viene applicato centralmente agli ingressi di analisi. Interrompe i calcoli attivi prima di mostrare la partita e rimane attivo durante il recupero. Il file di recupero locale contiene solo account e partite da verificare. [Guida Fair Play](../common/ONLINE_FAIR_PLAY.md)
 
-Il montaggio robotico è selezionato dal profilo e dal modello cinematico della sessione. [Architettura Desktop, Overhead e CORE](docs/common/SHARED_ARCHITECTURE.md)
+Il montaggio robotico è selezionato dal profilo e dal modello cinematico della sessione. [Architettura Desktop, Overhead e CORE](../common/SHARED_ARCHITECTURE.md)
 
-Nel preflight 0.4.3, `MoveRequest` può produrre due ordini per l'arrocco standard. `ArticulatedRun` restituisce la rotta verificata e conserva, se c'è una variante, i waypoint originari per la vista 3D. L'archivio di un arresto conserva l'ultima posizione confermata e un rilievo separato della scena parziale. Il ripristino simulato parte dall'inventario confermato. [Pianificazione e misure](MOTION_PLANNING_REPORT.md)
+Nel preflight 0.4.3, `MoveRequest` può produrre due ordini per l'arrocco standard. `ArticulatedRun` restituisce la rotta verificata e conserva, se c'è una variante, i waypoint originari per la vista 3D. L'archivio di un arresto conserva l'ultima posizione confermata e un rilievo separato della scena parziale. Il ripristino simulato parte dall'inventario confermato. [Pianificazione e misure](../robotica/MOTION_PLANNING_REPORT.md)
 
-La schermata Visione AI osserva la sorgente e abilita Gioca solo a posizione iniziale stabile. La conferma fisica usa `PhysicalGame`, inventario e regole esistenti. Calibrazione, Diagnostica, Impostazioni e Simulatore 3D possiedono i rispettivi controlli. [Visione AI](AI_VISION_ARCHITECTURE.md)
+La schermata Visione AI osserva la sorgente e abilita Gioca solo a posizione iniziale stabile. La conferma fisica usa `PhysicalGame`, inventario e regole esistenti. Calibrazione, Diagnostica, Impostazioni e Simulatore 3D possiedono i rispettivi controlli. [Visione AI](../visione/AI_VISION_ARCHITECTURE.md)
 
 ### Scacchiera fisica assistita da 0.4.1
 
-PhysicalGame gestisce l'avanzamento indipendentemente dalla simulazione. Condivide Game, python-chess e i trasferimenti dell'inventario dei 32 originali. Un risultato UCI viene registrato come richiesta. La partita cambia dopo una lettura stabile compatibile con la richiesta. Le sorgenti ottiche e le verifiche della calibrazione risiedono in VisionPanel e live_vision. La GUI conserva separati tipo visivo, deduzione e posizione ufficiale. [Visione](VISION_ARCHITECTURE.md) · [Guida partita](PHYSICAL_CHESS_MODE.md)
+PhysicalGame gestisce l'avanzamento indipendentemente dalla simulazione. Condivide Game, python-chess e i trasferimenti dell'inventario dei 32 originali. Un risultato UCI viene registrato come richiesta. La partita cambia dopo una lettura stabile compatibile con la richiesta. Le sorgenti ottiche e le verifiche della calibrazione risiedono in VisionPanel e live_vision. La GUI conserva separati tipo visivo, deduzione e posizione ufficiale. [Visione](../visione/VISION_ARCHITECTURE.md) · [Guida partita](../robotica/PHYSICAL_CHESS_MODE.md)
 
 Pacchetto robochess. La GUI PySide6 invia intenti al coordinatore di sessione. python-chess mantiene la posizione e lo storico delle sole mosse completate. Il motore UCI locale riceve una copia della posizione. Il sottosistema visivo trasforma fotogrammi in osservazioni per casella. Il pianificatore converte una mossa legale in trasferimenti tra caselle e vassoi condivisi. La scena simulata mantiene un inventario distinto dalla posizione logica.
 
 Confini: motion gestisce geometria, profilo configurabile, piano e robot virtuale; vision gestisce sorgenti, calibrazione e classificazione; protocol gestisce comandi e trasporti Waveshare; session coordina transazioni e verifica; gui presenta lo stato e scandisce il movimento attraverso il ciclo eventi. Il movimento reale richiede misura di giunti, ingombri, presa e arresto sul banco. Un errore sospende la transazione. La ripresa simulata ripristina la posizione confermata e le ubicazioni salvate dei pezzi originali.
 
-Il pianificatore cartesiano verifica spazio, ingombri e quote. Il preflight articolare converte ogni tratto in una sequenza continua di giunti nel riferimento ROS, controlla ostacoli e autocollisioni approssimate e consegna le pose alla sessione e alla vista 3D. Il trasporto lavora nel riferimento del firmware. L'adattatore didattico offline verifica sequenze insegnate con trasporto simulato. [Modello articolato](docs/SIMULAZIONE.md)
+Il pianificatore cartesiano verifica spazio, ingombri e quote. Il preflight articolare converte ogni tratto in una sequenza continua di giunti nel riferimento ROS, controlla ostacoli e autocollisioni approssimate e consegna le pose alla sessione e alla vista 3D. Il trasporto lavora nel riferimento del firmware. L'adattatore didattico offline verifica sequenze insegnate con trasporto simulato. [Modello articolato](../SIMULAZIONE.md)
 
 La persistenza conserva posizione iniziale e sequenza di mosse per ripristinare anche ripetizioni, diritti di arrocco ed en passant. Il salvataggio usa sostituzione atomica. Configurazione del motore e profili di calibrazione sono distinti dalla partita.
 
@@ -34,7 +34,7 @@ Da 0.2.0 `ArmGeometry` è un parametro immutabile del profilo. `ArticulatedRun` 
 
 ### Visione e autonomia da 0.4.0
 
-`virtual_camera` produce pixel dalle mesh, `vision` calibra e riconosce l'occupazione, `optics` misura qualità, tempo, tipo e vassoi. `AutonomousGame` coordina acquisizioni e proposte. `Session` registra il turno solo dopo validazione di inventario, percorso e riscontro ottico. Visione AI usa una coda a un fotogramma per le fonti continue. [Dettaglio e transizioni](VISION_ARCHITECTURE.md)
+`virtual_camera` produce pixel dalle mesh, `vision` calibra e riconosce l'occupazione, `optics` misura qualità, tempo, tipo e vassoi. `AutonomousGame` coordina acquisizioni e proposte. `Session` registra il turno solo dopo validazione di inventario, percorso e riscontro ottico. Visione AI usa una coda a un fotogramma per le fonti continue. [Dettaglio e transizioni](../visione/VISION_ARCHITECTURE.md)
 
 ## Mappa dei moduli
 
@@ -44,17 +44,17 @@ Moduli di `robochess/` non descritti sopra. Le funzioni fisiche restano in simul
 |---|---|
 | `desktop_state` | Orologio di partita e preferenze locali della postazione. |
 | `design`, `views`, `viewport` | Palette e navigazione condivise, vista della scacchiera, vista 3D in millimetri. |
-| `fair_play` | Blocco condiviso da tutti gli ingressi di assistenza. [Fair Play](docs/common/ONLINE_FAIR_PLAY.md) |
+| `fair_play` | Blocco condiviso da tutti gli ingressi di assistenza. [Fair Play](../common/ONLINE_FAIR_PLAY.md) |
 | `online`, `online_controller`, `online_providers`, `online_http`, `online_credentials`, `online_qt`, `online_web` | Stato, coordinamento Qt, client Lichess e Chess.com, trasporto HTTPS asincrono, credenziali nel Gestore credenziali di Windows, scheda Online e vista web su loopback. |
-| `online_physical` | Conferma ottica per giocare su Lichess con scacchiera fisica e webcam. [Guida](docs/common/ONLINE_MULTIPLAYER.md) |
+| `online_physical` | Conferma ottica per giocare su Lichess con scacchiera fisica e webcam. [Guida](../common/ONLINE_MULTIPLAYER.md) |
 | `autonomy` | `AutonomousGame`: turno da immagini, preflight e verifica prima del commit. |
-| `guided_calibration`, `guided_calibration_views` | Calibrazione guidata del banco virtuale, indipendente dalle pose insegnate. [Guida](docs/common/GUIDED_CALIBRATION.md) |
-| `robot_diagnostics`, `robot_diagnostics_views` | Diagnostica del RoArm in sola lettura e simulazione locale di guasti. [Guida](docs/common/ROBOT_DIAGNOSTICS.md) |
-| `teach`, `teach_qt`, `teach_web`, `bench` | Profili insegnati e riproduzione controllata sul banco virtuale. [Guida](docs/common/TEACH_PLAYBACK.md) |
-| `coach`, `coach_explain`, `coach_qt` | Allenatore locale e descrizioni in italiano. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) |
-| `voice`, `voice_qt`, `voice_recognition`, `voice_windows` | Comandi ammessi, interfaccia, riconoscimento push-to-talk con Vosk e voci Windows. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) |
+| `guided_calibration`, `guided_calibration_views` | Calibrazione guidata del banco virtuale, indipendente dalle pose insegnate. [Guida](../common/GUIDED_CALIBRATION.md) |
+| `robot_diagnostics`, `robot_diagnostics_views` | Diagnostica del RoArm in sola lettura e simulazione locale di guasti. [Guida](../common/ROBOT_DIAGNOSTICS.md) |
+| `teach`, `teach_qt`, `teach_web`, `bench` | Profili insegnati e riproduzione controllata sul banco virtuale. [Guida](../common/TEACH_PLAYBACK.md) |
+| `coach`, `coach_explain`, `coach_qt` | Allenatore locale e descrizioni in italiano. [Guida](../common/SMART_CHESS_ASSISTANT.md) |
+| `voice`, `voice_qt`, `voice_recognition`, `voice_windows` | Comandi ammessi, interfaccia, riconoscimento push-to-talk con Vosk e voci Windows. [Guida](../common/ITALIAN_VOICE_ASSISTANT.md) |
 | `neural_vision`, `vision_panel`, `hardware_panel`, `engine`, `kinematics` | Inferenza ONNX locale, pannelli Qt di visione e hardware, adattatore UCI e catena cinematica del RoArm-M3-S. |
-| `robotics/` | Profili e percorsi Hybrid, laterale e Overhead, con la struttura stampata in 3D e il recupero di quota. [Architettura condivisa](docs/common/SHARED_ARCHITECTURE.md) |
+| `robotics/` | Profili e percorsi Hybrid, laterale e Overhead, con la struttura stampata in 3D e il recupero di quota. [Architettura condivisa](../common/SHARED_ARCHITECTURE.md) |
 
 ## Comandi in scripts
 
@@ -67,4 +67,4 @@ Tutti i comandi lavorano offline, senza dispositivi. I risultati vanno in `.loca
 | Overhead stampato | `printed_overhead`, `package_printed`, `check_printed_*` (esportazioni, errori di montaggio, imbardata, inclinazione, rotte composte, piatti), `printed_cad_weight`, `printed_net_sections`, `printed_sleeve_elastic`, `printed_joint_coupon`, `printed_joint_measurements`, `printed_camera_coupon`, `printed_plate_layout`, `printed_plate_stl`, `printed_plate_3mf`, `printed_slicing_trace`, `compare_printed_frames` |
 | Installazione e distribuzione | `stockfish.ps1`, `portable_windows.ps1` e `portable_windows.py`, `build_windows_portable`, `development_portability`, `development_python.ps1`, `portability_archive`, `capture_desktop_ui` |
 
-Gli script `printed_*` e `check_printed_*` producono evidenze simulate o geometriche. Non provano la resistenza o la stampa reale del telaio. [Overhead stampato](docs/overhead/OVERHEAD_FULL_3D_PRINTED_DESIGN.md)
+Gli script `printed_*` e `check_printed_*` producono evidenze simulate o geometriche. Non provano la resistenza o la stampa reale del telaio. [Overhead stampato](../overhead/OVERHEAD_FULL_3D_PRINTED_DESIGN.md)

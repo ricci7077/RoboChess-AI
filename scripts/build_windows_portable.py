@@ -10,9 +10,12 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WINDOWS_FILES = ("Avvia RoboChess.cmd", "README.md", "USER_GUIDE.md", "MODEL_SOURCES.md",
-                 "scripts/portable_windows.ps1", "scripts/portable_windows.py",
-                 "scripts/portable_windows.lock.json")
+# Percorso nel repository -> percorso nello ZIP: le guide restano nella radice della distribuzione.
+WINDOWS_FILES = {"Avvia RoboChess.cmd": "Avvia RoboChess.cmd", "README.md": "README.md",
+                 "docs/guide/USER_GUIDE.md": "USER_GUIDE.md", "docs/visione/MODEL_SOURCES.md": "MODEL_SOURCES.md",
+                 "scripts/portable_windows.ps1": "scripts/portable_windows.ps1",
+                 "scripts/portable_windows.py": "scripts/portable_windows.py",
+                 "scripts/portable_windows.lock.json": "scripts/portable_windows.lock.json"}
 
 
 def build(wheel: Path, output: Path) -> None:
@@ -27,8 +30,8 @@ def build(wheel: Path, output: Path) -> None:
         temporary = Path(partial.name)
     try:
         with ZipFile(temporary, "w", compression=ZIP_DEFLATED) as zipped:
-            for name in WINDOWS_FILES:
-                zipped.write(ROOT / name, name)
+            for source, name in WINDOWS_FILES.items():
+                zipped.write(ROOT / source, name)
             zipped.write(wheel, wheel.name)
             zipped.writestr("distribuzione.json", json.dumps(metadata, indent=2) + "\n")
             zipped.writestr("distribuzione.sha256", metadata["sha256"] + "\n")

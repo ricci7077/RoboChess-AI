@@ -34,4 +34,4 @@ Waveshare dichiara un diametro di lavoro di circa 1 m e 0,2 kg a 0,5 m per la fa
 
 Per passare all'autonomia servono prove di presa e rilascio ai bordi, ripetibilità con pezzi alti vicini, recupero dai vassoi occupati, verifica dell'inventario dopo un arresto e partite supervisionate. Una promozione può comunque richiedere la prosecuzione digitale quando l'originale necessario è già in gioco.
 
-[Compatibilità meccanica](HARDWARE_COMPATIBILITY.md) · [Telecamera](CAMERA_REQUIREMENTS.md) · [Collaudo progressivo](HARDWARE_SETUP.md)
+[Compatibilità meccanica](HARDWARE_COMPATIBILITY.md) · [Telecamera](../visione/CAMERA_REQUIREMENTS.md) · [Collaudo progressivo](HARDWARE_SETUP.md)

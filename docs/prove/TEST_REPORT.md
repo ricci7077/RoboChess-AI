@@ -1,8 +1,20 @@
 # Rapporto prove
 
+## Riordino della documentazione · 9 dicembre 2026
+
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8 (zlib-ng), PySide6 / Qt 6.12.1, pytest 9.2.0, branch `main`. Stockfish, CadQuery, SciPy e Vosk assenti. Solo documentazione, percorsi dei rapporti e packaging: nessuna modifica a logica di gioco, visione o robotica, quindi l'impatto su Desktop e Overhead è limitato ai link dei loro rapporti (TASK-001).
+
+| Esecuzione | Esito |
+|---|---|
+| `tests/test_documentation_links.py` prima dello spostamento | Link relativi validi; il controllo della radice fallisce come atteso con 40 documenti |
+| `tests/test_documentation_links.py` e `tests/test_portable_windows.py` dopo lo spostamento | 4 superati |
+| Regressione completa `.\.venv\Scripts\python -m pytest -q` | **572 superati, 2 falliti, 18 saltati** in 299 s, uscita 1. Falliti: i due test 3MF di BUG-013, bloccato, come nel collaudo software |
+| Saltati | 5 richiedono Stockfish, 10 CadQuery, 2 SciPy, 1 Windows con il modello Vosk |
+| `data-files` di `pyproject.toml` | Ogni voce corrisponde ad almeno un file esistente |
+
 ## Collaudo software · 9 dicembre 2026
 
-**Ambiente.** Windows 11 Pro x64, Python 3.14.8 (zlib-ng 2.2.4), PySide6 / Qt 6.12.1, pytest 9.2.0, Qt offscreen. Stockfish, CadQuery, SciPy e Vosk assenti. Branch `codex/collaudo-software` dalla base `8599ded`. [Rapporto](reports/COLLAUDO_SOFTWARE.md)
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8 (zlib-ng 2.2.4), PySide6 / Qt 6.12.1, pytest 9.2.0, Qt offscreen. Stockfish, CadQuery, SciPy e Vosk assenti. Branch `codex/collaudo-software` dalla base `8599ded`. [Rapporto](../../reports/COLLAUDO_SOFTWARE.md)
 
 | Esecuzione | Esito |
 |---|---|
@@ -12,11 +24,11 @@
 | Nuovi test del collaudo | `tests/test_collaudo_ui.py` (50) e `tests/test_collaudo_grafica.py` (7): tutti superati |
 | Selezione mirata: test di visione, calibrazione guidata e `test_desktop_ux.py` | 65 superati, poi `0xC0000005` alla chiusura (BUG-003), uguale con e senza le correzioni |
 
-Le prove richiedono solo Windows con i caratteri di sistema. Nessuna prova ha usato Stockfish, webcam, porte seriali o hardware. Il collaudo ha chiuso BUG-004…BUG-012; BUG-013 e BUG-014 restano bloccati. [Registro](docs/registro/README.md)
+Le prove richiedono solo Windows con i caratteri di sistema. Nessuna prova ha usato Stockfish, webcam, porte seriali o hardware. Il collaudo ha chiuso BUG-004…BUG-012; BUG-013 e BUG-014 restano bloccati. [Registro](../registro/README.md)
 
 ## Portabilità Windows · 9 dicembre 2026
 
-Su Windows x64, un clone di prova ottenuto dal ramo remoto e dal delta locale ha ricreato l’ambiente virtuale con Python 3.13.18 scaricato e verificato. Il ripristino con CAD ha installato gli artefatti fissati e superato pip check. Il controllo ha verificato 33/33 file esterni installati. La suite mirata di portabilità ha verificato i 194 checkpoint Overhead Printed e le operazioni di backup, hash e protezione dei file preesistenti. I due casi mancanti storici restano registrati. [Ripristino](RESTORE_GUIDE.md) · [Indice campagne](docs/common/CAMPAIGN_INDEX.md)
+Su Windows x64, un clone di prova ottenuto dal ramo remoto e dal delta locale ha ricreato l’ambiente virtuale con Python 3.13.18 scaricato e verificato. Il ripristino con CAD ha installato gli artefatti fissati e superato pip check. Il controllo ha verificato 33/33 file esterni installati. La suite mirata di portabilità ha verificato i 194 checkpoint Overhead Printed e le operazioni di backup, hash e protezione dei file preesistenti. I due casi mancanti storici restano registrati. [Ripristino](../guide/RESTORE_GUIDE.md) · [Indice campagne](../common/CAMPAIGN_INDEX.md)
 
 Il controllo nativo ha caricato ChessQ Lite V6 in CPU, ChessCam LiteRT e Vosk, aperto Qt con quattro configurazioni e completato l’handshake Stockfish. CadQuery 2.8.0, CasADi 3.8.2 e Lib3MF si importano in un processo dedicato. L’import CadQuery nello stesso processo dopo Qt e i runtime di inferenza ha incontrato un conflitto DLL su questa postazione. Il controllo di portabilità separa i processi.
 
@@ -68,7 +80,7 @@ Il controllo della palette ha misurato un rapporto di contrasto minimo di 5,98:1
 
 ### Schermate e limiti della verifica
 
-Acquisite 19 schermate dal programma in esecuzione. Le viste del desktop sono a 1366 × 768 e le finestre tecniche hanno le rispettive dimensioni native. Le partite, gli account di esempio e i fotogrammi sono sintetici. Il collaudo con webcam reale e avversario Lichess resta nella procedura supervisionata. [Indice delle immagini](docs/ui/INTERFACCIA.md#schermate-acquisite)
+Acquisite 19 schermate dal programma in esecuzione. Le viste del desktop sono a 1366 × 768 e le finestre tecniche hanno le rispettive dimensioni native. Le partite, gli account di esempio e i fotogrammi sono sintetici. Il collaudo con webcam reale e avversario Lichess resta nella procedura supervisionata. [Indice delle immagini](../ui/INTERFACCIA.md#schermate-acquisite)
 
 La build della wheel ha incontrato un errore temporaneo di accesso nella sandbox e il virtualenv non contiene `setuptools`. La consegna usa il launcher dal repository.
 
@@ -85,7 +97,7 @@ La build della wheel ha incontrato un errore temporaneo di accesso nella sandbox
 
 **Prova separata dei pesi reali, senza webcam.** Il modello ChessQ Lite V6 è stato eseguito in CPU su due immagini schematiche di `render_scene`. La posizione iniziale aveva 30 tipi restituiti e 2 caselle incerte. Dopo e2e4 il modello ha restituito 31 tipi e 1 casella incerta. Il criterio di lettura completa rifiuta entrambe le immagini. I tempi osservati sono stati 5,39 s a freddo e 3,24 s al secondo fotogramma. Il test del flusso di gioco fornisce invece alla pipeline immagini e letture sintetiche controllate, per verificare in modo riproducibile anche i casi positivi. Il risultato su immagini schematiche indica la necessità di misurare accuratezza e latenza sul set reale.
 
-**Collaudo personale ancora aperto.** Webcam e illuminazione del banco, effettiva distinzione dei pezzi, voce riprodotta, orologi e scambio di mosse con un avversario Lichess reale. Le partite precedenti riferite dall’utilizzatore riguardano il flusso digitale. [Procedura di prova](docs/common/ONLINE_MULTIPLAYER.md)
+**Collaudo personale ancora aperto.** Webcam e illuminazione del banco, effettiva distinzione dei pezzi, voce riprodotta, orologi e scambio di mosse con un avversario Lichess reale. Le partite precedenti riferite dall’utilizzatore riguardano il flusso digitale. [Procedura di prova](../common/ONLINE_MULTIPLAYER.md)
 
 ## Interfaccia partita Online · 0.4.6.dev2
 
@@ -148,7 +160,7 @@ $env:QT_QPA_PLATFORM = 'windows'
     tests/test_voice_qt.py tests/test_engine.py tests/test_game.py tests/test_control_center.py
 ```
 
-[Guida Lichess e collaudo amichevole](docs/common/ONLINE_MULTIPLAYER.md) · [Guida Chess.com](docs/common/CHESS_COM_ONLINE.md) · [Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
+[Guida Lichess e collaudo amichevole](../common/ONLINE_MULTIPLAYER.md) · [Guida Chess.com](../common/CHESS_COM_ONLINE.md) · [Fair Play](../common/ONLINE_FAIR_PLAY.md)
 
 ## Assistente vocale italiano · 0.4.5.dev0
 
@@ -161,7 +173,7 @@ $env:QT_QPA_PLATFORM = 'windows'
 | Audio e Qt | Microfono simulato con apertura su pressione e chiusura al rilascio, limite di acquisizione, interruzione, coda, annullamento dei consigli obsoleti, errore audio, prevenzione dell’autoascolto e ripristino delle preferenze. Le nuove schede conservano la dimensione minima della finestra di riferimento nel confronto offscreen. |
 | Gioco | Stesso allenatore Qt e Stockfish per tutti i livelli di aiuto, analisi libera, allenamento, revisione, partita digitale e conferma fisica con doppio ottico. Verificate le preferenze esistenti, il web locale in sola lettura e la continuazione digitale dopo un blocco simulato. |
 
-Durante lo sviluppo, un test ha rilevato che il riepilogo vocale del cavallo ometteva l’attacco al pedone. Il riepilogo ora include quel fatto. La regressione web ha inoltre rilevato una chiusura TCP su Windows prima del codice HTTP 405. Il server ora consuma il corpo limitato della richiesta prima di rispondere. Microfono, altoparlanti, webcam e robot fisici sono rimasti fuori dalle prove. [Guida e componenti](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+Durante lo sviluppo, un test ha rilevato che il riepilogo vocale del cavallo ometteva l’attacco al pedone. Il riepilogo ora include quel fatto. La regressione web ha inoltre rilevato una chiusura TCP su Windows prima del codice HTTP 405. Il server ora consuma il corpo limitato della richiesta prima di rispondere. Microfono, altoparlanti, webcam e robot fisici sono rimasti fuori dalle prove. [Guida e componenti](../common/ITALIAN_VOICE_ASSISTANT.md)
 
 ```powershell
 $env:QT_QPA_PLATFORM = 'offscreen'
@@ -206,29 +218,29 @@ $env:NO_PROXY = '127.0.0.1,localhost'
 
 **12 test mirati Windows superati in 15,51 s**, zero falliti e zero saltati. La regressione esercita la selezione della posa di presa con l'ingombro del pezzo agganciato, l'integrità dell'inventario nel controllo preventivo e una collisione con un altro pezzo sotto un TCP libero. Include test mirati della cinematica, della geometria Laterale e Hybrid e del movimento Teach sui profili esistenti.
 
-Negli otto preflight diretti, quattro prima e quattro dopo la correzione, **h2 → h3 è l'unico percorso completo accettato**. Il preflight ha verificato 67 campioni articolari e l'inventario finale. Tre casi sono rimasti bloccati dopo la correzione, incluso C1 → g6 con un punto Teach. Zero timeout. I risultati riguardano il simulatore. [Rapporto e misure](hardware/desktop/lateral_500/DIAGNOSI_4D.md)
+Negli otto preflight diretti, quattro prima e quattro dopo la correzione, **h2 → h3 è l'unico percorso completo accettato**. Il preflight ha verificato 67 campioni articolari e l'inventario finale. Tre casi sono rimasti bloccati dopo la correzione, incluso C1 → g6 con un punto Teach. Zero timeout. I risultati riguardano il simulatore. [Rapporto e misure](../../hardware/desktop/lateral_500/DIAGNOSI_4D.md)
 
 ## Desktop Laterale 50 cm · Fase 4C
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **45 test mirati superati in 26,11 s**, zero falliti e zero saltati. La prova copre l'applicazione della geometria dal selettore 3D, la sincronizzazione con Hardware e web, il blocco del cambio durante il movimento, la conservazione dei profili al riavvio, i depositi separati per colore e il mantenimento dei flussi Teach & Playback e di calibrazione. Include le regressioni mirate di inventario, promozione e viewport. La vista 3D dall'alto è stata anche ispezionata con la base e i due depositi a destra della tavola. La verifica della distribuzione è limitata al manifest dei file, perché l'ambiente locale è privo di setuptools.
 
-Lo screening ha confrontato sei montaggi. Il candidato a 50 mm dal bordo e rialzo zero raggiunge la quota di transito sopra 64/64 caselle e 30/30 depositi. I contatti statici sono verificati per tutti i tipi applicabili su 38/64 caselle e 30/30 depositi. Il campione di 12 trasferimenti completi è terminato con **0 riusciti, 12 respinti e zero timeout**. [Fattibilità, metodi e confronto](hardware/desktop/lateral_500/FATTIBILITA.md) · [Dati macchina](hardware/desktop/lateral_500/PROVE.json)
+Lo screening ha confrontato sei montaggi. Il candidato a 50 mm dal bordo e rialzo zero raggiunge la quota di transito sopra 64/64 caselle e 30/30 depositi. I contatti statici sono verificati per tutti i tipi applicabili su 38/64 caselle e 30/30 depositi. Il campione di 12 trasferimenti completi è terminato con **0 riusciti, 12 respinti e zero timeout**. [Fattibilità, metodi e confronto](../../hardware/desktop/lateral_500/FATTIBILITA.md) · [Dati macchina](../../hardware/desktop/lateral_500/PROVE.json)
 
 ## Calibrazione guidata intelligente · Fase 4B
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **14 test mirati superati in 8,02 s**, zero falliti e zero saltati. I test acquisiscono i sei riferimenti nominali con feedback emulato su Desktop, Printed e Hybrid. Verificano la generazione di 64 candidate, il recupero di una griglia inclinata e ruotata, il rifiuto di riferimenti incoerenti, la correzione locale, la ripresa, le revisioni separate e la condivisione Qt/web. L'ispezione del pannello Qt ha confermato il passo corrente, l'evidenziazione della casella e i controlli di movimentazione.
 
-Le verifiche di posa e percorso sono limitate a riferimenti e casi rappresentativi. C0 è raggiungibile nella prova statica sui tre banchi. C29 è raggiungibile nella prova statica su Desktop e Hybrid e risulta fuori portata alla quota di riferimento nominale su Printed. Il rapporto conserva l'esito come posizione da controllare. Le misure fisiche saranno raccolte sul banco reale. [Procedura e limiti](docs/common/GUIDED_CALIBRATION.md)
+Le verifiche di posa e percorso sono limitate a riferimenti e casi rappresentativi. C0 è raggiungibile nella prova statica sui tre banchi. C29 è raggiungibile nella prova statica su Desktop e Hybrid e risulta fuori portata alla quota di riferimento nominale su Printed. Il rapporto conserva l'esito come posizione da controllare. Le misure fisiche saranno raccolte sul banco reale. [Procedura e limiti](../common/GUIDED_CALIBRATION.md)
 
 ## Connessione e diagnostica robot · Fase 4A
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **43 test mirati superati in 6,31 s**, zero falliti e zero saltati. La suite combina `tests/test_robot_diagnostics.py`, `tests/test_protocol.py` e `tests/test_teach.py`. Verifica i frame T105/T1051, ritardo emulato, timeout, JSON incompleto o invalido, perdita della connessione e riconnessione, selezione COM con elenco sintetico, blocco dei comandi diversi da T105 e blocco dell'attivazione USB da Qt e web. I test Teach verificano una lettura nuova prima dell'acquisizione, la persistenza e l'origine virtuale su tutti e tre i profili, il rifiuto dei dati incoerenti e la riproduzione nel simulatore. È stata ispezionata anche la finestra Qt con un campione emulato Hybrid.
 
-Le prove USB hanno usato esclusivamente un doppio seriale. Il collaudo con il robot è rinviato alla disponibilità del banco. [Guida e riferimenti del produttore](docs/common/ROBOT_DIAGNOSTICS.md)
+Le prove USB hanno usato esclusivamente un doppio seriale. Il collaudo con il robot è rinviato alla disponibilità del banco. [Guida e riferimenti del produttore](../common/ROBOT_DIAGNOSTICS.md)
 
 ## Teach & Playback virtuale · Fase 3
 
-Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **80 test mirati superati in 67,53 s**, con zero falliti e zero saltati. I casi Teach coprono Desktop, Full 3D Printed e Hybrid, movimento cartesiano e articolare, apertura della pinza, registrazione, anteprima a braccio fermo, riproduzione, archivi indipendenti e compatibilità dell'alias Printed. Verificano il rifiuto della collisione, lo scambio delle pose fra Qt e HTTP, il blocco del cambio di configurazione durante il movimento e la risalita Hybrid prima del ritorno a parcheggio. La regressione mirata comprende i test esistenti di configurazione, simulazione, GUI, movimento, cinematica e vista 3D. Ispezionata anche la finestra Qt con banco Hybrid, una posa registrata e l'anteprima visibile. [Flusso e limiti](docs/common/TEACH_PLAYBACK.md)
+Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **80 test mirati superati in 67,53 s**, con zero falliti e zero saltati. I casi Teach coprono Desktop, Full 3D Printed e Hybrid, movimento cartesiano e articolare, apertura della pinza, registrazione, anteprima a braccio fermo, riproduzione, archivi indipendenti e compatibilità dell'alias Printed. Verificano il rifiuto della collisione, lo scambio delle pose fra Qt e HTTP, il blocco del cambio di configurazione durante il movimento e la risalita Hybrid prima del ritorno a parcheggio. La regressione mirata comprende i test esistenti di configurazione, simulazione, GUI, movimento, cinematica e vista 3D. Ispezionata anche la finestra Qt con banco Hybrid, una posa registrata e l'anteprima visibile. [Flusso e limiti](../common/TEACH_PLAYBACK.md)
 
 La suite Windows generale, avviata prima della correzione finale dell'avvicinamento Hybrid, ha superato **378 test in 34 min 47 s**, con zero falliti e zero saltati. Dopo la correzione sono passati gli 80 test mirati. Sul commit di implementazione `358780a` sono passati anche tutti i 7 test Teach dedicati, in 7,73 s.
 
@@ -236,59 +248,59 @@ La suite Windows generale, avviata prima della correzione finale dell'avviciname
 
 Su Windows con Python 3.13, Qt offscreen e server HTTP effettivo su 127.0.0.1, **12 test software mirati superati in 25,58 s, zero falliti e zero saltati** nella verifica finale. La selezione delle tre configurazioni, la compatibilità di `OVERHEAD`, la persistenza e l’isolamento dei profili, il blocco durante attività robotiche, il ripristino nominale, lo STEP servito con SHA-256 corrispondente, le trasformazioni della piastra, gli ingombri delle diagonali e i percorsi Qt/web Printed esistenti sono coperti dalla prova. Verificato anche l’avvio della finestra Qt nativa e ispezionato il rendering del configuratore e della scena 3D Hybrid.
 
-La campagna nominale finale da parcheggio ha verificato **7 trasferimenti su 8**, per 874 campioni conservati. Il trasferimento a8 → h1 ha esaurito il limite di 45 s. Il primo passaggio di sviluppo e quello finale hanno usato in totale 16 tentativi su otto casi unici. Con il braccio webcam P05 incluso, la linea di vista nominale dalla posa di parcheggio lascia liberi 0/4 angoli, rispetto a 4/4 con P05 disattivato. [Fascicolo prove Hybrid](hardware/overhead/hybrid/INTEGRAZIONE.md) · [Dati dei trasferimenti](hardware/overhead/hybrid/reports/P01_TRANSFER_CHECKS.json)
+La campagna nominale finale da parcheggio ha verificato **7 trasferimenti su 8**, per 874 campioni conservati. Il trasferimento a8 → h1 ha esaurito il limite di 45 s. Il primo passaggio di sviluppo e quello finale hanno usato in totale 16 tentativi su otto casi unici. Con il braccio webcam P05 incluso, la linea di vista nominale dalla posa di parcheggio lascia liberi 0/4 angoli, rispetto a 4/4 con P05 disattivato. [Fascicolo prove Hybrid](../../hardware/overhead/hybrid/INTEGRAZIONE.md) · [Dati dei trasferimenti](../../hardware/overhead/hybrid/reports/P01_TRANSFER_CHECKS.json)
 
-La suite Windows precedente ai recuperi dei corridoi, successiva ai recuperi dell’arrocco lungo nero e della cattura d5c4 supera **314 test** in 750,64 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows precedente ai recuperi dei corridoi, successiva ai recuperi dell’arrocco lungo nero e della cattura d5c4 supera **314 test** in 750,64 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-Al commit `482381e`, la suite Windows nativa con Qt e loopback supera **319 test** in 812,32 s, senza errori, fallimenti o casi saltati. I test includono i due finali e i due arrocchi del Bianco recuperati. [Prove dalla sessione simulata](docs/overhead/OVERHEAD_TEST_REPORT.md)
+Al commit `482381e`, la suite Windows nativa con Qt e loopback supera **319 test** in 812,32 s, senza errori, fallimenti o casi saltati. I test includono i due finali e i due arrocchi del Bianco recuperati. [Prove dalla sessione simulata](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite Windows con il recupero del cavallo a vassoio occupato e la campagna con profilo CAD salvato supera **311 test** in 646,51 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows con il recupero del cavallo a vassoio occupato e la campagna con profilo CAD salvato supera **311 test** in 646,51 s. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite Windows dei recuperi a vassoio vuoto supera **309 test** in 901,49 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows dei recuperi a vassoio vuoto supera **309 test** in 901,49 s. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite Windows del raccordo inverso per le caselle supera **306 test** in 1.017,77 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows del raccordo inverso per le caselle supera **306 test** in 1.017,77 s. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite Windows che include il filtro conservativo delle capsule supera **303 test** in 1.141,47 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows che include il filtro conservativo delle capsule supera **303 test** in 1.141,47 s. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite nativa Windows con i trasferimenti di promozione verificati supera **302 test** in 1.057,34 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa Windows con i trasferimenti di promozione verificati supera **302 test** in 1.057,34 s. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite nativa Windows con salvataggio per direzione e raccordi più corti supera **298 test** in 1.009,22 s. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa Windows con salvataggio per direzione e raccordi più corti supera **298 test** in 1.009,22 s. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite nativa Windows Overhead con analisi strutturale web in background supera **294 test** in 738,02 s, inclusa la prova del configuratore HTTP locale. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa Windows Overhead con analisi strutturale web in background supera **294 test** in 738,02 s, inclusa la prova del configuratore HTTP locale. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite Windows avviata sul commit `4b7385d` supera **324 test** in 1834,07 s, compresi Desktop, Visione, Qt e loopback. Nessun errore, fallimento o caso saltato. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows avviata sul commit `4b7385d` supera **324 test** in 1834,07 s, compresi Desktop, Visione, Qt e loopback. Nessun errore, fallimento o caso saltato. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite Windows nativa sul commit `abd250b` supera **326 test** in 681,83 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows nativa sul commit `abd250b` supera **326 test** in 681,83 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite Windows nativa sul commit `5d6c48e` supera **327 test** in 629,72 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows nativa sul commit `5d6c48e` supera **327 test** in 629,72 s, senza errori, fallimenti o casi saltati. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-Nella campagna Stockfish fino a 16 semimosse, la regressione di due nuovi arresti di avvicinamento passa dalla posa salvata. Superati anche 46 test di regressione su pianificazione, movimento e affidabilità robotica. [Prove dalla sessione simulata](docs/overhead/OVERHEAD_TEST_REPORT.md)
+Nella campagna Stockfish fino a 16 semimosse, la regressione di due nuovi arresti di avvicinamento passa dalla posa salvata. Superati anche 46 test di regressione su pianificazione, movimento e affidabilità robotica. [Prove dalla sessione simulata](../overhead/OVERHEAD_TEST_REPORT.md)
 
 ## Telaio sperimentale Overhead stampato
 
-La suite nativa Windows del raccordo per catture composte supera **282 test** in 37 min 44 s, senza errori o casi saltati. Dopo il filtro sono passati cinque test mirati. L'integrazione successiva completa sei test mirati di cattura, en passant e quattro arrocchi Overhead con presa sintetica configurata. Passano anche 11 test Desktop e della sessione comune. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa Windows del raccordo per catture composte supera **282 test** in 37 min 44 s, senza errori o casi saltati. Dopo il filtro sono passati cinque test mirati. L'integrazione successiva completa sei test mirati di cattura, en passant e quattro arrocchi Overhead con presa sintetica configurata. Passano anche 11 test Desktop e della sessione comune. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite nativa del nuovo rigioco ha superato **280 test** in 14 min 53 s. Dopo l'estensione FEM ai momenti unitari sono passati **3 test mirati** del modello strutturale e del configuratore condiviso. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa del nuovo rigioco ha superato **280 test** in 14 min 53 s. Dopo l'estensione FEM ai momenti unitari sono passati **3 test mirati** del modello strutturale e del configuratore condiviso. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite nativa Windows con Qt offscreen ha superato **279 test** in 13 min 10 s. Comprende la promozione g7g8q nel flusso ordinario, il calcolo modale e il configuratore web. Il controllo mirato successivo delle due strategie alla stessa quota ha superato **1 test**. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa Windows con Qt offscreen ha superato **279 test** in 13 min 10 s. Comprende la promozione g7g8q nel flusso ordinario, il calcolo modale e il configuratore web. Il controllo mirato successivo delle due strategie alla stessa quota ha superato **1 test**. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La regressione nativa Windows del profilo a due quote ha superato **278 test**. I successivi **2 test** del configuratore hanno verificato il completamento dell'analisi via web e l'applicazione esplicita del profilo suggerito. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La regressione nativa Windows del profilo a due quote ha superato **278 test**. I successivi **2 test** del configuratore hanno verificato il completamento dell'analisi via web e l'applicazione esplicita del profilo suggerito. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite con il recupero integrato nel pianificatore ha superato **276 test**. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite con il recupero integrato nel pianificatore ha superato **276 test**. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite dei vassoi rialzati e della correzione degli ingombri ha superato **274 test**. [Verifiche Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite dei vassoi rialzati e della correzione degli ingombri ha superato **274 test**. [Verifiche Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
 Il profilo reticolare con la posizione della webcam aggiornata ha superato **273 test**. La regressione include il preflight con i controventi, la configurazione web locale e il confronto degli ingombri con gli export CAD.
 
 La regressione della variante con fermi trasversali ha superato **271 test** con le quote finali dei componenti. Le prove comprendono la riapertura dello STEP d'assieme e l'applicazione della giunzione dal configuratore locale.
 
-Windows x64, Python 3.13, Qt offscreen e Stockfish locale. Suite di regressione **269 superati** dopo l'introduzione del portale e 10 test mirati per i controlli finali Qt, web e CAD. Sono state verificate separatamente le geometrie CAD delle due generazioni e le prove cinematiche virtuali. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+Windows x64, Python 3.13, Qt offscreen e Stockfish locale. Suite di regressione **269 superati** dopo l'introduzione del portale e 10 test mirati per i controlli finali Qt, web e CAD. Sono state verificate separatamente le geometrie CAD delle due generazioni e le prove cinematiche virtuali. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
 ## Configurazioni Desktop e Overhead · 0.4.3.dev1
 
 Windows x64 e Python 3.13. **261 test superati**, zero falliti e zero saltati. I marcatori raggruppano 27 test CORE, 78 VISION, 98 DESKTOP, 6 OVERHEAD, 23 INTEGRATION e 29 sul protocollo comune. La verifica mirata Overhead e integrazione ha ripetuto 29 test. La baseline Desktop conta 253 test.
 
-Per ripetere un gruppo usare `python -m pytest -m core`, `-m vision`, `-m desktop`, `-m overhead`, `-m integration` o `-m robotics_common`. Per la suite completa usare `python -m pytest` con Stockfish locale. I due filmati pubblici hanno restituito le stesse firme di lettura ChessQ di 0.4.3.dev0 su 68 fotogrammi. I test web esercitano la connessione locale e il cambio di configurazione bidirezionale. Le prove fisiche restano aperte. [Desktop](docs/desktop/DESKTOP_TEST_REPORT.md) · [Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md) · [Confronto](docs/common/ROBOT_CONFIGURATION_COMPARISON.md)
+Per ripetere un gruppo usare `python -m pytest -m core`, `-m vision`, `-m desktop`, `-m overhead`, `-m integration` o `-m robotics_common`. Per la suite completa usare `python -m pytest` con Stockfish locale. I due filmati pubblici hanno restituito le stesse firme di lettura ChessQ di 0.4.3.dev0 su 68 fotogrammi. I test web esercitano la connessione locale e il cambio di configurazione bidirezionale. Le prove fisiche restano aperte. [Desktop](../desktop/DESKTOP_TEST_REPORT.md) · [Overhead](../overhead/OVERHEAD_TEST_REPORT.md) · [Confronto](../common/ROBOT_CONFIGURATION_COMPARISON.md)
 
 
 ## Affidabilità robotica · 0.4.3.dev0
@@ -297,17 +309,17 @@ Windows x64, Python 3.13.18, Qt offscreen e Stockfish locale. L'Anteprima 3 ha s
 
 Una precedente esecuzione durante lo sviluppo aveva rilevato tre problemi, relativi al contratto di salvataggio dell'interfaccia di Session, all'ingombro di un montaggio e al timeout di un test Qt durante il carico concorrente. Dopo il ripristino del contratto e l'aggiornamento del montaggio, la regressione completa è passata con le soglie originali dei test.
 
-Installazione Windows offline da uno ZIP locale estratto in una cartella separata tramite la cache dei componenti vincolati da hash. La prova sull'installazione apre la GUI in offscreen, verifica il selettore webcam e i tre profili di analisi, carica ChessQ Lite V6, richiede una mossa legale al vero Stockfish e pianifica i due trasferimenti di V42-01 dalla fixture installata. Il replay ottico ha restituito le stesse letture di riferimento su tutti i 68 fotogrammi confrontati. A cadenza rallentata ha riprodotto le stesse tre conferme su sei, senza conferme errate. Il file di avvio ha risolto la wheel già installata e avviato il runtime locale. La campagna robotica e il confronto sulla compatibilità sono documentati a parte. I test con webcam, braccio e banco fisici restano da eseguire in una sessione supervisionata. [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) · [Compatibilità](HARDWARE_COMPATIBILITY.md)
+Installazione Windows offline da uno ZIP locale estratto in una cartella separata tramite la cache dei componenti vincolati da hash. La prova sull'installazione apre la GUI in offscreen, verifica il selettore webcam e i tre profili di analisi, carica ChessQ Lite V6, richiede una mossa legale al vero Stockfish e pianifica i due trasferimenti di V42-01 dalla fixture installata. Il replay ottico ha restituito le stesse letture di riferimento su tutti i 68 fotogrammi confrontati. A cadenza rallentata ha riprodotto le stesse tre conferme su sei, senza conferme errate. Il file di avvio ha risolto la wheel già installata e avviato il runtime locale. La campagna robotica e il confronto sulla compatibilità sono documentati a parte. I test con webcam, braccio e banco fisici restano da eseguire in una sessione supervisionata. [Affidabilità robotica](../robotica/ROBOTICS_RELIABILITY_REPORT.md) · [Compatibilità](../robotica/HARDWARE_COMPATIBILITY.md)
 
 ## Visione semplificata · 0.4.2.dev1
 
 Windows x64, Python 3.13.18, Qt offscreen, Stockfish locale. **243 test superati**, inclusa la regressione della GUI assistita. Il nuovo test esercita attivazione esplicita, posizione iniziale incompleta, calibrazione, blocco ottico durante l’occlusione, riconoscimento della mossa, replica manuale di Stockfish, cambio modello e arresto. La sorgente e la risposta del motore sono controllate in quel test. L’integrazione reale del binario UCI è verificata separatamente nella suite.
 
-Su due filmati pubblici, tutte le 68 letture ChessQ confrontate con `baseline-vision-default` coincidono alla precisione documentata. La prova alle cadenze originali e la riproduzione rallentata sono descritte nel [benchmark](PERFORMANCE_BENCHMARK.md). Questa verifica non comprende la webcam fisica dell’utilizzatore né movimenti di un braccio reale.
+Su due filmati pubblici, tutte le 68 letture ChessQ confrontate con `baseline-vision-default` coincidono alla precisione documentata. La prova alle cadenze originali e la riproduzione rallentata sono descritte nel [benchmark](../visione/PERFORMANCE_BENCHMARK.md). Questa verifica non comprende la webcam fisica dell’utilizzatore né movimenti di un braccio reale.
 
 ## 0.4.2 in sviluppo
 
-Windows. Suite completa con Stockfish 19 locale e Qt fuori schermo, 242/242 test con Python 3.12.16 e 242/242 con Python 3.13.18. Il rapporto neurale registra il confronto ONNX e LiteRT, i due replay cronologici e la prova della distribuzione Windows installata in una cartella pulita. Le prove usano file locali e sorgenti simulate. [Rapporto neurale](AI_VISION_TEST_REPORT.md)
+Windows. Suite completa con Stockfish 19 locale e Qt fuori schermo, 242/242 test con Python 3.12.16 e 242/242 con Python 3.13.18. Il rapporto neurale registra il confronto ONNX e LiteRT, i due replay cronologici e la prova della distribuzione Windows installata in una cartella pulita. Le prove usano file locali e sorgenti simulate. [Rapporto neurale](../visione/AI_VISION_TEST_REPORT.md)
 
 ## Piccoli spostamenti della ripresa, modifica locale alla 0.4.1
 
@@ -339,7 +351,7 @@ Windows. Suite completa con Stockfish 19 locale e Qt fuori schermo, 242/242 test
 
 Suite completa **215 test superati** per ciascuna versione di Python. Controlli Ruff E9/F e diff Git superati. Distribuzione in wheel e archivio sorgente. La prova Windows Desktop carica la wheel installata in Python 3.12, apre l'anteprima sintetica a finestra visibile, conferma e2e4 dalla ripresa e verifica la replica e7e5 prodotta da Stockfish. Il dispositivo simulato viene rilasciato all'arresto.
 
-L'arrocco lungo nero e8c8 supera la verifica ottica e di inventario in modalità assistita. La segnalazione di collisione e continuità in simulazione è aperta in V42-01. Webcam reale, compatibilità effettiva dei driver, foto reali e robot restano da collaudare. [Misure](VISION_TEST_REPORT.md) · [Evidenze](reports/robochess-041.json) · [Procedura con webcam](LIVE_CAMERA_SETUP.md)
+L'arrocco lungo nero e8c8 supera la verifica ottica e di inventario in modalità assistita. La segnalazione di collisione e continuità in simulazione è aperta in V42-01. Webcam reale, compatibilità effettiva dei driver, foto reali e robot restano da collaudare. [Misure](../visione/VISION_TEST_REPORT.md) · [Evidenze](../../reports/robochess-041.json) · [Procedura con webcam](../visione/LIVE_CAMERA_SETUP.md)
 
 ## 0.4.0
 
@@ -350,7 +362,7 @@ L'arrocco lungo nero e8c8 supera la verifica ottica e di inventario in modalità
 - Windows Desktop. Verifica Qt nativa a 1240 × 890 e in vista compatta 950 × 734. Calibrazione virtuale, doppia anteprima, scelta e2e4, risposta Stockfish e7e5 e inventario verificati. La distribuzione comprende wheel e archivio sorgente. La prova della wheel usa un ambiente Python 3.12 isolato dai sorgenti.
 - Nelle prime prove, l'illuminazione del rendering aumentava il contrasto dei pezzi chiari e lasciava alcune mosse incerte. La calibrazione sintetica usa una luminanza con peso ridotto e conserva criteri di forma e occlusione. Due test Windows 3.12 hanno rivelato anche fotogrammi distinti con orario identico alla risoluzione dell'orologio. La GUI ordina queste letture senza abbreviare la durata di stabilizzazione.
 
-[Misure di visione](VISION_TEST_REPORT.md) · [Evidenze grezze](reports/robochess-040.json.gz)
+[Misure di visione](../visione/VISION_TEST_REPORT.md) · [Evidenze grezze](../../reports/robochess-040.json.gz)
 
 ## 0.3.0
 
@@ -371,7 +383,7 @@ L'arrocco lungo nero e8c8 supera la verifica ottica e di inventario in modalità
 
 Gli otto fallimenti iniziali comprendevano sette riferimenti al vecchio inventario o alla vecchia GUI e una traiettoria che il nuovo preflight rifiuta per mancata continuità. I test adattati mantengono i controlli sul deposito, sulla duplicazione, sulla GUI completa e sulla differenza tra pose statiche e movimenti. Il test per promozione indisponibile ha inoltre individuato e coperto un errore nell'assegnazione delle identità da FEN.
 
-Le prove ripetibili usano `python -m scripts.verify_game --nodes 12000 --seed 31 --report .local/esito.json --save .local/partita.json`. Per due Stockfish aggiungere `--engines --digital` e usare `--nodes 500`. [Risultati e limiti](HARDWARE_COMPATIBILITY.md) · [Archivio delle evidenze](reports/robochess-030.json.gz)
+Le prove ripetibili usano `python -m scripts.verify_game --nodes 12000 --seed 31 --report .local/esito.json --save .local/partita.json`. Per due Stockfish aggiungere `--engines --digital` e usare `--nodes 500`. [Risultati e limiti](../robotica/HARDWARE_COMPATIBILITY.md) · [Archivio delle evidenze](../../reports/robochess-030.json.gz)
 
 ## 0.2.0
 
@@ -413,8 +425,8 @@ Misure locali indicative: avvio fino al primo paint 471 ms. Preflight di e2e4 me
 
 Comandi riproducibili in README.md. Le partite con calcolo limitato in secondi possono differire nel numero di semimosse. Le prove meccaniche e ottiche sul banco reale sono in attesa di hardware.
 
-La suite nativa Windows avviata sul commit `5d4e985` supera **329 test** in 2.068,57 s, con zero errori, fallimenti e casi saltati. Passano anche quattro test di layout e rigenerazione 3MF sull'export compatibile con OrcaSlicer. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa Windows avviata sul commit `5d4e985` supera **329 test** in 2.068,57 s, con zero errori, fallimenti e casi saltati. Passano anche quattro test di layout e rigenerazione 3MF sull'export compatibile con OrcaSlicer. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite nativa Windows avviata sul commit `a3203ee` supera **333 test** in 1.225,31 s, con zero errori, fallimenti e casi saltati. Il processo usa un thread OpenBLAS. [Rapporto Overhead](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite nativa Windows avviata sul commit `a3203ee` supera **333 test** in 1.225,31 s, con zero errori, fallimenti e casi saltati. Il processo usa un thread OpenBLAS. [Rapporto Overhead](../overhead/OVERHEAD_TEST_REPORT.md)
 
-La suite Windows avviata sul commit `32d0656` con un thread OpenBLAS supera **337 test**, con zero errori, fallimenti o casi saltati. Il calcolo direzionale successivo è coperto dai test mirati. [Stato delle verifiche](docs/overhead/OVERHEAD_TEST_REPORT.md)
+La suite Windows avviata sul commit `32d0656` con un thread OpenBLAS supera **337 test**, con zero errori, fallimenti o casi saltati. Il calcolo direzionale successivo è coperto dai test mirati. [Stato delle verifiche](../overhead/OVERHEAD_TEST_REPORT.md)

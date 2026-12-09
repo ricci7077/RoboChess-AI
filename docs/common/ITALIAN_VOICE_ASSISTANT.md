@@ -42,4 +42,4 @@ Spunta **Abilita comandi vocali** e scegli il microfono predefinito o uno di que
 
 Il filtro accetta la frase completa quando ogni parola raggiunge una confidenza Vosk di almeno 0,82. Frasi incerte o sconosciute vengono mostrate senza eseguire azioni. L’anteprima gestisce esclusivamente lettura della partita, allenamento e controllo della voce. Gioca dalla scacchiera o con i comandi già presenti in RoboChess. I comandi vocali espliciti all’allenatore ricevono una risposta anche se la lettura automatica delle spiegazioni è disattivata.
 
-La prova software ha usato sintesi in memoria, Vosk reale su frasi sintetiche e un microfono simulato per il ciclo di pressione e rilascio. L’ascolto con il microfono e la riproduzione sugli altoparlanti vanno verificati dall’utilizzatore. [Rapporto delle prove](../../TEST_REPORT.md)
+La prova software ha usato sintesi in memoria, Vosk reale su frasi sintetiche e un microfono simulato per il ciclo di pressione e rilascio. L’ascolto con il microfono e la riproduzione sugli altoparlanti vanno verificati dall’utilizzatore. [Rapporto delle prove](../prove/TEST_REPORT.md)

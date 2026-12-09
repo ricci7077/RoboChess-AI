@@ -2,51 +2,51 @@
 
 ## Continuità di sviluppo · 0.4.7.post1
 
-- Ripristino Windows x64 con tre script locali e dipendenze fissate. Archivio degli originali deduplicato e indice di ripresa delle campagne. [Guida](RESTORE_GUIDE.md) · [Indice](docs/common/CAMPAIGN_INDEX.md)
+- Ripristino Windows x64 con tre script locali e dipendenze fissate. Archivio degli originali deduplicato e indice di ripresa delle campagne. [Guida](../guide/RESTORE_GUIDE.md) · [Indice](../common/CAMPAIGN_INDEX.md)
 
 ## UI & UX Edition · 0.4.7.post1
 
 - Rinnovo del desktop Qt sul ramo `codex/hybrid`, dalla baseline `baseline-ui-ux-0.4.7` del flusso Physical Online Chess.
-- Navigazione, Dashboard, viste di gioco, temi, Concentrazione e pannelli tecnici basati sugli stessi servizi locali. [Guida e schermate](docs/ui/INTERFACCIA.md) · [Rapporto prove](TEST_REPORT.md)
+- Navigazione, Dashboard, viste di gioco, temi, Concentrazione e pannelli tecnici basati sugli stessi servizi locali. [Guida e schermate](../ui/INTERFACCIA.md) · [Rapporto prove](../prove/TEST_REPORT.md)
 - Tra i miglioramenti grafici facoltativi figurano set di pezzi alternativi, animazioni, barra grafica di valutazione e uniformazione delle pagine web tecniche.
 
 ## Physical Online Chess · 0.4.7
 
 - Lichess Board API con scacchiera fisica, ChessQ Lite V6, conferma manuale e verifica ottica della replica della mossa avversaria.
 - Modalità digitale disponibile anche a partita in corso. Annunci vocali tecnici e Fair Play centralizzato.
-- Collaudo amichevole con il set dell’utilizzatore da eseguire. La futura replica robotica richiede il collaudo del banco. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
+- Collaudo amichevole con il set dell’utilizzatore da eseguire. La futura replica robotica richiede il collaudo del banco. [Guida](../common/ONLINE_MULTIPLAYER.md) · [Verifiche](../prove/TEST_REPORT.md)
 
 ## Online Multiplayer · 0.4.6.dev2
 
-- Partita digitale standard, ricerca e sfide tramite Lichess Board API. Autenticazione con token personale. Fair Play centrale, voce tecnica e vista web locale in sola lettura. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
-- Chess.com via PubAPI per profili e partite concluse. Connected Board e OAuth Chess.com richiedono approvazione. [Guida](docs/common/CHESS_COM_ONLINE.md)
+- Partita digitale standard, ricerca e sfide tramite Lichess Board API. Autenticazione con token personale. Fair Play centrale, voce tecnica e vista web locale in sola lettura. [Guida](../common/ONLINE_MULTIPLAYER.md) · [Verifiche](../prove/TEST_REPORT.md)
+- Chess.com via PubAPI per profili e partite concluse. Connected Board e OAuth Chess.com richiedono approvazione. [Guida](../common/CHESS_COM_ONLINE.md)
 - Una partita Lichess completa è stata confermata dall’utilizzatore con l’Anteprima 2. Resta da valutare OAuth2 PKCE.
 
 ## Assistente vocale italiano · 0.4.5.dev0
 
-- Anteprima Qt con annunci e lettura delle spiegazioni tramite le voci italiane Windows, scheda Allenatore e riconoscimento vocale locale con Vosk e push-to-talk. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
+- Anteprima Qt con annunci e lettura delle spiegazioni tramite le voci italiane Windows, scheda Allenatore e riconoscimento vocale locale con Vosk e push-to-talk. [Guida](../common/ITALIAN_VOICE_ASSISTANT.md) · [Verifiche](../prove/TEST_REPORT.md)
 
 ## Smart Chess Assistant · 0.4.4.dev0
 
-- Anteprima locale in Qt per partita digitale e confermata via webcam, allenamento, analisi FEN e revisione su richiesta. La vista web locale mostra il risultato corrente in sola lettura. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
+- Anteprima locale in Qt per partita digitale e confermata via webcam, allenamento, analisi FEN e revisione su richiesta. La vista web locale mostra il risultato corrente in sola lettura. [Guida](../common/SMART_CHESS_ASSISTANT.md) · [Verifiche](../prove/TEST_REPORT.md)
 - La 0.4.6 aggiunge la revisione delle partite online concluse. Archivio completo, persistenza delle valutazioni e statistiche storiche sono attività successive.
 
 ## Percorsi Desktop e Overhead
 
-- [Desktop](docs/desktop/DESKTOP_KNOWN_LIMITATIONS.md) conserva l'anteprima robotica e le verifiche del braccio appoggiato.
-- [Overhead](docs/overhead/OVERHEAD_KNOWN_LIMITATIONS.md) parte dalla simulazione a 500 mm. Le attività successive riguardano continuità angolare, accesso ai depositi e misure della pinza. La progettazione della struttura reale dipende dalle evidenze e dalle specifiche del produttore.
-- [CORE e Visione](docs/common/SHARED_ARCHITECTURE.md) mantengono un solo flusso di gioco e di acquisizione.
+- [Desktop](../desktop/DESKTOP_KNOWN_LIMITATIONS.md) conserva l'anteprima robotica e le verifiche del braccio appoggiato.
+- [Overhead](../overhead/OVERHEAD_KNOWN_LIMITATIONS.md) parte dalla simulazione a 500 mm. Le attività successive riguardano continuità angolare, accesso ai depositi e misure della pinza. La progettazione della struttura reale dipende dalle evidenze e dalle specifiche del produttore.
+- [CORE e Visione](../common/SHARED_ARCHITECTURE.md) mantengono un solo flusso di gioco e di acquisizione.
 
 ## Overhead Hybrid · 0.4.3.dev1
 
-- **Fase 1 · Fascicolo meccanico preliminare P01 consegnato.** Quattro montanti metallici, piano di montaggio a 567,5 mm, depositi della variante a due quote riutilizzati, elaborati CAD e distinta commerciale. [Progetto e disegni](hardware/overhead/hybrid/README.md)
-- **Fase 2 · Configurazione P01 integrata in simulazione.** Selettore Qt e web locale, scena 3D e ingombri STEP, profilo separato e campione nominale con sette trasferimenti verificati e un timeout. [Integrazione e risultati](hardware/overhead/hybrid/INTEGRAZIONE.md)
-- **Revisione e collaudo meccanico aperti.** Rilievo sul banco e sul M3-S, verifica dell'uso capovolto, dei fissaggi e della ritenuta indipendente, prove con carichi sostitutivi e verifica dei nuovi ingombri. [Condizioni di passaggio](hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md)
-- **Fase 3 · Teach & Playback virtuale.** Profili didattici indipendenti, controlli Qt e web, anteprima e riproduzione verificate nella scena del simulatore. [Guida](docs/common/TEACH_PLAYBACK.md)
-- **Fase 4A · Diagnostica emulata e predisposizione USB.** Feedback T1051 dal banco didattico, pannello Qt e web locale e trasporto USB di sola lettura verificato con doppi. Il collaudo USB e la verifica delle misure sono rinviati alla disponibilità del robot. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
-- **Fase 4B · Calibrazione guidata virtuale.** Riferimenti emulati, stima del piano e generazione delle posizioni candidate, correzioni individuali, ripresa e profili indipendenti in Qt e web. Le misure fisiche saranno effettuate sul banco supervisionato. [Guida](docs/common/GUIDED_CALIBRATION.md)
-- **Fase 4C · Desktop Laterale 50 cm.** Quarto profilo sperimentale, con selettore sincronizzato nel Simulatore 3D. Sei montaggi vagliati e campione limitato di 12 trasferimenti. La copertura statica e gli esiti in movimento sono riportati separatamente. [Fattibilità e pianta](hardware/desktop/lateral_500/FATTIBILITA.md)
-- **Fase 4D · Diagnosi del Laterale 50 cm.** Anticipato il controllo del pezzo agganciato nella scelta della presa. Un preflight riuscito su quattro casi dopo la correzione. Restano i limiti di estensione delle colonne lontane, gli ingombri dei pezzi alti e i vincoli di continuità. Il Laterale rimane sperimentale e Hybrid è il riferimento virtuale. [Rapporto diagnostico](hardware/desktop/lateral_500/DIAGNOSI_4D.md)
+- **Fase 1 · Fascicolo meccanico preliminare P01 consegnato.** Quattro montanti metallici, piano di montaggio a 567,5 mm, depositi della variante a due quote riutilizzati, elaborati CAD e distinta commerciale. [Progetto e disegni](../../hardware/overhead/hybrid/README.md)
+- **Fase 2 · Configurazione P01 integrata in simulazione.** Selettore Qt e web locale, scena 3D e ingombri STEP, profilo separato e campione nominale con sette trasferimenti verificati e un timeout. [Integrazione e risultati](../../hardware/overhead/hybrid/INTEGRAZIONE.md)
+- **Revisione e collaudo meccanico aperti.** Rilievo sul banco e sul M3-S, verifica dell'uso capovolto, dei fissaggi e della ritenuta indipendente, prove con carichi sostitutivi e verifica dei nuovi ingombri. [Condizioni di passaggio](../../hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md)
+- **Fase 3 · Teach & Playback virtuale.** Profili didattici indipendenti, controlli Qt e web, anteprima e riproduzione verificate nella scena del simulatore. [Guida](../common/TEACH_PLAYBACK.md)
+- **Fase 4A · Diagnostica emulata e predisposizione USB.** Feedback T1051 dal banco didattico, pannello Qt e web locale e trasporto USB di sola lettura verificato con doppi. Il collaudo USB e la verifica delle misure sono rinviati alla disponibilità del robot. [Guida](../common/ROBOT_DIAGNOSTICS.md)
+- **Fase 4B · Calibrazione guidata virtuale.** Riferimenti emulati, stima del piano e generazione delle posizioni candidate, correzioni individuali, ripresa e profili indipendenti in Qt e web. Le misure fisiche saranno effettuate sul banco supervisionato. [Guida](../common/GUIDED_CALIBRATION.md)
+- **Fase 4C · Desktop Laterale 50 cm.** Quarto profilo sperimentale, con selettore sincronizzato nel Simulatore 3D. Sei montaggi vagliati e campione limitato di 12 trasferimenti. La copertura statica e gli esiti in movimento sono riportati separatamente. [Fattibilità e pianta](../../hardware/desktop/lateral_500/FATTIBILITA.md)
+- **Fase 4D · Diagnosi del Laterale 50 cm.** Anticipato il controllo del pezzo agganciato nella scelta della presa. Un preflight riuscito su quattro casi dopo la correzione. Restano i limiti di estensione delle colonne lontane, gli ingombri dei pezzi alti e i vincoli di continuità. Il Laterale rimane sperimentale e Hybrid è il riferimento virtuale. [Rapporto diagnostico](../../hardware/desktop/lateral_500/DIAGNOSI_4D.md)
 
 ## Attività indipendenti dal robot fisico
 
@@ -86,6 +86,6 @@ La 0.4.0 introduce la visione 3D e il turno autonomo in simulazione. Seguire V4-
 
 La 0.4.1 introduce webcam dal vivo e scacchiera fisica assistita. V41-01–05 riguardano software, prove offline e distribuzione. V41-06 documenta il collaudo sul set dell'utilizzatore.
 
-La 0.4.2 dà priorità a **Pretrained Neural Vision & Real-Time Object Detection**. Lo ZIP Windows prepara ONNX, LiteRT, Stockfish e i modelli dell'anteprima personale dalle fonti verificate. Due replay pubblici misurano gli esiti con cadenze di gioco diverse. Restano le prove con mosse ravvicinate su ulteriori set e la scelta dei pesi per eventuali altre forme di distribuzione. [Confronto dei modelli](AI_MODEL_COMPARISON.md)
+La 0.4.2 dà priorità a **Pretrained Neural Vision & Real-Time Object Detection**. Lo ZIP Windows prepara ONNX, LiteRT, Stockfish e i modelli dell'anteprima personale dalle fonti verificate. Due replay pubblici misurano gli esiti con cadenze di gioco diverse. Restano le prove con mosse ravvicinate su ulteriori set e la scelta dei pesi per eventuali altre forme di distribuzione. [Confronto dei modelli](../visione/AI_MODEL_COMPARISON.md)
 
 La successiva versione dedicata all'affidabilità robotica conserva V42-01. La prova parte dall'arrocco lungo nero e8c8 e dalla discesa su d8, usando la configurazione e la posizione della segnalazione quando disponibili.

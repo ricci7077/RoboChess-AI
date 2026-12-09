@@ -24,7 +24,7 @@ Il pulsante con tre linee comprime o espande il menu. Quando la finestra si rest
 
 In **Impostazioni → Aspetto** trovi **Scuro · Ardesia** (predefinito), **Scuro · Verde**, **Chiaro** e **Alto contrasto**. In **Impostazioni → Scacchiera** puoi scegliere **Legno**, **Classico**, **Blu moderno**, **Verde** e **Alto contrasto**, mostrare le coordinate e l’ultima mossa, e regolare la dimensione utile dal 70% al 100%. Le preferenze di aspetto vengono salvate automaticamente in `.local/settings.json`. Se il file non è leggibile, l'avvio usa i valori predefiniti e ne conserva una copia `settings.illeggibile-AAAAMMGG-HHMMSS.json` nella stessa cartella, indicata nella barra di stato: i profili robotici e le calibrazioni salvati si recuperano da lì. Le schede **Webcam e visione**, **Motore** e **Altre sezioni** raccolgono le impostazioni collegate e i rimandi ai pannelli dedicati.
 
-La partita locale assistita apre **Posizione confermata** in Visione AI. **Scacchiera riconosciuta** mostra la lettura ottica. Puoi regolare il divisore o chiudere l’anteprima. In Lichess, la scheda **Webcam** conserva proposta, conferma manuale, ripetizione dell’acquisizione e passaggio esplicito al digitale. L’anteprima si apre in una finestra ridimensionabile. [Partita fisica locale](../../PHYSICAL_CHESS_MODE.md) · [Lichess e webcam](../common/ONLINE_MULTIPLAYER.md)
+La partita locale assistita apre **Posizione confermata** in Visione AI. **Scacchiera riconosciuta** mostra la lettura ottica. Puoi regolare il divisore o chiudere l’anteprima. In Lichess, la scheda **Webcam** conserva proposta, conferma manuale, ripetizione dell’acquisizione e passaggio esplicito al digitale. L’anteprima si apre in una finestra ridimensionabile. [Partita fisica locale](../robotica/PHYSICAL_CHESS_MODE.md) · [Lichess e webcam](../common/ONLINE_MULTIPLAYER.md)
 
 In **Simulatore 3D**, il selettore sopra la scena presenta Desktop originale, Desktop Laterale 50 cm, Overhead Full 3D Printed e Overhead Hybrid. Espandi le sezioni della colonna destra per articolazioni, pinza, XYZ, visualizzazione, ripristino e ciclo ottico. In **Diagnostica**, espandi **Controlli tecnici della visione** per le opzioni avanzate.
 
@@ -38,4 +38,4 @@ Le immagini provengono da finestre Qt native di Windows. Le mosse, gli account d
 - [Hardware](screenshots/13-hardware.png) · [Inventario](screenshots/14-inventario.png) · [Assistente vocale](screenshots/15-assistente-vocale.png) · [Teach & Playback](screenshots/16-teach-playback.png) · [Calibrazione guidata](screenshots/17-calibrazione-guidata.png) · [Diagnostica robot](screenshots/18-diagnostica-robot.png)
 - [Diagnostica dell’applicazione](screenshots/19-diagnostica.png)
 
-[Sistema grafico](DESIGN_SYSTEM.md) · [Rapporto delle verifiche](../../TEST_REPORT.md)
+[Sistema grafico](DESIGN_SYSTEM.md) · [Rapporto delle verifiche](../prove/TEST_REPORT.md)

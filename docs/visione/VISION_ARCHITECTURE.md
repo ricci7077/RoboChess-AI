@@ -32,4 +32,4 @@ I vassoi usano campioni per posto proiettati sul piano e calibrati a vuoto. Il l
 | Errore, arresto e pausa | Sospensione della movimentazione e ripristino esplicito della scena confermata |
 | Fine della partita | Esito confermato da python-chess o dall'orologio |
 
-La GUI accoda una lettura e analisi alla volta per le sorgenti continue. Calcolo UCI, pianificazione e generazione dei fotogrammi virtuali dello spostamento umano avvengono in un worker. Il ciclo Qt gestisce i conferimenti della scena e le conferme. [Prove ottiche](VISION_TEST_REPORT.md) · [Procedura utente](USER_GUIDE.md)
+La GUI accoda una lettura e analisi alla volta per le sorgenti continue. Calcolo UCI, pianificazione e generazione dei fotogrammi virtuali dello spostamento umano avvengono in un worker. Il ciclo Qt gestisce i conferimenti della scena e le conferme. [Prove ottiche](VISION_TEST_REPORT.md) · [Procedura utente](../guide/USER_GUIDE.md)

@@ -19,4 +19,4 @@ Se la webcam si sposta durante una partita, verifica la calibrazione e usa **Ris
 - Esegui intenzionalmente una risposta di Stockfish diversa e controlla che la scheda Partita conservi la posizione confermata. Ripristina o esegui la risposta indicata. Arresta e riapri la sorgente con una partita in corso, quindi risincronizza.
 - Registra modello, backend, risoluzione, frequenze e caselle problematiche. Ripeti con luce diversa prima di attivare la conferma automatica. Salva eventuali immagini di prova in una cartella locale, fuori dal controllo versione.
 
-I fotogrammi sono elaborati sul PC. Foto di prova, esportazioni e profili vengono salvati mediante azioni esplicite. [Prima partita](PHYSICAL_CHESS_MODE.md) · [Risultati offline](VISION_TEST_REPORT.md)
+I fotogrammi sono elaborati sul PC. Foto di prova, esportazioni e profili vengono salvati mediante azioni esplicite. [Prima partita](../robotica/PHYSICAL_CHESS_MODE.md) · [Risultati offline](VISION_TEST_REPORT.md)

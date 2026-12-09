@@ -12,6 +12,6 @@
 
 I pesi di valutazione risiedono nella cartella locale di sviluppo. I file forniti dall'utilizzatore sono stati elaborati localmente. I risultati aggregati sono documentati senza distribuire le immagini.
 
-Nello ZIP Windows, `scripts/portable_windows.lock.json` fissa URL, dimensioni e SHA-256 dei cinque modelli usati dall'app. La preparazione li scarica dai rispettivi autori e conserva i relativi avvisi, inclusi i file di licenza di MobileNetV4, ChessQ Lite e LeYOLO. I modelli con licenza non commerciale sono configurati per l'anteprima ad uso personale. [Procedura di avvio](README.md)
+Nello ZIP Windows, `scripts/portable_windows.lock.json` fissa URL, dimensioni e SHA-256 dei cinque modelli usati dall'app. La preparazione li scarica dai rispettivi autori e conserva i relativi avvisi, inclusi i file di licenza di MobileNetV4, ChessQ Lite e LeYOLO. I modelli con licenza non commerciale sono configurati per l'anteprima ad uso personale. [Procedura di avvio](../../README.md)
 
 Il modello sperimentale RoboChess v1 è stato prodotto localmente da `scripts/train_square_vision.py` in 12 epoche, con 2.368 ritagli di Pablo Tomas Campos, CC BY 4.0, e 1.536 ritagli sintetici. Il file ONNX misura 144.500 byte e ha SHA-256 `0d4ceac47a70a84f8c81e41565026885a3f9f70d0ca38e84535613f909dc363f`. L'addestramento usa PyTorch 2.15 CPU. L'inferenza usa ONNX Runtime. [Dataset e attribuzione](https://doi.org/10.5281/zenodo.6656212)

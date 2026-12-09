@@ -15,4 +15,4 @@
 - **Pausa** sospende conferme e orologio. **Arresta partita** e **Arresta** fermano l'acquisizione e mantengono la partita. Per riprendere riapri la sorgente e premi **Risincronizza**. I salvataggi includono posizione confermata, cronologia, inventario e risposta pendente.
 - In **Riconoscimento libero** la scacchiera osservata è separata dalla partita. **Esporta FEN…** richiede tipi visivi disponibili per tutti i pezzi, una posizione valida e i metadati di turno, arrocco, en passant e contatori compilati.
 
-I vassoi e la validazione delle traiettorie servono alla simulazione robotica e alla relativa analisi. La modalità fisica assistita richiede soltanto webcam, scacchiera, set di pezzi e Stockfish locale. [Calibrazione](LIVE_CAMERA_SETUP.md) · [Limitazioni](KNOWN_LIMITATIONS.md)
+I vassoi e la validazione delle traiettorie servono alla simulazione robotica e alla relativa analisi. La modalità fisica assistita richiede soltanto webcam, scacchiera, set di pezzi e Stockfish locale. [Calibrazione](../visione/LIVE_CAMERA_SETUP.md) · [Limitazioni](../guide/KNOWN_LIMITATIONS.md)

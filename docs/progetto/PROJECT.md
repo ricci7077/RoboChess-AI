@@ -1,6 +1,6 @@
 # Requisiti e perimetro
 
-L’anteprima Windows **Visione semplificata** avvia ChessQ Lite V6 con Default per le nuove configurazioni. Il percorso **Attiva webcam → Pronto per giocare → Gioca** controlla la posizione iniziale e avvia Stockfish con replica manuale. Il profilo e le preferenze sono documentati in [Profili](PERFORMANCE_PROFILES.md).
+L’anteprima Windows **Visione semplificata** avvia ChessQ Lite V6 con Default per le nuove configurazioni. Il percorso **Attiva webcam → Pronto per giocare → Gioca** controlla la posizione iniziale e avvia Stockfish con replica manuale. Il profilo e le preferenze sono documentati in [Profili](../visione/PERFORMANCE_PROFILES.md).
 
 Un giocatore muove i bianchi su una scacchiera vista dall'alto. L'applicazione riconosce il cambiamento, lo confronta con le mosse legali e chiede chiarimento per le promozioni. Stockfish calcola la risposta nera. Il gestore del turno prepara tutte le prese e deposizioni, verifica le osservazioni e registra la mossa soltanto dopo la verifica finale. Una posizione incerta richiede riconciliazione.
 
@@ -12,4 +12,4 @@ La versione 0.2.0 aggiunge un centro di controllo con prove di compatibilità ri
 
 La 0.3.0 adotta due vassoi condivisi per i 32 originali, ripianifica attorno agli ostacoli, registra le posizioni dei pezzi e rende disponibile il gioco digitale quando il vincolo fisico impedisce una mossa legale. Il confronto per l'acquisto considera occupazione dei vassoi, continuità dei movimenti, margini cinematici e ingombri sul piano.
 
-La 0.4.0 aggiunge la camera virtuale, osservazione e verifica dei vassoi, macchina a stati del turno ottico e la scheda Visione AI. L'analisi dei dati e Stockfish funzionano offline. I risultati di laboratorio su pixel sintetici sono separati dai futuri collaudi nel banco reale. [Visione](VISION_ARCHITECTURE.md)
+La 0.4.0 aggiunge la camera virtuale, osservazione e verifica dei vassoi, macchina a stati del turno ottico e la scheda Visione AI. L'analisi dei dati e Stockfish funzionano offline. I risultati di laboratorio su pixel sintetici sono separati dai futuri collaudi nel banco reale. [Visione](../visione/VISION_ARCHITECTURE.md)

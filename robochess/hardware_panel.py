@@ -505,7 +505,7 @@ class HardwarePanel(QWidget):
     def report(self):
         filename = ("hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md" if self.active.hybrid_frame is not None
                     else "docs/overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md" if self.active.is_overhead
-                    else "HARDWARE_COMPATIBILITY.md")
+                    else "docs/robotica/HARDWARE_COMPATIBILITY.md")
         show_report(self,filename,"Rapporto di compatibilità hardware")
 
     def shutdown(self):
