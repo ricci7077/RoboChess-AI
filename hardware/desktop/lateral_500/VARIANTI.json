@@ -1,0 +1,408 @@
+{
+  "varianti": {
+    "nominale": {
+      "vuota": {
+        "caselle": 32,
+        "depositi": 30
+      },
+      "affollata": {
+        "caselle": 32,
+        "depositi": 30
+      },
+      "cause": {
+        "estensione": 196,
+        "inclinazione": 148
+      },
+      "distanza_massima_mm": 528.8,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": true,
+      "cinematica": {
+        "per_tipo": {
+          "p": 36,
+          "n": 36,
+          "b": 36,
+          "r": 36,
+          "q": 36,
+          "k": 32
+        },
+        "tutti_i_tipi": 32
+      }
+    },
+    "distanza:46": {
+      "vuota": {
+        "caselle": 34,
+        "depositi": 30
+      },
+      "affollata": {
+        "caselle": 34,
+        "depositi": 30
+      },
+      "cause": {
+        "estensione": 192,
+        "inclinazione": 140
+      },
+      "distanza_massima_mm": 525.1,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": true,
+      "cinematica": {
+        "per_tipo": {
+          "p": 38,
+          "n": 36,
+          "b": 36,
+          "r": 38,
+          "q": 36,
+          "k": 34
+        },
+        "tutti_i_tipi": 34
+      }
+    },
+    "distanza:65": {
+      "vuota": {
+        "caselle": 30,
+        "depositi": 30
+      },
+      "affollata": {
+        "caselle": 30,
+        "depositi": 30
+      },
+      "cause": {
+        "estensione": 216,
+        "inclinazione": 148
+      },
+      "distanza_massima_mm": 542.8,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": true,
+      "cinematica": {
+        "per_tipo": {
+          "p": 36,
+          "n": 34,
+          "b": 34,
+          "r": 34,
+          "q": 34,
+          "k": 30
+        },
+        "tutti_i_tipi": 30
+      }
+    },
+    "rialzo:50": {
+      "vuota": {
+        "caselle": 38,
+        "depositi": 24
+      },
+      "affollata": {
+        "caselle": 38,
+        "depositi": 24
+      },
+      "cause": {
+        "estensione": 172,
+        "inclinazione": 188
+      },
+      "distanza_massima_mm": 528.8,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": true,
+      "cinematica": {
+        "per_tipo": {
+          "p": 38,
+          "n": 38,
+          "b": 38,
+          "r": 38,
+          "q": 38,
+          "k": 38
+        },
+        "tutti_i_tipi": 38
+      }
+    },
+    "rialzo:95": {
+      "vuota": {
+        "caselle": 38,
+        "depositi": 24
+      },
+      "affollata": {
+        "caselle": 38,
+        "depositi": 24
+      },
+      "cause": {
+        "estensione": 188,
+        "inclinazione": 184
+      },
+      "distanza_massima_mm": 528.8,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": true,
+      "cinematica": {
+        "per_tipo": {
+          "p": 38,
+          "n": 38,
+          "b": 38,
+          "r": 38,
+          "q": 38,
+          "k": 38
+        },
+        "tutti_i_tipi": 38
+      }
+    },
+    "rialzo-vassoi:50": {
+      "vuota": {
+        "caselle": 38,
+        "depositi": 30
+      },
+      "affollata": {
+        "caselle": 38,
+        "depositi": 30
+      },
+      "cause": {
+        "estensione": 172,
+        "inclinazione": 140
+      },
+      "distanza_massima_mm": 528.8,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": true,
+      "cinematica": {
+        "per_tipo": {
+          "p": 38,
+          "n": 38,
+          "b": 38,
+          "r": 38,
+          "q": 38,
+          "k": 38
+        },
+        "tutti_i_tipi": 38
+      }
+    },
+    "compatta:50": {
+      "vuota": {
+        "caselle": 38,
+        "depositi": 30
+      },
+      "affollata": {
+        "caselle": 38,
+        "depositi": 30
+      },
+      "cause": {
+        "estensione": 168,
+        "inclinazione": 144
+      },
+      "distanza_massima_mm": 525.1,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": true,
+      "cinematica": {
+        "per_tipo": {
+          "p": 38,
+          "n": 38,
+          "b": 38,
+          "r": 38,
+          "q": 38,
+          "k": 38
+        },
+        "tutti_i_tipi": 38
+      }
+    },
+    "lungo-lato:-100": {
+      "vuota": {
+        "caselle": 30,
+        "depositi": 21
+      },
+      "affollata": {
+        "caselle": 30,
+        "depositi": 21
+      },
+      "cause": {
+        "estensione": 244,
+        "inclinazione": 192,
+        "collisione-pezzo-trasportato": 11,
+        "collisione-braccio": 11,
+        "vassoio/base": 6
+      },
+      "distanza_massima_mm": 572.8,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": false,
+      "cinematica": {
+        "per_tipo": {
+          "p": 34,
+          "n": 33,
+          "b": 33,
+          "r": 34,
+          "q": 33,
+          "k": 30
+        },
+        "tutti_i_tipi": 30
+      }
+    },
+    "lungo-lato:100": {
+      "vuota": {
+        "caselle": 30,
+        "depositi": 21
+      },
+      "affollata": {
+        "caselle": 30,
+        "depositi": 21
+      },
+      "cause": {
+        "estensione": 244,
+        "inclinazione": 192,
+        "collisione-pezzo-trasportato": 11,
+        "collisione-braccio": 11,
+        "vassoio/base": 6
+      },
+      "distanza_massima_mm": 572.8,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": false,
+      "cinematica": {
+        "per_tipo": {
+          "p": 34,
+          "n": 33,
+          "b": 33,
+          "r": 34,
+          "q": 33,
+          "k": 30
+        },
+        "tutti_i_tipi": 30
+      }
+    },
+    "imbardata:30": {
+      "vuota": {
+        "caselle": 32,
+        "depositi": 28
+      },
+      "affollata": {
+        "caselle": 32,
+        "depositi": 28
+      },
+      "cause": {
+        "estensione": 196,
+        "inclinazione": 148,
+        "vassoio/base": 8,
+        "collisione-pezzo-trasportato": 12
+      },
+      "distanza_massima_mm": 528.8,
+      "pianta_mm": [
+        630.0,
+        500.0
+      ],
+      "ingombro_libero": false,
+      "cinematica": {
+        "per_tipo": {
+          "p": 36,
+          "n": 36,
+          "b": 36,
+          "r": 36,
+          "q": 36,
+          "k": 32
+        },
+        "tutti_i_tipi": 32
+      }
+    }
+  },
+  "scacchiera_ridotta": {
+    "55.0": {
+      "tavola_mm": 500.0,
+      "per_tipo": {
+        "p": 36,
+        "n": 36,
+        "b": 36,
+        "r": 36,
+        "q": 36,
+        "k": 32
+      },
+      "tutti_i_tipi": 32
+    },
+    "50.0": {
+      "tavola_mm": 460.0,
+      "per_tipo": {
+        "p": 40,
+        "n": 38,
+        "b": 38,
+        "r": 40,
+        "q": 38,
+        "k": 38
+      },
+      "tutti_i_tipi": 38
+    },
+    "45.0": {
+      "tavola_mm": 420.0,
+      "per_tipo": {
+        "p": 46,
+        "n": 46,
+        "b": 46,
+        "r": 46,
+        "q": 46,
+        "k": 42
+      },
+      "tutti_i_tipi": 42
+    },
+    "42.0": {
+      "tavola_mm": 396.0,
+      "per_tipo": {
+        "p": 48,
+        "n": 48,
+        "b": 48,
+        "r": 48,
+        "q": 48,
+        "k": 46
+      },
+      "tutti_i_tipi": 46
+    },
+    "40.0": {
+      "tavola_mm": 380.0,
+      "per_tipo": {
+        "p": 52,
+        "n": 52,
+        "b": 52,
+        "r": 52,
+        "q": 52,
+        "k": 48
+      },
+      "tutti_i_tipi": 48
+    },
+    "38.0": {
+      "tavola_mm": 364.0,
+      "per_tipo": {
+        "p": 56,
+        "n": 54,
+        "b": 54,
+        "r": 54,
+        "q": 54,
+        "k": 52
+      },
+      "tutti_i_tipi": 52
+    },
+    "36.0": {
+      "tavola_mm": 348.0,
+      "per_tipo": {
+        "p": 58,
+        "n": 58,
+        "b": 56,
+        "r": 58,
+        "q": 56,
+        "k": 54
+      },
+      "tutti_i_tipi": 54
+    }
+  }
+}
