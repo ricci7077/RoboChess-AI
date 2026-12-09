@@ -7,6 +7,7 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 | ID | Ambito | Priorità | Stato | Prossimo passo e criterio di chiusura |
 |---|---|---|---|---|
 | V47-03 | VISION | Alta | Bloccato | Organizzare un collaudo amichevole avviato dall'utilizzatore. Registrare esito della conferma fisica, invio a Lichess e replica con la webcam e il set effettivi. Le prove simulate sono già disponibili. [Procedura](../common/ONLINE_MULTIPLAYER.md) · [Prove](../prove/TEST_REPORT.md) |
+| TASK-002 | DESKTOP e CORE | Alta | In corso | Copertura del Desktop Laterale 50 cm (DESKTOP-004E). Correzioni e campagna A–E completate in simulazione: tutte le mosse raggiungibili riescono, 32/64 caselle con tutti i tipi e 30/30 depositi. Il 100 % non è raggiungibile con un montaggio laterale. Per chiudere serve la decisione dell'utilizzatore su variante di montaggio e rimedi del livello E (rilascio sopra la superficie, ganasce in diagonale nei vassoi). Il collaudo fisico dipende da M11-01. [Copertura](../../hardware/desktop/lateral_500/COPERTURA.md) · [Resoconto](../../reports/COPERTURA_LATERALE.md) · [Prove](../prove/TEST_REPORT.md) |
 | OVERHEAD-002 | OVERHEAD | Alta | Da fare | Estendere la campagna virtuale a tutte le caselle e documentare la copertura e i casi non riusciti. La validazione fisica dipende dal collaudo al banco. [Rapporto](../overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md) |
 | M11-01 | ALL | Alta | Bloccato | Servono banco e autorizzazione al collaudo. Chiudere con le calibrazioni misurate e firmate. [Procedura](../robotica/HARDWARE_SETUP.md) |
 | M12-01 | ALL | Alta | Bloccato | Dipende da M11-01. Registrare precisione, arresto e collisioni nel collaudo supervisionato. [Procedura](../robotica/HARDWARE_SETUP.md) |
@@ -28,6 +29,7 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 - **Osservato:** sette trasferimenti verificati e un timeout. Il caso senza esito resta bloccato; il timeout non dimostra che la traiettoria sia impossibile.
 - **Atteso per chiudere:** riprodurre il caso e allegare una verifica che dimostri il trasferimento o il motivo del rifiuto, mantenendo i controlli del simulatore.
 - **Evidenza:** [procedura e risultati della campagna](../../hardware/overhead/hybrid/INTEGRAZIONE.md).
+- **Osservato il 9 dicembre 2026:** `scripts/check_hybrid_transfers.py` ha verificato 8/8 trasferimenti, con a8 → h1 in 9,8 s, sia su `03c6eee` sia sul ramo `codex/desktop-lateral-copertura`. Il rapporto versionato non è stato sostituito. Per chiudere serve una ripetizione che spieghi il timeout storico.
 
 ### BUG-002 · Download Stockfish 19 interrotto
 

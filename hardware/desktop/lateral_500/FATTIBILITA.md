@@ -6,6 +6,8 @@
 
 La [diagnosi mirata della Fase 4D](DIAGNOSI_4D.md) ha recuperato il preflight h2 → h3 dopo la correzione della posa di aggancio. I dati della Fase 4C descrivono il pianificatore precedente.
 
+> **Aggiornamento DESKTOP-004E.** La [campagna di copertura](COPERTURA.md) sostituisce i conteggi di questa pagina. Con la presa del re a 60 mm e la quota di crociera a 158 mm, il montaggio nominale prende in verticale 32/64 caselle con tutti i tipi e 30/30 depositi. Esegue tutte le mosse raggiungibili: 856/856 trasferimenti, 103/103 casi speciali e 1483/1483 mosse di partita. La copertura completa non è raggiungibile con un montaggio laterale. I 38/64 della tabella più sotto contavano anche prese inclinate o con la base ruotata, che il pezzo agganciato non consente. Home è ora a (400, 250, 158) mm. [Procedura di collaudo](COLLAUDO.md)
+
 ## Pianta e quote
 
 | Componente | Riferimento del candidato selezionato |

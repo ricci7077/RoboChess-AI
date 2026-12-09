@@ -37,7 +37,9 @@ def test_nominal_lateral_dimensions_and_geometry():
     assert profile.arm_origin[2] + profile.arm.base_height + BASE_LOW[2] == pytest.approx(profile.table_z)
     assert profile.arm_origin[0] - BASE_HIGH[0] > 500 + profile.clearance_mm
     assert profile.arm_yaw_deg == 180
-    assert profile.home_xyz == (400, 250, 135)
+    # DESKTOP-004E: the king grip moved to 60 mm, so the cruise rose from 135 to 158 mm.
+    assert profile.home_xyz == (400, 250, 158)
+    assert profile.grip_heights[chess.KING-1] == 60.
     assert profile.heights[chess.KING-1] == 95. and profile.radii[chess.KING-1] == 15.
     assert profile.piece_masses_g is None
     assert profile.tray_columns == 3 and profile.tray_pitch_mm == 40

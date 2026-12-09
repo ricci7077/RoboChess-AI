@@ -1,5 +1,22 @@
 # Rapporto prove
 
+## Copertura del Desktop Laterale 50 cm · 9 dicembre 2026
+
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8 (zlib-ng), PySide6 / Qt 6.12.1, pytest 9.2.0. Stockfish, CadQuery, SciPy e Vosk assenti. Ramo `codex/desktop-lateral-copertura` dalla base `03c6eee`. Ambito DESKTOP e CORE (TASK-002, DESKTOP-004E): `articulated.py` e `session.py` cambiano solo nei rami attivi con la configurazione Laterale. Nessuna prova ha usato robot, porte seriali, Wi-Fi o webcam.
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione completa, baseline `03c6eee` | 572 superati, 2 falliti, 18 saltati in 486 s. Falliti: i due test 3MF di BUG-013. BUG-003 non osservato |
+| Regressione completa, finale `d00a131` | **581 superati, 2 falliti, 18 saltati** in 339 s, uscita 1. Falliti: i due test 3MF di BUG-013, bloccato. BUG-003 non osservato. I saltati sono gli stessi della baseline: 5 Stockfish, 10 CadQuery, 2 SciPy, 1 Vosk |
+| Nuovi test `tests/test_lateral_coverage.py` | 9 superati: re catturato in e6 → f7, en passant e5 → f6 e promozione h7 → h8 con recupero dal deposito, che fallivano prima; rifiuto geometrico immediato di b2b4 e d7d5; presa del re; parametri di sicurezza invariati; ricerca a strati con salti entro 0,55 rad; rigioco perturbato; prova dei due ordini dopo un arrocco riuscito, che falliva prima della correzione dello script |
+| Campagna di copertura, livelli A–E, «prima» e «dopo» | B da 672/1004 a 856/856, C da 26/126 a 103/103, D da 746/1807 a 1483/1483 mosse raggiungibili. Timeout da 68 a 0. Nessun caso riuscito prima fallisce dopo. [Rapporto](../../hardware/desktop/lateral_500/COPERTURA.md) |
+| Desktop originale, rigioco di `reports/robotics-043-campaign.json.gz` con `scripts/verify_robotics.py --repeat` | 20/20 scenari con lo stesso esito e lo stesso numero di mosse registrati |
+| Overhead, rigioco di `reports/overhead-043-campaign.json.gz` | 20/20 scenari con lo stesso esito e lo stesso numero di mosse registrati |
+| Overhead Hybrid, `scripts/check_hybrid_transfers.py` | 8/8 verificati, uguale su `03c6eee`. Il rapporto versionato P01 (7/8, BUG-001) è stato ripristinato dopo la prova |
+| V42-01 e8c8 | Superato `test_v42_01_neutral_roll_clears_d8_without_changing_inventory` nella regressione completa |
+
+Il tag `baseline-desktop-0.4.3` non esiste né in locale né sul remoto. Il confronto Desktop usa quindi la campagna 0.4.3 registrata in `reports/`. `scripts/hardware_survey.py` non comprende il profilo Laterale e non è stato rieseguito. Le partite con Stockfish non sono state eseguite perché il motore manca.
+
 ## Riordino della documentazione · 9 dicembre 2026
 
 **Ambiente.** Windows 11 Pro x64, Python 3.14.8 (zlib-ng), PySide6 / Qt 6.12.1, pytest 9.2.0, branch `main`. Stockfish, CadQuery, SciPy e Vosk assenti. Solo documentazione, percorsi dei rapporti e packaging: nessuna modifica a logica di gioco, visione o robotica, quindi l'impatto su Desktop e Overhead è limitato ai link dei loro rapporti (TASK-001).

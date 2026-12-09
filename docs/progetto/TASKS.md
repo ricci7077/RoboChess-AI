@@ -65,6 +65,7 @@ Per lo stato corrente e le nuove segnalazioni, usa il [registro di progetto](../
 | HYBRID-004B | CORE · Fase 4B | Calibrazione virtuale guidata, stima dei 64 candidati, verifica individuale e salvataggio per geometria e configurazione | [Guida](../common/GUIDED_CALIBRATION.md) · [Test](../prove/TEST_REPORT.md) | Ramo `codex/hybrid` |
 | DESKTOP-004C | CORE e Desktop · Fase 4C | Profilo Laterale 50 cm e selettore 3D sincronizzato. 38/64 caselle con tutte le prese statiche e 30/30 depositi statici. 0/12 trasferimenti nel campione | [Fattibilità e pianta](../../hardware/desktop/lateral_500/FATTIBILITA.md) | Ramo `codex/hybrid` |
 | DESKTOP-004D | Desktop Laterale · Fase 4D | Diagnosi di quattro casi e correzione della scelta della presa. h2 → h3 supera il preflight. Il profilo resta sperimentale | [Diagnosi ed evidenze](../../hardware/desktop/lateral_500/DIAGNOSI_4D.md) | Ramo `codex/hybrid` |
+| DESKTOP-004E | Desktop Laterale e CORE · TASK-002 | Campagna di copertura A–E. Presa del re a 60 mm, ricerca a strati e rifiuto immediato delle prese fuori portata. Tutte le mosse raggiungibili riescono (B 856/856, C 103/103, D 1483/1483), 32/64 caselle e 30/30 depositi. Il 100 % non è raggiungibile con un montaggio laterale. Varianti e rimedi del livello E in attesa di decisione | [Copertura](../../hardware/desktop/lateral_500/COPERTURA.md) · [Collaudo da eseguire](../../hardware/desktop/lateral_500/COLLAUDO.md) | Ramo `codex/desktop-lateral-copertura` |
 
 
 ## 0.4.3 · Stabilità robotica
