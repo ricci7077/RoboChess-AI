@@ -729,6 +729,8 @@ class VisionPanel(QWidget):
             callback()
         except (ValueError, RuntimeError, OSError, cv2.error) as exc:
             self.status.setText(str(exc))
+            # The tools also live in Calibrazione and Diagnostica, where this label is not visible.
+            self.notify(str(exc))
 
     def stop(self) -> None:
         self.follow_start_requested = False
