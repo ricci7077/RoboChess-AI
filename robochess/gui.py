@@ -179,6 +179,9 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.setObjectName("pages")
         self.tabs.tabBar().hide()
+        # The sidebar replaces the hidden tab bar; otherwise Tab stops on the page container.
+        self.tabs.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tabs.tabBar().setFocusPolicy(Qt.FocusPolicy.NoFocus)
         workspace.addWidget(self.tabs, 1)
         self.dashboard = self.make_dashboard()
         self.tabs.addTab(self.dashboard, "Dashboard")
