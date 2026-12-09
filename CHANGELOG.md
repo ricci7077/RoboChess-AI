@@ -1,5 +1,9 @@
 # Cronologia
 
+## Registro di progetto
+
+- Nuovo [registro operativo](docs/registro/README.md) con lavori da fare, problemi aperti (BUG-001, BUG-002, BUG-003) e voci chiuse. Collegato da README, TASKS, PROGRESS e dai documenti di consegna.
+
 ## Portabilità dello sviluppo · 0.4.7.post1
 
 - Manifesti di risorse e dipendenze Windows. Strumenti di ripristino, verifica e backup locale con integrità SHA256.

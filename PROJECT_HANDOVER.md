@@ -98,6 +98,8 @@ Per il configuratore web, aprire RoboChess, scegliere **Hardware → Vista web l
 
 ## Regole per continuare
 
+Lavori e problemi aperti si trovano nel [registro di progetto](docs/registro/README.md).
+
 Leggere [AGENTS.md](AGENTS.md), [MODEL_POLICY.md](MODEL_POLICY.md), [ROADMAP.md](ROADMAP.md), [TASKS.md](TASKS.md), [attività Overhead](docs/overhead/TASKS_OVERHEAD.md) e [verifica dei 28 requisiti](docs/overhead/OVERHEAD_COMPLETION_AUDIT.md). La politica usa Sol 6.2 Medio come coordinatore, profili economici per operazioni semplici, Sol Alto per attività avanzate e al massimo un sottoagente attivo quando serve. Astra richiede autorizzazione esplicita. Conservare il profilo ChessQ Default e distinguere revisioni, prove sintetiche e misure reali.
 
 Il montaggio sospeso è sperimentale. Restano aperti la conferma del produttore per l'uso invertito, la verifica di fissaggi, carichi, baricentri, arresto e perdita di coppia, la staffa e il ritegno indipendente, il comportamento fra strati e il collaudo con carichi sostitutivi in ambiente controllato. I risultati di simulazione non autorizzano movimenti su hardware o montaggio sospeso. [Vincoli e collaudo](docs/overhead/OVERHEAD_SAFETY_REPORT.md)

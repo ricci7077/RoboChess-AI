@@ -18,6 +18,7 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 |---|---|---|---|---|
 | BUG-001 | OVERHEAD | Media | Confermato | [Timeout durante un trasferimento simulato di Overhead Hybrid](#bug-001--timeout-in-overhead-hybrid). Ripetere il caso e isolare la causa del timeout. |
 | BUG-002 | CORE | Media | Da verificare | [Download Stockfish 19 interrotto su Windows](#bug-002--download-stockfish-19-interrotto). Riprovare su un'installazione pulita per distinguere una connessione interrotta da un problema di distribuzione. |
+| BUG-003 | CORE | Bassa | Confermato | [Violazione di accesso alla chiusura di Python su Windows](#bug-003--violazione-di-accesso-alla-chiusura). Indagare la causa nella chiusura di Qt nativo. |
 
 ### BUG-001 · Timeout in Overhead Hybrid
 
@@ -33,6 +34,13 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 - **Osservato:** la connessione si è interrotta durante il download. L'interfaccia si avvia; in questa prova il motore non è stato installato. La causa dell'interruzione è da verificare.
 - **Atteso per chiudere:** ripetere su un ambiente pulito e registrare il download riuscito, la verifica SHA-256 e la risposta al comando UCI `isready`, oppure documentare un problema riproducibile con una segnalazione separata.
 - **Riferimento:** [script di installazione e controllo dell'archivio](../../scripts/stockfish.ps1).
+
+### BUG-003 · Violazione di accesso alla chiusura
+
+- **Contesto:** Windows 11 x64, Python 3.13.18, PySide6 6.12.0, Qt nativo. Riprodotto anche sulla baseline isolata `c562429`.
+- **Osservato:** le selezioni estese di pytest terminano con tutti i test superati e `pytest.main` restituisce 0, poi il processo si chiude con `0xC0000005`. L'esecuzione di acquisizione delle schermate chiude normalmente.
+- **Atteso per chiudere:** isolare quale test o risorsa Qt lascia l'oggetto aperto alla chiusura e ottenere uscita 0 del processo, oppure documentare la causa nell'ambiente Qt.
+- **Evidenza:** [Suite mirate Windows](../../TEST_REPORT.md).
 
 ## Come aggiornare il registro
 

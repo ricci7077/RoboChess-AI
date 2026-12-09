@@ -44,7 +44,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python -m robochess
 ```
 
-Python 3.13 è supportato. Lo script scarica Stockfish ufficiale e convalida SHA-256. Un eseguibile esistente si può selezionare in Impostazioni oppure indicare con `ROBOCHESS_STOCKFISH`. La partita ordinaria funziona offline.
+Python 3.13 è supportato. Se il download si interrompe, riesegui lo script (vedi BUG-002 nel [registro](docs/registro/README.md)). Lo script scarica Stockfish ufficiale e convalida SHA-256. Un eseguibile esistente si può selezionare in Impostazioni oppure indicare con `ROBOCHESS_STOCKFISH`. La partita ordinaria funziona offline.
 
 | Attività | Dove |
 |---|---|

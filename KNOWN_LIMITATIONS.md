@@ -1,5 +1,13 @@
 # Limitazioni note
 
+Per i problemi aperti e il loro stato consulta il [registro di progetto](docs/registro/README.md).
+
+## 0.4.7 · Problemi aperti
+
+- **Installazione di Stockfish (BUG-002).** In una prova su copia pulita il download eseguito da `scripts/stockfish.ps1` si è interrotto e il motore non è stato installato. Se accade, riesegui lo script o seleziona un eseguibile esistente in Impostazioni. La causa è da verificare.
+- **Chiusura dei test Qt su Windows (BUG-003).** Dopo le selezioni estese di pytest in Qt nativo, il processo può terminare con `0xC0000005` dopo il riepilogo, con test superati e `pytest.main` pari a 0.
+- **Overhead Hybrid P01 (BUG-001).** In HYBRID-002 un trasferimento su otto non ha concluso entro il limite di 45 s. Il timeout è indeterminato e non prova che la traiettoria sia impossibile. [Integrazione](hardware/overhead/hybrid/INTEGRAZIONE.md)
+
 ## 0.4.3 · Banco simulato
 
 V42-01 è corretta per la scena ricostruita con il profilo predefinito. Pose e margini restano quelli del modello. Un limite di tentativi esaurito indica che la ricerca configurata non ha trovato una soluzione. L'apertura della pinza, la ripetibilità, i giochi dei servo e i volumi dei cavi richiedono il collaudo supervisionato. [Rapporto](ROBOTICS_RELIABILITY_REPORT.md)

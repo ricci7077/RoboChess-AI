@@ -6,6 +6,8 @@ Il telaio P01 è disponibile nella simulazione della Fase 2. La [guida all'integ
 
 La soluzione selezionata usa quattro montanti 4040, quattro elementi portanti 4080 montati con 80 mm in verticale, traversi terminali 4040 e tre controventi in acciaio a X. Il telaio è vincolato a un banco rigido in quattro punti d'appoggio con **due fissaggi per piede**. Il lato frontale rimane aperto verso la scacchiera. Gli accessori stampati sostengono pezzi e, come provini al banco, la webcam.
 
+**Limite noto (BUG-001).** Nella campagna virtuale HYBRID-002 sette trasferimenti su otto sono verificati e uno ha esaurito il tempo. Il caso resta aperto nel [registro di progetto](../../../docs/registro/README.md).
+
 | Riferimento | Quota nominale |
 |---|---:|
 | Faccia di montaggio del robot sul piano di gioco | **567,5 mm** |
