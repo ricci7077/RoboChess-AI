@@ -17,3 +17,9 @@ def pytest_collection_modifyitems(items):
         stem = item.path.stem.removeprefix("test_")
         group = next((name for name, modules in GROUPS.items() if stem in modules), "core")
         item.add_marker(getattr(pytest.mark, group))
+
+
+@pytest.fixture(autouse=True)
+def isolated_piper_voices(monkeypatch, tmp_path_factory):
+    """Le prove non usano le voci neurali installate in .local: nessun audio reale."""
+    monkeypatch.setenv("ROBOCHESS_PIPER_DIR", str(tmp_path_factory.getbasetemp() / "piper-assente"))

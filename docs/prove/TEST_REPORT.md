@@ -1,5 +1,20 @@
 # Rapporto prove
 
+## Allenatore e voce naturale · 9 dicembre 2026
+
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8, PySide6 / Qt 6.12.1, pytest 9.2.0, Qt offscreen. Piper 1.9.0 con onnxruntime 1.32.0 su CPU e voce `it_IT-paola-medium` in `.local/voice/piper`, SHA-256 verificato. Voci Windows OneCore: Cosimo ed Elsa. Stockfish, CadQuery, SciPy e Vosk assenti. Ramo `codex/coach-voce-naturale` da `917c3b1`. Ambito CORE (TASK-003): allenatore, voce e interfaccia. Nessuna modifica a robotica, visione o profili Desktop e Overhead. Nessun robot, porta seriale o webcam usati.
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione completa `.\.venv\Scripts\python -m pytest -q` | **609 superati, 2 falliti, 18 saltati** in 417 s, uscita 1. Falliti: i due test 3MF di BUG-013, bloccato. I saltati coincidono con la baseline: 5 Stockfish, 10 CadQuery, 2 SciPy, 1 Vosk |
+| Nuovi test `tests/test_coach_insight.py` | 20 superati: giudizi a parole, minacce (matto, pezzo non difeso, attaccante minore, scacco), esito della variante con ultima cattura esclusa, posizioni critiche, consigli dopo un errore, risposta dell’avversario conservata e pannello Qt |
+| Nuovi test `tests/test_voice_piper.py` | 6 superati, compresa la sintesi Piper reale in memoria: WAV mono 16 bit a 22 050 Hz, più corto con velocità maggiore. Installatore verificato offline contro un file manomesso |
+| `tests/test_voice_qt.py` | 7 superati, compresa la preferenza automatica per Piper e il ritorno a Windows dopo un errore simulato |
+| Suite mirate dopo l’ultima modifica a `voice_qt.py` | 96 superati, 2 saltati (Vosk, Stockfish) |
+| Riproduzione reale sugli altoparlanti | Un processo Piper ha pronunciato una frase di circa 2 s, completata in 3,0 s compreso l’avvio. La qualità percepita va confermata dall’utilizzatore |
+
+Le prove dell’allenatore usano analisi Stockfish simulate, perché il motore manca. `conftest.py` punta `ROBOCHESS_PIPER_DIR` a una cartella vuota, quindi le prove dell’interfaccia non riproducono audio reale.
+
 ## Copertura del Desktop Laterale 50 cm · 9 dicembre 2026
 
 **Ambiente.** Windows 11 Pro x64, Python 3.14.8 (zlib-ng), PySide6 / Qt 6.12.1, pytest 9.2.0. Stockfish, CadQuery, SciPy e Vosk assenti. Ramo `codex/desktop-lateral-copertura` dalla base `03c6eee`. Ambito DESKTOP e CORE (TASK-002, DESKTOP-004E): `articulated.py` e `session.py` cambiano solo nei rami attivi con la configurazione Laterale. Nessuna prova ha usato robot, porte seriali, Wi-Fi o webcam.

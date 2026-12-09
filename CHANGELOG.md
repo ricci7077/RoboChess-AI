@@ -1,5 +1,11 @@
 # Cronologia
 
+## Allenatore e voce naturale (TASK-003)
+
+- L’allenatore spiega l’analisi a parole: giudizio in pedoni («leggero vantaggio del Bianco, circa mezzo pedone»), minacce dell’avversario (matto, pezzi attaccati e non difesi), posizioni critiche con una sola mossa buona ed esito materiale della variante. Dopo un errore indica la mossa migliore, il motivo e la risposta più forte dell’avversario. [Consigli per l’allenamento](docs/common/SMART_CHESS_ASSISTANT.md#consigli-per-lallenamento)
+- Le frasi pronunciate sono più colloquiali («Ti consiglio di spostare…») e non usano più i centipawn.
+- Nuova voce neurale offline **Piper** (Paola, italiano) come scelta automatica, con ritorno alla voce di Windows in caso di errore. Script `scripts/piper_voice.py` con verifica SHA-256. [Voce neurale Piper](docs/common/ITALIAN_VOICE_ASSISTANT.md#voce-neurale-piper)
+
 ## Riordino della documentazione
 
 - La radice conserva README, AGENTS, CHANGELOG, configurazione e lanciatori. I 33 documenti di progetto, visione, robotica, guide e prove sono in `docs/progetto`, `docs/visione`, `docs/robotica`, `docs/guide`, `docs/prove` e `docs/storico`. Link, pacchetto, finestre dei rapporti e ZIP Windows puntano ai nuovi percorsi; nello ZIP manuale e fonti dei modelli restano nella radice.

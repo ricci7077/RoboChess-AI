@@ -185,11 +185,11 @@ def test_voice_reuses_current_coach_and_preserves_every_help_level(desktop, monk
     coach.mode.setCurrentIndex(FREE)
     voice.dispatch("explain")
     _wait(app, lambda: coach.job is None)
-    assert "Occupa il centro in e quattro" in said[-1][0]
+    assert "Perché: occupa il centro in e quattro." in said[-1][0]
     coach.mode.setCurrentIndex(TRAINING)
     voice.dispatch("score")
     _wait(app, lambda: coach.job is None)
-    assert said[-1][0] == "Dalla prospettiva del Bianco, più 42 centipawn."
+    assert said[-1][0] == "Leggero vantaggio del Bianco, circa mezzo pedone."
     coach.mode.setCurrentIndex(REVIEW)
     voice.dispatch("hint")
     assert "mossa selezionata" in said[-1][0] and len(analyses) == 4
@@ -237,3 +237,50 @@ def test_announces_only_new_confirmed_moves_and_repeat_uses_current_archive(desk
     window.update_physical_views()
     window.update_physical_views()
     assert len(said) == previous + 2 and said[-1][1] == "warnings"
+
+
+def test_neural_voice_is_preferred_and_falls_back_to_windows(desktop, monkeypatch, tmp_path):
+    app, window = desktop
+    voice = window.voice_panel
+    log = tmp_path / "piper.jsonl"
+    neural = """
+import json, sys
+job = json.loads(sys.stdin.readline())
+with open(sys.argv[1], "a", encoding="utf-8") as log:
+    log.write(json.dumps(job) + "\\n")
+if "guasto" in job["text"]:
+    print(json.dumps({"error": "Voce Piper non disponibile: modello assente."}), flush=True)
+    sys.exit(1)
+print('{"spoken":true}', flush=True)
+"""
+    monkeypatch.setattr("robochess.voice_qt.piper_command", lambda: (sys.executable, ["-c", neural, str(log)]))
+    monkeypatch.setattr("robochess.voice_qt.piper_voices",
+                        lambda: [("piper:it_IT-paola-medium", "Paola · voce neurale Piper, qualità media")])
+    voice.list_voices()
+    _wait(app, lambda: not voice.kind)
+    assert voice.synth_voice.itemData(1) == "piper:it_IT-paola-medium"
+    assert voice.synth_voice.itemText(2) == "Voce italiana simulata · Windows"
+    voice.enabled.setChecked(True)
+    voice.rate.setValue(2)
+    assert voice.speech_engine() == ("piper", "piper:it_IT-paola-medium")
+    voice.say("voce neurale", "manual")
+    _wait(app, lambda: voice.last_response.text() == "voce neurale")
+    request = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
+    assert request == {"mode": "play", "text": "voce neurale", "voice": "piper:it_IT-paola-medium",
+                       "volume": voice.volume.value(), "rate": 2}
+    # Scelta automatica: un guasto della voce neurale ripete la frase con Windows.
+    voice.say("guasto neurale", "manual")
+    _wait(app, lambda: voice.last_response.text() == "guasto neurale")
+    assert voice.neural_failed and voice.speech_engine() == ("windows", "")
+    _wait(app, lambda: not voice.kind)
+    assert voice.speech_status.text() == "Voce pronta · Piper non disponibile, uso Windows"
+    assert len(log.read_text(encoding="utf-8").splitlines()) == 2
+    # Con la voce neurale scelta esplicitamente l'errore resta visibile, senza cambi silenziosi.
+    voice.list_voices()
+    _wait(app, lambda: not voice.kind)
+    voice.synth_voice.setCurrentIndex(1)
+    voice.say("guasto esplicito", "manual")
+    _wait(app, lambda: not voice.kind)
+    assert "modello assente" in voice.speech_status.text() and voice.last_response.text() == "guasto neurale"
+    voice.synth_voice.setCurrentIndex(2)
+    assert voice.speech_engine() == ("windows", "test-it")
