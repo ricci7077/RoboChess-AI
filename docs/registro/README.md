@@ -21,7 +21,6 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 | BUG-003 | CORE | Bassa | Confermato | [Violazione di accesso alla chiusura di Python su Windows](#bug-003--violazione-di-accesso-alla-chiusura). Indagare la causa nella chiusura di Qt nativo. |
 | BUG-010 | CORE | Bassa | Confermato | [Il cambio di tema riduce il carattere dell'interfaccia](#bug-010--carattere-ridotto-dopo-il-cambio-di-tema). Mantenere Segoe UI 10 pt dopo ogni cambio di tema. |
 | BUG-011 | CORE | Bassa | Confermato | [Finestre modali conservate in memoria dopo la chiusura](#bug-011--finestre-modali-non-rilasciate). Rilasciare ogni finestra dopo `exec()`. |
-| BUG-012 | OVERHEAD | Media | Confermato | [File STEP di Overhead Hybrid convertiti in CRLF](#bug-012--step-hybrid-convertiti-in-crlf). Dichiarare i file CAD come binari in `.gitattributes`. |
 | BUG-013 | OVERHEAD | Bassa | Bloccato | [Piatti 3MF non identici byte per byte con zlib-ng](#bug-013--3mf-e-versione-di-zlib). Serve una decisione di progetto sul criterio di riproducibilità. |
 | BUG-014 | CORE | Bassa | Confermato | [Scenario «Timeout» dell'emulatore attende 300 ms nel thread grafico](#bug-014--attesa-dellemulatore-nel-thread-grafico). Simulare l'attesa senza bloccare l'interfaccia. |
 
@@ -143,3 +142,4 @@ Aggiorna lo stato operativo qui. [TASKS.md](../../TASKS.md) conserva i criteri e
 | BUG-007 | [Errori ottici invisibili fuori da Visione AI](#bug-007--errori-ottici-invisibili-fuori-da-visione-ai) | Gli errori degli strumenti ottici compaiono anche nella barra di stato e negli eventi. Test `test_vision_tools_report_errors_on_the_page_that_hosts_them` |
 | BUG-008 | [Tab bloccato sul menu laterale](#bug-008--tab-bloccato-sul-menu-laterale) | Il contenitore delle pagine e la sua barra nascosta non ricevono più il fuoco; il ciclo raggiunge menu, campo UCI e pulsanti di gioco. Test `test_keyboard_reaches_main_play_controls` |
 | BUG-009 | [Strumenti ottici compressi in Calibrazione](#bug-009--strumenti-ottici-compressi-in-calibrazione) | L'anteprima ha un'altezza preferita tra 160 e 270 px: pulsanti alti 29 px e nessuna sovrapposizione a 100 % e 150 %. Test `test_pages_dialogs_and_board_render_without_layout_defects` |
+| BUG-012 | [STEP Hybrid convertiti in CRLF](#bug-012--step-hybrid-convertiti-in-crlf) | `hardware/overhead/hybrid/.gitattributes` dichiara STEP, STL e 3MF come binari, come in `full_3d_printed`. Dopo un nuovo checkout `tests/test_hybrid_configuration.py` passa su Windows (5 su 5). |
