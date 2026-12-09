@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from .coach import Analysis, AnalysisLimits, CoachAnalyzer, MoveReview, RELIABLE_DEPTH, score_gap, score_text
 from .coach_explain import PIECES, explain_move, italian_line, italian_san
+from .coach_insight import assessment, line_outcome, position_character, review_advice, threats
 from .engine import EngineError, SearchCancellation
 from .fair_play import FAIR_PLAY_MESSAGE, FairPlayError, fair_play
 from .views import BoardView
@@ -61,6 +62,14 @@ def _variations(board: chess.Board, analysis: Analysis) -> str:
 
 def _description(facts) -> str:
     return "\n".join(facts.details[:6])
+
+
+def _summary(board: chess.Board, analysis: Analysis) -> str:
+    """Quadro didattico: giudizio a parole, carattere della posizione e minacce."""
+    lines = [f"{assessment(analysis.candidates[0].score, analysis.turn)}."]
+    lines += filter(None, (position_character(analysis.candidates),))
+    lines += threats(board)
+    return "\n".join(lines)
 
 
 class CoachPanel(QWidget):
@@ -442,7 +451,7 @@ class CoachPanel(QWidget):
             self._show_hint(board, result, job.level, job.variations)
         else:
             self.status.setText(_perspective(result.turn))
-            self.output.setPlainText(_variations(board, result))
+            self.output.setPlainText(f"{_summary(board, result)}\n\n{_variations(board, result)}")
             self.move_arrow = result.candidates[0].pv[0]
             self.level_marks = (self.move_arrow.from_square, self.move_arrow.to_square)
         self.update_overlay()
@@ -455,6 +464,9 @@ class CoachPanel(QWidget):
             after += f" · profondità {review.after_depth}"
         text = (f"{italian_san(board, review.move)} · {review.grade.label}\n{review.grade.reason}\n"
                 f"Prima: {score_text(before.score)} · profondità {before.depth}\nDopo: {after}")
+        advice = review_advice(board, review)
+        if advice:
+            text += "\n\n" + "\n".join(advice)
         if brief:
             return text
         description = _description(review.facts)
@@ -466,18 +478,23 @@ class CoachPanel(QWidget):
         best = analysis.candidates[0]
         move = best.pv[0]
         facts = explain_move(board, move)
+        warnings = "\n".join(filter(None, (*threats(board), position_character(analysis.candidates))))
         if level == 1:
-            text = facts.theme
+            text = "\n".join(filter(None, (warnings, facts.theme)))
         elif level == 2:
             source = chess.square_name(move.from_square)
-            text = f"Pezzo da muovere: {PIECES[board.piece_type_at(move.from_square)]} in {source}."
+            text = f"Pezzo da muovere: {PIECES[board.piece_type_at(move.from_square)]} in {source}.\n{facts.theme}"
             self.level_marks = (move.from_square,)
         else:
             text = (f"{italian_san(board, move)} · {chess.square_name(move.from_square)} → "
-                    f"{chess.square_name(move.to_square)}\n{_perspective(board.turn)} · {_evaluation(best)}")
-            description = _description(facts)
+                    f"{chess.square_name(move.to_square)}\n{assessment(best.score, board.turn)}.\n"
+                    f"{_perspective(board.turn)} · {_evaluation(best)}")
+            outcome = line_outcome(board, best.pv)
+            description = "\n".join(filter(None, (_description(facts), outcome)))
+            if warnings:
+                text += f"\n\n{warnings}"
             if description:
-                text += f"\n\n{description}"
+                text += f"\n\nPerché questa mossa\n{description}"
             if variations or not description:
                 text += f"\n\n{_variations(board, analysis)}" if variations else f"\n{italian_line(board, best.pv)}"
             self.level_marks = (move.from_square, move.to_square)

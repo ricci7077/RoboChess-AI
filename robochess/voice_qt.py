@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 from .coach_qt import FREE, REVIEW
 from .fair_play import FAIR_PLAY_MESSAGE, fair_play
 from .voice import VoiceSettings, coach_speech, spoken_move, turn_text, voice_intent
+from .voice_piper import PREFIX as PIPER, piper_command, piper_voices
 from .voice_recognition import model_path
 from .voice_windows import windows_speech_command
 
@@ -53,6 +54,9 @@ class VoicePanel(QWidget):
         self.timeout.timeout.connect(self.timed_out)
         self.payload: bytes | None = None
         self.queried_voices = False
+        self.neural: list[tuple[str, str]] = []
+        self.neural_failed = False
+        self.engine = ""
 
         outer = QVBoxLayout(self)
         settings = QGroupBox("Assistente vocale italiano")
@@ -68,7 +72,7 @@ class VoicePanel(QWidget):
         self.microphone = QComboBox()
         self.microphone.addItem("Predefinito di Windows", "")
         self.synth_voice = QComboBox()
-        self.synth_voice.addItem("Prima voce italiana disponibile", "")
+        self.synth_voice.addItem("Automatica · migliore voce italiana disponibile", "")
         self.find_microphones = QPushButton("Rileva microfoni")
         self.find_microphones.clicked.connect(self.list_microphones)
         self.find_voices = QPushButton("Rileva voci")
@@ -88,7 +92,8 @@ class VoicePanel(QWidget):
         form.addRow("Velocità", self.rate)
         actions = QHBoxLayout()
         self.try_voice = QPushButton("Prova voce")
-        self.try_voice.clicked.connect(lambda: self.say("Prova della voce italiana di RoboChess.", "manual"))
+        self.try_voice.clicked.connect(lambda: self.say(
+            "Prova della voce italiana di RoboChess. Ti consiglio di sviluppare il cavallo in effe tre.", "manual"))
         self.talk = QPushButton("Premi per parlare")
         self.talk.setToolTip("Tieni premuto fino alla fine del comando, poi rilascia.")
         self.talk.setAutoRepeat(False)
@@ -149,7 +154,8 @@ class VoicePanel(QWidget):
         self.commands.setChecked(settings.commands)
         self.volume.setValue(settings.volume)
         self.rate.setValue(settings.rate)
-        self._choices(self.synth_voice, (), settings.voice)
+        self.neural = piper_voices()
+        self._choices(self.synth_voice, self.neural, settings.voice)
         self._choices(self.microphone, (), settings.microphone)
         self.update_controls()
 
@@ -241,6 +247,10 @@ class VoicePanel(QWidget):
             self.last_audio = monotonic()
             if not self.cancelled and not error and self.message.get("spoken") and self.current:
                 self.last_response.setText(self.current[1])
+            if error and not self.cancelled and self.engine == "piper" and self.current and self._fallback():
+                # La voce neurale non è utilizzabile: la stessa frase passa alla voce di Windows.
+                self.queue.appendleft(self.current)
+                error = ""
             self.current = None
         if not self.cancelled:
             self._finish_operation(kind, error)
@@ -251,16 +261,18 @@ class VoicePanel(QWidget):
         if kind in ("listen", "microphones"):
             self.mic_status.setText(error or "Microfono spento")
         else:
-            self.speech_status.setText(error or ("Voce pronta" if self.enabled.isChecked() else "Voce disattivata"))
+            ready = "Voce pronta · Piper non disponibile, uso Windows" if self.neural_failed else "Voce pronta"
+            self.speech_status.setText(error or (ready if self.enabled.isChecked() else "Voce disattivata"))
         if error:
             if kind == "speak":
                 self.queue.clear()
             return
         if kind == "voices":
             data = self.message.get("voices", [])
-            self._choices(self.synth_voice, [(voice["id"], voice["name"]) for voice in data],
+            self._choices(self.synth_voice, self.neural + [(voice["id"], f"{voice['name']} · Windows")
+                                                           for voice in data],
                           self.synth_voice.currentData())
-            if not data:
+            if not data and not self.neural:
                 self.speech_status.setText("Installa una voce italiana nelle Impostazioni di Windows.")
         elif kind == "microphones":
             names = self.message.get("devices", [])
@@ -276,21 +288,54 @@ class VoicePanel(QWidget):
             else:
                 self.dispatch(intent)
 
+    def _fallback(self) -> bool:
+        """Dopo un errore della voce neurale usa Windows, se la scelta era automatica."""
+        if self.synth_voice.currentData():
+            return False
+        self.neural_failed = True
+        self.speech_status.setText("Voce neurale non disponibile: uso la voce di Windows.")
+        return True
+
+    def speech_engine(self) -> tuple[str, str]:
+        """Motore e voce da usare: la voce Piper ha la precedenza nella scelta automatica."""
+        chosen = self.synth_voice.currentData() or ""
+        if chosen.startswith(PIPER):
+            return "piper", chosen
+        if not chosen and self.neural and not self.neural_failed:
+            return "piper", self.neural[0][0]
+        return "windows", chosen
+
+    def start_speech(self, text: str):
+        engine, voice = self.speech_engine()
+        fields = {"text": text, "voice": voice, "volume": self.volume.value(), "rate": self.rate.value()}
+        if engine == "piper":
+            self.engine = "piper"
+            payload = json.dumps({"mode": "play", **fields}).encode("ascii") + b"\n"
+            self._start("speak", piper_command(), 55, payload)
+            return True
+        return self.start_windows("play", 55, **fields)
+
     def start_windows(self, mode, seconds, **fields):
         try:
             command = windows_speech_command()
         except OSError as exc:
+            if mode == "voices" and self.neural:
+                return False
             self.speech_status.setText(str(exc))
             self.current = None
             self.queue.clear()
             return False
+        self.engine = "windows"
         payload = json.dumps({"mode": mode, **fields}).encode("ascii") + b"\n"
         self._start("speak" if mode == "play" else mode, command, seconds, payload)
         return True
 
     def list_voices(self):
         if not self.kind:
-            self.queried_voices = self.start_windows("voices", 12)
+            self.neural = piper_voices()
+            self.neural_failed = False
+            self._choices(self.synth_voice, self.neural, self.synth_voice.currentData())
+            self.queried_voices = self.start_windows("voices", 12) or bool(self.neural)
 
     def list_microphones(self):
         if not self.kind:
@@ -338,8 +383,7 @@ class VoicePanel(QWidget):
             if self._allowed(category):
                 self.current = (category, text)
                 self.speech_status.setText("Riproduzione in corso…")
-                self.start_windows("play", 55, text=text, voice=self.synth_voice.currentData(),
-                                   volume=self.volume.value(), rate=self.rate.value())
+                self.start_speech(text)
                 return
 
     def stop(self):

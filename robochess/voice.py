@@ -9,6 +9,7 @@ import chess
 import chess.engine as uci
 
 from .coach_explain import PIECES, explain_move
+from .coach_insight import assessment, line_outcome, pawns_text, position_character, review_advice, threats
 from .fair_play import fair_play
 
 COMMANDS = {
@@ -77,10 +78,7 @@ def spoken_square(square: chess.Square) -> str:
 
 
 def spoken_facts(details: tuple[str, ...]) -> str:
-    return " ".join(
-        re.sub(r"\b[a-h][1-8]\b", lambda match: spoken_square(chess.parse_square(match[0])), line)
-        for line in details[:4]
-    )
+    return spoken_text(" ".join(details[:4]))
 
 
 def spoken_move(board: chess.Board, move: chess.Move, *, engine: bool = False) -> str:
@@ -116,8 +114,14 @@ def spoken_score(score: uci.Score) -> str:
         distance = abs(score.mate())
         return f"matto {side} in {distance} {'mossa' if distance == 1 else 'mosse'}"
     value = score.score()
-    prefix = "più " if value > 0 else "meno " if value < 0 else ""
-    return f"{prefix}{abs(value)} centipawn"
+    if abs(value) <= 15:
+        return "parità"
+    return f"{'più' if value > 0 else 'meno'} {pawns_text(value)}"
+
+
+def spoken_text(text: str) -> str:
+    """Rende pronunciabili le case scritte in notazione (``f3`` → ``effe tre``)."""
+    return re.sub(r"\b[a-h][1-8]\b", lambda match: spoken_square(chess.parse_square(match[0])), text)
 
 
 def turn_text(game) -> str:
@@ -143,36 +147,75 @@ def coach_speech(job, result) -> str:
     board = job.board.copy()
     if isinstance(result, MoveReview):
         board.pop()
-        text = (f"{spoken_move(board, result.move)} {result.grade.label}. "
-                f"Valutazione dopo la mossa: {spoken_score(result.after)}.")
-        details = spoken_facts(result.facts.details) if job.action != "auto" else ""
-        if not details and job.action != "auto":
-            details = _spoken_line(board, result.before.candidates[0].pv)
-        return f"{text} {details}".strip()
+        return spoken_text(" ".join(_review_speech(board, result, brief=job.action == "auto")))
     if not result.candidates:
-        return f"{result.outcome} Valutazione: {spoken_score(result.terminal)}."
+        return result.outcome
     best = result.candidates[0]
     move = best.pv[0]
+    judgement = f"{assessment(best.score, result.turn)}."
+    character = position_character(result.candidates)
     if job.action == "hint":
         facts = explain_move(board, move)
         if job.level == 1:
-            return facts.theme
+            return spoken_text(" ".join((*threats(board), *filter(None, (character,)), facts.theme)))
         if job.level == 2:
-            return f"Considera {PIECE_ARTICLES[board.piece_type_at(move.from_square)]} in {spoken_square(move.from_square)}."
-        text = f"{spoken_move(board, move)} Valutazione: {spoken_score(best.score)}."
-        details = spoken_facts(facts.details)
-        continuation = _spoken_line(board, best.pv, skip_first=True) if job.variations or not details else ""
-        return " ".join(filter(None, (text, details, continuation)))
-    side = "Bianco" if result.turn else "Nero"
-    text = f"Dalla prospettiva del {side}, {spoken_score(best.score)}."
+            return spoken_text(f"Prova a muovere {PIECE_ARTICLES[board.piece_type_at(move.from_square)]} "
+                               f"in {chess.square_name(move.from_square)}. {facts.theme}")
+        reasons = _reasons(facts.details)
+        outcome = line_outcome(board, best.pv)
+        continuation = _spoken_line(board, best.pv, skip_first=True) if job.variations or not reasons else ""
+        return spoken_text(" ".join(filter(None, (_advised(board, move), judgement, reasons, outcome, continuation))))
     if job.action == "score":
-        return text
+        return spoken_text(judgement)
     if job.action == "explain_position":
-        details = spoken_facts(explain_move(board, move).details)
-        detail = details or _spoken_line(board, best.pv, skip_first=True)
-        return " ".join(filter(None, (spoken_move(board, move), text, detail)))
-    moves = " ".join(spoken_move(board, candidate.pv[0]) for candidate in result.candidates)
-    return f"{text} Le prime mosse considerate. {moves}"
+        reasons = _reasons(explain_move(board, move).details)
+        detail = reasons or _spoken_line(board, best.pv, skip_first=True)
+        return spoken_text(" ".join(filter(None, (_advised(board, move), judgement, detail))))
+    ordinals = ("La prima scelta è", "La seconda è", "La terza è")
+    choices = " ".join(f"{ordinal} {_route(board, candidate.pv[0])}."
+                       for ordinal, candidate in zip(ordinals, result.candidates))
+    return spoken_text(" ".join(filter(None, (judgement, character, *threats(board), choices))))
+
+
+def _route(board: chess.Board, move: chess.Move) -> str:
+    if board.is_castling(move):
+        return f"l’arrocco {'corto' if board.is_kingside_castling(move) else 'lungo'}"
+    text = (f"{PIECE_ARTICLES[board.piece_type_at(move.from_square)]} da "
+            f"{chess.square_name(move.from_square)} a {chess.square_name(move.to_square)}")
+    if captured := board.piece_type_at(move.to_square):
+        text += f", che cattura {PIECE_ARTICLES[captured]}"
+    if move.promotion:
+        text += f", con promozione a {PIECES[move.promotion]}"
+    return text
+
+
+def _advised(board: chess.Board, move: chess.Move) -> str:
+    if board.is_castling(move):
+        return f"Ti consiglio {_route(board, move)}."
+    return f"Ti consiglio di spostare {_route(board, move)}."
+
+
+def _reasons(details: tuple[str, ...]) -> str:
+    if not details:
+        return ""
+    reasons = [line.rstrip(".") for line in details[:3]]
+    reasons = [reasons[0]] + [line[0].lower() + line[1:] for line in reasons[1:]]
+    joined = reasons[0] if len(reasons) == 1 else f"{', '.join(reasons[:-1])} e {reasons[-1]}"
+    return f"Perché: {joined[0].lower()}{joined[1:]}."
+
+
+def _review_speech(board: chess.Board, review, *, brief: bool) -> list[str]:
+    parts = [spoken_move(board, review.move), f"{review.grade.label}."]
+    if review.grade.label != "Analisi preliminare":
+        parts.append(f"{assessment(review.after, board.turn)}.")
+    advice = review_advice(board, review, notation=False)
+    parts += advice
+    if not brief:
+        details = spoken_facts(review.facts.details[:2])
+        if not details and not advice and review.before.candidates:
+            details = _spoken_line(board, review.before.candidates[0].pv)
+        parts.append(details)
+    return [part for part in parts if part]
 
 
 def _spoken_line(board: chess.Board, moves: tuple[chess.Move, ...], *, skip_first: bool = False) -> str:
@@ -184,4 +227,4 @@ def _spoken_line(board: chess.Board, moves: tuple[chess.Move, ...], *, skip_firs
     for move in moves[:2]:
         line.append(spoken_move(position, move))
         position.push(move)
-    return "Variante del motore. " + " ".join(line) if line else ""
+    return "Una possibile continuazione: " + " ".join(line) if line else ""

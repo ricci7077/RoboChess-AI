@@ -21,7 +21,7 @@ cad = ["cadquery>=2.8,<2.9"]
 dev = ["pytest>=8,<10", "build>=1.2"]
 vision = ["onnxruntime>=1.22,<2"]
 vision-mobile = ["ai-edge-litert>=2.4.1,<3"]
-voice = ["vosk==0.3.45", "sounddevice==0.5.6"]
+voice = ["vosk==0.3.45", "sounddevice==0.5.6", "piper-tts==1.9.0"]
 
 [project.gui-scripts]
 robochess = "robochess.gui:main"

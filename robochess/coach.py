@@ -58,6 +58,8 @@ class MoveReview:
     after_depth: int | None
     grade: Grade
     facts: MoveFacts
+    # Variante migliore dell'avversario dopo la mossa giocata; vuota se la posizione è conclusa.
+    reply: tuple[chess.Move, ...] = ()
 
 
 def position_key(board: chess.Board) -> tuple[str, tuple[chess.Move, ...]]:
@@ -231,4 +233,5 @@ class CoachAnalyzer:
         played = response if after.turn == before.turn else -response
         depth = best.depth if after_depth is None else min(best.depth, after_depth)
         grade = classify_move(best.score, played, is_best=move == best.pv[0], depth=depth)
-        return MoveReview(move, before, played, after_depth, grade, explain_move(board, move))
+        reply = after.candidates[0].pv if after.candidates else ()
+        return MoveReview(move, before, played, after_depth, grade, explain_move(board, move), reply)

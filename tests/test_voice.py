@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import re
 import subprocess
 import sys
 from threading import Event
@@ -54,7 +55,9 @@ def test_checkmate_and_draw_use_chess_state():
     board.push(move)
     assert turn_text(Game(board)) == "Vince il Nero per scacco matto."
     assert turn_text(Game(chess.Board("8/8/8/8/8/4k3/8/4K3 w - - 0 1"))) == "Partita patta."
-    assert spoken_score(uci.Cp(-31)) == "meno 31 centipawn"
+    assert spoken_score(uci.Cp(-31)) == "meno mezzo pedone"
+    assert spoken_score(uci.Cp(160)) == "più un pedone e mezzo"
+    assert spoken_score(uci.Cp(9)) == "parità"
     assert spoken_score(uci.Mate(-2)) == "matto avversario in 2 mosse"
 
 
@@ -81,11 +84,31 @@ def test_spoken_coach_hint_uses_the_same_result_and_help_level():
     clue = coach_speech(job, analysis)
     assert "sviluppo" in clue and "cavallo" not in clue and "effe tre" not in clue
     job.level = 2
-    assert coach_speech(job, analysis) == "Considera il cavallo in gi uno."
+    assert coach_speech(job, analysis).startswith("Prova a muovere il cavallo in gi uno.")
     job.level = 3
     full = coach_speech(job, analysis)
-    assert "cavallo da gi uno a effe tre" in full and "42 centipawn" in full and "pedone" in full
-    assert "Cf3" not in full and "g1f3" not in full
+    assert full.startswith("Ti consiglio di spostare il cavallo da gi uno a effe tre.")
+    assert "Leggero vantaggio del Bianco, circa mezzo pedone." in full and "Perché: sviluppa il cavallo" in full
+    assert "centipawn" not in full and "Cf3" not in full and "g1f3" not in full and " f3" not in full
+
+
+def test_spoken_training_review_names_the_better_move_and_the_reply():
+    from robochess.coach import Grade, MoveReview
+    from robochess.coach_explain import explain_move
+
+    before = opening("e4", "e5")
+    best, played = before.parse_san("Nf3"), before.parse_san("Qh5")
+    analysis = Analysis(before.turn, (Candidate((best,), uci.Cp(40), 14),))
+    review = MoveReview(played, analysis, uci.Cp(-130), 14, Grade("Errore", "Perdita stimata di 170 cp."),
+                        explain_move(before, played), (chess.Move.from_uci("g8f6"), chess.Move.from_uci("h5e5")))
+    after = before.copy()
+    after.push(played)
+    spoken = coach_speech(SimpleNamespace(board=after, action="auto", level=3, variations=False), review)
+    assert spoken.startswith("Il Bianco sposta la donna da di uno a acca cinque. Errore.")
+    assert "Vantaggio chiaro del Nero, circa un pedone e mezzo." in spoken
+    assert "Era migliore il cavallo da gi uno a effe tre." in spoken
+    assert "Ora l’avversario può rispondere con il cavallo da gi otto a effe sei." in spoken
+    assert not re.search(r"\b[a-h][1-8]\b", spoken) and "Cf3" not in spoken
 
 
 def test_settings_are_backward_compatible_and_validate_ranges():
