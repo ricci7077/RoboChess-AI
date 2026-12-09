@@ -1,0 +1,98 @@
+{
+  "status": "Solo provino sperimentale, fuori dalla distinta del telaio",
+  "parts_placed": 7,
+  "positive_volume_interference": [],
+  "lock_slot_mm": [
+    3.4,
+    5.4
+  ],
+  "keeper_shaft_mm": [
+    3.0,
+    5.0
+  ],
+  "retention": "fermo trasversale attraverso la coda, con testa di battuta",
+  "key_withdrawal_2_mm_interference": [
+    {
+      "components": [
+        0,
+        1
+      ],
+      "mm3": 84.6
+    }
+  ],
+  "keeper_withdrawal_samples": [
+    {
+      "travel_mm": 1,
+      "interference": []
+    },
+    {
+      "travel_mm": 2,
+      "interference": []
+    },
+    {
+      "travel_mm": 3,
+      "interference": []
+    },
+    {
+      "travel_mm": 4,
+      "interference": []
+    },
+    {
+      "travel_mm": 5,
+      "interference": []
+    },
+    {
+      "travel_mm": 6,
+      "interference": []
+    },
+    {
+      "travel_mm": 7,
+      "interference": []
+    },
+    {
+      "travel_mm": 8,
+      "interference": []
+    },
+    {
+      "travel_mm": 9,
+      "interference": []
+    },
+    {
+      "travel_mm": 10,
+      "interference": []
+    },
+    {
+      "travel_mm": 11,
+      "interference": []
+    },
+    {
+      "travel_mm": 12,
+      "interference": []
+    },
+    {
+      "travel_mm": 13,
+      "interference": []
+    },
+    {
+      "travel_mm": 14,
+      "interference": []
+    },
+    {
+      "travel_mm": 15,
+      "interference": []
+    },
+    {
+      "travel_mm": 16,
+      "interference": []
+    },
+    {
+      "travel_mm": 17,
+      "interference": []
+    },
+    {
+      "travel_mm": 18,
+      "interference": []
+    }
+  ],
+  "remaining": "Verificare sfilamento del fermo, fatica, taglio, gioco e usura su banco protetto."
+}

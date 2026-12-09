@@ -1,0 +1,768 @@
+{
+  "anchor": "d4",
+  "from_parking": true,
+  "alternatives": 4,
+  "tested_directions": 36,
+  "complete_directions": 24,
+  "completed_by_piece_and_slot": {
+    "bishop-C12": 2,
+    "knight-C12": 4,
+    "pawn-C27": 6,
+    "queen-C12": 2,
+    "queen-C27": 6,
+    "rook-C12": 4
+  },
+  "cases": [
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "bishop",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C12",
+        "xyz": [
+          -98.0,
+          250.0,
+          85.0
+        ],
+        "status": "red",
+        "static": 0,
+        "transfer": false,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Parziale · d4 → C12 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0).",
+          "Parziale · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 146.9090909090909). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0).",
+          "Pieno · d4 → C12 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0).",
+          "Pieno · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 146.9090909090909). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 112.0).",
+          "Pezzo originale movimentato · alfiere"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            250.0,
+            100.0,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            -98.0,
+            250.0,
+            230.0
+          ],
+          [
+            -98.0,
+            250.0,
+            112.0
+          ],
+          [
+            -98.0,
+            250.0,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            27.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ]
+        ],
+        "recoverable": false,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ],
+        "rerouted": 2
+      }
+    },
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "knight",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C12",
+        "xyz": [
+          -98.0,
+          250.0,
+          85.0
+        ],
+        "status": "red",
+        "static": 0,
+        "transfer": true,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Parziale · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 146.1818181818182). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 111.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 111.0).",
+          "Pieno · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 146.1818181818182). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 111.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 111.0).",
+          "Pezzo originale movimentato · cavallo"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            26.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            -98.0,
+            250.0,
+            240.0
+          ],
+          [
+            -98.0,
+            250.0,
+            111.0
+          ],
+          [
+            -98.0,
+            250.0,
+            240.0
+          ]
+        ],
+        "recoverable": false,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            false
+          ],
+          [
+            "Pieno",
+            true,
+            false
+          ]
+        ],
+        "rerouted": 3
+      }
+    },
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "pawn",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C27",
+        "xyz": [
+          598.0,
+          250.0,
+          85.0
+        ],
+        "status": "yellow",
+        "static": 0,
+        "transfer": true,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Pezzo originale movimentato · pedone"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            598.0,
+            250.0,
+            240.0
+          ],
+          [
+            598.0,
+            250.0,
+            104.0
+          ],
+          [
+            598.0,
+            250.0,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            19.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ]
+        ],
+        "recoverable": true,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ],
+        "rerouted": 3
+      }
+    },
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "queen",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C12",
+        "xyz": [
+          -98.0,
+          250.0,
+          85.0
+        ],
+        "status": "red",
+        "static": 0,
+        "transfer": false,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Parziale · d4 → C12 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0).",
+          "Parziale · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 150.54545454545456). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0).",
+          "Pieno · d4 → C12 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0).",
+          "Pieno · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 150.54545454545456). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 117.0).",
+          "Pezzo originale movimentato · donna"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            250.0,
+            100.0,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            -98.0,
+            250.0,
+            230.0
+          ],
+          [
+            -98.0,
+            250.0,
+            117.0
+          ],
+          [
+            -98.0,
+            250.0,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            32.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ]
+        ],
+        "recoverable": false,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            false,
+            false
+          ],
+          [
+            "Pieno",
+            false,
+            false
+          ]
+        ],
+        "rerouted": 2
+      }
+    },
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "queen",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C27",
+        "xyz": [
+          598.0,
+          250.0,
+          85.0
+        ],
+        "status": "yellow",
+        "static": 0,
+        "transfer": true,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Pezzo originale movimentato · donna"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            250.0,
+            100.0,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            598.0,
+            250.0,
+            230.0
+          ],
+          [
+            598.0,
+            250.0,
+            117.0
+          ],
+          [
+            598.0,
+            250.0,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            32.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ],
+          [
+            222.5,
+            222.5,
+            230.0
+          ]
+        ],
+        "recoverable": true,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            true
+          ],
+          [
+            "Pieno",
+            true,
+            true
+          ]
+        ],
+        "rerouted": 6
+      }
+    },
+    {
+      "frame": {
+        "height": 567.5,
+        "width": 760.0,
+        "depth": 720.0,
+        "segment": 235.0,
+        "section": 94.0,
+        "wall": 3.5,
+        "ribbed": true,
+        "pocketed_nodes": true,
+        "board_thickness": 18.0,
+        "architecture": "Quattro montanti",
+        "fit": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "camera_x": 250.0,
+        "camera_y": -300.0,
+        "camera_z": 667.5,
+        "tray_distance": 20.0,
+        "tray_z": 75.0,
+        "tray_y": 172.0,
+        "printer": "Voron 350",
+        "material": "ASA",
+        "nozzle": 0.4,
+        "printer_x": null,
+        "printer_y": null,
+        "printer_z": null,
+        "bed_margin": 6.0,
+        "max_nozzle_c": null,
+        "actual_enclosure": null,
+        "supported_materials": null,
+        "joint": "Chiavetta",
+        "outer_tray_z": 85.0
+      },
+      "piece": "rook",
+      "anchor": "d4",
+      "from_parking": true,
+      "alternatives": 4,
+      "slot": {
+        "site": "C12",
+        "xyz": [
+          -98.0,
+          250.0,
+          85.0
+        ],
+        "status": "red",
+        "static": 0,
+        "transfer": true,
+        "joints": null,
+        "tilt_deg": null,
+        "margin_deg": null,
+        "conditioning": null,
+        "robust": false,
+        "notes": [
+          "Parziale · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 151.33333333333331). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 107.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 107.0).",
+          "Pieno · C12 → d4 · Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 151.33333333333331). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 107.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su C12: Nessun assetto articolare continuo e libero per (-98.0, 250.0, 107.0).",
+          "Pezzo originale movimentato · torre"
+        ],
+        "path": [
+          [
+            250.0,
+            100.0,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            222.5,
+            222.5,
+            22.0
+          ],
+          [
+            222.5,
+            222.5,
+            240.0
+          ],
+          [
+            -98.0,
+            250.0,
+            240.0
+          ],
+          [
+            -98.0,
+            250.0,
+            107.0
+          ],
+          [
+            -98.0,
+            250.0,
+            240.0
+          ]
+        ],
+        "recoverable": false,
+        "deposit_checks": [
+          [
+            "Vuoto",
+            true,
+            true
+          ],
+          [
+            "Parziale",
+            true,
+            false
+          ],
+          [
+            "Pieno",
+            true,
+            false
+          ]
+        ],
+        "rerouted": 3
+      }
+    }
+  ]
+}

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import replace
-from math import atan2, ceil, cos, dist, hypot, pi, radians, sin, sqrt
+from functools import cache
+from math import atan2, ceil, cos, degrees, dist, hypot, pi, radians, sin, sqrt
 from threading import Event
 from typing import Protocol
 
@@ -12,11 +13,13 @@ import numpy as np
 
 from .geometry import MotionError, MotionProfile, Point
 from .kinematics import ArmModel, ArmPose, JointPose
-from .motion import MotionPlan, Step, _clear_segment, _grip
+from .motion import MotionPlan, Step, _clear_segment, _grip, inventory_cruise_plans, raised_tray_profile
+from .robotics.hybrid import LATERAL
 
 SAMPLE_MM = 12.
 MAX_INCREMENT = .55
 INTERPOLATION_INCREMENT = radians(5.)
+JOINT_LABELS = ("Base", "Spalla", "Gomito", "Polso", "Rotazione pinza")
 # Inviluppo dei vertici di base_link.stl, Waveshare roarm_ws @ 40dbd84, mm.
 # L'origine della mesh coincide con il primo giunto, non con il piano del banco.
 BASE_LOW = (-56., -40.8, -71.1)
@@ -24,9 +27,14 @@ BASE_HIGH = (42.522, 40.8, 1.5)
 
 
 class TrajectoryError(MotionError):
-    def __init__(self, cause: str, target: Point, *, step_index: int | None = None):
+    def __init__(self, cause: str, target: Point, *, step_index: int | None = None,
+                 step: Step | None = None, piece: chess.Piece | None = None,
+                 constraints: tuple[str, ...] = ()):
         super().__init__(cause, target=target)
         self.step_index = step_index
+        self.step = step
+        self.piece = piece
+        self.constraints = constraints
 
 
 class _PlanningCancelled(MotionError):
@@ -42,10 +50,11 @@ def _check_cancelled(cancelled: Event | None) -> None:
         raise _PlanningCancelled("Pianificazione annullata.")
 
 
-def _touches_box(start: Point, end: Point, low: Point, high: Point, padding: float) -> bool:
+def _touches_box(start: Point, end: Point, low: Point, high: Point, padding: float | Point) -> bool:
     first, last = 0., 1.
-    for a, b, lo, hi in zip(start, end, low, high):
-        lo, hi = lo - padding, hi + padding
+    paddings = padding if isinstance(padding,tuple) else (padding,)*3
+    for a, b, lo, hi, pad in zip(start, end, low, high, paddings):
+        lo, hi = lo - pad, hi + pad
         if abs(b - a) < 1e-9:
             if not lo <= a <= hi:
                 return False
@@ -57,8 +66,39 @@ def _touches_box(start: Point, end: Point, low: Point, high: Point, padding: flo
     return True
 
 
+def _support_collision_checker(boxes: tuple[tuple[Point, Point], ...]):
+    coordinates = np.asarray(boxes,dtype=float).reshape(-1,2,3)
+    bottom = min((low[2] for low,_ in boxes),default=float("inf"))
+    top = max((high[2] for _,high in boxes),default=-float("inf"))
+
+    @cache
+    def expanded(radius: float):
+        return coordinates[:,0]-radius,coordinates[:,1]+radius
+
+    def collides(start: Point, end: Point, padding: float | Point) -> bool:
+        z_pad = padding[2] if isinstance(padding,tuple) else padding
+        if min(start[2],end[2])>top+z_pad or max(start[2],end[2])<bottom-z_pad:
+            return False
+        # The carried piece's projected padding changes with pose. Cache only the fixed radii.
+        low,high = ((coordinates[:,0]-padding,coordinates[:,1]+padding)
+                    if isinstance(padding,tuple) else expanded(padding))
+        # A disjoint axis rules out the segment. Boundary contacts still use the exact test.
+        candidates = np.flatnonzero(np.all(np.maximum(start,end)>=low,axis=1)
+                                     & np.all(np.minimum(start,end)<=high,axis=1))
+        return any(_touches_box(start,end,*boxes[index],padding) for index in candidates)
+
+    return collides
+
+
 def _capsules_overlap(a: Point, b: Point, c: Point, d: Point, clearance: float) -> bool:
     """Minimo analitico della distanza dei segmenti, inclusi i quattro bordi."""
+    # An axis gap lower-bounds the distance between segments. Keep near-boundary
+    # pairs in the analytical test to avoid changing floating-point decisions.
+    separation = abs(clearance) + 1e-9
+    for first_a, last_a, first_b, last_b in zip(a,b,c,d):
+        gap = max(min(first_a,last_a)-max(first_b,last_b),min(first_b,last_b)-max(first_a,last_a))
+        if gap > separation:
+            return False
     u = tuple(y - x for x, y in zip(a, b))
     v = tuple(y - x for x, y in zip(c, d))
     w = tuple(x - y for x, y in zip(a, c))
@@ -86,8 +126,11 @@ def _capsules_overlap(a: Point, b: Point, c: Point, d: Point, clearance: float) 
     return False
 
 
-def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece]) -> PoseCheck:
+def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece], *,
+                   to_nominal_arm: Callable[[Point], Point] | None = None) -> PoseCheck:
     """Prepara un controllo riutilizzabile dei solidi a scena costante."""
+    if to_nominal_arm is None and profile.mount_correction is not None:
+        _, to_nominal_arm = profile.mount_correction.transforms(profile.arm_origin)
     sites = tuple(inventory)
     centers = np.asarray([profile.site_xyz(site) for site in sites], dtype=float).reshape(-1, 3)
     heights = np.asarray([profile.heights[piece.piece_type-1] for piece in inventory.values()])
@@ -96,7 +139,8 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
     indices = np.arange(len(sites))
     excluded = {site: indices != index for index, site in enumerate(sites)}
     board_margin = (profile.board_mm / profile.square_mm - 7) / 2
-    top = max(*(origin[2] for origin in profile.deposit_origins),
+    tray_lip = 2. if profile.hybrid_frame is not None else 0.
+    top = max(*(origin[2] + tray_lip for origin in profile.deposit_origins),
               profile.table_z if profile.table_z is not None else -float("inf"),
               profile.a1[2] + max(-board_margin * profile.file_rise_mm,
                                   (7 + board_margin) * profile.file_rise_mm)
@@ -105,17 +149,44 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
 
     angle = radians(profile.arm_yaw_deg)
     cosine, sine = cos(angle), sin(angle)
-    base_origin = (*profile.arm_origin[:2], profile.arm_origin[2] + profile.arm.base_height)
+    overhead = profile.is_overhead
+    base_origin = (*profile.arm_origin[:2], profile.arm_origin[2] + (-1 if overhead else 1)*profile.arm.base_height)
+    base_low = BASE_LOW
+    if profile.configuration == LATERAL and profile.table_z is not None:
+        base_low = (*BASE_LOW[:2], min(BASE_LOW[2], profile.table_z-base_origin[2]))
+    support = ()
+    stands = ()
+    if overhead:
+        from .robotics.overhead import raised_tray_support_boxes, support_boxes
+
+        support = support_boxes(profile,include_raised_trays=False)
+        stands = raised_tray_support_boxes(profile)
+    if profile.hybrid_frame is not None:
+        from .robotics.hybrid import diagonal_collision_checker
+
+        diagonals = diagonal_collision_checker()
+    else:
+        diagonals = None
+    frame_boxes = _support_collision_checker(support)
+    touches_stands = _support_collision_checker(stands)
+
+    def touches_frame(start, end, radius):
+        return frame_boxes(start, end, radius) or (diagonals is not None and diagonals(start, end, radius))
+
+    touches_support = (_support_collision_checker(support + stands) if diagonals is None else
+                       lambda a, b, r: touches_frame(a, b, r) or touches_stands(a, b, r))
     occupied_top = float(np.max(centers[:, 2] + heights)) if len(sites) else -float("inf")
 
     def in_base_frame(xyz: Point) -> Point:
+        if to_nominal_arm is not None:
+            xyz = to_nominal_arm(xyz)
         x, y, z = (a - b for a, b in zip(xyz, base_origin))
-        return (cosine*x + sine*y, -sine*x + cosine*y, z)
+        return (cosine*x + sine*y, sine*x - cosine*y, -z) if overhead else (cosine*x + sine*y, -sine*x + cosine*y, z)
 
     def touches_base(start: Point, end: Point, radius: float) -> bool:
-        if profile.arm.name != "RoArm-M3-S" or min(start[2], end[2]) > base_origin[2] + BASE_HIGH[2] + radius:
+        if profile.arm.name != "RoArm-M3-S" or not overhead and min(start[2], end[2]) > base_origin[2] + BASE_HIGH[2] + radius:
             return False
-        return _touches_box(in_base_frame(start), in_base_frame(end), BASE_LOW, BASE_HIGH, radius)
+        return _touches_box(in_base_frame(start), in_base_frame(end), base_low, BASE_HIGH, radius)
 
     def near_surface(start: Point, end: Point, radius: float, *, under: float | None = None) -> bool:
         bottom = radius if under is None else under
@@ -164,7 +235,8 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
         ends = (*pose.origins[2:-1], tuple(a + .55*(b-a) for a, b in zip(starts[-1], pose.tcp)))
         radii_links = profile.arm.link_radii
         for index, (start, end, radius) in enumerate(zip(starts, ends, radii_links)):
-            if near_surface(start, end, radius) or touches_pieces(start, end, radius, all_sites):
+            if (near_surface(start, end, radius) or touches_pieces(start, end, radius, all_sites)
+                    or overhead and touches_support(start, end, radius)):
                 return False
             if index > 0 and touches_base(start, end, radius):
                 return False
@@ -179,7 +251,8 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
                           vertical_radius=profile.clearance_mm):
             return False
         for start, end in pose.jaws:
-            if near_surface(start, end, jaw_radius) or touches_base(start, end, jaw_radius):
+            if (near_surface(start, end, jaw_radius) or touches_base(start, end, jaw_radius)
+                    or overhead and touches_support(start, end, jaw_radius)):
                 return False
             if touches_pieces(start, end, jaw_radius + profile.clearance_mm, mask):
                 return False
@@ -192,9 +265,15 @@ def obstacle_check(profile: MotionProfile, inventory: Mapping[str, chess.Piece])
             bottom = tuple(a + x*beneath for a, x in zip(pose.tcp, axis))
             crown = tuple(a - x*above for a, x in zip(pose.tcp, axis))
             vertical_radius = radius * min(1., hypot(*axis[:2]))
-            if near_surface(bottom, crown, radius, under=vertical_radius) \
-                    or touches_base(bottom, crown, radius):
+            if near_surface(bottom, crown, radius, under=vertical_radius) or touches_base(bottom, crown, radius):
                 return False
+            if overhead and touches_frame(bottom,crown,radius):
+                return False
+            if stands:
+                # A finite cylinder has no radial thickness along its own axis.
+                pad = tuple(radius * sqrt(max(0.,1.-value*value)) for value in axis)
+                if touches_stands(bottom,crown,pad):
+                    return False
             if any(min(a, b) - radius < lo or max(a, b) + radius > hi
                    for a, b, lo, hi in zip(bottom[:2], crown[:2], profile.low[:2], profile.high[:2])):
                 return False
@@ -214,15 +293,21 @@ class ArticulatedRun:
 
     def __init__(self, profile: MotionProfile, plan: MotionPlan, initial: ArmPose,
                  cancelled: Event | None = None, *,
-                 _search_steps: Mapping[int, float | None] | None = None):
+                 _search_steps: Mapping[int, float | None] | None = None,
+                 _guided_moves: Mapping[int, tuple[JointPose, ...]] | None = None,
+                 _refine_tray_departure: bool = False):
         _check_cancelled(cancelled)
+        if plan.configuration != profile.configuration:
+            raise MotionError("Traiettoria di una configurazione robotica diversa.")
         self.plan = plan
         self.model = ArmModel.from_profile(profile)
         self.samples: dict[int, tuple[JointPose, ...]] = {}
         self.origins: dict[int, Point] = {}
         self.used_alternative = False
         self.alternatives_tested = 0
+        self.original_waypoints: tuple[Point, ...] = ()
         search_steps = _search_steps or {}
+        guided_moves = _guided_moves or {}
         position = plan.start_xyz
         pose = self.model.forward(initial.joints)
         inventory = dict(plan.start_inventory)
@@ -240,17 +325,37 @@ class ArticulatedRun:
                 if step.kind == "move":
                     _clear_segment(profile, position, step, inventory, held)
                     self.origins[id(step)] = position
-                    samples = self._move(profile, step, position, pose, clear, held, cancelled,
-                                         search=index in search_steps, roll_hint=search_steps.get(index))
+                    next_step = plan.steps[index+1] if index+1 < len(plan.steps) else None
+                    final_pose_ok = None
+                    if (profile.configuration == LATERAL and next_step is not None and next_step.kind == "pick"
+                            and next_step.target == step.target and next_step.site == step.site):
+                        final_pose_ok = self._pickup_clearance(profile, inventory, held, next_step)
+                    if id(step) in guided_moves:
+                        samples = self._validate_guide(profile,step,position,pose,clear,held,cancelled,
+                                                       guided_moves[id(step)])
+                        if final_pose_ok is not None and not final_pose_ok(self.model.forward(samples[-1])):
+                            raise MotionError("Il pezzo agganciato interferisce nella posa finale del rigioco.")
+                    else:
+                        try:
+                            samples = self._move(profile, step, position, pose, clear, held, cancelled,
+                                                 search=index in search_steps, roll_hint=search_steps.get(index),
+                                                 final_pose_ok=final_pose_ok)
+                        except TrajectoryError:
+                            if (not _refine_tray_departure or held is not None or not index
+                                    or plan.steps[index-1].kind!="place" or step.site not in profile.deposit_sites
+                                    or step.target[2]<=position[2]):
+                                raise
+                            samples = self._move(profile,step,position,pose,clear,held,cancelled,
+                                                 search=True,roll_hint=None,sampling_mm=SAMPLE_MM/2,
+                                                 final_pose_ok=final_pose_ok)
                     self.samples[id(step)] = samples
                     pose = self.model.forward(samples[-1])
                     position = step.target
                     continue
                 if step.kind not in ("pick", "place") or position != step.target or step.piece is None:
                     raise MotionError("Pinza fuori posizione o pezzo non specificato.")
-                expected = profile.site_xyz(step.site)
                 piece_index = step.piece.piece_type - 1
-                if dist(position, (*expected[:2], expected[2] + profile.grip_heights[piece_index])) > 1e-6:
+                if dist(position, profile.grip_target(step.site, step.piece.piece_type)) > 1e-6:
                     raise MotionError("La quota di contatto non corrisponde alla presa configurata.")
                 if pose.tilt > radians(profile.grip_tilt_deg) + 1e-8:
                     raise MotionError("Inclinazione della pinza oltre la tolleranza di presa.")
@@ -266,35 +371,55 @@ class ArticulatedRun:
                     _check_cancelled(cancelled)
                     angle = before.joints[5] + (grip - before.joints[5]) * fraction / count
                     pose = self.model.forward((*before.joints[:5], angle))
-                    if not clear(pose, step.site):
+                    if not clear(pose, step.site, held):
                         raise MotionError("Collisione durante la manovra delle dita.")
                 self.samples[id(step)] = (before.joints, pose.joints)
                 held = _grip(inventory, held, step)
                 clear = obstacle_check(profile, inventory)
-                if not clear(pose, step.site):
+                include_held = profile.hybrid_frame is not None or profile.configuration == LATERAL
+                if not clear(pose, step.site, held if include_held else None):
                     raise MotionError("Collisione con la scena aggiornata.")
             except _PlanningCancelled:
                 raise
             except MotionError as exc:
-                raise TrajectoryError(f"{step.label}: {exc}", exc.target or step.target, step_index=index) from exc
+                piece = step.piece or held or inventory.get(step.site)
+                raise TrajectoryError(f"{step.label}: {exc}", exc.target or step.target,
+                                      step_index=index, step=step, piece=piece,
+                                      constraints=getattr(exc, "constraints", ())) from exc
         if held is not None or dict(plan.final_inventory) != inventory:
             raise MotionError("Il piano articolare è incoerente con la scena finale.")
 
+    def _pickup_clearance(self, profile, inventory, held, step):
+        # Test the closed, loaded configuration in a copy of the scene before choosing the descent endpoint.
+        after = inventory.copy()
+        piece = _grip(after, held, step)
+        clear_loaded = obstacle_check(profile, after)
+        grip = self.model.grip_angle(2*profile.radii[piece.piece_type-1])
+
+        def acceptable(pose):
+            closed = self.model.forward((*pose.joints[:5], grip))
+            return clear_loaded(closed, step.site, piece)
+
+        return acceptable
+
     def _move(self, profile: MotionProfile, step: Step, start: Point, initial: ArmPose, clear: PoseCheck,
               held: chess.Piece | None, cancelled: Event | None, *, search: bool,
-              roll_hint: float | None) -> tuple[JointPose, ...]:
+              roll_hint: float | None, sampling_mm: float = SAMPLE_MM,
+              beam_width: int = 4, final_pose_ok: Callable[[ArmPose], bool] | None = None) -> tuple[JointPose, ...]:
         length = dist(start, step.target)
-        if length <= 1e-9 and not search:
+        if length < 1e-8:
+            if not clear(initial, step.site, held):
+                raise TrajectoryError("Posa senza traslazione in collisione.", step.target,
+                                      constraints=("collisione nella posa",))
+            if final_pose_ok is not None and not final_pose_ok(initial):
+                raise TrajectoryError("Interferenza del pezzo agganciato al contatto.", step.target,
+                                      constraints=("ingombro del pezzo al contatto",))
             return (initial.joints,)
-        count = max(1, ceil(length / SAMPLE_MM))
-        site_z = profile.site_xyz(step.site)[2] if step.site else None
-        tilt = radians(profile.grip_tilt_deg)
+        count = max(1, ceil(length / sampling_mm))
+        overhead = profile.is_overhead
         beam = [(0., initial, (initial.joints,))]
-
-        def pitch_window(z: float) -> float:
-            # La tolleranza configurata vale presso la presa. La rotazione
-            # può aumentare con l'altezza, dove si controlla il pezzo inclinato.
-            return pi if site_z is None else min(pi, tilt + radians(max(0., z - site_z - 45.)))
+        candidate_limit = max(4,beam_width//2) if search else 2 if overhead else 1
+        pitch_window = self._pitch_window(profile,step,start)
 
         for tick in range(1, count + 1):
             _check_cancelled(cancelled)
@@ -302,8 +427,27 @@ class ArticulatedRun:
             window = pitch_window(target[2])
             next_beam = {}
             candidate_exists = False
+            constraints = set()
+
+            @cache
+            def inverse_solutions(grip: float, roll: float) -> tuple[JointPose, ...]:
+                return tuple(self.model.solutions(target,grip=grip,roll=roll,pitch_window=window))
+
+            @cache
+            def sample_pose(joints: JointPose) -> tuple[ArmPose, str]:
+                pose = self.model.forward(joints)
+                if not clear(pose,step.site,held):
+                    return pose,"collisione nella posa"
+                if tick == count and final_pose_ok is not None and not final_pose_ok(pose):
+                    return pose,"ingombro del pezzo al contatto"
+                if dist(pose.tcp,target) > 1e-5:
+                    return pose,"residuo cartesiano"
+                if profile.mount_correction is not None and pose.tilt > window + 1.e-8:
+                    return pose,"inclinazione della pinza"
+                return pose,""
+
             for cost, previous, path in beam:
-                candidates = self._candidates(previous, target, window, search, roll_hint)
+                candidates = self._candidates(previous, inverse_solutions, search, roll_hint)
                 candidate_exists |= bool(candidates)
                 accepted = 0
                 for score, joints in candidates:
@@ -311,24 +455,66 @@ class ArticulatedRun:
                     if joints in next_beam and next_beam[joints][0] <= cost + score:
                         continue
                     if dist(previous.joints[:5], joints[:5]) > MAX_INCREMENT:
+                        constraints.add("continuità articolare")
                         continue
-                    candidate = self.model.forward(joints)
-                    if not clear(candidate, step.site, held) or dist(candidate.tcp, target) > 1e-5:
+                    candidate, constraint = sample_pose(joints)
+                    if constraint:
+                        constraints.add(constraint)
                         continue
                     if not self._clear_between(profile, previous, candidate, pitch_window, clear, step.site, held):
+                        constraints.add("vincolo lungo l’interpolazione")
                         continue
                     next_beam[joints] = (cost + score, candidate, (*path, joints))
                     accepted += 1
-                    if accepted >= (4 if search else 1):
+                    if accepted >= candidate_limit:
                         break
             if not next_beam:
                 reason = ("Nessun assetto articolare continuo e libero" if candidate_exists
                           else "Utensile fuori dalla portata del modello articolato")
-                raise TrajectoryError(f"{reason} per {target}.", target)
-            beam = sorted(next_beam.values(), key=lambda entry: entry[0])[:4]
+                raise TrajectoryError(f"{reason} per {target}.", target,
+                                      constraints=tuple(sorted(constraints)) or ("cinematica inversa",))
+            beam = sorted(next_beam.values(), key=lambda entry: entry[0])[:beam_width]
         return beam[0][2]
 
-    def _candidates(self, previous: ArmPose, target: Point, window: float, search: bool,
+    @staticmethod
+    def _pitch_window(profile: MotionProfile, step: Step, start: Point) -> Callable[[float],float]:
+        if not step.site:
+            return lambda z: pi
+        if profile.is_overhead:
+            contact_z = min(start[2],step.target[2])
+            correction = profile.mount_correction
+            minimum = radians(min(correction.tilt_deg, profile.grip_tilt_deg)) if correction is not None else 0.
+            return lambda z: min(pi,max(minimum,radians(max(0.,z-contact_z)*1.3)))
+        site_z = profile.site_xyz(step.site)[2]
+        tilt = radians(profile.grip_tilt_deg)
+        return lambda z: min(pi,tilt+radians(max(0.,z-site_z-45.)))
+
+    def _validate_guide(self, profile, step, start, initial, clear, held, cancelled, samples):
+        if not samples or dist(samples[0],initial.joints)>1e-8:
+            raise MotionError("Il rigioco parte da una posa articolare diversa.")
+        if dist(start,step.target)<1e-8:
+            if len(samples)!=1 or not clear(initial,step.site,held):
+                raise MotionError("La fase di rigioco senza traslazione è incoerente.")
+            return samples
+        if len(samples)<2:
+            raise MotionError("Campioni insufficienti nel tratto di rigioco.")
+        window = self._pitch_window(profile,step,start)
+        previous = None
+        for index,joints in enumerate(samples):
+            _check_cancelled(cancelled)
+            target = tuple(a+(b-a)*index/(len(samples)-1) for a,b in zip(start,step.target))
+            pose = self.model.forward(joints)
+            if (abs(joints[5]-initial.joints[5])>1e-8 or dist(pose.tcp,target)>1e-5
+                    or pose.tilt>window(target[2])+1e-8 or not clear(pose,step.site,held)):
+                raise MotionError("Campione del rigioco fuori vincolo.")
+            if previous is not None and (dist(previous.joints[:5],joints[:5])>MAX_INCREMENT
+                    or not self._clear_between(profile,previous,pose,window,clear,step.site,held)):
+                raise MotionError("Interpolazione del rigioco fuori vincolo.")
+            previous = pose
+        return samples
+
+    def _candidates(self, previous: ArmPose,
+                    inverse_solutions: Callable[[float, float], tuple[JointPose, ...]], search: bool,
                     roll_hint: float | None) -> list[tuple[float, JointPose]]:
         roll = previous.joints[4]
         rolls = [roll]
@@ -338,12 +524,11 @@ class ArticulatedRun:
             neighbor = roll + max(-roll_step, min(roll_step, difference))
             if abs(neighbor - roll) > 1e-8:
                 rolls.insert(0, neighbor)
-        choices = {joints for r in rolls for joints in self.model.solutions(
-            target, grip=previous.joints[5], roll=r, pitch_window=window)}
+        choices = {joints for r in rolls for joints in inverse_solutions(previous.joints[5],r)}
         ranked = []
         for joints in sorted(choices):
-            pitch = abs(sum(joints[1:4]) % (2*pi) - pi)
-            score = pitch + 3. * dist(previous.joints[:5], joints[:5])
+            pitch = self.model.down_error(joints)
+            score = pitch * (8. if previous.down_pitch == 0. else 1.) + 3. * dist(previous.joints[:5], joints[:5])
             if search:
                 elbow = joints[2] - atan2(self.model.geometry.upper[1], self.model.geometry.upper[0])
                 score += .12 / (.1 + self.model.joint_margin(joints)) + .12 / (.15 + abs(sin(elbow)))
@@ -365,6 +550,16 @@ class ArticulatedRun:
                 return False
         return True
 
+    def minimum_joint_clearance(self) -> tuple[str, float, str]:
+        """Margine in gradi ai limiti dei cinque assi sul piano accettato."""
+        limits = self.model.geometry.limits[:5]
+        margin, index, phase = min(
+            (min(angle - lo, hi - angle), index, step.label)
+            for step in self.plan.steps for pose in self.samples[id(step)]
+            for index, (angle, (lo, hi)) in enumerate(zip(pose, limits))
+        )
+        return JOINT_LABELS[index], degrees(margin), phase
+
     def at(self, step: Step, position: Point, grip_progress: float = 1.) -> ArmPose:
         samples = self.samples[id(step)]
         if step.kind != "move":
@@ -383,11 +578,11 @@ class ArticulatedRun:
         return self.model.forward(tuple(a+(b-a)*weight for a,b in zip(samples[index], samples[index+1])))
 
 
-def _travel_variants(profile: MotionProfile, start: Point, end: Point) -> Iterator[tuple[Point, ...]]:
+def _travel_variants(profile: MotionProfile, start: Point, end: Point, *, inventory_clearance: bool = False) -> Iterator[tuple[Point, ...]]:
     """Grafo locale di voli sopra la quota sicura, ordinato per estensione."""
     dx, dy = end[0] - start[0], end[1] - start[1]
     width = hypot(dx, dy)
-    if width < 1e-6 or min(start[2], end[2]) < profile.safe_z:
+    if width < 1e-6 or (not inventory_clearance and min(start[2], end[2]) < profile.safe_z):
         return
     middle = ((start[0] + end[0])/2, (start[1] + end[1])/2)
     normal = (-dy/width, dx/width)
@@ -411,19 +606,33 @@ def _travel_variants(profile: MotionProfile, start: Point, end: Point) -> Iterat
 
 
 def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
-                    retained: Mapping[int, float | None]) -> Iterator[tuple[MotionPlan, dict[int, float | None], int]]:
+                    retained: Mapping[int, float | None], initial_roll: float) -> Iterator[tuple[MotionPlan, dict[int, float | None], int]]:
     steps = plan.steps
     startpoints = (plan.start_xyz,) + tuple(step.target for step in steps)
     travels = [i for i in range(index, -1, -1) if steps[i].kind == "move" and not steps[i].site
                and dist(startpoints[i][:2], steps[i].target[:2]) > 1e-8]
     previous = travels[0] if travels else 0
-    for angle in (None, 45., -45.):
+    if profile.is_overhead and travels and not retained:
+        from .robotics.overhead import center_detours
+
+        travel = travels[0]
+        local = steps[travel].inventory_clearance
+        for points in center_detours(profile, startpoints[travel], steps[travel].target,inventory_clearance=local):
+            insert = tuple(Step("move", point, "Aggiramento asse sospeso",inventory_clearance=local) for point in points)
+            alternate = replace(plan, steps=(*steps[:travel], *insert, *steps[travel:]))
+            yield alternate, dict.fromkeys(range(travel, index + len(insert)+1)), index + len(insert)
+    angles = (None, 45., -45.)
+    if abs(initial_roll) > 1e-8 or any(retained.values()):
+        # Test the neutral tool orientation before widening the Cartesian path.
+        angles = (None, 0., 45., -45.)
+    for angle in angles:
         hint = None if angle is None else radians(angle)
         yield plan, {**retained, **dict.fromkeys(range(previous, index + 1), hint)}, index
     if travels:
         travel = travels[0]
-        for points in _travel_variants(profile, startpoints[travel], steps[travel].target):
-            insert = tuple(Step("move", point, "Passaggio alternativo") for point in points)
+        local = steps[travel].inventory_clearance
+        for points in _travel_variants(profile,startpoints[travel],steps[travel].target,inventory_clearance=local):
+            insert = tuple(Step("move", point, "Passaggio alternativo",inventory_clearance=local) for point in points)
             alternate = replace(plan, steps=(*steps[:travel], *insert, *steps[travel:]))
             shifted = {i if i < travel else i + len(insert): roll for i, roll in retained.items()}
             yield alternate, shifted, index + len(insert)
@@ -432,12 +641,12 @@ def _route_variants(profile: MotionProfile, plan: MotionPlan, index: int,
 
 
 def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cancelled: Event | None = None,
-               *, max_alternatives: int = 24) -> ArticulatedRun:
-    """Prima la linea diretta, poi ricerca deterministica con limiti espliciti."""
+               *, max_alternatives: int = 24, _retrace: bool = True, _refine_tray_departure: bool = False) -> ArticulatedRun:
+    """Try the standard budget, then a bounded set of checked scene-dependent heights."""
     if type(max_alternatives) is not int or max_alternatives < 0:
         raise MotionError("Numero di alternative non valido.")
     try:
-        return ArticulatedRun(profile, plan, initial, cancelled)
+        return ArticulatedRun(profile,plan,initial,cancelled,_refine_tray_departure=_refine_tray_departure)
     except TrajectoryError as direct:
         if max_alternatives == 0 or direct.step_index is None:
             raise
@@ -445,7 +654,24 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
 
     visited = 0
     last_failure = first_failure
-    frames = [_route_variants(profile, plan, first_failure.step_index, {})]
+    has_recovery = (_retrace and raised_tray_profile(profile)
+                    and any(step.kind=="pick" and step.site in profile.deposit_sites for step in plan.steps))
+    if has_recovery:
+        from .robotics.raised_recovery import recovery_route
+
+        visited += 1
+        try:
+            run = recovery_route(profile,plan,initial,cancelled,max_alternatives)
+        except _PlanningCancelled:
+            raise
+        except MotionError as exc:
+            last_failure = exc
+        else:
+            run.used_alternative = True
+            run.alternatives_tested = visited
+            run.original_waypoints = plan.waypoints
+            return run
+    frames = [_route_variants(profile, plan, first_failure.step_index, {}, initial.joints[4])]
     tried = set()
     while frames and visited < max_alternatives:
         _check_cancelled(cancelled)
@@ -460,18 +686,71 @@ def plan_route(profile: MotionProfile, plan: MotionPlan, initial: ArmPose, cance
         tried.add(key)
         visited += 1
         try:
-            run = ArticulatedRun(profile, candidate, initial, cancelled, _search_steps=branch_steps)
+            run = ArticulatedRun(profile,candidate,initial,cancelled,_search_steps=branch_steps,
+                                 _refine_tray_departure=_refine_tray_departure)
         except TrajectoryError as exc:
             last_failure = exc
             if exc.step_index is not None and exc.step_index > solved_index:
-                frames.append(_route_variants(profile, candidate, exc.step_index, branch_steps))
+                frames.append(_route_variants(profile, candidate, exc.step_index, branch_steps, initial.joints[4]))
         else:
             run.used_alternative = True
             run.alternatives_tested = visited
+            run.original_waypoints = plan.waypoints
             return run
-    raise TrajectoryError(f"{first_failure} Ricerca terminata dopo {visited} alternative. "
+    cruise_attempts = 0
+    if _retrace:
+        for candidate, staged in inventory_cruise_plans(profile,plan):
+            if cruise_attempts>=max_alternatives:
+                break
+            _check_cancelled(cancelled)
+            cruise_attempts += 1
+            try:
+                # The staged cruise matches an explicitly planned flight, including the
+                # recovery order and one more branch. The candidate cannot generate more cruises.
+                budget = 4 if staged and max_alternatives >= 4 else 3
+                try:
+                    run = plan_route(profile,candidate,initial,cancelled,max_alternatives=budget,_retrace=staged)
+                except _PlanningCancelled:
+                    raise
+                except MotionError:
+                    if staged or not has_recovery:
+                        raise
+                    run = recovery_route(profile,candidate,initial,cancelled,3)
+            except _PlanningCancelled:
+                raise
+            except MotionError as exc:
+                last_failure = exc
+            else:
+                run.used_alternative = True
+                run.alternatives_tested = visited+cruise_attempts
+                run.original_waypoints = plan.waypoints
+                return run
+    if (_retrace and profile.two_level_trays
+            and not any(step.inventory_clearance for step in plan.steps)):
+        actions = [step for step in plan.steps if step.kind!="move"]
+        sites = {step.site for step in actions}
+        one_deposit = sum(step.site in profile.deposit_sites for step in actions)==1
+        # A Cartesian transit can fail before the first tagged contact column.
+        # The articulated recovery also plans that approach from the confirmed pose.
+        board_transfer = (sites.issubset(chess.SQUARE_NAMES) and first_failure.step is not None
+                          and first_failure.step.kind=="move")
+        if [step.kind for step in actions]==["pick","place"] and (one_deposit or board_transfer):
+            from .robotics.compound_route import contact_column_route
+
+            try:
+                run = contact_column_route(profile,plan,initial,cancelled)
+            except _PlanningCancelled:
+                raise
+            except MotionError as exc:
+                last_failure = exc
+                visited += 1
+            else:
+                run.alternatives_tested += visited+cruise_attempts
+                return run
+    raise TrajectoryError(f"{first_failure} Ricerca terminata dopo {visited+cruise_attempts} alternative. "
                           f"Ultimo impedimento: {last_failure}", first_failure.target,
-                          step_index=first_failure.step_index) from first_failure
+                          step_index=first_failure.step_index, step=first_failure.step, piece=first_failure.piece,
+                          constraints=first_failure.constraints) from first_failure
 
 
 class JointRun:

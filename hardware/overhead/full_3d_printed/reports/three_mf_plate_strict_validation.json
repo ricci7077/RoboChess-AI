@@ -1,0 +1,178 @@
+{
+  "lib3mf_version": [
+    2,
+    5,
+    0
+  ],
+  "strict_mode": true,
+  "variants": {
+    "nervato": {
+      "source_layout_sha256": "b6516b3a7bb79d4dffd4b88953102492e871111eadf40dbbe77617bb9e726eee",
+      "plates": [
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/01-bambu-lab-a1-mini-01.3mf",
+          "printer": "Bambu Lab A1 Mini",
+          "objects_at_verified_coordinates": 15,
+          "sha256": "3b41e1354dc4e323286bd50e8ed09828c91abbc72b217f9db2b57ab905825079"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/02-creality-k2-01.3mf",
+          "printer": "Creality K2",
+          "objects_at_verified_coordinates": 2,
+          "sha256": "a2b121fe3d3fce9a28342634934c8c07abcc2cedba1cd25331fd4e8e531fe1ef"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/02-creality-k2-02.3mf",
+          "printer": "Creality K2",
+          "objects_at_verified_coordinates": 2,
+          "sha256": "e0feda5d58a6e29cbb1b11743cafa53e22b1aa340847ce380576dd745ecd41e9"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/03-flashforge-ad5x-01.3mf",
+          "printer": "Flashforge AD5X",
+          "objects_at_verified_coordinates": 4,
+          "sha256": "e9267778409fc4952f587377253a58d42df5cc7c73648039ead430d064fbb0de"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/03-flashforge-ad5x-02.3mf",
+          "printer": "Flashforge AD5X",
+          "objects_at_verified_coordinates": 2,
+          "sha256": "edac0753b8102b4ddd13abb0021e1afbba15337f9286600bdcc690a8fb3e54fd"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-01.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 8,
+          "sha256": "5ef7dda3162ef930849f0f9fe7ef6d13429df20d259c67df7d94db061d3e6e8c"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-02.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 12,
+          "sha256": "66a90d2cd963cf31871dae9b3c707b4a5f759867daeae0ca1633f57d9bae6c0f"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-03.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 8,
+          "sha256": "836c33d7e2cce0179e563c0616730bf5b047952494905dd41fb1ebfe5e8a5f0b"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-04.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 13,
+          "sha256": "1bf3e89977710c0c8bd338518f221f38964df9a4eac0aebf722ea3568e078fb0"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-05.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 9,
+          "sha256": "c0ec778d44e4d01768e650c8827b0dad5741fd27a2e13f045b276562bd802ab0"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-06.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 14,
+          "sha256": "6e0767f8f742373e5c00b7be196f71b1e089d89e5a5d86ee82da1aa9d9df3506"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-07.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 18,
+          "sha256": "cafcc38a7c64bc207778c3f548f62a7b7a88a495a95d55bbd9d943decac88bd7"
+        },
+        {
+          "path": "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-08.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 9,
+          "sha256": "6cc9c5558fdb4eda4c94d5f332a96cc40a0c8675eb433a06b5f7e48522373ceb"
+        }
+      ],
+      "objects": 116
+    },
+    "vassoi_due_quote": {
+      "source_layout_sha256": "aaaf83d2ef3e9723d436131ecd5567aa36add1ccc4e1884499f06bb30bc45ac3",
+      "plates": [
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/01-bambu-lab-a1-mini-01.3mf",
+          "printer": "Bambu Lab A1 Mini",
+          "objects_at_verified_coordinates": 15,
+          "sha256": "3b41e1354dc4e323286bd50e8ed09828c91abbc72b217f9db2b57ab905825079"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/02-creality-k2-01.3mf",
+          "printer": "Creality K2",
+          "objects_at_verified_coordinates": 2,
+          "sha256": "a2b121fe3d3fce9a28342634934c8c07abcc2cedba1cd25331fd4e8e531fe1ef"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/02-creality-k2-02.3mf",
+          "printer": "Creality K2",
+          "objects_at_verified_coordinates": 2,
+          "sha256": "e0feda5d58a6e29cbb1b11743cafa53e22b1aa340847ce380576dd745ecd41e9"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/03-flashforge-ad5x-01.3mf",
+          "printer": "Flashforge AD5X",
+          "objects_at_verified_coordinates": 4,
+          "sha256": "defac6b35f85e56bd697818deb836e8e525145395237c2e3dfb20ded00053a1f"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/03-flashforge-ad5x-02.3mf",
+          "printer": "Flashforge AD5X",
+          "objects_at_verified_coordinates": 2,
+          "sha256": "4f4c30c0c3c61bfd3106c2256d29406364bf454337abc69aac2ede93e8155483"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-01.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 10,
+          "sha256": "30b348723943e1b404df8c00b496ddb93039f13e785fa921f3b40e490c44f0e7"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-02.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 12,
+          "sha256": "66a90d2cd963cf31871dae9b3c707b4a5f759867daeae0ca1633f57d9bae6c0f"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-03.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 10,
+          "sha256": "18cbfd76800d2254184d8248bfee863eb43304510b071d4e002b945f66d786ce"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-04.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 13,
+          "sha256": "1bf3e89977710c0c8bd338518f221f38964df9a4eac0aebf722ea3568e078fb0"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-05.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 11,
+          "sha256": "d185ed4ff4f0f0a8a60d82f0b3ab96fb2f956f7d553829d204da8c77fafd8750"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-06.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 14,
+          "sha256": "6e0767f8f742373e5c00b7be196f71b1e089d89e5a5d86ee82da1aa9d9df3506"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-07.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 18,
+          "sha256": "cafcc38a7c64bc207778c3f548f62a7b7a88a495a95d55bbd9d943decac88bd7"
+        },
+        {
+          "path": "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-08.3mf",
+          "printer": "Voron 350",
+          "objects_at_verified_coordinates": 15,
+          "sha256": "73376586b700cfbe503a359c3778a84b429c5e4b1c7f16ea3ea6228e66157d45"
+        }
+      ],
+      "objects": 128
+    }
+  }
+}

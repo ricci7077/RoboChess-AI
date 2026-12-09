@@ -1,0 +1,1028 @@
+[
+  {
+    "name": "ai-edge-litert",
+    "version": "2.4.1",
+    "profiles": [
+      "vision-mobile"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "ai_edge_litert-2.4.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/d4/e2/32d72b0323ea360dc98e8bac38928392c4f9695554fd582dcb7ddb6066e8/ai_edge_litert-2.4.1-cp313-cp313-win_amd64.whl",
+    "size": 18604359,
+    "sha256": "09d047e1e7ee249cc4a02186284868f8945e6c78f5b9ffe90f029e593ab63d21",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "aiohappyeyeballs",
+    "version": "2.7.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "aiohappyeyeballs-2.7.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/71/43/1947f06babed6b3f1d7f38b0c767f52df66bfb2bc10b468c4a7de9eceff2/aiohappyeyeballs-2.7.1-py3-none-any.whl",
+    "size": 15038,
+    "sha256": "9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472",
+    "license": "Python Software Foundation License"
+  },
+  {
+    "name": "aiohttp",
+    "version": "3.14.5",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "aiohttp-3.14.5-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/8d/d0/8eca2c65aa467320990d78fb2005f38ed3588944280c39ff9deb6423fef1/aiohttp-3.14.5-cp313-cp313-win_amd64.whl",
+    "size": 505985,
+    "sha256": "d05e94cdfe0d15d0206f970722d2554780ce562787b21b218b275447f8751319",
+    "license": "Apache-2.0 AND MIT"
+  },
+  {
+    "name": "aiosignal",
+    "version": "1.4.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "aiosignal-1.4.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/fb/76/641ae371508676492379f16e2fa48f4e2c11741bd63c48be4b12a6b09cba/aiosignal-1.4.0-py3-none-any.whl",
+    "size": 7490,
+    "sha256": "053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "attrs",
+    "version": "26.1.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "attrs-26.1.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+    "size": 67548,
+    "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+    "license": "MIT"
+  },
+  {
+    "name": "backports-strenum",
+    "version": "1.2.8",
+    "profiles": [
+      "vision-mobile"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "backports_strenum-1.2.8-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/bd/d0/a70b2e038cdab32ed2dbbf06d292d010fc208508bb187714306a87384c54/backports_strenum-1.2.8-py3-none-any.whl",
+    "size": 7862,
+    "sha256": "fc297cb26971f7d5e15a478a06a78575197f81daea47975771b1aae996dcccf4",
+    "license": "MIT License"
+  },
+  {
+    "name": "build",
+    "version": "1.6.1",
+    "profiles": [
+      "dev"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "build-1.6.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/ad/9b/9fb3585dabcd73a1b2a6267f63f62649347c9e6d072c9fde365b105abb2c/build-1.6.1-py3-none-any.whl",
+    "size": 31179,
+    "sha256": "ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7",
+    "license": "MIT"
+  },
+  {
+    "name": "cadquery",
+    "version": "2.8.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "cadquery-2.8.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/42/3c/57a6c1683576c9a626207399972c2e83420dc6f87c239446190021d649db/cadquery-2.8.0-py3-none-any.whl",
+    "size": 201893,
+    "sha256": "0acaddf36415551c26c3f8237907980ba86c277e211c32398121c839f719c81f",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "cadquery-ocp",
+    "version": "7.9.3.1.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "cadquery_ocp-7.9.3.1.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/74/49/17d58096dde05d49bb5af9ea061668295b1813a822975c86a52b7d74959b/cadquery_ocp-7.9.3.1.1-cp313-cp313-win_amd64.whl",
+    "size": 46557671,
+    "sha256": "425e8e5ebe351bb3dd5b1e01023737566acd28da191d3b9071e24e1b2dd14dae",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "cadquery-ocp-proxy",
+    "version": "7.9.3.1.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "cadquery_ocp_proxy-7.9.3.1.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/30/c0/04e9363a99fee892de2776820e3dcf04f8825b6edc9580efe3416c9465a7/cadquery_ocp_proxy-7.9.3.1.1-py3-none-any.whl",
+    "size": 3322,
+    "sha256": "ca4164ec4b54956d9fc3e68c67d555b5486cb963c2f71e18df005ba16b921c91",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "casadi",
+    "version": "3.8.2",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "casadi-3.8.2-cp311-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/47/0a/6acf4ff5ee0039db2a5d69200937ce0500a5fafc94f5c220e8b20b1fd840/casadi-3.8.2-cp311-abi3-win_amd64.whl",
+    "size": 60107861,
+    "sha256": "337365cf40448d368d12cf0b6561604274f8d2a979ef7c0b672086d64188c221",
+    "license": "GNU Lesser General Public License v3 or later (LGPLv3+)"
+  },
+  {
+    "name": "certifi",
+    "version": "2026.11.20",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "certifi-2026.11.20-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+    "size": 127913,
+    "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+    "license": "Mozilla Public License 2.0 (MPL 2.0)"
+  },
+  {
+    "name": "cffi",
+    "version": "2.1.1",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "cffi-2.1.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/60/a6/8b149b2c3f2e11aaa1618ef64500b45f50f22c57a977a4dff1aff1f91042/cffi-2.1.1-cp313-cp313-win_amd64.whl",
+    "size": 185688,
+    "sha256": "1aa5645c30469b09530c4ebca77ebf8f17618293c58f8549cb1a543a50236e7d",
+    "license": "MIT-0"
+  },
+  {
+    "name": "charset-normalizer",
+    "version": "3.5.3",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "charset_normalizer-3.5.3-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/6c/53/c56cbbee8fc51fef0a8e775488c4ef5205047a190ad850c43ad4b2ae7b35/charset_normalizer-3.5.3-cp313-cp313-win_amd64.whl",
+    "size": 213792,
+    "sha256": "cb18428af7399e0a6f7e3b45f110d57a1a47cf07fd4b3ce50e2366d99a38959a",
+    "license": "MIT"
+  },
+  {
+    "name": "chess",
+    "version": "1.11.2",
+    "profiles": [
+      "core"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "chess-1.11.2.tar.gz",
+    "url": "https://files.pythonhosted.org/packages/93/09/7d04d7581ae3bb8b598017941781bceb7959dd1b13e3ebf7b6a2cd843bc9/chess-1.11.2.tar.gz",
+    "size": 6131385,
+    "sha256": "a8b43e5678fdb3000695bdaa573117ad683761e5ca38e591c4826eba6d25bb39",
+    "license": "GNU General Public License v3 or later (GPLv3+)"
+  },
+  {
+    "name": "colorama",
+    "version": "0.4.6",
+    "profiles": [
+      "dev",
+      "vision-mobile",
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "colorama-0.4.6-py2.py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+    "size": 25335,
+    "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+    "license": "BSD License"
+  },
+  {
+    "name": "contourpy",
+    "version": "1.4.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "contourpy-1.4.0-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/68/c1/a59df0754bf83a6f3e153cc19d550a5b01f607e389b1c4d57f436f9139e0/contourpy-1.4.0-cp313-cp313-win_amd64.whl",
+    "size": 234084,
+    "sha256": "6507a016976a75a15aee47809a34605de6244ccc056e6164bf9fb14b27eecad4",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "name": "cycler",
+    "version": "0.12.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "cycler-0.12.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl",
+    "size": 8321,
+    "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+    "license": "BSD License"
+  },
+  {
+    "name": "ezdxf",
+    "version": "1.4.5",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "ezdxf-1.4.5-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/bf/3b/504062e32f149f66fda32f664d27eded52780a201295058035f15476044f/ezdxf-1.4.5-cp313-cp313-win_amd64.whl",
+    "size": 3049289,
+    "sha256": "3b8de3e74ef5190bf5e3c59797fb2edc01f7ed3252014b51aae7c7bb40db0fb3",
+    "license": "MIT License"
+  },
+  {
+    "name": "flatbuffers",
+    "version": "25.12.19",
+    "profiles": [
+      "vision",
+      "vision-mobile"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl",
+    "size": 26661,
+    "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "fonttools",
+    "version": "4.69.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "fonttools-4.69.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/4e/ea/c23aa74379403076715fe3ba0b30528b0eed177c8003ad92c98fd881cafe/fonttools-4.69.1-cp313-cp313-win_amd64.whl",
+    "size": 2966198,
+    "sha256": "a1dedfe496cf57d0ff5f3874aaa87f618a61062e39d9cb6a8b809b87a8fe2ee9",
+    "license": "MIT"
+  },
+  {
+    "name": "frozenlist",
+    "version": "1.8.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "frozenlist-1.8.0-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/d8/cf/174c91dbc9cc49bc7b7aab74d8b734e974d1faa8f191c74af9b7e80848e6/frozenlist-1.8.0-cp313-cp313-win_amd64.whl",
+    "size": 43882,
+    "sha256": "878be833caa6a3821caf85eb39c5ba92d28e85df26d57afb06b35b2efd937231",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "idna",
+    "version": "3.20",
+    "profiles": [
+      "cad",
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "idna-3.20-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+    "size": 69583,
+    "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "name": "iniconfig",
+    "version": "2.3.1",
+    "profiles": [
+      "dev"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "iniconfig-2.3.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl",
+    "size": 7552,
+    "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+    "license": "MIT"
+  },
+  {
+    "name": "kiwisolver",
+    "version": "1.5.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "kiwisolver-1.5.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/f5/22/deabbb3ad6d918d74b7831b2d8ae7151b09d21c87974e5ee8a456f58c94c/kiwisolver-1.5.1-cp313-cp313-win_amd64.whl",
+    "size": 70758,
+    "sha256": "dc23390afe9f4ef9ac3bcc72a03a56eebbde03f4c571a32cb38f859cff9a6524",
+    "license": "BSD License"
+  },
+  {
+    "name": "lib3mf",
+    "version": "2.5.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / wheel py3",
+    "file": "lib3mf-2.5.0-py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/a9/b3/7a844247dfa1f0b24de6fa0425afb808dd1feeef2d05d6335170433c1071/lib3mf-2.5.0-py3-none-win_amd64.whl",
+    "size": 857560,
+    "sha256": "e378470855d634708c6ae7f2f2c6fcd89e4996350de86020849e7b2d51ffe6ac",
+    "license": "BSD-2-Clause"
+  },
+  {
+    "name": "llvmlite",
+    "version": "0.50.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "llvmlite-0.50.0-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/d5/17/894321d44cf94fa5cf921eff4e7ff24c7732c3d702236d40d6055b68a693/llvmlite-0.50.0-cp313-cp313-win_amd64.whl",
+    "size": 41865552,
+    "sha256": "266a6a29be71c3e3a22960ddcedf66b4e0388e5abb6cc4991cc093d6df402ad7",
+    "license": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception"
+  },
+  {
+    "name": "matplotlib",
+    "version": "3.11.2",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "matplotlib-3.11.2-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/94/2e/6d1d33f242c705b5c6c6fb3f0fc141add51cb1abb62912e59de0835d28c4/matplotlib-3.11.2-cp313-cp313-win_amd64.whl",
+    "size": 9349539,
+    "sha256": "bc067c462a86f0e57bf52fc6e058d90171a5420007dac00c46e90153050c69a7",
+    "license": "Python Software Foundation License"
+  },
+  {
+    "name": "ml-dtypes",
+    "version": "0.7.0",
+    "profiles": [
+      "vision-mobile"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "ml_dtypes-0.7.0-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/05/57/f26eb770c89dd56fe29d6f4458c1c8e496afde034fe74fda403183f11dbc/ml_dtypes-0.7.0-cp313-cp313-win_amd64.whl",
+    "size": 463435,
+    "sha256": "8251e1bd8f68ebf9be6b0cad5ff6acee0e1768f2f45d55addda1a727e81503bf",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "more-itertools",
+    "version": "11.2.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "more_itertools-11.2.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/5d/57/3c4b1c6f2e0cc29ba023802458ea3d2a996f87085559e4a5f2192d549532/more_itertools-11.2.1-py3-none-any.whl",
+    "size": 74405,
+    "sha256": "35a7377edd1dd6608dcb2cdf534ded55ea32d49448875ad042cd3f879fb1ded0",
+    "license": "MIT"
+  },
+  {
+    "name": "msgpack",
+    "version": "1.2.4",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "msgpack-1.2.4-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/02/4a/a7e2778ce09a943c17b6f91c7acb2f9488357657c01f2cccb278297621c4/msgpack-1.2.4-cp313-cp313-win_amd64.whl",
+    "size": 77039,
+    "sha256": "318d4e634d2b320be10decd9968ad1ae0be1d80cba23b5528c37b429eeb0e3e0",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "multidict",
+    "version": "7.2.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "multidict-7.2.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/74/6b/3f90a565e6eb94266d197d91cca5833b34ab89768a24f7f07b29bc186e09/multidict-7.2.1-cp313-cp313-win_amd64.whl",
+    "size": 95078,
+    "sha256": "ce0f884408938fbd72e764031d0e23a8f5e438a7bf73641089c7a6465cb84456",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "multimethod",
+    "version": "1.12",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "multimethod-1.12-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/af/98/cff14d53a2f2f67d7fe8a4e235a383ee71aba6a1da12aeea24b325d0c72a/multimethod-1.12-py3-none-any.whl",
+    "size": 10646,
+    "sha256": "fd0c473c43558908d97cc06e4d68e8f69202f167db46f7b4e4058893e7dbdf60",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "nlopt",
+    "version": "2.11.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "nlopt-2.11.0-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/4f/02/1b4303d3c77445186fc5624d7b51860fea435935e518faf94cddd2d35f5b/nlopt-2.11.0-cp313-cp313-win_amd64.whl",
+    "size": 572440,
+    "sha256": "581c3c57c932a725b4df401c2550a02bafb2f52782201acde69d4415aed29640",
+    "license": "MIT License"
+  },
+  {
+    "name": "numba",
+    "version": "0.68.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "numba-0.68.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/da/81/4eee3a003765c3116f3360f11b7d45e71bb6bfc09118b06bc34a3a5cb859/numba-0.68.1-cp313-cp313-win_amd64.whl",
+    "size": 2832621,
+    "sha256": "dc3f29d540be5fc60699dbac53fc04f246cbf503a4e2e8315f04b70fcd9f1ec7",
+    "license": "BSD License"
+  },
+  {
+    "name": "numpy",
+    "version": "2.5.5",
+    "profiles": [
+      "cad",
+      "core",
+      "vision",
+      "vision-mobile"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "numpy-2.5.5-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/45/74/bb9161943fb65caf24e4bb04c788f5c7815e6cb78ac595e7f46781033c82/numpy-2.5.5-cp313-cp313-win_amd64.whl",
+    "size": 12573354,
+    "sha256": "e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68",
+    "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+  },
+  {
+    "name": "onnxruntime",
+    "version": "1.32.0",
+    "profiles": [
+      "vision"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "onnxruntime-1.32.0-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/6f/ee/a776ccc71ba54de3739c20c7c815d9695c55db1d08e2b3c621452676c23f/onnxruntime-1.32.0-cp313-cp313-win_amd64.whl",
+    "size": 16697937,
+    "sha256": "c7f9aa98036ba2a47aa041a4a8c6d0a1f7bfe1bde44c131dcd15ce334f2f148d",
+    "license": "MIT License"
+  },
+  {
+    "name": "opencv-python-headless",
+    "version": "5.1.0.95",
+    "profiles": [
+      "core"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/26/d1/a52c8d8e1cecf86725930170dfba1c7c1f59674ac8f131e96583aa41433d/opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+    "size": 47789463,
+    "sha256": "2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "packaging",
+    "version": "26.4",
+    "profiles": [
+      "cad",
+      "dev",
+      "vision"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "packaging-26.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+    "size": 140049,
+    "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "license": "Apache-2.0 OR BSD-2-Clause"
+  },
+  {
+    "name": "pillow",
+    "version": "13.0.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pillow-13.0.0-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/d7/ed/1b16fb66a37e1b9e41370b93b2c614c7da761a5b2a41dc333f7af4639962/pillow-13.0.0-cp313-cp313-win_amd64.whl",
+    "size": 7284777,
+    "sha256": "9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42",
+    "license": "MIT-CMU"
+  },
+  {
+    "name": "pip",
+    "version": "26.3",
+    "profiles": [
+      "build"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pip-26.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl",
+    "size": 1950951,
+    "sha256": "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13",
+    "license": "MIT"
+  },
+  {
+    "name": "pluggy",
+    "version": "1.7.0",
+    "profiles": [
+      "dev"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pluggy-1.7.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl",
+    "size": 27082,
+    "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+    "license": "MIT License"
+  },
+  {
+    "name": "propcache",
+    "version": "0.5.4",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "propcache-0.5.4-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/01/bc/e0a7b84af04ec02d73a48aa71f091e1e4a2107e3074b7ce12195b66901f4/propcache-0.5.4-cp313-cp313-win_amd64.whl",
+    "size": 45342,
+    "sha256": "0c889f6fa84957bc7e8b4eab71fd16a0455068d5045e3aa40c733071d2b2fd77",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "protobuf",
+    "version": "7.36.2",
+    "profiles": [
+      "vision",
+      "vision-mobile"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "protobuf-7.36.2-cp310-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/8a/55/b77bda4e5e5f5971fb51b07663694690e9afdb9402136c16a522bd621cad/protobuf-7.36.2-cp310-abi3-win_amd64.whl",
+    "size": 456514,
+    "sha256": "a300819d441e078a5608c0d3c709796bb548136058fda017ae51d425b44fd353",
+    "license": "3-Clause BSD License"
+  },
+  {
+    "name": "pycparser",
+    "version": "3.12",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pycparser-3.12-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+    "size": 62600,
+    "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "name": "pygments",
+    "version": "2.21.0",
+    "profiles": [
+      "dev"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pygments-2.21.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+    "size": 1250147,
+    "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+    "license": "BSD-2-Clause"
+  },
+  {
+    "name": "pyparsing",
+    "version": "3.3.3",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pyparsing-3.3.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl",
+    "size": 126420,
+    "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+    "license": "MIT"
+  },
+  {
+    "name": "pyproject-hooks",
+    "version": "1.3.3",
+    "profiles": [
+      "dev"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pyproject_hooks-1.3.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/85/11/044d1ae1b4ec0d7af88ee5bc91e081be1022533032b906a7bdabdbb60977/pyproject_hooks-1.3.3-py3-none-any.whl",
+    "size": 10724,
+    "sha256": "5fc53fdac9f7bd63fbcdc868fb5f90b4784d78a53a3d3388cd738b807441a20b",
+    "license": "MIT"
+  },
+  {
+    "name": "pyserial",
+    "version": "3.5",
+    "profiles": [
+      "core"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pyserial-3.5-py2.py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl",
+    "size": 90585,
+    "sha256": "c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0",
+    "license": "BSD License"
+  },
+  {
+    "name": "pyside6-essentials",
+    "version": "6.12.0",
+    "profiles": [
+      "core"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/03/61/9a7e32a37b224f68506785bfb0f288d516098ec71681782d72b695a6c95d/pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl",
+    "size": 82153795,
+    "sha256": "c9a95102aa23c1f86516a30d5a9be37552d324eee7e567eb7508973f1218cb42",
+    "license": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
+  },
+  {
+    "name": "pytest",
+    "version": "9.2.0",
+    "profiles": [
+      "dev"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pytest-9.2.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl",
+    "size": 411776,
+    "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+    "license": "MIT"
+  },
+  {
+    "name": "python-chess",
+    "version": "1.999",
+    "profiles": [
+      "core"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "python_chess-1.999-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/38/47/dfebc06e589530691d33c71bc7b3d8d311252b58ae338980fd4327fe77f2/python_chess-1.999-py3-none-any.whl",
+    "size": 1401,
+    "sha256": "93b562f8f1124cb7bf56fb095e18743758e69dc6a028ccda0badcaa5c59d88c8",
+    "license": "GPL-3.0+"
+  },
+  {
+    "name": "python-dateutil",
+    "version": "4.0.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "python_dateutil-4.0.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl",
+    "size": 92853,
+    "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "name": "pyyaml",
+    "version": "6.0.4",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "pyyaml-6.0.4-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/bd/09/e785d2a9d64de2449cc3aecaa03f1c34670d7a688dc00da7246a858b7e8f/pyyaml-6.0.4-cp313-cp313-win_amd64.whl",
+    "size": 154298,
+    "sha256": "0a3a351f04dc124f9357512bdb80ac37cd1750cf1371da33e7cbb96d80ac865f",
+    "license": "MIT License"
+  },
+  {
+    "name": "requests",
+    "version": "2.34.2",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "requests-2.34.2-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl",
+    "size": 73075,
+    "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "runtype",
+    "version": "0.5.3",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "runtype-0.5.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/80/db/879902580d720925092c86eaab2ceee7493e2fadbb5b718f54289b04d277/runtype-0.5.3-py3-none-any.whl",
+    "size": 31944,
+    "sha256": "ea8cc6828217ebfda5c159dce969e832efd865a09d6ad1fc993f5bf5e1a627ee",
+    "license": "MIT License"
+  },
+  {
+    "name": "scipy",
+    "version": "1.18.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "scipy-1.18.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/93/0e/e0348fbc0dbab65c114cf78957e7dfeb49f8e8b556b4d930cc12ff195e18/scipy-1.18.1-cp313-cp313-win_amd64.whl",
+    "size": 36622841,
+    "sha256": "559ed65f60c1af5a03f3912605a1b5114f522c7c32fb23c3376ae8f03219fe28",
+    "license": "BSD License"
+  },
+  {
+    "name": "setuptools",
+    "version": "84.2.1",
+    "profiles": [
+      "build"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "setuptools-84.2.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl",
+    "size": 876263,
+    "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+    "license": "MIT"
+  },
+  {
+    "name": "shiboken6",
+    "version": "6.12.0",
+    "profiles": [
+      "core"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "shiboken6-6.12.0-cp310-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/2a/b6/bee97e7a2edeab72aafabb46ee5adc939790a638d107860b4cad7a20e407/shiboken6-6.12.0-cp310-abi3-win_amd64.whl",
+    "size": 1265476,
+    "sha256": "a1906cb8116869178c64b6bab52623bbc8b4ceed7b30bfc3c9aa0f6e67f6438e",
+    "license": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
+  },
+  {
+    "name": "sounddevice",
+    "version": "0.5.6",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "sounddevice-0.5.6-py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/8d/3e/cbc593c31a5f0d817b3fe97e64aa8461bd0f55cb07b67ce1b776296ae336/sounddevice-0.5.6-py3-none-win_amd64.whl",
+    "size": 1009630,
+    "sha256": "7f4162f514f007b0bf25a3ccfed3f1705bc2ec311888a90232729eec4f57a4f4",
+    "license": "MIT"
+  },
+  {
+    "name": "srt",
+    "version": "3.5.3",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "srt-3.5.3.tar.gz",
+    "url": "https://files.pythonhosted.org/packages/66/b7/4a1bc231e0681ebf339337b0cd05b91dc6a0d701fa852bb812e244b7a030/srt-3.5.3.tar.gz",
+    "size": 28296,
+    "sha256": "4884315043a4f0740fd1f878ed6caa376ac06d70e135f306a6dc44632eed0cc0",
+    "license": "MIT License"
+  },
+  {
+    "name": "tqdm",
+    "version": "4.70.1",
+    "profiles": [
+      "vision-mobile",
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "tqdm-4.70.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl",
+    "size": 80199,
+    "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73",
+    "license": "MPL-2.0 AND MIT"
+  },
+  {
+    "name": "trame",
+    "version": "4.0.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "trame-4.0.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/4c/a8/137edd4bd17081244dbafd3ebcb35612d791b605eaf9a0c57e47200abd24/trame-4.0.0-py3-none-any.whl",
+    "size": 27303,
+    "sha256": "e3c8a89f7a209fea7a595bd877301c851cd0db18cc7620f11b08d4d7966e5dcc",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "trame-client",
+    "version": "4.1.4",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "trame_client-4.1.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/c4/7f/dc3b12c0cde2523b72cea905e0fc421e50a4f5d0decea73175969c9f60e0/trame_client-4.1.4-py3-none-any.whl",
+    "size": 568271,
+    "sha256": "6e1d3e20770f5852ac924d8494515700d9906085ecfcb788f0f504ce998be88f",
+    "license": "MIT License"
+  },
+  {
+    "name": "trame-common",
+    "version": "1.3.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "trame_common-1.3.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/6d/02/e203a24b4ab87ae6ea1feb248894feba6233f578f8150ba9f0cb395cb753/trame_common-1.3.0-py3-none-any.whl",
+    "size": 36590,
+    "sha256": "28ce1a1ed41e078a9c55523e6f355e82fd72f1402db1c7a8e127301f351936f8",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "trame-components",
+    "version": "2.5.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "trame_components-2.5.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/02/e9/627ebbf56e00d80300940e8bbf54c6594f98fd214e3565b3abaa5450e0d4/trame_components-2.5.0-py3-none-any.whl",
+    "size": 82345,
+    "sha256": "897a6c0ebcc72d95a461bde28d2c2e37c4bc4922013ad07df3a65e64d4884672",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "trame-server",
+    "version": "4.1.3",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "trame_server-4.1.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/21/17/38a7a3f088245460acf8109b0cd7b8eb645329eccbf377cc4695e9b2aa28/trame_server-4.1.3-py3-none-any.whl",
+    "size": 55733,
+    "sha256": "e8ad48529fe18d84597a2a036c53f46cb0c4269675d526d40b5ef7bb53557d43",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "trame-vtk",
+    "version": "2.11.17",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "trame_vtk-2.11.17-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/c8/f1/d9b1119bad9c3018b2cc801032447e0f5cf942859845a1eaf03aff9c0905/trame_vtk-2.11.17-py3-none-any.whl",
+    "size": 851988,
+    "sha256": "8fe2adbe3b6888ad41cb4311421fbd850cece75a801bf8b5f7af5bdc6473bee4",
+    "license": "BSD License"
+  },
+  {
+    "name": "trame-vuetify",
+    "version": "3.3.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "trame_vuetify-3.3.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/db/77/a2479f57944ea1df8dd52cabdf00b1988dfc4c5b609f27573530fbc1cfc1/trame_vuetify-3.3.0-py3-none-any.whl",
+    "size": 6794266,
+    "sha256": "3a68a8457a439c1f2d456bfa1004091116a4c9988503f594fd44e980222773f2",
+    "license": "MIT License"
+  },
+  {
+    "name": "typing-extensions",
+    "version": "4.16.0",
+    "profiles": [
+      "cad",
+      "vision-mobile"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "typing_extensions-4.16.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+    "size": 45571,
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "license": "PSF-2.0"
+  },
+  {
+    "name": "tzdata",
+    "version": "2026.6",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "tzdata-2026.6-py2.py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl",
+    "size": 348210,
+    "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "urllib3",
+    "version": "2.8.0",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "urllib3-2.8.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+    "size": 135717,
+    "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+    "license": "MIT"
+  },
+  {
+    "name": "vosk",
+    "version": "0.3.45",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "vosk-0.3.45-py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/c0/4c/deb0861f7da9696f8a255f1731bb73e9412cca29c4b3888a3fcb2a930a59/vosk-0.3.45-py3-none-win_amd64.whl",
+    "size": 13997596,
+    "sha256": "6994ddc68556c7e5730c3b6f6bad13320e3519b13ce3ed2aa25a86724e7c10ac",
+    "license": "Apache Software License"
+  },
+  {
+    "name": "vtk",
+    "version": "9.6.2",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "vtk-9.6.2-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/da/5b/e03640322971339899f982691396038d793ecfde8adbc208a97d501d6b8e/vtk-9.6.2-cp313-cp313-win_amd64.whl",
+    "size": 81307827,
+    "sha256": "4e9ad047a2b658550d5099dc808b26e331a9c94c3226c28453873035b8b48b41",
+    "license": "BSD License"
+  },
+  {
+    "name": "websockets",
+    "version": "17.4",
+    "profiles": [
+      "voice"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "websockets-17.4-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/60/a1/17e507dadbfccb755758ba977b165fec92924dfc4a8d2573b4fc1561b0cd/websockets-17.4-cp313-cp313-win_amd64.whl",
+    "size": 219560,
+    "sha256": "203e42eb77e06f85778a908b34c5ad032f34e98a68ef33920d6685c1e65a9420",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "name": "wheel",
+    "version": "0.47.0",
+    "profiles": [
+      "build"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "wheel-0.47.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/87/1b/9e33c09813d65e248f7f773119148a612516a4bea93e9c6f545f78455b7c/wheel-0.47.0-py3-none-any.whl",
+    "size": 32218,
+    "sha256": "212281cab4dff978f6cedd499cd893e1f620791ca6ff7107cf270781e587eced",
+    "license": "MIT"
+  },
+  {
+    "name": "wslink",
+    "version": "2.6.0",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "wslink-2.6.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/a5/d1/c0bbb1ee6c46906cac7495a5c4eecbf41ae74b7973c287e19a6ed68abf9a/wslink-2.6.0-py3-none-any.whl",
+    "size": 37689,
+    "sha256": "6edc7ea67c744094702f98857c9316f4805a44af91f6cc4aca69b782392e73d0",
+    "license": "BSD License"
+  },
+  {
+    "name": "yarl",
+    "version": "1.25.1",
+    "profiles": [
+      "cad"
+    ],
+    "architecture": "Windows x64 / CPython 3.13 (o wheel universale)",
+    "file": "yarl-1.25.1-cp313-cp313-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/3a/8f/4db01cef62caff0d7a4593ed694fb8a41a27a11158cab80d290221f13e57/yarl-1.25.1-cp313-cp313-win_amd64.whl",
+    "size": 101945,
+    "sha256": "1f51020b2eb8a003c84925638ec63c21a750a4bddd3a22ec8eac6a742dadf1b9",
+    "license": "Apache-2.0"
+  }
+]

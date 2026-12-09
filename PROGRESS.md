@@ -1,5 +1,53 @@
 # Stato del progetto
 
+## UI & UX Edition · 0.4.7.post1
+
+- **CORE e VISION.** Dashboard, menu laterale, viste di gioco, temi, Concentrazione e pannelli tecnici integrati con i backend esistenti. Il simulatore conserva il selettore dei quattro montaggi. [Schermate native](docs/ui/INTERFACCIA.md)
+- **Ripresa.** Il ramo `codex/hybrid` conserva la baseline `baseline-ui-ux-0.4.7`. Il collaudo amichevole con webcam dell’utilizzatore rimane la prossima verifica fisica. [Procedura](docs/common/ONLINE_MULTIPLAYER.md)
+
+## Physical Online Chess · 0.4.7
+
+- **CORE e VISION.** La webcam Lichess usa i profili di calibrazione esistenti, ChessQ Lite V6 e la verifica della posizione completa. Lichess conferma l’invio e mantiene orologi, posizione e storico. I test simulano entrambi i colori, replica, recupero, promozione e passaggio controllato al gioco digitale. [Prove](TEST_REPORT.md)
+- **Ripresa.** Provare la partita amichevole con il set dell’utilizzatore. [Guida](docs/common/ONLINE_MULTIPLAYER.md)
+
+## Online Multiplayer · 0.4.6.dev2
+
+- **Interfaccia Online.** La vista partita riunisce turno, orologi, mosse e comandi accanto alla scacchiera. Il risultato rimane visibile fino alla scelta di un nuovo abbinamento o al ritorno alla lobby. [Guida](docs/common/ONLINE_MULTIPLAYER.md)
+- **Collaudo reale dell’Anteprima 2.** L’utilizzatore ha confermato di aver completato una partita Lichess. Lo screenshot mostra l’esito di scacco matto e la cronologia confermata dal server.
+
+- **Secondo collaudo del Nero.** Lichess ha mostrato una nuova partita annullata dopo 1.c4. Il clic nella partita reale resta da ricostruire. L’Anteprima 2 supporta anche trascinamento e coordinate UCI e conserva il resoconto tecnico della mossa. Verificato il percorso completo Qt e HTTP con 1.c4 sintetica. [Prove](TEST_REPORT.md)
+
+- **Primo turno del Nero.** Il collaudo dell’utilizzatore ha confermato l’abbinamento Lichess e la ricezione di 1.d4. La partita è stata annullata con una sola semimossa. La correzione mantiene giocabile lo stream della partita durante il recupero delle notifiche dell’account e mostra il limite della prima mossa. [Prove](TEST_REPORT.md)
+- **CORE.** Scheda Online, Board API Lichess, gioco digitale, Fair Play, web locale, voce tecnica e storico pubblico Chess.com. Connessione pubblica verificata su Lichess e Chess.com. Il collaudo con account umano, avversario e partita reale resta aperto. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Prove](TEST_REPORT.md)
+
+## Assistente vocale italiano · 0.4.5.dev0
+
+- Annunci e spiegazioni con voci Windows locali. Comandi controllati con Vosk e push-to-talk. Il pulsante Allenatore apre la nuova scheda omonima. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Test](TEST_REPORT.md)
+
+## Smart Chess Assistant · 0.4.4.dev0
+
+- Suggerimenti a tre livelli, analisi MultiPV, revisione per singola mossa e spiegazioni italiane con Stockfish 19 locale. Qt usa la scacchiera confermata e il web locale legge il risultato corrente. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Test](TEST_REPORT.md)
+
+## Configurazioni robotiche · 0.4.3.dev1
+
+- **Desktop Laterale 50 cm · Fase 4D.** Una presa recuperata nel campione virtuale dopo la verifica anticipata del pezzo agganciato. Restano limiti di estensione e di discesa. [Diagnosi](hardware/desktop/lateral_500/DIAGNOSI_4D.md)
+- **Desktop Laterale 50 cm · Fase 4C.** Quarto profilo sperimentale e selezione diretta nel Simulatore 3D. [Rapporto e pianta](hardware/desktop/lateral_500/FATTIBILITA.md)
+- **Calibrazione guidata · Fase 4B.** Acquisizione dei riferimenti con l'emulatore, stima della griglia e correzioni salvabili in profili virtuali distinti. [Guida](docs/common/GUIDED_CALIBRATION.md)
+- **Connessione e diagnostica robot · Fase 4A.** Emulatore T105/T1051, acquisizione virtuale in Teach & Playback e USB di sola lettura predisposta. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
+- **Teach & Playback · Fase 3.** Scena didattica virtuale, tre profili indipendenti e un solo backend per Qt e web locale. [Guida](docs/common/TEACH_PLAYBACK.md)
+
+- **CORE** · Due profili persistenti in una GUI, selettore web locale e Qt, guardie per moto, presa, calibrazione e partita. Suite comune e protocollo con simulazione.
+- **VISION** · Benchmark identico su 68 fotogrammi. Per il banco sospeso, prova geometrica distinta su tre posizioni virtuali.
+- **DESKTOP** · Baseline `baseline-desktop-0.4.3` a `5063e35`, evidenze originali e regressione conservate.
+- **OVERHEAD** · Montaggio sopra il centro della tavola da 500 mm, trasformazione rigida, collisioni con la traversa, ricerca attorno all'asse e campagna di 20 scenari. Copertura completa e validazione fisica aperte.
+
+Lavoro svolto direttamente nella sessione Codex disponibile, senza nuove deleghe o passaggi a profili specialistici. La sessione non espone un cambio verificabile del livello di ragionamento per questa lavorazione. [Modello e architettura](docs/common/SHARED_ARCHITECTURE.md) · [Risultati](docs/common/ROBOT_CONFIGURATION_COMPARISON.md)
+
+
+## 0.4.3 · Stabilità robotica
+
+Il branch locale `codex/robotics-0.4.3` parte da `baseline-0.4.2-anteprima-3` sul commit `e2acddf`. Il tree coincide con quello pubblicato su main in `e28d6e1`. Baseline rieseguita con 245 test Windows, Stockfish e sorgenti controllate. V42-01 riprodotta e corretta nella scena simulata. La campagna di 20 scenari ha portato il tasso di trasferimenti tentati dal 92,92% al 96,75%. I 68 fotogrammi ChessQ e il replay a cadenza rallentata corrispondono al riferimento. La distribuzione portatile usa una wheel verificata in una installazione Windows offline separata. Il confronto completo su 13 profili comuni lascia come massimi 36/64 sequenze affollate e 28/30 siti bidirezionali. La variante a ovest con impronta separata è stata misurata anche integralmente. Rapporti e comandi nei documenti [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) e [Pianificazione](MOTION_PLANNING_REPORT.md).
+
 Anteprima Visione semplificata su branch `codex/vision-semplificata`. La baseline locale conserva i sorgenti esaminati prima dell’aggiornamento; i pesi sono identificati dal manifesto verificato. [Guida](USER_GUIDE.md) · [Test](TEST_REPORT.md)
 
 ## 0.4.2 in sviluppo
@@ -25,7 +73,7 @@ Lo ZIP portatile Windows x64 prepara Python, Stockfish e cinque modelli dalle ri
 - **Completato** — V41-01–05. Flusso video con selezione dei backend, calibrazione guidata, profili, scacchiera osservata, modalità libera e partita assistita con replica manuale Stockfish.
 - **Ultimo stato verificato** — 215 test in Python 3.12.16 e 3.13.3. Tre partite concluse su immagini sintetiche, 92 semimosse, 6.080/6.080 caselle corrette per occupazione e colore. Su flusso Full HD sintetico 29,76 FPS di acquisizione e 10,66 analisi/s. Wheel e sorgente in dist, prova Windows nativa dalla wheel.
 - **In attesa di collaudo** — V41-06 su webcam e pezzi dell'utilizzatore. M11–M13 restano in attesa del robot e della supervisione. I dati sintetici non misurano l'accuratezza sul set reale.
-- **Problema aperto** — V42-01, arrocco robotico e8c8 e discesa su d8. Il ciclo assistito supera la verifica indipendente della stessa mossa.
+- **Segnalazione dell’Anteprima 3** — V42-01, arrocco robotico e8c8 e discesa su d8. Il ciclo assistito supera la verifica indipendente della stessa mossa.
 - **Ripresa** — Seguire LIVE_CAMERA_SETUP.md per la prova con webcam. Per la 0.4.2 acquisire FEN, profilo e stato del braccio della segnalazione e riprodurla prima di modificare la ricerca.
 
 ## 0.4.0

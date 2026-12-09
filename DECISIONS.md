@@ -1,5 +1,11 @@
 # Decisioni
 
+## 0.4.3
+
+- Riprodurre gli errori con FEN, identità e giunti di partenza. Conservare a parte il risultato della scena parziale.
+- Provare l'orientamento neutro mantenendo le soglie cinematiche esistenti. Usare i due ordini disgiunti negli arrocchi standard. Il profilo hardware corrente giustifica queste modifiche. Un nuovo pianificatore globale richiederà un confronto ripetibile.
+- Validare i montaggi candidati per impronta e sequenze campione. Disporre un collaudo dedicato per passare dal modello virtuale al dispositivo.
+
 Per ChessQ si conserva l’ingresso sul fotogramma BGR intero della baseline. La prospettiva serve alla mappa fisica e alla verifica dei cambiamenti. L’app offre Default finché un altro profilo dimostra vantaggi misurabili. Il confronto tra sottocampionamento temporale e aumento della finestra è nel [benchmark](PERFORMANCE_BENCHMARK.md).
 
 ## 0.4.1

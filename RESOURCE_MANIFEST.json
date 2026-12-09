@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "platform": "Windows x64",
+  "python": {
+    "version": "3.13.18",
+    "architecture": "AMD64",
+    "license": "PSF-2.0",
+    "install": "Runtime isolato oppure CPython 3.13.18 già disponibile",
+    "artifact_manifest": "scripts/portable_windows.lock.json#runtime"
+  },
+  "locked_assets": "scripts/portable_windows.lock.json",
+  "python_lock": "requirements-windows-dev.lock.json",
+  "asset_metadata": {
+    "chessq-chesscam-mnv4m-320-v2-fp16.tflite": {
+      "name": "ChessCam MobileNetV4 v2",
+      "release": "88c6e78d5e88725d199e5cbb6aa19acf80e143f8",
+      "license": "PolyForm Noncommercial 1.0.0"
+    },
+    "chesscam-pieces.onnx": {
+      "name": "ChessCam LeYOLO",
+      "release": "9517ce421f3896ef3e922ee2bc10f306ba32a761",
+      "license": "AGPL-3.0"
+    },
+    "cq-vit-s-644-v6-seed1-onnx-int8-r1.onnx": {
+      "name": "ChessQ Lite V6",
+      "release": "a0393fdd5a7dfafd1a6d91e0d9b7c50aeacff025",
+      "license": "PolyForm Noncommercial 1.0.0"
+    },
+    "chesscog-style-occupancy.onnx": {
+      "name": "CrispChess occupazione",
+      "release": "4690fd5418ff7c405a76d1c156077ecd865ac053",
+      "license": "MIT"
+    },
+    "chesscog-style-pieces.onnx": {
+      "name": "CrispChess tipi",
+      "release": "4690fd5418ff7c405a76d1c156077ecd865ac053",
+      "license": "MIT"
+    },
+    "stockfish-windows-x86-64-universal.zip": {
+      "name": "Stockfish Windows x64",
+      "release": "sf_19",
+      "license": "GPL-3.0"
+    },
+    "chesssight-onnx-v0.2.0.zip": {
+      "name": "ChessSight RT-DETR",
+      "release": "v0.2.0",
+      "license": "CC BY-NC 4.0"
+    }
+  },
+  "extra_archives": [
+    {
+      "name": "Vosk Small italiano",
+      "release": "0.22",
+      "license": "Apache-2.0",
+      "file": "voice-vosk-small-it-0.22.zip",
+      "size": 49665141,
+      "sha256": "9ec65e75861d1c6c2e457cccd932705340dcdf233f5b239f00733b4de0bf3267",
+      "url": "https://alphacephei.com/vosk/models/vosk-model-small-it-0.22.zip",
+      "members": [
+        {
+          "entry": "vosk-model-small-it-0.22/graph/phones/word_boundary.int",
+          "target": "voice/vosk-model-small-it-0.22/graph/phones/word_boundary.int",
+          "size": 1671,
+          "sha256": "191085a234a6635c021b6574321cd9927675f26c1b79be2cae2c9daa3b61b6e4"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/graph/Gr.fst",
+          "target": "voice/vosk-model-small-it-0.22/graph/Gr.fst",
+          "size": 33238113,
+          "sha256": "62196dba8cb959a5b0a25df58ff2d7e780536f9e6501ea74021d290ae670447a"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/graph/HCLr.fst",
+          "target": "voice/vosk-model-small-it-0.22/graph/HCLr.fst",
+          "size": 31961138,
+          "sha256": "e137c50d4ad835951a62f8a3fd8903d23ea74d3ddc42698c381a523e81ddb83e"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/graph/disambig_tid.int",
+          "target": "voice/vosk-model-small-it-0.22/graph/disambig_tid.int",
+          "size": 125,
+          "sha256": "f0d36309d8b62b44e85f401058dfbf4bda3ef9791beec2d35e8c02fec7774f7e"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/am/final.mdl",
+          "target": "voice/vosk-model-small-it-0.22/am/final.mdl",
+          "size": 15955896,
+          "sha256": "4a4cd400c63a6636fc975f0aabc39e52d5f90c01c19415e38fed7b184f1cdbd1"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/README",
+          "target": "voice/vosk-model-small-it-0.22/README",
+          "size": 349,
+          "sha256": "e383d360ea5a5d0730d3f70a2319ad8cdcd77e42254ed106c2570d774c2aac94"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/conf/model.conf",
+          "target": "voice/vosk-model-small-it-0.22/conf/model.conf",
+          "size": 290,
+          "sha256": "8f14cb1eeb07c762c371db648c6be688d347236155ca0f64fb13b6567a8ce81f"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/conf/mfcc.conf",
+          "target": "voice/vosk-model-small-it-0.22/conf/mfcc.conf",
+          "size": 153,
+          "sha256": "463aa0c186e327380ad8e40f0fcb76e47cceddafc57f6d635bbce5589b43e23b"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/ivector/final.dubm",
+          "target": "voice/vosk-model-small-it-0.22/ivector/final.dubm",
+          "size": 168048,
+          "sha256": "3bc07cd015044471d2375c596ecff980ab76fc3eecfcfc64789ff13e9fe7e790"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/ivector/global_cmvn.stats",
+          "target": "voice/vosk-model-small-it-0.22/ivector/global_cmvn.stats",
+          "size": 1070,
+          "sha256": "5dec656b8beb4baac08df8a71ded89917468c6927b49521c204359f19b2f2dcb"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/ivector/final.ie",
+          "target": "voice/vosk-model-small-it-0.22/ivector/final.ie",
+          "size": 9927287,
+          "sha256": "fc2801f369143c3eef726badcb74b3a175d283471f5f7e068f11ed990017ff4a"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/ivector/final.mat",
+          "target": "voice/vosk-model-small-it-0.22/ivector/final.mat",
+          "size": 44975,
+          "sha256": "feeb7ace6ad6520abab617310a2de4cf05981017bb7b91d3684c40e88ec6c2c7"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/ivector/splice.conf",
+          "target": "voice/vosk-model-small-it-0.22/ivector/splice.conf",
+          "size": 35,
+          "sha256": "9f0c5f7c82d18eaf25d8bce470efa9f7741f88411fe428774bc0a9bb69a24756"
+        },
+        {
+          "entry": "vosk-model-small-it-0.22/ivector/online_cmvn.conf",
+          "target": "voice/vosk-model-small-it-0.22/ivector/online_cmvn.conf",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "external_notes": [
+    {
+      "name": "CAD e URDF del produttore",
+      "source": "https://github.com/waveshareteam/roarm_ws/tree/40dbd4a9fa",
+      "note": "Il ripristino non richiede gli export del produttore. Le copie esatte prive di una sorgente attestata rimangono nello ZIP storico."
+    }
+  ],
+  "availability_probe": {
+    "date": "2026-12-09",
+    "method": "HTTP HEAD; la dimensione o l’hash integrale si controllano comunque in fase di download",
+    "results": {
+      "cpython-3.13.18+20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz": "HTTP 200 · dimensione esatta",
+      "chessq-chesscam-mnv4m-320-v2-fp16.tflite": "HTTP 200 · dimensione esatta",
+      "chesscam-pieces.onnx": "HTTP 200 · dimensione esatta",
+      "cq-vit-s-644-v6-seed1-onnx-int8-r1.onnx": "HTTP 200 · dimensione esatta",
+      "chesscog-style-occupancy.onnx": "HTTP 200 · dimensione esatta",
+      "chesscog-style-pieces.onnx": "HTTP 200 · dimensione esatta",
+      "mobile-LICENSE": "HTTP 200 · dimensione esatta",
+      "mobile-NOTICE": "HTTP 200 · dimensione esatta",
+      "chessq-LICENSE": "HTTP 200 · dimensione esatta",
+      "chessq-NOTICE": "HTTP 200 · dimensione esatta",
+      "chessq-LICENSE-DINOv2": "HTTP 200 · dimensione esatta",
+      "leyolo-LICENSE": "HTTP 200 · dimensione esatta",
+      "crisp-scheda.md": "HTTP 200 · dimensione esatta",
+      "chesssight-scheda.md": "HTTP 200 · dimensione esatta",
+      "stockfish-windows-x86-64-universal.zip": "HTTP 200 · dimensione esatta",
+      "chesssight-onnx-v0.2.0.zip": "HTTP 200 · dimensione esatta",
+      "voice-vosk-small-it-0.22.zip": "HTTP 200 · dimensione esatta"
+    }
+  },
+  "optional_verified_files": [
+    {
+      "name": "YOLO11n mobile sperimentale",
+      "release": "0a363ff8e43fa697a637edce7f2e82bfae4cb0dc",
+      "license": "Scheda Apache-2.0, metadati ONNX AGPL-3.0. Redistribuzione da chiarire.",
+      "file": "best_mobile.onnx",
+      "target": "model-evaluation/yolo11n-mobile.onnx",
+      "url": "https://huggingface.co/yamero999/chess-piece-detection-yolo11n/resolve/0a363ff8e43fa697a637edce7f2e82bfae4cb0dc/best_mobile.onnx",
+      "size": 10495193,
+      "sha256": "d2eecaaeeb8ca4608358f2b90b3818336546c3f0b3d0b822134bab5f3d992633",
+      "verification": "download integrale e SHA256 del 9 dicembre 2026"
+    }
+  ]
+}

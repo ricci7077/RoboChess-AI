@@ -1,0 +1,90 @@
+{
+  "x_centers": [
+    -110.0,
+    610.0
+  ],
+  "y_centers": [
+    -90.0,
+    590.0
+  ],
+  "center": [
+    250.0,
+    250.0
+  ],
+  "bench_z": -18.0,
+  "top_z": 700.0,
+  "plate_z": 567.5,
+  "plate_holes": [
+    [
+      -75.0,
+      -60.0
+    ],
+    [
+      -75.0,
+      60.0
+    ],
+    [
+      75.0,
+      -60.0
+    ],
+    [
+      75.0,
+      60.0
+    ]
+  ],
+  "historical_mount_z": 567.5,
+  "mount_offset_from_historical": 0.0,
+  "width": 760.0,
+  "depth": 720.0,
+  "section": 40.0,
+  "post_length": 718.0,
+  "span_x": 680.0,
+  "span_y": 640.0,
+  "camera_length": 190.0,
+  "camera_xyz": [
+    250.0,
+    -300.0,
+    667.5
+  ],
+  "adjustment": [
+    552.5,
+    582.5
+  ],
+  "diagonal_rear": 964.5539465060976,
+  "diagonal_side": 933.7561188601732,
+  "modeled_solids": 74,
+  "reimported_step_solids": 74,
+  "static_pairs_checked": 1026,
+  "positive_static_intersections": [],
+  "metal_pairs_checked": 1431,
+  "positive_metal_intersections": [],
+  "metal_model_extent": [
+    [
+      -170.0,
+      670.0
+    ],
+    [
+      -300.0,
+      618.0
+    ],
+    [
+      -18.0,
+      700.0
+    ]
+  ],
+  "metal_model_extent_without_camera": [
+    [
+      -170.0,
+      670.0
+    ],
+    [
+      -114.950878130423,
+      618.0
+    ],
+    [
+      -18.0,
+      700.0
+    ]
+  ],
+  "motion_cases_executed": 0
+}

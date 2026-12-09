@@ -9,7 +9,7 @@ import sys
 from threading import Event
 
 import chess
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QGridLayout,
     QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QStackedWidget,
@@ -27,6 +27,7 @@ FIELD_LABELS = {
     "board_thickness_mm": "Spessore tavola (mm)", "table_z": "Piano di lavoro Z (mm)",
     "file_rise_mm": "Inclinazione per colonna (mm)", "rank_rise_mm": "Inclinazione per riga (mm)",
     "heights": "Altezze dei sei tipi (mm)", "radii": "Raggi delle basi (mm)",
+    "piece_masses_g": "Masse misurate dei sei tipi (g)",
     "grip_heights": "Quote di presa (mm)", "low": "Limiti XYZ minimi (mm)",
     "high": "Limiti XYZ massimi (mm)", "safe_z": "Altezza sicura Z (mm)",
     "speed_mm_s": "Limite velocità (mm/s)", "acceleration_mm_s2": "Limite accelerazione (mm/s²)",
@@ -49,7 +50,7 @@ LABELS = {"green":"Verde", "yellow":"Giallo", "red":"Rosso", "gray":"Grigio"}
 
 
 def map_style(status: str) -> str:
-    return f"background:{COLORS[status]};padding:4px 6px"
+    return f"background:{COLORS[status]};color:#f1f5f9;padding:4px 6px"
 
 
 class NumberField(QWidget):
@@ -57,7 +58,7 @@ class NumberField(QWidget):
     def __init__(self,key,template,edited):
         super().__init__()
         self.key = key
-        self.template = template
+        self.template = (0.,)*6 if key == "piece_masses_g" else template
         self.parts = []
         form = QGridLayout(self)
         form.setContentsMargins(0,0,0,0)
@@ -67,10 +68,11 @@ class NumberField(QWidget):
             self.model.currentIndexChanged.connect(edited)
             form.addWidget(self.model,0,0)
             return
-        self.optional = QCheckBox("Attivo") if template is None else None
+        self.optional = QCheckBox("Attivo") if template is None or key == "piece_masses_g" else None
         if self.optional is not None:
             form.addWidget(self.optional,0,0)
             self.optional.toggled.connect(edited)
+        template = self.template
         nested = isinstance(template,(tuple,list)) and isinstance(template[0],(tuple,list))
         self.groups = [len(pair) for pair in template] if nested else None
         values = [x for pair in template for x in pair] if nested else (
@@ -84,6 +86,9 @@ class NumberField(QWidget):
                 field.setDecimals(4 if key=="arm.limits" else 2)
                 field.setRange(-100000,100000)
                 field.setSingleStep(.05 if key=="arm.limits" else 1.)
+                if key == "piece_masses_g":
+                    field.setMinimum(0)
+                    field.setSpecialValueText("Da misurare")
             axis = "XYZ"[index] if len(values) == 3 else ""
             field.setAccessibleName(FIELD_LABELS[key]+f" {axis or index+1}")
             if len(values) > 1:
@@ -98,8 +103,9 @@ class NumberField(QWidget):
                 form.addWidget(field,index//2,1+index%2)
             else:
                 if len(values) == 6:
-                    form.addWidget(QLabel(PIECES[index].capitalize()),index//3*2,index%3)
-                    form.addWidget(field,index//3*2+1,index%3)
+                    row = index//3*2 + (1 if self.optional is not None else 0)
+                    form.addWidget(QLabel(PIECES[index].capitalize()),row,index%3)
+                    form.addWidget(field,row+1,index%3)
                 elif axis:
                     form.addWidget(QLabel(axis),0,index)
                     form.addWidget(field,1,index)
@@ -114,9 +120,10 @@ class NumberField(QWidget):
             return
         if self.optional is not None:
             self.optional.setChecked(value is not None)
-            self.parts[0].setEnabled(value is not None)
+            for field in self.parts:
+                field.setEnabled(value is not None)
         values = [x for pair in value for x in pair] if self.groups else (
-            value if isinstance(value,(tuple,list)) else [0. if value is None else value])
+            value if isinstance(value,(tuple,list)) else [0.]*len(self.parts) if value is None else [value])
         for field,entry in zip(self.parts,values):
             field.setValue(entry)
         self.original = value
@@ -166,6 +173,7 @@ class HardwarePanel(QWidget):
                              [f"Riferimento · {size:g} mm" for size in SQUARE_SIZES])
         left.addWidget(self.preset)
         self.active = profile
+        self.editor_profile = profile
         self.preset.currentIndexChanged.connect(self.select_profile)
         form_widget = QWidget()
         form_widget.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
@@ -270,6 +278,8 @@ class HardwarePanel(QWidget):
         self.set_profile(profile)
 
     def set_profile(self, profile: MotionProfile) -> None:
+        was_hybrid = self.editor_profile.hybrid_frame is not None
+        self.editor_profile = profile
         values = asdict(profile)
         for key, field in self.fields.items():
             value = values["arm"][key[4:]] if key.startswith("arm.") else values[key]
@@ -279,11 +289,24 @@ class HardwarePanel(QWidget):
             f"Cornice per lato {((profile.board_mm-8*profile.square_mm)/2):.1f} mm · "
             f"Base–a1 {chess_distance(profile):.1f} mm · Ingombro {width:.0f} × {depth:.0f} mm."
         )
+        if self.future is None:
+            self.run_button.setEnabled(profile.hybrid_frame is None)
+            self.mount_button.setEnabled(profile.hybrid_frame is None)
         self.invalidate_if_changed()
+        if profile.hybrid_frame is not None:
+            self.status.setText("Overhead Hybrid · controlli mirati nel rapporto P01.")
+            self.details.setPlainText("Apri Configurazione e documenti per impostare la geometria e consultare le prove nominali.")
+        elif was_hybrid and self.result is None:
+            self.details.setPlainText("Seleziona una casella dopo l’analisi per aprire i controlli e la traiettoria.")
 
     def read(self) -> MotionProfile:
         arm = {}
-        data = {"arm":arm}
+        data = {"arm":arm, "configuration":self.editor_profile.configuration,
+                "parking_xy":self.editor_profile.parking_xy,
+                "support_width_mm":self.editor_profile.support_width_mm,
+                "printed_frame":self.editor_profile.printed_frame,
+                "hybrid_frame":self.editor_profile.hybrid_frame,
+                "mount_correction":self.editor_profile.mount_correction}
         for key, field in self.fields.items():
             value = field.read()
             if key.startswith("arm."):
@@ -310,6 +333,10 @@ class HardwarePanel(QWidget):
         self.refresh_deposits()
 
     def select_profile(self, index: int):
+        if self.active.is_overhead:
+            if index == 0:
+                self.set_profile(self.active)
+            return
         if index < 3:
             chosen = (self.active, reference_profile(31.25,"A"), reference_profile(36.,"B"))[index]
         else:
@@ -331,7 +358,10 @@ class HardwarePanel(QWidget):
     def load(self):
         path,_ = QFileDialog.getOpenFileName(self, "Apri profilo hardware", "", "JSON (*.json)")
         if path:
-            self.set_profile(MotionProfile.load(path))
+            profile = MotionProfile.load(path)
+            if profile.configuration != self.active.configuration:
+                raise ValueError("Il file appartiene a una diversa configurazione robotica.")
+            self.set_profile(profile)
 
     def save(self):
         profile = self.read()
@@ -340,7 +370,7 @@ class HardwarePanel(QWidget):
             profile.save(path)
 
     def analyse(self, *, mounts: bool = False):
-        if self.future is not None:
+        if self.future is not None or self.active.hybrid_frame is not None:
             return
         profile = self.read()
         self.cancel.clear()
@@ -473,7 +503,10 @@ class HardwarePanel(QWidget):
             write_json(Path(path),asdict(self.result))
 
     def report(self):
-        show_report(self,"HARDWARE_COMPATIBILITY.md","Rapporto di compatibilità hardware")
+        filename = ("hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md" if self.active.hybrid_frame is not None
+                    else "docs/overhead/OVERHEAD_HARDWARE_COMPATIBILITY.md" if self.active.is_overhead
+                    else "HARDWARE_COMPATIBILITY.md")
+        show_report(self,filename,"Rapporto di compatibilità hardware")
 
     def shutdown(self):
         self.cancel.set()
@@ -496,6 +529,7 @@ def show_report(parent: QWidget, filename: str, title: str) -> None:
             layout = QVBoxLayout(dialog)
             document = QTextBrowser()
             document.setOpenExternalLinks(True)
+            document.document().setBaseUrl(QUrl.fromLocalFile(str(file)))
             document.setMarkdown(file.read_text(encoding="utf-8"))
             layout.addWidget(document)
             close = QPushButton("Chiudi")

@@ -1,0 +1,26 @@
+# Stato delle verifiche Overhead
+
+**Progetto sperimentale per CAD, simulazione e provini da banco. Montaggio sospeso non approvato.**
+
+Il file STEP ufficiale include un solido da 92 × 81,6 × 3 mm alla quota di base. Nel suo riferimento centrale quattro cilindri passanti di diametro 3,2 mm risultano a X,Y ±17 mm. Altri riferimenti nella dima sono due fori Ø5 a X −3,01, Y ±12,99 e due Ø3 a X −8,50, Y ±7,50. La mesh ROS pubblicata è un inviluppo di collisione di circa 98,522 × 81,6 mm con un datum diverso. Il disegno ufficiale presenta quote esterne e viste con morsetto. Il ruolo meccanico dei cilindri, filetto, profondità utile e idoneità del fissaggio in trazione vanno confermati sul modello reale e col produttore. Le due dime riproducono riferimenti separati e servono esclusivamente alla verifica geometrica.
+
+Prima di una proposta sospesa occorrono indicazione Waveshare sul funzionamento invertito, carichi assiali e radiali ammessi, ritenzione interna, carichi in arresto e perdita di coppia, compatibilità di fissaggi e connettori, ritegno separato dai modi di cedimento principali e verifica della struttura completa. Una seconda parte stampata in serie con le stesse giunzioni non dimostra indipendenza.
+
+Il piano sperimentale comincia con accoppiamenti su tavolo, prove dei provini in laboratorio su un banco schermato e prove delle singole giunzioni. La struttura completa richiede carichi sostitutivi applicati con ritenzione indipendente di laboratorio, zona interdetta, monitoraggio a distanza, cicli, temperatura, misura delle deformazioni e criteri preparati da chi esegue la verifica. La massa reale del robot e dei pezzi, baricentri, materiali e ripetibilità sono dati d'ingresso. Nessuna prova fisica è stata effettuata. [Risorse ufficiali Waveshare](https://docs.waveshare.net/RoArm-M3/Resources-And-Documents/) · [STEP](https://files.waveshare.com/wiki/RoArm-M3/RoArm-M3_STEP.zip) · [Disegni 2D](https://files.waveshare.com/wiki/RoArm-M3/RoArm-M3_2Dsize.zip)
+
+Nel candidato con fermi, il pezzo trasversale blocca la chiavetta nel CAD quando resta in sede. L'estrazione del fermo rimane geometricamente possibile lungo il suo asse. Gioco, vibrazioni e perdita del fermo vanno inclusi nelle prove di giunzione. Il fermo non qualifica il montaggio sospeso e non svolge la funzione di ritenuta indipendente del braccio. [Esito della prova geometrica](../../hardware/overhead/full_3d_printed/variants/nervato_con_fermi/reports/joint_extraction.json)
+
+## Sequenza di validazione futura
+
+Lo stato di tutte le fasi fisiche è **da eseguire**. La sequenza serve a preparare i verbali e a mantenere rintracciabili prototipo, misure e decisioni. Per le prove con carico, il laboratorio definisce prima attrezzatura, ritenzione indipendente, schermatura, limiti di arresto e criteri di accettazione. Durante la prova la zona di possibile caduta resta interdetta.
+
+| Fase | Oggetto e riscontro richiesto | Esito da registrare prima di procedere |
+|---|---|---|
+| 1. Controllo geometrico | Dime confrontate con il robot appoggiato. Posizione e funzione dei fissaggi, tipo e profondità utile dei filetti, ingombro dei connettori e percorso dei cavi | Quote misurate e riferimento delle misure, eventuali discrepanze rispetto a STEP e disegno |
+| 2. Provini dimensionali | Provini di tolleranza e coppie di accoppiamento, identificati da revisione, orientamento, filamento e lotto | Misure di gioco e ripetibilità, osservazioni sull'inserimento, sullo sfilamento e sui difetti di stampa |
+| 3. Giunzioni in laboratorio | Manicotto, chiavetta e fermo provati come parti separate e come accoppiamento. Registrazione delle curve momento–rotazione in flessione e torsione e delle evidenze su sfilamento, scorrimento e usura | Limiti e incertezza della prova. Valori adatti al FEM solo per il campione, il processo e l'intervallo effettivamente verificati |
+| 4. Telaio con carico sostitutivo | Configurazione candidata con piedi e vincoli registrati, carico controllato tramite attrezzatura di laboratorio. Misure di deformazione, movimento dei giunti e ritorno dopo scarico | Confronto con il modello e con i criteri del piano. Registrare anche i casi interrotti o respinti e le modifiche apportate |
+| 5. Durata e ritegno | Prove supervisionate con carico sostitutivo, condizioni ambientali previste, cicli e verifica della ritenzione separata | Evidenza sul comportamento nel tempo e sui modi di cedimento distinti fra struttura e ritegno |
+| 6. Valutazione del montaggio capovolto | Conferma del produttore per l'orientamento invertito. Revisione indipendente di fissaggi, staffa, telaio, ritegno e condizioni di arresto | Decisione firmata e identificazione della configurazione esatta valutata. Il robot rimane escluso dalle fasi precedenti |
+
+Ogni verbale conserva data, responsabile della prova, ID e revisione del campione o assieme, configurazione di stampa, strumenti e incertezza, condizioni del banco, criteri stabiliti prima dell'avvio, letture grezze, anomalie ed esito. Quando cambiano materiale, variante o condizioni del processo, il verbale deve indicare a quali campioni e configurazioni si applica. Per la fase 3 è disponibile il formato CSV da importare nel FEM. [Formato delle misure](OVERHEAD_STRUCTURAL_ANALYSIS.md#importare-le-misure-dei-provini) · [Dime e campioni](OVERHEAD_ASSEMBLY_GUIDE.md)

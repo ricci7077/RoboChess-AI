@@ -1,0 +1,8 @@
+# Ripresa dello sviluppo RoboChess AI
+
+- **Ramo e versione.** codex/hybrid, 0.4.7.post1. Il tag locale della UI punta a f79b6cf. Prima di intervenire verifica lo stato Git e leggi [AGENTS.md](AGENTS.md), [MODEL_POLICY.md](MODEL_POLICY.md), [TASKS.md](TASKS.md) e [ROADMAP.md](ROADMAP.md).
+- **Architettura.** Python 3.13, Qt, OpenCV, Stockfish UCI, ONNX Runtime e LiteRT. Sono presenti partita digitale, fisica assistita, Lichess, Allenatore, voce italiana, simulatore 3D, Teach & Playback e calibrazione guidata virtuale. [Architettura](ARCHITECTURE.md) · [Stato dettagliato](PROJECT_HANDOVER.md)
+- **Banco virtuale.** Desktop originale e Desktop Laterale 50 cm conservano geometrie e prove indipendenti. Overhead Full 3D Printed ha più candidati con esiti e limiti distinti. Overhead Hybrid usa il telaio P01 e il banco da 500 × 500 mm, area utile 440 × 440 mm, caselle da 55 mm. Il Laterale rimane sperimentale. [Rapporti e risultati](docs/common/CAMPAIGN_INDEX.md)
+- **Regole del progetto.** L’inventario fisico e simulato usa i 32 pezzi originali. La promozione fisica recupera un originale compatibile. Online Lichess è autorevole e il Fair Play blocca l’analisi. I profili restano distinti per configurazione. Il collaudo con dispositivi reali richiede autorizzazione e supervisione.
+- **Ripristino.** Usa [RESTORE_GUIDE.md](RESTORE_GUIDE.md) per dipendenze fissate, SHA256 e dati originali. Tieni il manifesto del backup e la revisione Git insieme. Consulta le evidenze prima di valutare nuove campagne.
+- **Vincoli.** Sol diretto secondo la politica del progetto, al massimo un sottoagente se serve e Astra solo con autorizzazione esplicita. Usa risorse gratuite. La pubblicazione richiede autorizzazione. [Modelli e costi](MODEL_POLICY.md)

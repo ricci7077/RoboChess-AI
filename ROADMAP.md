@@ -1,6 +1,78 @@
 # Milestone
 
-Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La pianificazione robotica per e8c8 rimane in V42-01.
+## Continuità di sviluppo · 0.4.7.post1
+
+- Ripristino Windows x64 con tre script locali e dipendenze fissate. Archivio degli originali deduplicato e indice di ripresa delle campagne. [Guida](RESTORE_GUIDE.md) · [Indice](docs/common/CAMPAIGN_INDEX.md)
+
+## UI & UX Edition · 0.4.7.post1
+
+- Rinnovo del desktop Qt sul ramo `codex/hybrid`, dalla baseline `baseline-ui-ux-0.4.7` del flusso Physical Online Chess.
+- Navigazione, Dashboard, viste di gioco, temi, Concentrazione e pannelli tecnici basati sugli stessi servizi locali. [Guida e schermate](docs/ui/INTERFACCIA.md) · [Rapporto prove](TEST_REPORT.md)
+- Tra i miglioramenti grafici facoltativi figurano set di pezzi alternativi, animazioni, barra grafica di valutazione e uniformazione delle pagine web tecniche.
+
+## Physical Online Chess · 0.4.7
+
+- Lichess Board API con scacchiera fisica, ChessQ Lite V6, conferma manuale e verifica ottica della replica della mossa avversaria.
+- Modalità digitale disponibile anche a partita in corso. Annunci vocali tecnici e Fair Play centralizzato.
+- Collaudo amichevole con il set dell’utilizzatore da eseguire. La futura replica robotica richiede il collaudo del banco. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
+
+## Online Multiplayer · 0.4.6.dev2
+
+- Partita digitale standard, ricerca e sfide tramite Lichess Board API. Autenticazione con token personale. Fair Play centrale, voce tecnica e vista web locale in sola lettura. [Guida](docs/common/ONLINE_MULTIPLAYER.md) · [Verifiche](TEST_REPORT.md)
+- Chess.com via PubAPI per profili e partite concluse. Connected Board e OAuth Chess.com richiedono approvazione. [Guida](docs/common/CHESS_COM_ONLINE.md)
+- Una partita Lichess completa è stata confermata dall’utilizzatore con l’Anteprima 2. Resta da valutare OAuth2 PKCE.
+
+## Assistente vocale italiano · 0.4.5.dev0
+
+- Anteprima Qt con annunci e lettura delle spiegazioni tramite le voci italiane Windows, scheda Allenatore e riconoscimento vocale locale con Vosk e push-to-talk. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
+
+## Smart Chess Assistant · 0.4.4.dev0
+
+- Anteprima locale in Qt per partita digitale e confermata via webcam, allenamento, analisi FEN e revisione su richiesta. La vista web locale mostra il risultato corrente in sola lettura. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) · [Verifiche](TEST_REPORT.md)
+- La 0.4.6 aggiunge la revisione delle partite online concluse. Archivio completo, persistenza delle valutazioni e statistiche storiche sono attività successive.
+
+## Percorsi Desktop e Overhead
+
+- [Desktop](docs/desktop/DESKTOP_KNOWN_LIMITATIONS.md) conserva l'anteprima robotica e le verifiche del braccio appoggiato.
+- [Overhead](docs/overhead/OVERHEAD_KNOWN_LIMITATIONS.md) parte dalla simulazione a 500 mm. Le attività successive riguardano continuità angolare, accesso ai depositi e misure della pinza. La progettazione della struttura reale dipende dalle evidenze e dalle specifiche del produttore.
+- [CORE e Visione](docs/common/SHARED_ARCHITECTURE.md) mantengono un solo flusso di gioco e di acquisizione.
+
+## Overhead Hybrid · 0.4.3.dev1
+
+- **Fase 1 · Fascicolo meccanico preliminare P01 consegnato.** Quattro montanti metallici, piano di montaggio a 567,5 mm, depositi della variante a due quote riutilizzati, elaborati CAD e distinta commerciale. [Progetto e disegni](hardware/overhead/hybrid/README.md)
+- **Fase 2 · Configurazione P01 integrata in simulazione.** Selettore Qt e web locale, scena 3D e ingombri STEP, profilo separato e campione nominale con sette trasferimenti verificati e un timeout. [Integrazione e risultati](hardware/overhead/hybrid/INTEGRAZIONE.md)
+- **Revisione e collaudo meccanico aperti.** Rilievo sul banco e sul M3-S, verifica dell'uso capovolto, dei fissaggi e della ritenuta indipendente, prove con carichi sostitutivi e verifica dei nuovi ingombri. [Condizioni di passaggio](hardware/overhead/hybrid/VERIFICHE_MECCANICHE.md)
+- **Fase 3 · Teach & Playback virtuale.** Profili didattici indipendenti, controlli Qt e web, anteprima e riproduzione verificate nella scena del simulatore. [Guida](docs/common/TEACH_PLAYBACK.md)
+- **Fase 4A · Diagnostica emulata e predisposizione USB.** Feedback T1051 dal banco didattico, pannello Qt e web locale e trasporto USB di sola lettura verificato con doppi. Il collaudo USB e la verifica delle misure sono rinviati alla disponibilità del robot. [Guida](docs/common/ROBOT_DIAGNOSTICS.md)
+- **Fase 4B · Calibrazione guidata virtuale.** Riferimenti emulati, stima del piano e generazione delle posizioni candidate, correzioni individuali, ripresa e profili indipendenti in Qt e web. Le misure fisiche saranno effettuate sul banco supervisionato. [Guida](docs/common/GUIDED_CALIBRATION.md)
+- **Fase 4C · Desktop Laterale 50 cm.** Quarto profilo sperimentale, con selettore sincronizzato nel Simulatore 3D. Sei montaggi vagliati e campione limitato di 12 trasferimenti. La copertura statica e gli esiti in movimento sono riportati separatamente. [Fattibilità e pianta](hardware/desktop/lateral_500/FATTIBILITA.md)
+- **Fase 4D · Diagnosi del Laterale 50 cm.** Anticipato il controllo del pezzo agganciato nella scelta della presa. Un preflight riuscito su quattro casi dopo la correzione. Restano i limiti di estensione delle colonne lontane, gli ingombri dei pezzi alti e i vincoli di continuità. Il Laterale rimane sperimentale e Hybrid è il riferimento virtuale. [Rapporto diagnostico](hardware/desktop/lateral_500/DIAGNOSI_4D.md)
+
+## Attività indipendenti dal robot fisico
+
+| Attività | Risultato previsto |
+|---|---|
+| Smart Chess Assistant | Anteprima disponibile con analisi Stockfish, spiegazioni e revisione per singola mossa |
+| Assistente vocale italiano locale | Anteprima disponibile con sintesi e comandi controllati offline |
+| Archivio delle partite | Salvare, indicizzare e riaprire partite e metadati in locale |
+| Statistiche | Calcolare riepiloghi dalle partite archiviate con dati di prova |
+| Stabilizzazione del programma | Consolidare installazione, recupero dagli errori e regressioni dei flussi digitali e simulati |
+
+## Sequenza concordata
+
+| Versione | Ambito |
+|---|---|
+| 0.4.3 | Robotics Reliability & Motion Planning |
+| 0.4.4 | Smart Chess Assistant |
+| 0.4.5 | Italian Voice Assistant |
+| 0.4.6 | Game Archive & Player Statistics |
+| 0.5.0 | Physical Robot Integration |
+| 0.6.0 | Autonomous Physical Gameplay |
+| 0.9.0 | Reliability & Final Testing |
+| 1.0.0 | Stable Release |
+
+
+Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La prova V42-01 dell’arrocco lungo nero è riproducibile nel simulatore.
 
 Le righe M0–M14 in TASKS.md associano a ciascuna milestone dipendenze e prova di accettazione. M0 apre lo sviluppo. M1–M10 convergono sulla partita simulata. M11, M12 e M13 richiedono nell'ordine calibrazione, prove di precisione e partita fisica. M14 prepara il pacchetto locale e i documenti anche in assenza dell'hardware.
 

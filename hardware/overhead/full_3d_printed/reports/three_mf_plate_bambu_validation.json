@@ -1,0 +1,50 @@
+{
+  "application": "Bambu Studio",
+  "version": "2.9.2.62",
+  "windows_zip_sha256": "e99a704660a25beadfe4fb6a0ca18f9e4ecabcf044e9a8da002ed9365921d343",
+  "arrange": false,
+  "operation": "geometry round trip without slicing",
+  "lib3mf": [
+    2,
+    5,
+    0
+  ],
+  "plates": {
+    "variants/nervato/slicer_profiles/geometric_plates/01-bambu-lab-a1-mini-01.3mf": {
+      "input_sha256": "3b41e1354dc4e323286bd50e8ed09828c91abbc72b217f9db2b57ab905825079",
+      "roundtrip_sha256": "cc3ad834abd28541adda0a9f138a9aa9b27205c088b59da26662aed32644fc0d",
+      "objects_verified": 15,
+      "max_coordinate_error_mm": 0.0,
+      "warnings": [
+        {
+          "code": 32946,
+          "message": "Unknown Model Metadata.",
+          "count": 7
+        },
+        {
+          "code": 32935,
+          "message": "Invalid Attribute in namespace.",
+          "count": 15
+        }
+      ]
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/01-bambu-lab-a1-mini-01.3mf": {
+      "input_sha256": "3b41e1354dc4e323286bd50e8ed09828c91abbc72b217f9db2b57ab905825079",
+      "roundtrip_sha256": "39cc29e30da329b1c3db3832582c372c1938f32279b19845703443d88fce0b52",
+      "objects_verified": 15,
+      "max_coordinate_error_mm": 0.0,
+      "warnings": [
+        {
+          "code": 32946,
+          "message": "Unknown Model Metadata.",
+          "count": 7
+        },
+        {
+          "code": 32935,
+          "message": "Invalid Attribute in namespace.",
+          "count": 15
+        }
+      ]
+    }
+  }
+}

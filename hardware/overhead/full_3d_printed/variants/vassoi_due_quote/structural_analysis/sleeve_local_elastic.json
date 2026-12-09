@@ -1,0 +1,102 @@
+{
+  "step_file": "SPERIMENTALE_manicotto_stampa.step",
+  "step_sha256": "b6d30e3ef30fb4be79bcdee04158f96985a575c56e374b439947a15e5f45c5e0",
+  "length_mm": 72.0,
+  "outside_square_mm": 79.5,
+  "step_volume_mm3": 105280.00000000006,
+  "numpy_version": "2.5.5",
+  "scipy_version": "1.18.1",
+  "elastic_modulus_scenario_mpa": 1000.0,
+  "poisson_ratio_scenario": 0.3,
+  "axial_end_traction_mpa": 1.0,
+  "scope": "Linear isotropic elastic sleeve. Octant symmetry, uniform end traction, empty slots.",
+  "probe": "Upper wall, Y from 5.5 to 7 mm from the slot centre, along the 10 mm length of the slot.",
+  "exclusions": "Pin bearing, print anisotropy, creep, dynamic excitation and sharp-corner strength.",
+  "intact_control": {
+    "max_mesh_step_mm": 3.0,
+    "nodes_octant": 1305,
+    "tetrahedra_octant": 4704,
+    "volume_full_mm3": 107279.9999999999,
+    "traction_force_at_one_end_n": 1489.9999999999998,
+    "axial_reaction_at_middle_n": -1490.0000000000275,
+    "max_free_residual_n": 3.3306690738754696e-13,
+    "probe_volume_octant_mm3": 75.00000000000001,
+    "probe_mean_axial_stress_mpa": 1.0000000000000144,
+    "max_sampled_axial_stress_mpa": 1.0000000000000664,
+    "max_sampled_axial_location_mm": [
+      1.9500000000000002,
+      0.625,
+      36.0
+    ]
+  },
+  "slotted_meshes": [
+    {
+      "max_mesh_step_mm": 3.0,
+      "nodes_octant": 1287,
+      "tetrahedra_octant": 4608,
+      "volume_full_mm3": 105280.00000000028,
+      "traction_force_at_one_end_n": 1489.9999999999998,
+      "axial_reaction_at_middle_n": -1490.0000000000216,
+      "max_free_residual_n": 3.2507330161024584e-13,
+      "probe_volume_octant_mm3": 75.00000000000001,
+      "probe_mean_axial_stress_mpa": 1.8283995033090947,
+      "max_sampled_axial_stress_mpa": 2.8781754155741357,
+      "max_sampled_axial_location_mm": [
+        21.75,
+        5.125,
+        39.125
+      ]
+    },
+    {
+      "max_mesh_step_mm": 2.0,
+      "nodes_octant": 3232,
+      "tetrahedra_octant": 13410,
+      "volume_full_mm3": 105280.00000000774,
+      "traction_force_at_one_end_n": 1490.0000000000025,
+      "axial_reaction_at_middle_n": -1489.9999999999895,
+      "max_free_residual_n": 3.0819791163594346e-13,
+      "probe_volume_octant_mm3": 74.99999999999991,
+      "probe_mean_axial_stress_mpa": 1.8311288928212404,
+      "max_sampled_axial_stress_mpa": 2.9732780317714207,
+      "max_sampled_axial_location_mm": [
+        22.0,
+        5.125,
+        39.333333333333336
+      ]
+    },
+    {
+      "max_mesh_step_mm": 1.35,
+      "nodes_octant": 8415,
+      "tetrahedra_octant": 38208,
+      "volume_full_mm3": 105279.99999991881,
+      "traction_force_at_one_end_n": 1490.0000000000043,
+      "axial_reaction_at_middle_n": -1490.0000000001166,
+      "max_free_residual_n": 5.329070518200751e-13,
+      "probe_volume_octant_mm3": 75.0,
+      "probe_mean_axial_stress_mpa": 1.8239945705486589,
+      "max_sampled_axial_stress_mpa": 3.466488580895234,
+      "max_sampled_axial_location_mm": [
+        22.375,
+        5.125,
+        39.4375
+      ]
+    },
+    {
+      "max_mesh_step_mm": 1.0,
+      "nodes_octant": 16824,
+      "tetrahedra_octant": 80580,
+      "volume_full_mm3": 105279.99999999822,
+      "traction_force_at_one_end_n": 1489.999999999992,
+      "axial_reaction_at_middle_n": -1489.9999999998242,
+      "max_free_residual_n": 4.75397499144492e-13,
+      "probe_volume_octant_mm3": 75.0,
+      "probe_mean_axial_stress_mpa": 1.821263098880714,
+      "max_sampled_axial_stress_mpa": 3.6450491529491136,
+      "max_sampled_axial_location_mm": [
+        22.5,
+        5.125,
+        39.5
+      ]
+    }
+  ]
+}

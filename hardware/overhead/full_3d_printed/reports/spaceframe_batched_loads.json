@@ -1,0 +1,53 @@
+{
+  "scenario": "Windows Python 3.13, concurrent local test workload",
+  "comparison": {
+    "relative_tolerance": 1e-08,
+    "absolute_tolerance": 1e-08,
+    "samples": [
+      {
+        "preset": "reference",
+        "seconds": {
+          "previous": [
+            0.9475212999999485,
+            1.1904716999999891,
+            4.290110099999993
+          ],
+          "batched": [
+            0.523476100000039,
+            1.2686588999999913,
+            7.210566999999969
+          ]
+        },
+        "median_seconds": {
+          "previous": 1.1904716999999891,
+          "batched": 1.2686588999999913
+        },
+        "max_absolute_difference": 7.14998888664025e-09
+      },
+      {
+        "preset": "stepped",
+        "seconds": {
+          "previous": [
+            8.532042499999989,
+            0.9975546000000577,
+            0.8406002000000399
+          ],
+          "batched": [
+            0.49815109999997276,
+            0.7356439999999793,
+            0.46994069999993826
+          ]
+        },
+        "median_seconds": {
+          "previous": 0.9975546000000577,
+          "batched": 0.49815109999997276
+        },
+        "max_absolute_difference": 7.887138756442278e-09
+      }
+    ]
+  },
+  "assemblies_per_study": {
+    "previous": 18,
+    "batched": 9
+  }
+}

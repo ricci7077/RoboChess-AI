@@ -1,0 +1,15 @@
+{
+  "status": "Solo provino sperimentale, fuori dalla distinta del telaio",
+  "parts_placed": 7,
+  "positive_volume_interference": [],
+  "lock_slot_mm": [
+    3.4,
+    5.4
+  ],
+  "keeper_shaft_mm": [
+    3.0,
+    5.0
+  ],
+  "retention": "fermo trasversale attraverso la coda, con testa di battuta",
+  "remaining": "Verificare sfilamento del fermo, fatica, taglio, gioco e usura su banco protetto."
+}

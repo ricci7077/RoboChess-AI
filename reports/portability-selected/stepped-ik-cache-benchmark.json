@@ -1,0 +1,38 @@
+[
+  {
+    "case": "board-pawn",
+    "same_steps_and_joint_samples": true,
+    "baseline": {
+      "ik_calls": 323,
+      "seconds": 1.3904
+    },
+    "cached": {
+      "ik_calls": 89,
+      "seconds": 1.9198
+    }
+  },
+  {
+    "case": "deposit-pawn",
+    "same_steps_and_joint_samples": true,
+    "baseline": {
+      "ik_calls": 375,
+      "seconds": 2.8233
+    },
+    "cached": {
+      "ik_calls": 105,
+      "seconds": 2.8927
+    }
+  },
+  {
+    "case": "deposit-queen-inner-cruise",
+    "same_steps_and_joint_samples": true,
+    "baseline": {
+      "ik_calls": 329,
+      "seconds": 2.833
+    },
+    "cached": {
+      "ik_calls": 93,
+      "seconds": 2.4165
+    }
+  }
+]

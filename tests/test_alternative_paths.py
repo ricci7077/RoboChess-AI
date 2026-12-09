@@ -116,6 +116,14 @@ def test_waveshare_base_is_checked_as_a_solid():
     assert clear(raised, "", chess.Piece(chess.PAWN, chess.WHITE))
 
 
+def test_capsules_keep_near_boundary_contacts_in_the_exact_check():
+    first = ((0., 0., 0.), (4., 0., 0.))
+    for height, overlaps in ((1. - 1e-10, True), (1., False), (1. + 1e-10, False), (3., False)):
+        second = ((2., 0., height), (6., 0., height))
+        assert _capsules_overlap(*first,*second,1.) is overlaps
+        assert _capsules_overlap(*second,*first,1.) is overlaps
+
+
 def test_capsules_detect_a_closest_approach_between_discrete_probe_points():
     first = ((0., 0., 0.), (110., 0., 0.))
     second = ((45., -46., 1.), (45., 64., 1.))

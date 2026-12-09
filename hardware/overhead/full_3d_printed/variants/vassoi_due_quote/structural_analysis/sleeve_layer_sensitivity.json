@@ -1,0 +1,312 @@
+{
+  "step_file": "SPERIMENTALE_manicotto_stampa.step",
+  "step_sha256": "b6d30e3ef30fb4be79bcdee04158f96985a575c56e374b439947a15e5f45c5e0",
+  "length_mm": 72.0,
+  "outside_square_mm": 79.5,
+  "step_volume_mm3": 105280.00000000006,
+  "numpy_version": "2.5.5",
+  "scipy_version": "1.18.1",
+  "elastic_modulus_scenario_mpa": 1000.0,
+  "poisson_ratio_scenario": 0.3,
+  "axial_end_traction_mpa": 1.0,
+  "scope": "Linear elastic sleeve with aligned isotropic and orthotropic scenarios and identical axial traction.",
+  "probe": "Upper wall, Y from 5.5 to 7 mm from the slot centre, along the 10 mm length of the slot.",
+  "exclusions": "Measured print properties, pin bearing, interlayer failure, creep, dynamic excitation.",
+  "layer_ratio_definition": "E normal to layers and shear moduli across layers over isotropic references.",
+  "scenarios": [
+    {
+      "layer_normal": null,
+      "layer_stiffness_ratio": 1.0,
+      "slotted_meshes": [
+        {
+          "max_mesh_step_mm": 2.0,
+          "nodes_octant": 3232,
+          "tetrahedra_octant": 13410,
+          "volume_full_mm3": 105280.00000000774,
+          "traction_force_at_one_end_n": 1490.0000000000025,
+          "axial_reaction_at_middle_n": -1489.9999999999895,
+          "max_free_residual_n": 3.0819791163594346e-13,
+          "mean_axial_end_displacement_mm": 0.03808101326312242,
+          "probe_volume_octant_mm3": 74.99999999999991,
+          "probe_mean_axial_stress_mpa": 1.8311288928212404,
+          "max_sampled_axial_stress_mpa": 2.9732780317714207,
+          "max_sampled_axial_location_mm": [
+            22.0,
+            5.125,
+            39.333333333333336
+          ]
+        },
+        {
+          "max_mesh_step_mm": 1.35,
+          "nodes_octant": 8415,
+          "tetrahedra_octant": 38208,
+          "volume_full_mm3": 105279.99999991881,
+          "traction_force_at_one_end_n": 1490.0000000000043,
+          "axial_reaction_at_middle_n": -1490.0000000001166,
+          "max_free_residual_n": 5.329070518200751e-13,
+          "mean_axial_end_displacement_mm": 0.03814671641165478,
+          "probe_volume_octant_mm3": 75.0,
+          "probe_mean_axial_stress_mpa": 1.8239945705486589,
+          "max_sampled_axial_stress_mpa": 3.466488580895234,
+          "max_sampled_axial_location_mm": [
+            22.375,
+            5.125,
+            39.4375
+          ]
+        }
+      ]
+    },
+    {
+      "layer_normal": "x",
+      "layer_stiffness_ratio": 0.75,
+      "slotted_meshes": [
+        {
+          "max_mesh_step_mm": 2.0,
+          "nodes_octant": 3232,
+          "tetrahedra_octant": 13410,
+          "volume_full_mm3": 105280.00000000774,
+          "traction_force_at_one_end_n": 1490.0000000000025,
+          "axial_reaction_at_middle_n": -1490.000000000032,
+          "max_free_residual_n": 3.5571545708990016e-13,
+          "mean_axial_end_displacement_mm": 0.05072362177223774,
+          "probe_volume_octant_mm3": 74.99999999999991,
+          "probe_mean_axial_stress_mpa": 1.8086966292296711,
+          "max_sampled_axial_stress_mpa": 2.9092735422900775,
+          "max_sampled_axial_location_mm": [
+            22.0,
+            5.125,
+            39.333333333333336
+          ]
+        },
+        {
+          "max_mesh_step_mm": 1.35,
+          "nodes_octant": 8415,
+          "tetrahedra_octant": 38208,
+          "volume_full_mm3": 105279.99999991881,
+          "traction_force_at_one_end_n": 1490.0000000000043,
+          "axial_reaction_at_middle_n": -1490.000000000165,
+          "max_free_residual_n": 3.8058445284150366e-13,
+          "mean_axial_end_displacement_mm": 0.05080652372317276,
+          "probe_volume_octant_mm3": 75.0,
+          "probe_mean_axial_stress_mpa": 1.8010653859062715,
+          "max_sampled_axial_stress_mpa": 3.3866987796167076,
+          "max_sampled_axial_location_mm": [
+            22.375,
+            5.125,
+            39.4375
+          ]
+        }
+      ]
+    },
+    {
+      "layer_normal": "x",
+      "layer_stiffness_ratio": 0.5,
+      "slotted_meshes": [
+        {
+          "max_mesh_step_mm": 2.0,
+          "nodes_octant": 3232,
+          "tetrahedra_octant": 13410,
+          "volume_full_mm3": 105280.00000000774,
+          "traction_force_at_one_end_n": 1490.0000000000025,
+          "axial_reaction_at_middle_n": -1490.000000000015,
+          "max_free_residual_n": 3.8768988019910466e-13,
+          "mean_axial_end_displacement_mm": 0.07599433862315626,
+          "probe_volume_octant_mm3": 74.99999999999991,
+          "probe_mean_axial_stress_mpa": 1.7812924310089258,
+          "max_sampled_axial_stress_mpa": 2.8327552353918457,
+          "max_sampled_axial_location_mm": [
+            22.0,
+            5.125,
+            39.333333333333336
+          ]
+        },
+        {
+          "max_mesh_step_mm": 1.35,
+          "nodes_octant": 8415,
+          "tetrahedra_octant": 38208,
+          "volume_full_mm3": 105279.99999991881,
+          "traction_force_at_one_end_n": 1490.0000000000043,
+          "axial_reaction_at_middle_n": -1490.00000000015,
+          "max_free_residual_n": 4.0545344859310717e-13,
+          "mean_axial_end_displacement_mm": 0.07611052579163094,
+          "probe_volume_octant_mm3": 75.0,
+          "probe_mean_axial_stress_mpa": 1.773245882725771,
+          "max_sampled_axial_stress_mpa": 3.291734431512938,
+          "max_sampled_axial_location_mm": [
+            22.375,
+            5.125,
+            39.4375
+          ]
+        }
+      ]
+    },
+    {
+      "layer_normal": "y",
+      "layer_stiffness_ratio": 0.75,
+      "slotted_meshes": [
+        {
+          "max_mesh_step_mm": 2.0,
+          "nodes_octant": 3232,
+          "tetrahedra_octant": 13410,
+          "volume_full_mm3": 105280.00000000774,
+          "traction_force_at_one_end_n": 1490.0000000000025,
+          "axial_reaction_at_middle_n": -1489.9999999999716,
+          "max_free_residual_n": 3.1663560662309465e-13,
+          "mean_axial_end_displacement_mm": 0.038258863844746235,
+          "probe_volume_octant_mm3": 74.99999999999991,
+          "probe_mean_axial_stress_mpa": 1.8745833275472679,
+          "max_sampled_axial_stress_mpa": 3.19608468836297,
+          "max_sampled_axial_location_mm": [
+            22.0,
+            5.125,
+            39.333333333333336
+          ]
+        },
+        {
+          "max_mesh_step_mm": 1.35,
+          "nodes_octant": 8415,
+          "tetrahedra_octant": 38208,
+          "volume_full_mm3": 105279.99999991881,
+          "traction_force_at_one_end_n": 1490.0000000000043,
+          "axial_reaction_at_middle_n": -1489.9999999999868,
+          "max_free_residual_n": 5.719869022868806e-13,
+          "mean_axial_end_displacement_mm": 0.03833118948145322,
+          "probe_volume_octant_mm3": 75.0,
+          "probe_mean_axial_stress_mpa": 1.8674646552651195,
+          "max_sampled_axial_stress_mpa": 3.7337050002948873,
+          "max_sampled_axial_location_mm": [
+            22.375,
+            5.125,
+            39.4375
+          ]
+        }
+      ]
+    },
+    {
+      "layer_normal": "y",
+      "layer_stiffness_ratio": 0.5,
+      "slotted_meshes": [
+        {
+          "max_mesh_step_mm": 2.0,
+          "nodes_octant": 3232,
+          "tetrahedra_octant": 13410,
+          "volume_full_mm3": 105280.00000000774,
+          "traction_force_at_one_end_n": 1490.0000000000025,
+          "axial_reaction_at_middle_n": -1489.999999999995,
+          "max_free_residual_n": 4.249933738265099e-13,
+          "mean_axial_end_displacement_mm": 0.038558614726516546,
+          "probe_volume_octant_mm3": 74.99999999999991,
+          "probe_mean_axial_stress_mpa": 1.9380176368104787,
+          "max_sampled_axial_stress_mpa": 3.567741846835171,
+          "max_sampled_axial_location_mm": [
+            22.0,
+            5.125,
+            39.333333333333336
+          ]
+        },
+        {
+          "max_mesh_step_mm": 1.35,
+          "nodes_octant": 8415,
+          "tetrahedra_octant": 38208,
+          "volume_full_mm3": 105279.99999991881,
+          "traction_force_at_one_end_n": 1490.0000000000043,
+          "axial_reaction_at_middle_n": -1489.9999999999645,
+          "max_free_residual_n": 4.782840790085174e-13,
+          "mean_axial_end_displacement_mm": 0.03864329311164995,
+          "probe_volume_octant_mm3": 75.0,
+          "probe_mean_axial_stress_mpa": 1.9316184369682106,
+          "max_sampled_axial_stress_mpa": 4.163698865428733,
+          "max_sampled_axial_location_mm": [
+            22.375,
+            5.125,
+            39.4375
+          ]
+        }
+      ]
+    },
+    {
+      "layer_normal": "z",
+      "layer_stiffness_ratio": 0.75,
+      "slotted_meshes": [
+        {
+          "max_mesh_step_mm": 2.0,
+          "nodes_octant": 3232,
+          "tetrahedra_octant": 13410,
+          "volume_full_mm3": 105280.00000000774,
+          "traction_force_at_one_end_n": 1490.0000000000025,
+          "axial_reaction_at_middle_n": -1489.9999999999995,
+          "max_free_residual_n": 3.1530333899354446e-13,
+          "mean_axial_end_displacement_mm": 0.03808126104445115,
+          "probe_volume_octant_mm3": 74.99999999999991,
+          "probe_mean_axial_stress_mpa": 1.8313280729887154,
+          "max_sampled_axial_stress_mpa": 2.9872426026711554,
+          "max_sampled_axial_location_mm": [
+            22.0,
+            5.125,
+            39.333333333333336
+          ]
+        },
+        {
+          "max_mesh_step_mm": 1.35,
+          "nodes_octant": 8415,
+          "tetrahedra_octant": 38208,
+          "volume_full_mm3": 105279.99999991881,
+          "traction_force_at_one_end_n": 1490.0000000000043,
+          "axial_reaction_at_middle_n": -1490.0000000001423,
+          "max_free_residual_n": 4.4941828036826337e-13,
+          "mean_axial_end_displacement_mm": 0.03814670021985776,
+          "probe_volume_octant_mm3": 75.0,
+          "probe_mean_axial_stress_mpa": 1.8242470746561585,
+          "max_sampled_axial_stress_mpa": 3.4858289408004035,
+          "max_sampled_axial_location_mm": [
+            22.375,
+            5.125,
+            39.4375
+          ]
+        }
+      ]
+    },
+    {
+      "layer_normal": "z",
+      "layer_stiffness_ratio": 0.5,
+      "slotted_meshes": [
+        {
+          "max_mesh_step_mm": 2.0,
+          "nodes_octant": 3232,
+          "tetrahedra_octant": 13410,
+          "volume_full_mm3": 105280.00000000774,
+          "traction_force_at_one_end_n": 1490.0000000000025,
+          "axial_reaction_at_middle_n": -1489.9999999999886,
+          "max_free_residual_n": 2.899902540320909e-13,
+          "mean_axial_end_displacement_mm": 0.03808159346118798,
+          "probe_volume_octant_mm3": 74.99999999999991,
+          "probe_mean_axial_stress_mpa": 1.8316105254060062,
+          "max_sampled_axial_stress_mpa": 3.006752577676796,
+          "max_sampled_axial_location_mm": [
+            22.0,
+            5.125,
+            39.333333333333336
+          ]
+        },
+        {
+          "max_mesh_step_mm": 1.35,
+          "nodes_octant": 8415,
+          "tetrahedra_octant": 38208,
+          "volume_full_mm3": 105279.99999991881,
+          "traction_force_at_one_end_n": 1490.0000000000043,
+          "axial_reaction_at_middle_n": -1490.000000000023,
+          "max_free_residual_n": 4.263256414560601e-13,
+          "mean_axial_end_displacement_mm": 0.038146649433803116,
+          "probe_volume_octant_mm3": 75.0,
+          "probe_mean_axial_stress_mpa": 1.8245893764076524,
+          "max_sampled_axial_stress_mpa": 3.5125946427591512,
+          "max_sampled_axial_location_mm": [
+            22.375,
+            5.125,
+            39.4375
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "warning": "SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI",
+  "review": [
+    "nozzle",
+    "enclosure",
+    "effective build volume",
+    "filament datasheet",
+    "layer orientation"
+  ],
+  "printer": {
+    "volume": [
+      350,
+      350,
+      250
+    ],
+    "margin": 6.0,
+    "nozzle": 0.4,
+    "temperature_limit": null,
+    "enclosure": "configurazione effettiva da verificare",
+    "materials": []
+  },
+  "candidate_material": "ASA",
+  "coupon_layer_mm": 0.2,
+  "coupon_walls": 4,
+  "coupon_infill_percent": 25,
+  "selected_printer": "Voron 350",
+  "printers": {
+    "Voron 350": {
+      "volume": [
+        350,
+        350,
+        250
+      ],
+      "margin": 6.0,
+      "nozzle": 0.4,
+      "temperature_limit": null,
+      "enclosure": "configurazione effettiva da verificare",
+      "materials": [],
+      "settings_source": "configuration",
+      "assigned_parts": [
+        {
+          "component": "montante-1",
+          "quantity": 8,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "montante-2",
+          "quantity": 4,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "traversa_periferica-4",
+          "quantity": 6,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "traversa_centrale-5",
+          "quantity": 3,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "manicotto_stampa",
+          "quantity": 14,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "nodo-1",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "nodo-2",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "nodo-3",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "nodo-4",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "nodo-5",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "nodo-6",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "chiavetta_forata",
+          "quantity": 50,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "fermo_trasversale",
+          "quantity": 50,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "piedino",
+          "quantity": 4,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        }
+      ]
+    },
+    "Creality K2": {
+      "volume": [
+        260,
+        260,
+        260
+      ],
+      "margin": 6.0,
+      "nozzle": 0.4,
+      "temperature_limit": 300,
+      "enclosure": "chiusa",
+      "materials": [
+        "PLA",
+        "PETG",
+        "ABS",
+        "ASA"
+      ],
+      "settings_source": "nominal scenario",
+      "assigned_parts": [
+        {
+          "component": "traversa_laterale-3",
+          "quantity": 4,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        }
+      ]
+    },
+    "Flashforge AD5X": {
+      "volume": [
+        220,
+        220,
+        220
+      ],
+      "margin": 6.0,
+      "nozzle": 0.4,
+      "temperature_limit": 300,
+      "enclosure": "aperta di serie",
+      "materials": [
+        "PLA",
+        "PETG"
+      ],
+      "settings_source": "nominal scenario",
+      "assigned_parts": [
+        {
+          "component": "vassoio_5_posizioni",
+          "quantity": 6,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        }
+      ]
+    },
+    "Bambu Lab A1 Mini": {
+      "volume": [
+        180,
+        180,
+        180
+      ],
+      "margin": 6.0,
+      "nozzle": 0.4,
+      "temperature_limit": 300,
+      "enclosure": "aperta",
+      "materials": [
+        "PLA",
+        "PETG"
+      ],
+      "settings_source": "nominal scenario",
+      "assigned_parts": [
+        {
+          "component": "mensola_webcam_provino",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        },
+        {
+          "component": "guida_cavo",
+          "quantity": 8,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "centratore",
+          "quantity": 4,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "riferimento_calibrazione",
+          "quantity": 3,
+          "rotation_about_z_deg": 0,
+          "sample": false
+        },
+        {
+          "component": "dima_ingombro_base",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        },
+        {
+          "component": "dima_fori_STEP_solo_banco",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        },
+        {
+          "component": "femmina_tolleranza_20",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        },
+        {
+          "component": "maschio_tolleranza_20",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        },
+        {
+          "component": "femmina_tolleranza_35",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        },
+        {
+          "component": "maschio_tolleranza_35",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        },
+        {
+          "component": "femmina_tolleranza_50",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        },
+        {
+          "component": "maschio_tolleranza_50",
+          "quantity": 1,
+          "rotation_about_z_deg": 0,
+          "sample": true
+        }
+      ]
+    }
+  }
+}

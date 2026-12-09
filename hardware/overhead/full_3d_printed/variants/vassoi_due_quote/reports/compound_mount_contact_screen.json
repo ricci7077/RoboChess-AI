@@ -1,0 +1,939 @@
+{
+  "profile_sha256": "839a6bf8a8bb20361645bec82ffd6b1fcb11ab555b0cf4b8c37e52346f6b23cf",
+  "scope": "Ideal grasp point with yaw then horizontal-axis tilt around the arm origin, then translation.",
+  "upper_bound": "Independent planar and vertical component bounds for continuous parameter intervals.",
+  "lower_bound": "Witnessed with the selected maximum angles and tilt axes sampled every five degrees.",
+  "exclusions": "No joint commands, clearance checks, grip angle assessment or physical acceptance criteria.",
+  "arm_origin_mm": [
+    250.0,
+    250.0,
+    566.5
+  ],
+  "position_tolerance_mm": 2.0,
+  "scenarios": [
+    {
+      "max_yaw_deg": 0.0,
+      "max_tilt_deg": 0.0,
+      "max_xy_translation_mm": 0.0,
+      "max_abs_height_mm": 0.0,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 384,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 64,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 0.0,
+          "maximum_upper_bound_mm": 0.0,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "rook"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 150,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 30,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 0.0,
+          "maximum_upper_bound_mm": 0.0,
+          "worst_sampled_contact": {
+            "site": "C9",
+            "piece": "rook"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.25,
+      "max_tilt_deg": 0.0,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.0,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 384,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 64,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.6878531765884244,
+          "maximum_upper_bound_mm": 1.6878531765884242,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "rook"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 100,
+            "undetermined": 0,
+            "outside_in_sample": 50
+          },
+          "sites": {
+            "bounded_within": 20,
+            "undetermined": 0,
+            "outside_in_sample": 10
+          },
+          "maximum_witnessed_error_mm": 2.0561093092855245,
+          "maximum_upper_bound_mm": 2.0561093092855245,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "rook"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.0,
+      "max_tilt_deg": 0.1,
+      "max_xy_translation_mm": 0.0,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 384,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 64,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.3655930385147743,
+          "maximum_upper_bound_mm": 1.3661731989252883,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 150,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 30,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.382816173144557,
+          "maximum_upper_bound_mm": 1.3834501925894556,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.1,
+      "max_tilt_deg": 0.05,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 384,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 64,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.2347846688986328,
+          "maximum_upper_bound_mm": 1.2981554428230717,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 150,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 30,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.3106522189006065,
+          "maximum_upper_bound_mm": 1.3942101233519373,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.1,
+      "max_tilt_deg": 0.05,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 384,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 64,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.5515723507356667,
+          "maximum_upper_bound_mm": 1.6296047745967093,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 150,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 30,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.6304367777324897,
+          "maximum_upper_bound_mm": 1.7284717506108038,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.1,
+      "max_tilt_deg": 0.1,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 384,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 64,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.712043210461194,
+          "maximum_upper_bound_mm": 1.8311789579071467,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 150,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 30,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.7257213643279354,
+          "maximum_upper_bound_mm": 1.8935326066514204,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.1,
+      "max_tilt_deg": 0.1,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 280,
+            "undetermined": 84,
+            "outside_in_sample": 20
+          },
+          "sites": {
+            "bounded_within": 44,
+            "undetermined": 16,
+            "outside_in_sample": 4
+          },
+          "maximum_witnessed_error_mm": 2.0267712100255535,
+          "maximum_upper_bound_mm": 2.1637388422407797,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 100,
+            "outside_in_sample": 50
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 20,
+            "outside_in_sample": 10
+          },
+          "maximum_witnessed_error_mm": 2.052970738484584,
+          "maximum_upper_bound_mm": 2.2331907091200507,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.1,
+      "max_tilt_deg": 0.2,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 384
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 64
+          },
+          "maximum_witnessed_error_mm": 2.687401456831841,
+          "maximum_upper_bound_mm": 2.8995478680393587,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 2.615402612061966,
+          "maximum_upper_bound_mm": 2.904901366883095,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.1,
+      "max_tilt_deg": 0.2,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 384
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 64
+          },
+          "maximum_witnessed_error_mm": 3.010100050553697,
+          "maximum_upper_bound_mm": 3.2331334950308652,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 2.957085568778464,
+          "maximum_upper_bound_mm": 3.249126857618557,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.25,
+      "max_tilt_deg": 0.05,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 384,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "sites": {
+            "bounded_within": 64,
+            "undetermined": 0,
+            "outside_in_sample": 0
+          },
+          "maximum_witnessed_error_mm": 1.9334850982632992,
+          "maximum_upper_bound_mm": 1.97686390101158,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 50,
+            "undetermined": 0,
+            "outside_in_sample": 100
+          },
+          "sites": {
+            "bounded_within": 10,
+            "undetermined": 0,
+            "outside_in_sample": 20
+          },
+          "maximum_witnessed_error_mm": 2.2259330877762347,
+          "maximum_upper_bound_mm": 2.2800473099782472,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.25,
+      "max_tilt_deg": 0.05,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 272,
+            "undetermined": 40,
+            "outside_in_sample": 72
+          },
+          "sites": {
+            "bounded_within": 44,
+            "undetermined": 8,
+            "outside_in_sample": 12
+          },
+          "maximum_witnessed_error_mm": 2.2273751656962446,
+          "maximum_upper_bound_mm": 2.287957789263398,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 2.516778029946895,
+          "maximum_upper_bound_mm": 2.590220269734655,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.25,
+      "max_tilt_deg": 0.1,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 192,
+            "undetermined": 0,
+            "outside_in_sample": 192
+          },
+          "sites": {
+            "bounded_within": 32,
+            "undetermined": 0,
+            "outside_in_sample": 32
+          },
+          "maximum_witnessed_error_mm": 2.40930778170136,
+          "maximum_upper_bound_mm": 2.5014968715266965,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 2.6298948613438577,
+          "maximum_upper_bound_mm": 2.7558461467003252,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.25,
+      "max_tilt_deg": 0.1,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 72,
+            "undetermined": 4,
+            "outside_in_sample": 308
+          },
+          "sites": {
+            "bounded_within": 12,
+            "undetermined": 0,
+            "outside_in_sample": 52
+          },
+          "maximum_witnessed_error_mm": 2.699322152354963,
+          "maximum_upper_bound_mm": 2.818224936811915,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 2.9212624055040965,
+          "maximum_upper_bound_mm": 3.0762307424076134,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.25,
+      "max_tilt_deg": 0.2,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 384
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 64
+          },
+          "maximum_witnessed_error_mm": 3.3638906374705635,
+          "maximum_upper_bound_mm": 3.5602675137743964,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 3.441668954649754,
+          "maximum_upper_bound_mm": 3.7360471636880273,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.25,
+      "max_tilt_deg": 0.2,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 384
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 64
+          },
+          "maximum_witnessed_error_mm": 3.651612385888694,
+          "maximum_upper_bound_mm": 3.8829930365566376,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 3.7395038271258856,
+          "maximum_upper_bound_mm": 4.067339963696543,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.5,
+      "max_tilt_deg": 0.05,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 144,
+            "undetermined": 0,
+            "outside_in_sample": 240
+          },
+          "sites": {
+            "bounded_within": 24,
+            "undetermined": 0,
+            "outside_in_sample": 40
+          },
+          "maximum_witnessed_error_mm": 3.113794152532033,
+          "maximum_upper_bound_mm": 3.1416855685723597,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 3.77470610934874,
+          "maximum_upper_bound_mm": 3.8075687850430544,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.5,
+      "max_tilt_deg": 0.05,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 72,
+            "undetermined": 0,
+            "outside_in_sample": 312
+          },
+          "sites": {
+            "bounded_within": 12,
+            "undetermined": 0,
+            "outside_in_sample": 52
+          },
+          "maximum_witnessed_error_mm": 3.3923599503567763,
+          "maximum_upper_bound_mm": 3.4337839092637275,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 4.0491433854052215,
+          "maximum_upper_bound_mm": 4.097103405360677,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.5,
+      "max_tilt_deg": 0.1,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 56,
+            "undetermined": 16,
+            "outside_in_sample": 312
+          },
+          "sites": {
+            "bounded_within": 4,
+            "undetermined": 8,
+            "outside_in_sample": 52
+          },
+          "maximum_witnessed_error_mm": 3.590620747401832,
+          "maximum_upper_bound_mm": 3.6545164541594737,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 4.1782268209773985,
+          "maximum_upper_bound_mm": 4.260402271559496,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.5,
+      "max_tilt_deg": 0.1,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 24,
+            "undetermined": 0,
+            "outside_in_sample": 360
+          },
+          "sites": {
+            "bounded_within": 4,
+            "undetermined": 0,
+            "outside_in_sample": 60
+          },
+          "maximum_witnessed_error_mm": 3.8671602746883846,
+          "maximum_upper_bound_mm": 3.95402572972753,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 4.452089711519626,
+          "maximum_upper_bound_mm": 4.560437047382472,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.5,
+      "max_tilt_deg": 0.2,
+      "max_xy_translation_mm": 0.25,
+      "max_abs_height_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 384
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 64
+          },
+          "maximum_witnessed_error_mm": 4.545295893292084,
+          "maximum_upper_bound_mm": 4.6953800047964815,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 4.985875191235123,
+          "maximum_upper_bound_mm": 5.199198728743192,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_yaw_deg": 0.5,
+      "max_tilt_deg": 0.2,
+      "max_xy_translation_mm": 0.5,
+      "max_abs_height_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 384
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 64
+          },
+          "maximum_witnessed_error_mm": 4.819028620841483,
+          "maximum_upper_bound_mm": 5.004262913073907,
+          "worst_sampled_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 150
+          },
+          "sites": {
+            "bounded_within": 0,
+            "undetermined": 0,
+            "outside_in_sample": 30
+          },
+          "maximum_witnessed_error_mm": 5.260105275764333,
+          "maximum_upper_bound_mm": 5.5131591980755505,
+          "worst_sampled_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    }
+  ]
+}

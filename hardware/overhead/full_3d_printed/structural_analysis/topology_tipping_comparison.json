@@ -1,0 +1,72 @@
+{
+  "nervato": {
+    "assembled_model_mass_with_centered_arm_kg": 15.12,
+    "gravity_projection_mm": [
+      250.0,
+      250.0
+    ],
+    "horizontal_load_lever_mm": 590.5,
+    "axes": [
+      {
+        "axis": "x",
+        "support_edges_mm": [
+          -134.0,
+          634.0
+        ],
+        "hypothetical_edge_liftoff_n": [
+          96.425,
+          96.425
+        ]
+      },
+      {
+        "axis": "y",
+        "support_edges_mm": [
+          -114.0,
+          614.0
+        ],
+        "hypothetical_edge_liftoff_n": [
+          91.403,
+          91.403
+        ]
+      }
+    ],
+    "scope": "Ideal rigid support, CAD bodies and nominal arm, no sliding, dynamics or safety rating",
+    "reimported_cad_bodies": 49
+  },
+  "portale": {
+    "assembled_model_mass_with_centered_arm_kg": 5.961,
+    "gravity_projection_mm": [
+      250.0,
+      250.0
+    ],
+    "horizontal_load_lever_mm": 590.5,
+    "axes": [
+      {
+        "axis": "x",
+        "support_edges_mm": [
+          -134.0,
+          634.0
+        ],
+        "hypothetical_edge_liftoff_n": [
+          38.013,
+          38.013
+        ]
+      },
+      {
+        "axis": "y",
+        "support_edges_mm": [
+          199.0,
+          301.0
+        ],
+        "hypothetical_edge_liftoff_n": [
+          5.049,
+          5.049
+        ]
+      }
+    ],
+    "scope": "Ideal rigid support, CAD bodies and nominal arm, no sliding, dynamics or safety rating",
+    "reimported_cad_bodies": 19,
+    "reimported_cad_trays": 6,
+    "positive_volume_overlap_mm3": []
+  }
+}

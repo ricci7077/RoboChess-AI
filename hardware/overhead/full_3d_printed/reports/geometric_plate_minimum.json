@@ -1,0 +1,314 @@
+{
+  "source_code_commit": "5d4e985",
+  "scope": "Fixed printer, material and rotation. STL rectangles with padding within usable machine volumes.",
+  "variants": {
+    "nervato": {
+      "source_path": "variants/nervato/reports/geometric_plate_layout.json",
+      "layout_sha256": "b6516b3a7bb79d4dffd4b88953102492e871111eadf40dbbe77617bb9e726eee",
+      "achieved_plates": 13,
+      "certified_lower_bound": 13,
+      "groups": [
+        {
+          "printer": "Bambu Lab A1 Mini",
+          "material": "PETG per prove",
+          "usable_width_mm": 168.0,
+          "usable_depth_mm": 168.0,
+          "area_lower_bound": 1,
+          "achieved": 1,
+          "certified_lower_bound": 1
+        },
+        {
+          "printer": "Creality K2",
+          "material": "ASA per prove",
+          "usable_width_mm": 248.0,
+          "usable_depth_mm": 248.0,
+          "area_lower_bound": 2,
+          "achieved": 2,
+          "certified_lower_bound": 2
+        },
+        {
+          "printer": "Flashforge AD5X",
+          "material": "PETG per prove",
+          "usable_width_mm": 208.0,
+          "usable_depth_mm": 208.0,
+          "area_lower_bound": 2,
+          "achieved": 2,
+          "certified_lower_bound": 2
+        },
+        {
+          "printer": "Voron 350",
+          "material": "ASA per prove",
+          "usable_width_mm": 338.0,
+          "usable_depth_mm": 338.0,
+          "area_lower_bound": 7,
+          "achieved": 8,
+          "cross_section_bound": {
+            "narrow_min_width_mm": 76.0,
+            "wide_min_width_mm": 189.5,
+            "max_weight_per_cross_section": 4,
+            "wide_weight": 3,
+            "max_narrow_beside_wide": 1,
+            "required_weighted_depth_mm": 9562.9,
+            "available_weighted_depth_per_plate_mm": 1352.0,
+            "lower_bound": 8,
+            "weights_by_component": [
+              {
+                "component": "montante-1",
+                "count": 8,
+                "padded_width_mm": 204.0,
+                "padded_depth_mm": 98.0,
+                "weight": 3
+              },
+              {
+                "component": "montante-2",
+                "count": 4,
+                "padded_width_mm": 189.5,
+                "padded_depth_mm": 98.0,
+                "weight": 3
+              },
+              {
+                "component": "traversa_periferica-4",
+                "count": 6,
+                "padded_width_mm": 194.67,
+                "padded_depth_mm": 98.0,
+                "weight": 3
+              },
+              {
+                "component": "traversa_centrale-5",
+                "count": 3,
+                "padded_width_mm": 194.67,
+                "padded_depth_mm": 98.0,
+                "weight": 3
+              },
+              {
+                "component": "manicotto_stampa",
+                "count": 14,
+                "padded_width_mm": 76.0,
+                "padded_depth_mm": 83.5,
+                "weight": 1
+              },
+              {
+                "component": "nodo-1",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 133.99,
+                "weight": 1
+              },
+              {
+                "component": "nodo-2",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 133.99,
+                "weight": 1
+              },
+              {
+                "component": "nodo-3",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 169.97,
+                "weight": 1
+              },
+              {
+                "component": "nodo-4",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 133.99,
+                "weight": 1
+              },
+              {
+                "component": "nodo-5",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 133.99,
+                "weight": 1
+              },
+              {
+                "component": "nodo-6",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 169.97,
+                "weight": 1
+              },
+              {
+                "component": "chiavetta_prototipo",
+                "count": 46,
+                "padded_width_mm": 108.0,
+                "padded_depth_mm": 20.0,
+                "weight": 1
+              },
+              {
+                "component": "piedino",
+                "count": 4,
+                "padded_width_mm": 106.0,
+                "padded_depth_mm": 106.0,
+                "weight": 1
+              }
+            ]
+          },
+          "certified_lower_bound": 8
+        }
+      ]
+    },
+    "vassoi_due_quote": {
+      "source_path": "variants/vassoi_due_quote/reports/geometric_plate_layout.json",
+      "layout_sha256": "aaaf83d2ef3e9723d436131ecd5567aa36add1ccc4e1884499f06bb30bc45ac3",
+      "achieved_plates": 13,
+      "certified_lower_bound": 13,
+      "groups": [
+        {
+          "printer": "Bambu Lab A1 Mini",
+          "material": "PETG per prove",
+          "usable_width_mm": 168.0,
+          "usable_depth_mm": 168.0,
+          "area_lower_bound": 1,
+          "achieved": 1,
+          "certified_lower_bound": 1
+        },
+        {
+          "printer": "Creality K2",
+          "material": "ASA per prove",
+          "usable_width_mm": 248.0,
+          "usable_depth_mm": 248.0,
+          "area_lower_bound": 2,
+          "achieved": 2,
+          "certified_lower_bound": 2
+        },
+        {
+          "printer": "Flashforge AD5X",
+          "material": "PETG per prove",
+          "usable_width_mm": 208.0,
+          "usable_depth_mm": 208.0,
+          "area_lower_bound": 2,
+          "achieved": 2,
+          "certified_lower_bound": 2
+        },
+        {
+          "printer": "Voron 350",
+          "material": "ASA per prove",
+          "usable_width_mm": 338.0,
+          "usable_depth_mm": 338.0,
+          "area_lower_bound": 7,
+          "achieved": 8,
+          "cross_section_bound": {
+            "narrow_min_width_mm": 76.0,
+            "wide_min_width_mm": 189.5,
+            "max_weight_per_cross_section": 4,
+            "wide_weight": 3,
+            "max_narrow_beside_wide": 1,
+            "required_weighted_depth_mm": 9562.9,
+            "available_weighted_depth_per_plate_mm": 1352.0,
+            "lower_bound": 8,
+            "weights_by_component": [
+              {
+                "component": "montante-1",
+                "count": 8,
+                "padded_width_mm": 204.0,
+                "padded_depth_mm": 98.0,
+                "weight": 3
+              },
+              {
+                "component": "montante-2",
+                "count": 4,
+                "padded_width_mm": 189.5,
+                "padded_depth_mm": 98.0,
+                "weight": 3
+              },
+              {
+                "component": "traversa_periferica-4",
+                "count": 6,
+                "padded_width_mm": 194.67,
+                "padded_depth_mm": 98.0,
+                "weight": 3
+              },
+              {
+                "component": "traversa_centrale-5",
+                "count": 3,
+                "padded_width_mm": 194.67,
+                "padded_depth_mm": 98.0,
+                "weight": 3
+              },
+              {
+                "component": "manicotto_stampa",
+                "count": 14,
+                "padded_width_mm": 76.0,
+                "padded_depth_mm": 83.5,
+                "weight": 1
+              },
+              {
+                "component": "nodo-1",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 133.99,
+                "weight": 1
+              },
+              {
+                "component": "nodo-2",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 133.99,
+                "weight": 1
+              },
+              {
+                "component": "nodo-3",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 169.97,
+                "weight": 1
+              },
+              {
+                "component": "nodo-4",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 133.99,
+                "weight": 1
+              },
+              {
+                "component": "nodo-5",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 133.99,
+                "weight": 1
+              },
+              {
+                "component": "nodo-6",
+                "count": 1,
+                "padded_width_mm": 133.99,
+                "padded_depth_mm": 169.97,
+                "weight": 1
+              },
+              {
+                "component": "chiavetta_prototipo",
+                "count": 46,
+                "padded_width_mm": 108.0,
+                "padded_depth_mm": 20.0,
+                "weight": 1
+              },
+              {
+                "component": "piedino",
+                "count": 4,
+                "padded_width_mm": 106.0,
+                "padded_depth_mm": 106.0,
+                "weight": 1
+              },
+              {
+                "component": "supporto_vassoio_rialzato_88_mm",
+                "count": 8,
+                "padded_width_mm": 36.0,
+                "padded_depth_mm": 30.0,
+                "weight": 0
+              },
+              {
+                "component": "supporto_vassoio_rialzato_98_mm",
+                "count": 4,
+                "padded_width_mm": 36.0,
+                "padded_depth_mm": 30.0,
+                "weight": 0
+              }
+            ]
+          },
+          "certified_lower_bound": 8
+        }
+      ]
+    }
+  }
+}

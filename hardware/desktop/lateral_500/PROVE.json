@@ -1,0 +1,3396 @@
+{
+  "screening": [
+    {
+      "offset_mm": 50.0,
+      "riser_mm": 0.0,
+      "horizontal_max_mm": 528.7839823595265,
+      "eligible": true,
+      "board": {
+        "count": 9,
+        "cruise": 9,
+        "all_contacts": 5,
+        "some_contacts": 6,
+        "no_contacts": 3,
+        "horizontal_and_contact": 5,
+        "contact_types": {
+          "K": 5,
+          "P": 6
+        }
+      },
+      "deposits": {
+        "count": 6,
+        "cruise": 6,
+        "all_contacts": 6,
+        "some_contacts": 6,
+        "no_contacts": 0,
+        "horizontal_and_contact": 6,
+        "contact_types": {
+          "P": 6,
+          "Q": 6
+        }
+      },
+      "sites": [
+        {
+          "site": "a1",
+          "surface_mm": [
+            57.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a4",
+          "surface_mm": [
+            57.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a8",
+          "surface_mm": [
+            57.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "c4",
+          "surface_mm": [
+            167.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ingombro in posa di presa/rilascio"
+          }
+        },
+        {
+          "site": "d5",
+          "surface_mm": [
+            222.5,
+            277.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "f4",
+          "surface_mm": [
+            332.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h1",
+          "surface_mm": [
+            442.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h4",
+          "surface_mm": [
+            442.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h8",
+          "surface_mm": [
+            442.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "C0",
+          "surface_mm": [
+            530.0,
+            320.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C7",
+          "surface_mm": [
+            570.0,
+            400.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C14",
+          "surface_mm": [
+            610.0,
+            480.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C15",
+          "surface_mm": [
+            530.0,
+            180.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C22",
+          "surface_mm": [
+            570.0,
+            100.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C29",
+          "surface_mm": [
+            610.0,
+            20.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "offset_mm": 50.0,
+      "riser_mm": 18.0,
+      "horizontal_max_mm": 528.7839823595265,
+      "eligible": true,
+      "board": {
+        "count": 9,
+        "cruise": 9,
+        "all_contacts": 6,
+        "some_contacts": 6,
+        "no_contacts": 3,
+        "horizontal_and_contact": 6,
+        "contact_types": {
+          "K": 6,
+          "P": 6
+        }
+      },
+      "deposits": {
+        "count": 6,
+        "cruise": 6,
+        "all_contacts": 4,
+        "some_contacts": 6,
+        "no_contacts": 0,
+        "horizontal_and_contact": 4,
+        "contact_types": {
+          "P": 4,
+          "Q": 6
+        }
+      },
+      "sites": [
+        {
+          "site": "a1",
+          "surface_mm": [
+            57.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a4",
+          "surface_mm": [
+            57.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a8",
+          "surface_mm": [
+            57.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "c4",
+          "surface_mm": [
+            167.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "d5",
+          "surface_mm": [
+            222.5,
+            277.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "f4",
+          "surface_mm": [
+            332.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h1",
+          "surface_mm": [
+            442.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h4",
+          "surface_mm": [
+            442.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h8",
+          "surface_mm": [
+            442.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "C0",
+          "surface_mm": [
+            530.0,
+            320.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ingombro in posa di presa/rilascio",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C7",
+          "surface_mm": [
+            570.0,
+            400.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C14",
+          "surface_mm": [
+            610.0,
+            480.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C15",
+          "surface_mm": [
+            530.0,
+            180.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ingombro in posa di presa/rilascio",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C22",
+          "surface_mm": [
+            570.0,
+            100.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C29",
+          "surface_mm": [
+            610.0,
+            20.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "offset_mm": 65.0,
+      "riser_mm": 0.0,
+      "horizontal_max_mm": 542.7821846744788,
+      "eligible": true,
+      "board": {
+        "count": 9,
+        "cruise": 9,
+        "all_contacts": 5,
+        "some_contacts": 5,
+        "no_contacts": 4,
+        "horizontal_and_contact": 5,
+        "contact_types": {
+          "K": 5,
+          "P": 5
+        }
+      },
+      "deposits": {
+        "count": 6,
+        "cruise": 6,
+        "all_contacts": 6,
+        "some_contacts": 6,
+        "no_contacts": 0,
+        "horizontal_and_contact": 6,
+        "contact_types": {
+          "P": 6,
+          "Q": 6
+        }
+      },
+      "sites": [
+        {
+          "site": "a1",
+          "surface_mm": [
+            57.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a4",
+          "surface_mm": [
+            57.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a8",
+          "surface_mm": [
+            57.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "c4",
+          "surface_mm": [
+            167.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ingombro in posa di presa/rilascio",
+            "K": "ingombro in posa di presa/rilascio"
+          }
+        },
+        {
+          "site": "d5",
+          "surface_mm": [
+            222.5,
+            277.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "f4",
+          "surface_mm": [
+            332.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h1",
+          "surface_mm": [
+            442.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h4",
+          "surface_mm": [
+            442.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h8",
+          "surface_mm": [
+            442.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "C0",
+          "surface_mm": [
+            530.0,
+            320.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C7",
+          "surface_mm": [
+            570.0,
+            400.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C14",
+          "surface_mm": [
+            610.0,
+            480.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C15",
+          "surface_mm": [
+            530.0,
+            180.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C22",
+          "surface_mm": [
+            570.0,
+            100.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C29",
+          "surface_mm": [
+            610.0,
+            20.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "offset_mm": 65.0,
+      "riser_mm": 18.0,
+      "horizontal_max_mm": 542.7821846744788,
+      "eligible": true,
+      "board": {
+        "count": 9,
+        "cruise": 9,
+        "all_contacts": 5,
+        "some_contacts": 5,
+        "no_contacts": 4,
+        "horizontal_and_contact": 5,
+        "contact_types": {
+          "K": 5,
+          "P": 5
+        }
+      },
+      "deposits": {
+        "count": 6,
+        "cruise": 6,
+        "all_contacts": 4,
+        "some_contacts": 6,
+        "no_contacts": 0,
+        "horizontal_and_contact": 4,
+        "contact_types": {
+          "P": 4,
+          "Q": 6
+        }
+      },
+      "sites": [
+        {
+          "site": "a1",
+          "surface_mm": [
+            57.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a4",
+          "surface_mm": [
+            57.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a8",
+          "surface_mm": [
+            57.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "c4",
+          "surface_mm": [
+            167.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ingombro in posa di presa/rilascio",
+            "K": "ingombro in posa di presa/rilascio"
+          }
+        },
+        {
+          "site": "d5",
+          "surface_mm": [
+            222.5,
+            277.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "f4",
+          "surface_mm": [
+            332.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h1",
+          "surface_mm": [
+            442.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h4",
+          "surface_mm": [
+            442.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h8",
+          "surface_mm": [
+            442.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "C0",
+          "surface_mm": [
+            530.0,
+            320.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ingombro in posa di presa/rilascio",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C7",
+          "surface_mm": [
+            570.0,
+            400.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C14",
+          "surface_mm": [
+            610.0,
+            480.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C15",
+          "surface_mm": [
+            530.0,
+            180.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ingombro in posa di presa/rilascio",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C22",
+          "surface_mm": [
+            570.0,
+            100.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C29",
+          "surface_mm": [
+            610.0,
+            20.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "offset_mm": 75.0,
+      "riser_mm": 0.0,
+      "horizontal_max_mm": 552.1435501751333,
+      "eligible": true,
+      "board": {
+        "count": 9,
+        "cruise": 7,
+        "all_contacts": 5,
+        "some_contacts": 5,
+        "no_contacts": 4,
+        "horizontal_and_contact": 5,
+        "contact_types": {
+          "K": 5,
+          "P": 5
+        }
+      },
+      "deposits": {
+        "count": 6,
+        "cruise": 6,
+        "all_contacts": 6,
+        "some_contacts": 6,
+        "no_contacts": 0,
+        "horizontal_and_contact": 6,
+        "contact_types": {
+          "P": 6,
+          "Q": 6
+        }
+      },
+      "sites": [
+        {
+          "site": "a1",
+          "surface_mm": [
+            57.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "Utensile fuori dalla portata del modello articolato: (57.5, 57.5, 135.0).",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a4",
+          "surface_mm": [
+            57.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a8",
+          "surface_mm": [
+            57.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "Utensile fuori dalla portata del modello articolato: (57.5, 442.5, 135.0).",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "c4",
+          "surface_mm": [
+            167.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ingombro in posa di presa/rilascio",
+            "K": "ingombro in posa di presa/rilascio"
+          }
+        },
+        {
+          "site": "d5",
+          "surface_mm": [
+            222.5,
+            277.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "f4",
+          "surface_mm": [
+            332.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h1",
+          "surface_mm": [
+            442.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h4",
+          "surface_mm": [
+            442.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h8",
+          "surface_mm": [
+            442.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "C0",
+          "surface_mm": [
+            530.0,
+            320.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C7",
+          "surface_mm": [
+            570.0,
+            400.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C14",
+          "surface_mm": [
+            610.0,
+            480.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C15",
+          "surface_mm": [
+            530.0,
+            180.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C22",
+          "surface_mm": [
+            570.0,
+            100.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C29",
+          "surface_mm": [
+            610.0,
+            20.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "offset_mm": 75.0,
+      "riser_mm": 18.0,
+      "horizontal_max_mm": 552.1435501751333,
+      "eligible": true,
+      "board": {
+        "count": 9,
+        "cruise": 9,
+        "all_contacts": 5,
+        "some_contacts": 5,
+        "no_contacts": 4,
+        "horizontal_and_contact": 5,
+        "contact_types": {
+          "K": 5,
+          "P": 5
+        }
+      },
+      "deposits": {
+        "count": 6,
+        "cruise": 6,
+        "all_contacts": 6,
+        "some_contacts": 6,
+        "no_contacts": 0,
+        "horizontal_and_contact": 6,
+        "contact_types": {
+          "P": 6,
+          "Q": 6
+        }
+      },
+      "sites": [
+        {
+          "site": "a1",
+          "surface_mm": [
+            57.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a4",
+          "surface_mm": [
+            57.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "a8",
+          "surface_mm": [
+            57.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "cinematica senza soluzione entro il limite di inclinazione",
+            "K": "cinematica senza soluzione entro il limite di inclinazione"
+          }
+        },
+        {
+          "site": "c4",
+          "surface_mm": [
+            167.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ingombro in posa di presa/rilascio",
+            "K": "ingombro in posa di presa/rilascio"
+          }
+        },
+        {
+          "site": "d5",
+          "surface_mm": [
+            222.5,
+            277.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "f4",
+          "surface_mm": [
+            332.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h1",
+          "surface_mm": [
+            442.5,
+            57.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h4",
+          "surface_mm": [
+            442.5,
+            222.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "h8",
+          "surface_mm": [
+            442.5,
+            442.5,
+            0.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "K": "ok"
+          }
+        },
+        {
+          "site": "C0",
+          "surface_mm": [
+            530.0,
+            320.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C7",
+          "surface_mm": [
+            570.0,
+            400.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C14",
+          "surface_mm": [
+            610.0,
+            480.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C15",
+          "surface_mm": [
+            530.0,
+            180.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C22",
+          "surface_mm": [
+            570.0,
+            100.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        },
+        {
+          "site": "C29",
+          "surface_mm": [
+            610.0,
+            20.0,
+            -9.0
+          ],
+          "cruise": "ok",
+          "contact": {
+            "P": "ok",
+            "Q": "ok"
+          }
+        }
+      ]
+    }
+  ],
+  "selected": {
+    "offset_mm": 50.0,
+    "riser_mm": 0.0
+  },
+  "profile": {
+    "square_mm": 55.0,
+    "board_mm": 500.0,
+    "a1": [
+      57.5,
+      57.5,
+      0.0
+    ],
+    "yaw_deg": 0.0,
+    "file_rise_mm": 0.0,
+    "rank_rise_mm": 0.0,
+    "low": [
+      -50.0,
+      -100.0,
+      -18.0
+    ],
+    "high": [
+      800.0,
+      600.0,
+      260.0
+    ],
+    "safe_z": 135.0,
+    "speed_mm_s": 220.0,
+    "acceleration_mm_s2": 750.0,
+    "clearance_mm": 3.0,
+    "tool_radius_mm": 9.0,
+    "heights": [
+      40.0,
+      49.0,
+      55.0,
+      46.0,
+      64.0,
+      95.0
+    ],
+    "radii": [
+      11.0,
+      13.0,
+      13.0,
+      13.0,
+      14.0,
+      15.0
+    ],
+    "grip_heights": [
+      19.0,
+      26.0,
+      27.0,
+      22.0,
+      32.0,
+      35.0
+    ],
+    "capture_origin": [
+      530.0,
+      320.0,
+      -9.0
+    ],
+    "second_tray_origin": [
+      530.0,
+      180.0,
+      -9.0
+    ],
+    "tray_pitch_mm": 40.0,
+    "tray_columns": 3,
+    "first_tray_capacity": 15,
+    "second_tray_capacity": 15,
+    "tray_yaw_deg": 0.0,
+    "arm_origin": [
+      550.0,
+      250.0,
+      -17.0
+    ],
+    "arm_yaw_deg": 180.0,
+    "arm": {
+      "name": "RoArm-M3-S",
+      "base_height": 70.1,
+      "shoulder_offset": 51.959,
+      "upper": [
+        236.815,
+        30.002
+      ],
+      "forearm": 144.586,
+      "wrist": [
+        53.653,
+        15.147
+      ],
+      "tcp": 115.428,
+      "limits": [
+        [
+          -3.141592653589793,
+          3.141592653589793
+        ],
+        [
+          -1.5707963267948966,
+          1.5707963267948966
+        ],
+        [
+          -1.0,
+          2.95
+        ],
+        [
+          -1.5707963267948966,
+          1.5707963267948966
+        ],
+        [
+          -3.141592653589793,
+          3.141592653589793
+        ],
+        [
+          0.0,
+          1.5
+        ]
+      ],
+      "link_radii": [
+        10.0,
+        22.0,
+        14.0,
+        12.0,
+        12.0
+      ],
+      "jaw_open_mm": 40.0,
+      "jaw_closed_mm": 16.0,
+      "jaw_length_mm": 28.0,
+      "jaw_thickness_mm": 4.0
+    },
+    "board_thickness_mm": 18.0,
+    "table_z": -18.0,
+    "position_tolerance_mm": 2.0,
+    "grip_tilt_deg": 15.0,
+    "configuration": "DESKTOP_LATERAL_500",
+    "parking_xy": [
+      400.0,
+      250.0
+    ],
+    "support_width_mm": 40.0,
+    "piece_masses_g": null,
+    "printed_frame": null,
+    "mount_correction": null,
+    "hybrid_frame": null
+  },
+  "footprint_mm": [
+    630.0,
+    500.0
+  ],
+  "board": {
+    "totals": {
+      "count": 64,
+      "cruise": 64,
+      "all_contacts": 38,
+      "some_contacts": 42,
+      "no_contacts": 22,
+      "horizontal_and_contact": 38,
+      "contact_types": {
+        "B": 40,
+        "K": 38,
+        "N": 40,
+        "P": 42,
+        "Q": 38,
+        "R": 40
+      }
+    },
+    "sites": [
+      {
+        "site": "a1",
+        "surface_mm": [
+          57.5,
+          57.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b1",
+        "surface_mm": [
+          112.5,
+          57.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c1",
+        "surface_mm": [
+          167.5,
+          57.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ingombro in posa di presa/rilascio",
+          "N": "ingombro in posa di presa/rilascio",
+          "B": "ingombro in posa di presa/rilascio",
+          "R": "ingombro in posa di presa/rilascio",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d1",
+        "surface_mm": [
+          222.5,
+          57.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "e1",
+        "surface_mm": [
+          277.5,
+          57.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "f1",
+        "surface_mm": [
+          332.5,
+          57.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "g1",
+        "surface_mm": [
+          387.5,
+          57.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "h1",
+        "surface_mm": [
+          442.5,
+          57.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "a2",
+        "surface_mm": [
+          57.5,
+          112.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b2",
+        "surface_mm": [
+          112.5,
+          112.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c2",
+        "surface_mm": [
+          167.5,
+          112.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ingombro in posa di presa/rilascio",
+          "N": "ingombro in posa di presa/rilascio",
+          "B": "ingombro in posa di presa/rilascio",
+          "R": "ingombro in posa di presa/rilascio",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d2",
+        "surface_mm": [
+          222.5,
+          112.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "e2",
+        "surface_mm": [
+          277.5,
+          112.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "f2",
+        "surface_mm": [
+          332.5,
+          112.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "g2",
+        "surface_mm": [
+          387.5,
+          112.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "h2",
+        "surface_mm": [
+          442.5,
+          112.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "a3",
+        "surface_mm": [
+          57.5,
+          167.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b3",
+        "surface_mm": [
+          112.5,
+          167.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c3",
+        "surface_mm": [
+          167.5,
+          167.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ingombro in posa di presa/rilascio",
+          "N": "ingombro in posa di presa/rilascio",
+          "B": "ingombro in posa di presa/rilascio",
+          "R": "ingombro in posa di presa/rilascio",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d3",
+        "surface_mm": [
+          222.5,
+          167.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "e3",
+        "surface_mm": [
+          277.5,
+          167.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "f3",
+        "surface_mm": [
+          332.5,
+          167.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "g3",
+        "surface_mm": [
+          387.5,
+          167.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "h3",
+        "surface_mm": [
+          442.5,
+          167.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "a4",
+        "surface_mm": [
+          57.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b4",
+        "surface_mm": [
+          112.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c4",
+        "surface_mm": [
+          167.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ingombro in posa di presa/rilascio",
+          "B": "ingombro in posa di presa/rilascio",
+          "R": "ingombro in posa di presa/rilascio",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d4",
+        "surface_mm": [
+          222.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "e4",
+        "surface_mm": [
+          277.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "f4",
+        "surface_mm": [
+          332.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "g4",
+        "surface_mm": [
+          387.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "h4",
+        "surface_mm": [
+          442.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "a5",
+        "surface_mm": [
+          57.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b5",
+        "surface_mm": [
+          112.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c5",
+        "surface_mm": [
+          167.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ingombro in posa di presa/rilascio",
+          "B": "ingombro in posa di presa/rilascio",
+          "R": "ingombro in posa di presa/rilascio",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d5",
+        "surface_mm": [
+          222.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "e5",
+        "surface_mm": [
+          277.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "f5",
+        "surface_mm": [
+          332.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "g5",
+        "surface_mm": [
+          387.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "h5",
+        "surface_mm": [
+          442.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "a6",
+        "surface_mm": [
+          57.5,
+          332.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b6",
+        "surface_mm": [
+          112.5,
+          332.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c6",
+        "surface_mm": [
+          167.5,
+          332.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ingombro in posa di presa/rilascio",
+          "N": "ingombro in posa di presa/rilascio",
+          "B": "ingombro in posa di presa/rilascio",
+          "R": "ingombro in posa di presa/rilascio",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d6",
+        "surface_mm": [
+          222.5,
+          332.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "e6",
+        "surface_mm": [
+          277.5,
+          332.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "f6",
+        "surface_mm": [
+          332.5,
+          332.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "g6",
+        "surface_mm": [
+          387.5,
+          332.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "h6",
+        "surface_mm": [
+          442.5,
+          332.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "a7",
+        "surface_mm": [
+          57.5,
+          387.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b7",
+        "surface_mm": [
+          112.5,
+          387.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c7",
+        "surface_mm": [
+          167.5,
+          387.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ingombro in posa di presa/rilascio",
+          "N": "ingombro in posa di presa/rilascio",
+          "B": "ingombro in posa di presa/rilascio",
+          "R": "ingombro in posa di presa/rilascio",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d7",
+        "surface_mm": [
+          222.5,
+          387.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "e7",
+        "surface_mm": [
+          277.5,
+          387.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "f7",
+        "surface_mm": [
+          332.5,
+          387.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "g7",
+        "surface_mm": [
+          387.5,
+          387.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "h7",
+        "surface_mm": [
+          442.5,
+          387.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "a8",
+        "surface_mm": [
+          57.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b8",
+        "surface_mm": [
+          112.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "N": "cinematica senza soluzione entro il limite di inclinazione",
+          "B": "cinematica senza soluzione entro il limite di inclinazione",
+          "R": "cinematica senza soluzione entro il limite di inclinazione",
+          "Q": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c8",
+        "surface_mm": [
+          167.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ingombro in posa di presa/rilascio",
+          "N": "ingombro in posa di presa/rilascio",
+          "B": "ingombro in posa di presa/rilascio",
+          "R": "ingombro in posa di presa/rilascio",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d8",
+        "surface_mm": [
+          222.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ingombro in posa di presa/rilascio",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "e8",
+        "surface_mm": [
+          277.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "f8",
+        "surface_mm": [
+          332.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "g8",
+        "surface_mm": [
+          387.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "h8",
+        "surface_mm": [
+          442.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok",
+          "K": "ok"
+        }
+      }
+    ]
+  },
+  "deposits": {
+    "totals": {
+      "count": 30,
+      "cruise": 30,
+      "all_contacts": 30,
+      "some_contacts": 30,
+      "no_contacts": 0,
+      "horizontal_and_contact": 30,
+      "contact_types": {
+        "B": 30,
+        "N": 30,
+        "P": 30,
+        "Q": 30,
+        "R": 30
+      }
+    },
+    "sites": [
+      {
+        "site": "C0",
+        "surface_mm": [
+          530.0,
+          320.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C1",
+        "surface_mm": [
+          570.0,
+          320.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C2",
+        "surface_mm": [
+          610.0,
+          320.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C3",
+        "surface_mm": [
+          530.0,
+          360.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C4",
+        "surface_mm": [
+          570.0,
+          360.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C5",
+        "surface_mm": [
+          610.0,
+          360.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C6",
+        "surface_mm": [
+          530.0,
+          400.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C7",
+        "surface_mm": [
+          570.0,
+          400.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C8",
+        "surface_mm": [
+          610.0,
+          400.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C9",
+        "surface_mm": [
+          530.0,
+          440.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C10",
+        "surface_mm": [
+          570.0,
+          440.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C11",
+        "surface_mm": [
+          610.0,
+          440.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C12",
+        "surface_mm": [
+          530.0,
+          480.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C13",
+        "surface_mm": [
+          570.0,
+          480.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C14",
+        "surface_mm": [
+          610.0,
+          480.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C15",
+        "surface_mm": [
+          530.0,
+          180.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C16",
+        "surface_mm": [
+          570.0,
+          180.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C17",
+        "surface_mm": [
+          610.0,
+          180.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C18",
+        "surface_mm": [
+          530.0,
+          140.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C19",
+        "surface_mm": [
+          570.0,
+          140.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C20",
+        "surface_mm": [
+          610.0,
+          140.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C21",
+        "surface_mm": [
+          530.0,
+          100.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C22",
+        "surface_mm": [
+          570.0,
+          100.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C23",
+        "surface_mm": [
+          610.0,
+          100.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C24",
+        "surface_mm": [
+          530.0,
+          60.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C25",
+        "surface_mm": [
+          570.0,
+          60.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C26",
+        "surface_mm": [
+          610.0,
+          60.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C27",
+        "surface_mm": [
+          530.0,
+          20.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C28",
+        "surface_mm": [
+          570.0,
+          20.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C29",
+        "surface_mm": [
+          610.0,
+          20.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "N": "ok",
+          "B": "ok",
+          "R": "ok",
+          "Q": "ok"
+        }
+      }
+    ]
+  },
+  "original": {
+    "board": {
+      "count": 64,
+      "cruise": 64,
+      "all_contacts": 60,
+      "some_contacts": 62,
+      "no_contacts": 2,
+      "horizontal_and_contact": 60,
+      "contact_types": {
+        "B": 61,
+        "K": 60,
+        "N": 61,
+        "P": 62,
+        "Q": 61,
+        "R": 61
+      }
+    },
+    "deposits": {
+      "count": 30,
+      "cruise": 30,
+      "all_contacts": 30,
+      "some_contacts": 30,
+      "no_contacts": 0,
+      "horizontal_and_contact": 30,
+      "contact_types": {
+        "B": 30,
+        "N": 30,
+        "P": 30,
+        "Q": 30,
+        "R": 30
+      }
+    },
+    "footprint_mm": [
+      384.0,
+      565.0
+    ]
+  },
+  "seconds_per_transfer": 20,
+  "maximum_alternatives": 3,
+  "transfers": [
+    {
+      "source": "h2",
+      "destination": "h3",
+      "piece": "P",
+      "neighbors": {
+        "g2": "P",
+        "g3": "p"
+      },
+      "status": "blocked",
+      "detail": "Presa in h2: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Presa in h2: Collisione con la scena aggiornata.",
+      "at": [
+        442.5,
+        112.5,
+        19.0
+      ],
+      "stage": "Presa in h2",
+      "constraints": [],
+      "seconds": 0.53
+    },
+    {
+      "source": "h7",
+      "destination": "h6",
+      "piece": "p",
+      "neighbors": {
+        "g7": "p",
+        "h8": "r"
+      },
+      "status": "blocked",
+      "detail": "Presa in h7: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Presa in h7: Collisione con la scena aggiornata.",
+      "at": [
+        442.5,
+        387.5,
+        19.0
+      ],
+      "stage": "Presa in h7",
+      "constraints": [],
+      "seconds": 0.58
+    },
+    {
+      "source": "d4",
+      "destination": "e5",
+      "piece": "N",
+      "neighbors": {
+        "c4": "r",
+        "f5": "B"
+      },
+      "status": "blocked",
+      "detail": "Presa in d4: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Presa in d4: Collisione con la scena aggiornata.",
+      "at": [
+        222.5,
+        222.5,
+        26.0
+      ],
+      "stage": "Presa in d4",
+      "constraints": [],
+      "seconds": 0.56
+    },
+    {
+      "source": "c5",
+      "destination": "d5",
+      "piece": "K",
+      "neighbors": {
+        "b6": "p",
+        "e6": "p"
+      },
+      "status": "blocked",
+      "detail": "Discesa su c5: Nessun assetto articolare continuo e libero per (167.5, 277.5, 46.111111111111114). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su c5: Nessun assetto articolare continuo e libero per (167.5, 277.5, 46.111111111111114).",
+      "at": [
+        167.5,
+        277.5,
+        46.111111111111114
+      ],
+      "stage": "Discesa su c5",
+      "constraints": [
+        "collisione nella posa",
+        "continuità articolare"
+      ],
+      "seconds": 0.78
+    },
+    {
+      "source": "a1",
+      "destination": "c3",
+      "piece": "R",
+      "neighbors": {
+        "b1": "N",
+        "b2": "P"
+      },
+      "status": "blocked",
+      "detail": "Discesa su a1: Nessun assetto articolare continuo e libero per (57.5, 57.5, 101.1). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su a1: Nessun assetto articolare continuo e libero per (57.5, 57.5, 89.8).",
+      "at": [
+        57.5,
+        57.5,
+        101.1
+      ],
+      "stage": "Discesa su a1",
+      "constraints": [
+        "continuità articolare"
+      ],
+      "seconds": 0.61
+    },
+    {
+      "source": "e5",
+      "destination": "a8",
+      "piece": "q",
+      "neighbors": {
+        "b8": "n",
+        "a7": "p"
+      },
+      "status": "blocked",
+      "detail": "Presa in e5: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su a8: Nessun assetto articolare continuo e libero per (57.5, 442.5, 89.22222222222223).",
+      "at": [
+        277.5,
+        277.5,
+        32.0
+      ],
+      "stage": "Presa in e5",
+      "constraints": [],
+      "seconds": 0.76
+    },
+    {
+      "source": "h6",
+      "destination": "C1",
+      "piece": "B",
+      "neighbors": {
+        "C0": "P",
+        "C2": "N"
+      },
+      "status": "blocked",
+      "detail": "Presa in h6: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Presa in h6: Collisione con la scena aggiornata.",
+      "at": [
+        442.5,
+        332.5,
+        27.0
+      ],
+      "stage": "Presa in h6",
+      "constraints": [],
+      "seconds": 0.56
+    },
+    {
+      "source": "C1",
+      "destination": "g6",
+      "piece": "B",
+      "neighbors": {
+        "C0": "P",
+        "C2": "N"
+      },
+      "status": "blocked",
+      "detail": "Presa in C1: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Presa in C1: Collisione con la scena aggiornata.",
+      "at": [
+        570.0,
+        320.0,
+        18.0
+      ],
+      "stage": "Presa in C1",
+      "constraints": [],
+      "seconds": 0.66
+    },
+    {
+      "source": "g3",
+      "destination": "C16",
+      "piece": "q",
+      "neighbors": {
+        "C15": "p",
+        "C17": "n"
+      },
+      "status": "blocked",
+      "detail": "Presa in g3: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Presa in g3: Collisione con la scena aggiornata.",
+      "at": [
+        387.5,
+        167.5,
+        32.0
+      ],
+      "stage": "Presa in g3",
+      "constraints": [],
+      "seconds": 0.39
+    },
+    {
+      "source": "C16",
+      "destination": "g3",
+      "piece": "q",
+      "neighbors": {
+        "C15": "p",
+        "C17": "n"
+      },
+      "status": "blocked",
+      "detail": "Presa in C16: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Presa in C16: Collisione con la scena aggiornata.",
+      "at": [
+        570.0,
+        180.0,
+        23.0
+      ],
+      "stage": "Presa in C16",
+      "constraints": [],
+      "seconds": 0.7
+    },
+    {
+      "source": "f6",
+      "destination": "h5",
+      "piece": "k",
+      "neighbors": {
+        "f7": "p",
+        "g5": "P"
+      },
+      "status": "blocked",
+      "detail": "Discesa su f6: Nessun assetto articolare continuo e libero per (332.5, 332.5, 46.111111111111114). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Discesa su f6: Nessun assetto articolare continuo e libero per (332.5, 332.5, 46.111111111111114).",
+      "at": [
+        332.5,
+        332.5,
+        46.111111111111114
+      ],
+      "stage": "Discesa su f6",
+      "constraints": [
+        "collisione nella posa",
+        "continuità articolare"
+      ],
+      "seconds": 0.52
+    },
+    {
+      "source": "h4",
+      "destination": "C29",
+      "piece": "p",
+      "neighbors": {
+        "C28": "b",
+        "g4": "P"
+      },
+      "status": "blocked",
+      "detail": "Presa in h4: Collisione con la scena aggiornata. Ricerca terminata dopo 3 alternative. Ultimo impedimento: Presa in h4: Collisione con la scena aggiornata.",
+      "at": [
+        442.5,
+        222.5,
+        19.0
+      ],
+      "stage": "Presa in h4",
+      "constraints": [],
+      "seconds": 0.37
+    }
+  ]
+}

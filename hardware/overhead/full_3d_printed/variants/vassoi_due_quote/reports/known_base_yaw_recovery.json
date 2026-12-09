@@ -1,0 +1,3007 @@
+{
+  "profile_sha256": "839a6bf8a8bb20361645bec82ffd6b1fcb11ab555b0cf4b8c37e52346f6b23cf",
+  "replays_sha256": "04849006268a9c1decac1513d52b05e751954bbc5499a2037007ea5c72112ad3",
+  "alternatives": 5,
+  "scope": "replan each fixed-replay failure with the known virtual base transform",
+  "source_sha256": {
+    "check_printed_yaw_recovery.py": "a5d7fd893d240f8d41461760ed2c6643ea080d9379ebffbb1a509a60acddf282",
+    "check_printed_mount_error.py": "218908194038ff6d51df393b2359bf10fea1431fa9cb4cbce3471757f05f6ac6",
+    "check_printed_yaw_routes.py": "3d15389aaf004067f020411aec7905b478a36914192476605aa7940ec35c16aa"
+  },
+  "tried": 72,
+  "recovered": 72,
+  "cases": [
+    {
+      "key": "d4-C10-queen-02",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.33702541502572,
+          173.51917413487445,
+          128.99999999999994
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 235
+      }
+    },
+    {
+      "key": "C10-d4-queen-02",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.33702541502583,
+          173.51917413487445,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C10",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 5316
+      }
+    },
+    {
+      "key": "d4-C14-queen-03",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.33702541502572,
+          326.48082586512555,
+          128.99999999999994
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 323
+      }
+    },
+    {
+      "key": "C14-d4-queen-03",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.33702541502583,
+          326.48082586512555,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C14",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6276
+      }
+    },
+    {
+      "key": "d4-C25-queen-03",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.3370254150257,
+          173.51917413487453,
+          128.99999999999994
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 252
+      }
+    },
+    {
+      "key": "C25-d4-queen-03",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.3370254150259,
+          173.5191741348745,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C25",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 3900
+      }
+    },
+    {
+      "key": "d4-C29-queen-02",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.3370254150257,
+          326.48082586512544,
+          128.99999999999994
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 281
+      }
+    },
+    {
+      "key": "C29-d4-queen-02",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.3370254150259,
+          326.4808258651255,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4125
+      }
+    },
+    {
+      "key": "C29-d4-queen-03",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Trasferimento articolare del deposito",
+        "tcp_mm": [
+          645.5784608837055,
+          503.5186409112788,
+          196.99489833193434
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 3444
+      }
+    },
+    {
+      "key": "d4-C10-queen-01",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.66741899520474,
+          175.03980435442872,
+          140.9999999999999
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 235
+      }
+    },
+    {
+      "key": "d4-C10-queen-04",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 235
+      }
+    },
+    {
+      "key": "C10-d4-queen-01",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.66741899520474,
+          175.03980435442872,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C10",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6054
+      }
+    },
+    {
+      "key": "C10-d4-queen-04",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C10",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 5952
+      }
+    },
+    {
+      "key": "d4-C14-queen-01",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 323
+      }
+    },
+    {
+      "key": "d4-C14-queen-04",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.66741899520474,
+          324.9601956455713,
+          140.9999999999999
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 323
+      }
+    },
+    {
+      "key": "C14-d4-queen-01",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C14",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6078
+      }
+    },
+    {
+      "key": "C14-d4-queen-04",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.66741899520474,
+          324.9601956455713,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C14",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6450
+      }
+    },
+    {
+      "key": "d4-C25-queen-01",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 252
+      }
+    },
+    {
+      "key": "d4-C25-queen-04",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.6674189952048,
+          175.03980435442878,
+          140.9999999999999
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 252
+      }
+    },
+    {
+      "key": "C25-d4-queen-01",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C25",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 3897
+      }
+    },
+    {
+      "key": "C25-d4-queen-04",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.6674189952048,
+          175.03980435442878,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C25",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 3897
+      }
+    },
+    {
+      "key": "d4-C29-queen-01",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.6674189952048,
+          324.9601956455712,
+          140.9999999999999
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 281
+      }
+    },
+    {
+      "key": "d4-C29-queen-04",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 281
+      }
+    },
+    {
+      "key": "C29-d4-queen-01",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.6674189952048,
+          324.9601956455712,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4125
+      }
+    },
+    {
+      "key": "C29-d4-queen-04",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Trasferimento articolare del deposito",
+        "tcp_mm": [
+          645.683787930674,
+          503.62013836060044,
+          196.54590413414678
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4530
+      }
+    },
+    {
+      "key": "d4-C10-queen-05",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.83702541502572,
+          173.51917413487445,
+          128.99999999999994
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 240
+      }
+    },
+    {
+      "key": "d4-C10-queen-06",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.84061209540903,
+          173.29882679151783,
+          130.74539052378458
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 226
+      }
+    },
+    {
+      "key": "d4-C10-queen-07",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.92911027782714,
+          172.8891760698243,
+          125.82710150021956
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 240
+      }
+    },
+    {
+      "key": "d4-C10-queen-08",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -99.84338782965295,
+          173.68843742554645,
+          132.82779863192087
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 227
+      }
+    },
+    {
+      "key": "d4-C10-queen-11",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 240
+      }
+    },
+    {
+      "key": "C10-d4-queen-05",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.83702541502583,
+          173.51917413487445,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C10",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6207
+      }
+    },
+    {
+      "key": "C10-d4-queen-06",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -97.83702541502583,
+          173.51917413487445,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C10",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6069
+      }
+    },
+    {
+      "key": "C10-d4-queen-08",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C10",
+        "tcp_mm": [
+          -98.33702541502583,
+          174.01917413487445,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C10",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 5541
+      }
+    },
+    {
+      "key": "C10-d4-queen-11",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C10",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 5953
+      }
+    },
+    {
+      "key": "d4-C14-queen-08",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 329
+      }
+    },
+    {
+      "key": "d4-C14-queen-09",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.83702541502572,
+          326.48082586512555,
+          128.99999999999994
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 328
+      }
+    },
+    {
+      "key": "d4-C14-queen-10",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.84061209540903,
+          326.70117320848215,
+          130.74539052378458
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 316
+      }
+    },
+    {
+      "key": "d4-C14-queen-11",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -99.84338782965295,
+          326.31156257445355,
+          132.82779863192087
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 314
+      }
+    },
+    {
+      "key": "d4-C14-queen-12",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.92911027782714,
+          327.1108239301757,
+          125.82710150021956
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 329
+      }
+    },
+    {
+      "key": "C14-d4-queen-08",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C14",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 5977
+      }
+    },
+    {
+      "key": "C14-d4-queen-09",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.83702541502583,
+          326.48082586512555,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C14",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6003
+      }
+    },
+    {
+      "key": "C14-d4-queen-10",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -97.83702541502583,
+          326.48082586512555,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C14",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6366
+      }
+    },
+    {
+      "key": "C14-d4-queen-11",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C14",
+        "tcp_mm": [
+          -98.33702541502583,
+          325.98082586512555,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C14",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 6363
+      }
+    },
+    {
+      "key": "d4-C25-queen-07",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 257
+      }
+    },
+    {
+      "key": "d4-C25-queen-09",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.840612095409,
+          173.2988267915179,
+          130.74539052378458
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 244
+      }
+    },
+    {
+      "key": "d4-C25-queen-10",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.8370254150257,
+          173.51917413487453,
+          128.99999999999994
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 257
+      }
+    },
+    {
+      "key": "d4-C25-queen-11",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.9291102778271,
+          172.88917606982437,
+          125.82710150021956
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 257
+      }
+    },
+    {
+      "key": "d4-C25-queen-12",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          599.843387829653,
+          173.6884374255465,
+          132.82779863192087
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 246
+      }
+    },
+    {
+      "key": "C25-d4-queen-07",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C25",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 3894
+      }
+    },
+    {
+      "key": "C25-d4-queen-09",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          597.8370254150259,
+          173.5191741348745,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C25",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4863
+      }
+    },
+    {
+      "key": "C25-d4-queen-10",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.8370254150259,
+          173.5191741348745,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C25",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4187
+      }
+    },
+    {
+      "key": "C25-d4-queen-12",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C25",
+        "tcp_mm": [
+          598.3370254150259,
+          174.0191741348745,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C25",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4863
+      }
+    },
+    {
+      "key": "d4-C29-queen-05",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.840612095409,
+          326.7011732084821,
+          130.74539052378458
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 272
+      }
+    },
+    {
+      "key": "d4-C29-queen-06",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.8370254150257,
+          326.48082586512544,
+          128.99999999999994
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 286
+      }
+    },
+    {
+      "key": "d4-C29-queen-07",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          599.843387829653,
+          326.3115625744535,
+          132.82779863192087
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 272
+      }
+    },
+    {
+      "key": "d4-C29-queen-08",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.9291102778271,
+          327.1108239301756,
+          125.82710150021956
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 287
+      }
+    },
+    {
+      "key": "d4-C29-queen-12",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 287
+      }
+    },
+    {
+      "key": "C29-d4-queen-05",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          597.8370254150259,
+          326.4808258651255,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4191
+      }
+    },
+    {
+      "key": "C29-d4-queen-06",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.8370254150259,
+          326.4808258651255,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4130
+      }
+    },
+    {
+      "key": "C29-d4-queen-07",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Discesa su C29",
+        "tcp_mm": [
+          598.3370254150259,
+          325.9808258651255,
+          152.96424919657295
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4722
+      }
+    },
+    {
+      "key": "C29-d4-queen-09",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        -0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Trasferimento articolare del deposito",
+        "tcp_mm": [
+          645.3833641656574,
+          503.11375259124713,
+          196.8808836619338
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4878
+      }
+    },
+    {
+      "key": "C29-d4-queen-10",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.5,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Trasferimento articolare del deposito",
+        "tcp_mm": [
+          646.0784608837055,
+          503.5186409112788,
+          196.99489833193434
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4133
+      }
+    },
+    {
+      "key": "C29-d4-queen-11",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Trasferimento articolare del deposito",
+        "tcp_mm": [
+          645.5784608837055,
+          503.0186409112788,
+          196.99489833193434
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": true,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4959
+      }
+    },
+    {
+      "key": "C29-d4-queen-12",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        0.0,
+        0.5
+      ],
+      "prior_collision": {
+        "phase": "Trasferimento articolare del deposito",
+        "tcp_mm": [
+          645.8833641656574,
+          503.61375259124713,
+          196.8808836619338
+        ],
+        "scene": "before_update"
+      },
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 3453
+      }
+    },
+    {
+      "key": "h8-b2-queen-01",
+      "route": "h8-b2-queen",
+      "scene": "crowded_board",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "b2",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 387
+      }
+    },
+    {
+      "key": "h8-b2-queen-04",
+      "route": "h8-b2-queen",
+      "scene": "crowded_board",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "b2",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 387
+      }
+    },
+    {
+      "key": "h8-b2-king-01",
+      "route": "h8-b2-king",
+      "scene": "crowded_board",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "b2",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 2283
+      }
+    },
+    {
+      "key": "h8-b2-king-04",
+      "route": "h8-b2-king",
+      "scene": "crowded_board",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "b2",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 2283
+      }
+    },
+    {
+      "key": "h8-g7-queen-01",
+      "route": "h8-g7-queen",
+      "scene": "crowded_board",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": false,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "g7",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 266
+      }
+    },
+    {
+      "key": "h8-g7-queen-04",
+      "route": "h8-g7-queen",
+      "scene": "crowded_board",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": false,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "g7",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 266
+      }
+    },
+    {
+      "key": "h8-g7-king-01",
+      "route": "h8-g7-king",
+      "scene": "crowded_board",
+      "yaw_deg": -0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "g7",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 2637
+      }
+    },
+    {
+      "key": "h8-g7-king-04",
+      "route": "h8-g7-king",
+      "scene": "crowded_board",
+      "yaw_deg": 0.5,
+      "offset_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "prior_collision": null,
+      "prior_contacts_in_tolerance": false,
+      "recovered": true,
+      "new_used_alternative": true,
+      "verification": {
+        "offset_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true
+          },
+          {
+            "site": "g7",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 2637
+      }
+    }
+  ]
+}

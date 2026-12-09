@@ -1,0 +1,205 @@
+{
+  "height_mm": 567.5,
+  "material_scenario": "E=1000 MPa, nu=.35, homogeneous shell",
+  "diagonals": "Solid rectangular weak-axis screen, reduced laps and eccentric anchors not modeled",
+  "fixed_feet": true,
+  "rigid_joints": true,
+  "loads": "9.5468 N vertical, 3 N hypothetical lateral and shell self-weight",
+  "architectures": [
+    {
+      "architecture": "Portale",
+      "samples": [
+        {
+          "elements": 6,
+          "rigid_nodes": 7,
+          "total_member_mm": 1931.0,
+          "mount_delta_mm": [
+            -5.755578139981469e-19,
+            0.08189552661930567,
+            -0.03122441941088185
+          ],
+          "support_force_n": [
+            -8.881784197001252e-16,
+            -3.0000000000000107,
+            35.219015040643505
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -35.2190150406435
+          ]
+        },
+        {
+          "elements": 12,
+          "rigid_nodes": 13,
+          "total_member_mm": 1931.0,
+          "mount_delta_mm": [
+            4.3706939789362005e-17,
+            0.08189552661930467,
+            -0.032184344667857745
+          ],
+          "support_force_n": [
+            -1.4272190372698908e-14,
+            -2.999999999999922,
+            35.219015040643484
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -35.2190150406435
+          ]
+        },
+        {
+          "elements": 24,
+          "rigid_nodes": 25,
+          "total_member_mm": 1931.0,
+          "mount_delta_mm": [
+            2.8504889202805417e-16,
+            0.08189552661927375,
+            -0.03242432598210181
+          ],
+          "support_force_n": [
+            -8.10264226845729e-14,
+            -2.999999999999119,
+            35.21901504064311
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -35.2190150406435
+          ]
+        }
+      ]
+    },
+    {
+      "architecture": "Quattro montanti",
+      "samples": [
+        {
+          "elements": 22,
+          "rigid_nodes": 21,
+          "total_member_mm": 5780.0,
+          "mount_delta_mm": [
+            -1.6795322775867396e-16,
+            0.017205879885321282,
+            -0.062375595551860515
+          ],
+          "support_force_n": [
+            -3.827858351297219e-16,
+            -2.9999999999999782,
+            86.39061301653004
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -86.39061301653
+          ]
+        },
+        {
+          "elements": 44,
+          "rigid_nodes": 43,
+          "total_member_mm": 5780.0,
+          "mount_delta_mm": [
+            5.05662934085716e-16,
+            0.01720587988532361,
+            -0.06452992642157343
+          ],
+          "support_force_n": [
+            -1.671040099523688e-14,
+            -3.0000000000001052,
+            86.39061301652976
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -86.39061301652997
+          ]
+        },
+        {
+          "elements": 88,
+          "rigid_nodes": 87,
+          "total_member_mm": 5780.0,
+          "mount_delta_mm": [
+            -2.2721827372541745e-16,
+            0.01720587988532083,
+            -0.06506850913898309
+          ],
+          "support_force_n": [
+            -2.305394078258758e-13,
+            -3.0000000000006235,
+            86.39061301652626
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -86.39061301653022
+          ]
+        }
+      ]
+    },
+    {
+      "architecture": "Reticolare",
+      "samples": [
+        {
+          "elements": 46,
+          "rigid_nodes": 41,
+          "total_member_mm": 8804.371850216472,
+          "mount_delta_mm": [
+            -0.00031519395840728546,
+            0.007128996556780985,
+            -0.06275033655149266
+          ],
+          "support_force_n": [
+            3.096622350901024e-14,
+            -2.999999999999956,
+            100.60793026292284
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -100.607930262923
+          ]
+        },
+        {
+          "elements": 92,
+          "rigid_nodes": 87,
+          "total_member_mm": 8804.371850216472,
+          "mount_delta_mm": [
+            -0.0009572681765117095,
+            0.0069000079980171694,
+            -0.06490745273191778
+          ],
+          "support_force_n": [
+            5.142255978668464e-13,
+            -3.000000000001828,
+            100.60793026292164
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -100.60793026292302
+          ]
+        },
+        {
+          "elements": 184,
+          "rigid_nodes": 179,
+          "total_member_mm": 8804.371850216472,
+          "mount_delta_mm": [
+            -0.0011177867310489603,
+            0.006842760858366298,
+            -0.06544673177707039
+          ],
+          "support_force_n": [
+            1.2705175453375794e-11,
+            -2.99999999999841,
+            100.6079302629274
+          ],
+          "loaded_force_n": [
+            0.0,
+            3.0,
+            -100.60793026292318
+          ]
+        }
+      ]
+    }
+  ]
+}

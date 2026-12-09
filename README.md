@@ -1,14 +1,31 @@
-# RoboChess AI 0.4.2 · anteprima
+# RoboChess AI 0.4.7.post1 · UI & UX Edition
+
+Per riprendere lo sviluppo su un secondo PC Windows, segui la procedura con dipendenze fissate, SHA256 e ripristino degli originali. [Guida al ripristino](RESTORE_GUIDE.md) · [Passaggio di consegne Codex](CODEX_HANDOVER.md)
+
+La **Dashboard** riunisce i percorsi di gioco e gli stati della postazione. Il menu laterale raggruppa gioco, analisi, robotica e sistema. Premi **F11** durante il gioco per attivare Concentrazione. [Guida alla nuova interfaccia e schermate](docs/ui/INTERFACCIA.md)
 
 Robotics & Chess Control Center per Windows. La postazione desktop in italiano integra Stockfish, visione, calibrazione, configurazione hardware e simulazione articolata del RoArm-M3-S. La simulazione fisica usa i 32 pezzi originali e due vassoi condivisi. Se manca il pezzo per una promozione, si può continuare in modalità digitale.
 
+Apri **Gioca online** per collegare il tuo account Lichess e giocare partite standard con la scacchiera digitale o con la scacchiera fisica e la webcam. In modalità webcam confermi l’invio della tua mossa e replichi a mano quella dell’avversario. Fair Play si attiva in entrambe le modalità. La scheda Chess.com legge profili e partite concluse dalla PubAPI. [Collegamento e prima partita](docs/common/ONLINE_MULTIPLAYER.md) · [Chess.com](docs/common/CHESS_COM_ONLINE.md) · [Fair Play](docs/common/ONLINE_FAIR_PLAY.md)
 In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. Stockfish indica la propria risposta, tu la esegui a mano e la webcam la verifica. Il controllo del robot reale resta disabilitato. [Prima calibrazione](LIVE_CAMERA_SETUP.md) · [Prima partita](PHYSICAL_CHESS_MODE.md)
+
+Apri **Allenatore AI** per chiedere aiuti a tre livelli, analizzare fino a tre varianti e rivedere le mosse di una partita con Stockfish 19 ed esposizione in italiano. Funziona offline in partita digitale, con una posizione fisica confermata o su una posizione FEN. [Guida allo Smart Chess Assistant](docs/common/SMART_CHESS_ASSISTANT.md)
+
+Apri **Assistente vocale** per attivare annunci e spiegazioni con una voce italiana di Windows. Puoi aggiungere i comandi offline con Vosk e parlare tenendo premuto il pulsante. [Guida all’assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+
+## Configurazioni robotiche
+
+In **Hardware**, il menu **Configurazione robotica** seleziona il RoArm appoggiato oppure la simulazione del RoArm sospeso sopra una tavola da 50 cm. Per aprire il selettore nel browser usa **Vista web locale**. Il browser legge la stessa sessione Qt. I profili sono salvati individualmente e vengono applicati solo dopo un cambio consentito. [Confronto delle configurazioni](docs/common/ROBOT_CONFIGURATION_COMPARISON.md)
+
+Con Overhead attivo, apri **Struttura 100% stampata in 3D** in Hardware o nel configuratore web locale. Il pannello applica il profilo al simulatore e genera gli esportati CAD con la dipendenza opzionale `.[cad]`. Gli assiemi salvati sono sperimentali e destinati alla simulazione e ai provini separati. [Rapporto e accesso ai file Overhead](docs/overhead/OVERHEAD_RELEASE_REPORT.md)
 
 ## Anteprima portatile per Windows x64
 
 Estrai tutto lo ZIP Windows in una cartella scrivibile e apri **Avvia RoboChess.cmd**. Al primo avvio servono Internet e circa 475 MiB di download. La preparazione installa Python, Stockfish e i modelli verificati nella sottocartella `.local`. I file e le licenze dei modelli provengono dai rispettivi autori. L'anteprima con questi modelli è destinata all'uso personale e non commerciale. [Pesi e licenze](MODEL_SOURCES.md)
 
-Agli avvii successivi, apri lo stesso file. Gioco e visione funzionano offline. In una nuova installazione, **Visione AI** parte con ChessQ Lite V6 e il profilo Default. Scegli la webcam dal menu e premi **Attiva webcam**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
+Per un’installazione senza rete con la cache verificata di una precedente installazione, usa `scripts/portable_windows.ps1 -AssetCache "percorso-cache" -Offline` nella cartella estratta. Il manifesto `scripts/portable_windows.lock.json` specifica versioni e hash dei componenti.
+
+Agli avvii successivi, apri lo stesso file. Gioco locale e visione funzionano offline. In una nuova installazione, **Visione AI** parte con ChessQ Lite V6 e il profilo Default. Scegli la webcam dal menu e premi **Attiva webcam**. Per spostare l'installazione, conserva l'intera cartella. [Guida utente](USER_GUIDE.md)
 
 ## Avvio da una copia del codice
 
@@ -32,13 +49,14 @@ Python 3.13 è supportato. Lo script scarica Stockfish ufficiale e convalida SHA
 | Attività | Dove |
 |---|---|
 | Avvio, PGN, orologio, modalità, controllo 3D e visione | [Guida utente](USER_GUIDE.md) |
-| Mappa di raggiungibilità e acquisto | [Rapporto di compatibilità](HARDWARE_COMPATIBILITY.md) |
+| Mappa di raggiungibilità e acquisto | [Compatibilità](HARDWARE_COMPATIBILITY.md) · [Raccomandazione](PURCHASE_RECOMMENDATION.md) |
+| Arresti, alternative e replay dei movimenti | [Affidabilità robotica](ROBOTICS_RELIABILITY_REPORT.md) · [Pianificazione](MOTION_PLANNING_REPORT.md) |
 | Calibrazione futura e sicurezza | [Procedura del banco fisico](HARDWARE_SETUP.md) |
 | Criteri, risultati e ripresa | [Rapporto prove](TEST_REPORT.md) · [Limitazioni](KNOWN_LIMITATIONS.md) · [Progresso](PROGRESS.md) |
 
 ## Sviluppo da un altro computer
 
-Autenticarsi su GitHub con un account che ha accesso al repository privato. Copiare l'URL HTTPS dal menu **Code** di GitHub, sostituirlo nel primo comando e seguire i comandi Windows riportati sopra per ricreare l'ambiente.
+Clonare il repository pubblico e seguire la guida al ripristino per ricreare l’ambiente con le versioni fissate. [Guida al ripristino](RESTORE_GUIDE.md)
 
 ```powershell
 git clone https://github.com/PROPRIETARIO/RoboChess-AI.git
@@ -79,7 +97,7 @@ Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso co
 .\.venv\Scripts\python -m build
 ```
 
-Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/robochess_ai-0.4.2.dev3-py3-none-any.whl --output dist/RoboChess-AI-0.4.2-Anteprima-3-Windows-x64.zip`. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
+Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/robochess_ai-0.4.3.dev0-py3-none-any.whl --output dist/RoboChess-AI-0.4.3-Anteprima-robotica-Windows-x64.zip`. La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
 
 ## Ciclo ottico virtuale
 

@@ -1,0 +1,227 @@
+{
+  "scenario": "synthetic, stepped tray",
+  "identity_count": 32,
+  "fixed_candidate_prototype": [
+    {
+      "fen": "r1bqkbnr/pPpppppp/2n5/3p4/8/8/P1PPPPPP/RNB1KBNR w KQkq - 0 1",
+      "move": "b7b8q",
+      "queen_site": "C27",
+      "pawn_site": "C12",
+      "parts": [
+        {
+          "phase": "b7-C12",
+          "steps": 1842,
+          "end_xyz": [
+            -98.0,
+            250.0,
+            177.7065391822594
+          ]
+        },
+        {
+          "phase": "C27-b8",
+          "steps": 1948,
+          "end_xyz": [
+            112.5,
+            442.5,
+            165.0
+          ]
+        }
+      ],
+      "success": true,
+      "actions": [
+        [
+          "pick",
+          "b7",
+          "b2"
+        ],
+        [
+          "place",
+          "C12",
+          "b2"
+        ],
+        [
+          "pick",
+          "C27",
+          "d1"
+        ],
+        [
+          "place",
+          "b8",
+          "d1"
+        ]
+      ],
+      "seconds": 60.927
+    },
+    {
+      "fen": "rnbqkb1r/ppppppPp/5n2/4p3/8/8/PPPPPP1P/RNB1KBNR w KQkq - 0 1",
+      "move": "g7g8q",
+      "queen_site": "C12",
+      "pawn_site": "C27",
+      "parts": [
+        {
+          "phase": "g7-C27",
+          "steps": 1000,
+          "end_xyz": [
+            598.0,
+            250.0,
+            177.7065391822594
+          ]
+        },
+        {
+          "phase": "C12-g8",
+          "steps": 2021,
+          "end_xyz": [
+            387.5,
+            442.5,
+            165.0
+          ]
+        }
+      ],
+      "success": true,
+      "actions": [
+        [
+          "pick",
+          "g7",
+          "g2"
+        ],
+        [
+          "place",
+          "C27",
+          "g2"
+        ],
+        [
+          "pick",
+          "C12",
+          "d1"
+        ],
+        [
+          "place",
+          "g8",
+          "d1"
+        ]
+      ],
+      "seconds": 54.908
+    }
+  ],
+  "standard_move_command_capture_promotion": {
+    "move": "g7f8q",
+    "fen": "rnbqkb1r/ppppppPp/5n2/4p3/8/8/PPPPPP1P/RNB1KBNR w KQkq - 0 1",
+    "queen_site": "C12",
+    "success": true,
+    "actions": [
+      [
+        "pick",
+        "f8",
+        "f8"
+      ],
+      [
+        "place",
+        "C19",
+        "f8"
+      ],
+      [
+        "pick",
+        "g7",
+        "g2"
+      ],
+      [
+        "place",
+        "C17",
+        "g2"
+      ],
+      [
+        "pick",
+        "C12",
+        "d1"
+      ],
+      [
+        "place",
+        "f8",
+        "d1"
+      ]
+    ],
+    "steps": 4439,
+    "elapsed_seconds": 173.258
+  },
+  "standard_move_command_regression": {
+    "tests": 2,
+    "passed": 2,
+    "elapsed_seconds": 166.578,
+    "moves": [
+      "g7g8q",
+      "b7b8q"
+    ],
+    "test_cases": [
+      "test_stepped_trays_complete_promotion_beyond_the_first_deposit_candidates",
+      "test_stepped_trays_promote_b7_with_two_checked_transfers"
+    ]
+  },
+  "standard_move_command_black_and_knight": [
+    {
+      "move": "g2g1q",
+      "fen": "rnb1kbnr/pppppp1p/8/8/4P3/5N2/PPPPPPpP/RNBQKB1R b KQkq - 0 1",
+      "initial_stored_identity": "d8",
+      "initial_stored_site": "C12",
+      "pawn_identity": "g7",
+      "complete": true,
+      "count": 32,
+      "steps": 3147,
+      "actions": [
+        [
+          "pick",
+          "g2",
+          "g7"
+        ],
+        [
+          "place",
+          "C27",
+          "g7"
+        ],
+        [
+          "pick",
+          "C12",
+          "d8"
+        ],
+        [
+          "place",
+          "g1",
+          "d8"
+        ]
+      ],
+      "seconds": 158.559
+    },
+    {
+      "move": "g7g8n",
+      "fen": "rnbqkb1r/ppppppPp/5n2/4p3/8/8/PPPPPP1P/R1BQKBNR w KQkq - 0 1",
+      "initial_stored_identity": "b1",
+      "initial_stored_site": "C12",
+      "pawn_identity": "g2",
+      "complete": true,
+      "count": 32,
+      "steps": 2599,
+      "actions": [
+        [
+          "pick",
+          "g7",
+          "g2"
+        ],
+        [
+          "place",
+          "C27",
+          "g2"
+        ],
+        [
+          "pick",
+          "C12",
+          "b1"
+        ],
+        [
+          "place",
+          "g8",
+          "b1"
+        ]
+      ],
+      "seconds": 147.222
+    }
+  ]
+}

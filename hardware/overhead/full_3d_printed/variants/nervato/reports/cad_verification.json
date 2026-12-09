@@ -1,0 +1,276 @@
+{
+  "all_step_reimported": true,
+  "unique_parts": 27,
+  "parts": [
+    {
+      "part": "montante-1",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "62a32839e161572a6a738e7d3d87ce1865bb66bcd0be557cacd23ade24aba4db",
+        ".3mf": "b4f058eaf915d72746cac3552693d9df25c0408db84698996adcab00847456f8",
+        ".step": "6419815ee4be70829e97a82f1071f5233ade63c90c633c8b648f8d45f608d94f"
+      }
+    },
+    {
+      "part": "montante-2",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "283cf8cd9fd56c6692a46e20ee1629e0f0b0debd8f71e51a01276a7b4ae572d2",
+        ".3mf": "108cbe341ef3c4476852e8d1c80630eb46a1c0c5d9e92f6ed630f5139daabf56",
+        ".step": "880360bb200f18284e1fe70c9c89b3b33fdd3671a4e676814ebd47204018860e"
+      }
+    },
+    {
+      "part": "traversa_laterale-3",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "2f17f5e877f3a594bf5c67442943c190314fe303af03aa7e2c64183f34abe4f5",
+        ".3mf": "de97ee2cbf7d03c0c004ca04603c59e4f511695a88ec33790912db6a050598b5",
+        ".step": "01cd8b72213887c0e2fe0f10c9495259feb57ff5f3167f61c521f63af3485563"
+      }
+    },
+    {
+      "part": "traversa_periferica-4",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "613a3a55c89b31dbed68152bf09d44ae50e7b9bfbd05a3bd622aa8de4d26bbdc",
+        ".3mf": "40b8bfc1304d006b0725c3060ca055a6264d7cdeb49d6945571dea293f1abba8",
+        ".step": "f062c19f5329189eaf180526a1cdd584eb7261f4ab6ecb83e61905dc34a26d39"
+      }
+    },
+    {
+      "part": "traversa_centrale-5",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "613a3a55c89b31dbed68152bf09d44ae50e7b9bfbd05a3bd622aa8de4d26bbdc",
+        ".3mf": "a8c87257bed9b32cf7f6ddb7e34703ddd351216bb64a67357121a9a2924e6a6e",
+        ".step": "6a897d8162c53a497f9c047aa136de6a338e837a8c44d2acfa20f4988f4d7af4"
+      }
+    },
+    {
+      "part": "manicotto_stampa",
+      "stl_triangles": 112,
+      "3mf_triangles": 112,
+      "sha256": {
+        ".stl": "ad1e83d516cff8259ead1e419922f4774234fb10d13f58775ff7e9bffc6bb582",
+        ".3mf": "b3f7f945649d7e91853a5b58ecbe1d1035a1c82c4f2c5148ffbf89e312c33b43",
+        ".step": "3b76823b8da221f83c69d67d78d32725a20c1f3e6cb9260cb0828e1fbdd57fbb"
+      }
+    },
+    {
+      "part": "nodo-1",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "f07585b6e774526ab367fff7c739820f69a86d6dfd1aba03a5ab675ac98cdeb6",
+        ".3mf": "59144ed2b11a7c13c15bcde038809f7cee1aef66e5cc6dc99ef6efe68fca09a1",
+        ".step": "67c255e37fd920242472a71c9b1053eee5f4c30eaa8d89004aded85a03ad3c24"
+      }
+    },
+    {
+      "part": "nodo-2",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "1832d91ae2c190c555e740a5f1e772c79c043c580c84875fc92a1924e68e7aee",
+        ".3mf": "e3340e4211a74e219d1274988eae09fb0beda00a9c31dd09f9b5542320c9db00",
+        ".step": "c23e796bc8f1e7a666b27b3c5a983e5f49d1b29c6f1db914eb4564ea811169a7"
+      }
+    },
+    {
+      "part": "nodo-3",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "02e4b5520cf76aea09c3e90a8cccf19b30a7e56feed06106b1fa5ca4f34060f2",
+        ".3mf": "41e2b85658fd77f59593a28e67705dc5d12df6d8be902b799082be0ad459a6d1",
+        ".step": "fe53171d0e234df54e5009c030a862cf694c21f9b44e00d2c81fb55b933d47d7"
+      }
+    },
+    {
+      "part": "nodo-4",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "51e6bb15291f94fd0e9200c38f1b8b5099b2cd7a6ae7da17bbde86a93d3c5009",
+        ".3mf": "1c479d6c11a966688b40c47941d512ee674f996572a97c983a472ce5a0ddc9a2",
+        ".step": "363f36c39b0980df0a52678b391287ee07f4ad702100c1c565b534c3c3b8be36"
+      }
+    },
+    {
+      "part": "nodo-5",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "f3d3a4326472061994c2020b79acf6a5979038b330ca2443e953ae8a984b3b42",
+        ".3mf": "47fef085e3f3b8539b3602e6cdc7ea51033920915e6acb417f5039596a2cce68",
+        ".step": "97783916edf506800cc4e6cc5ed062d8cc890411cad9a50d213903f5af87dd40"
+      }
+    },
+    {
+      "part": "nodo-6",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "bf2796b8a991742ab95ffeb146ccf422ba5627c981e1e850e66498eddc86b356",
+        ".3mf": "0a3ba7611e50575935e568575739094d43455bd885c8b023a1ee7fb532d69d4c",
+        ".step": "a81046daa7b6088647759eb380554a239a92dc2adddc4cf038c7840d179ddf5a"
+      }
+    },
+    {
+      "part": "chiavetta_prototipo",
+      "stl_triangles": 28,
+      "3mf_triangles": 28,
+      "sha256": {
+        ".stl": "0b199acd7e0527879f5587f7c3779ff9fbba962f674f301fd527222ba5534f60",
+        ".3mf": "077183c4be40b2312579529502b7afff6bedfd1481c9427935b670c5ccecd24e",
+        ".step": "6cd61135e1524096a192b51d69fb51a8844a5b07ec17bdf30b2fe70b11d6e2d2"
+      }
+    },
+    {
+      "part": "piedino",
+      "stl_triangles": 84,
+      "3mf_triangles": 84,
+      "sha256": {
+        ".stl": "c76f37efa1014efe318f9c7d753ed8b912f35aff205fddc443dafdd615f8b0d6",
+        ".3mf": "98d66f7bedc0402220e926735ba1a56954f2574d263f68fd16e52f4eadf3d4cc",
+        ".step": "9ebd49d15d4cbb3edd537622513bf0e86bd048ece1d7754b2f124e15295f2788"
+      }
+    },
+    {
+      "part": "vassoio_5_posizioni",
+      "stl_triangles": 2112,
+      "3mf_triangles": 2112,
+      "sha256": {
+        ".stl": "0df568d39bb9a7724e9a00c8d8b0b05ed803d8e246f6ef95dbfb0962e4facc6d",
+        ".3mf": "d713fdbb7fa8d629d7301501358ef711155f8c390db5d17a5bf6760f92d9cb06",
+        ".step": "417d4e74d54f33480138a1ca3d2dd26829a31373493a0ef64c016bc619515958"
+      }
+    },
+    {
+      "part": "mensola_webcam_provino",
+      "stl_triangles": 20,
+      "3mf_triangles": 20,
+      "sha256": {
+        ".stl": "9999674184f77ed8a0009abecfa6a2abe469d43b2cd5ffa93def6c6816c6142b",
+        ".3mf": "e49e3f0e36c56f9f07dfbb792aa3f3730c59dbe8682a900273c024f68c92816d",
+        ".step": "558f29306a2a67cb8c294ae6131d669a3ba0fc2e8b4375b9bce3064a23d5a890"
+      }
+    },
+    {
+      "part": "guida_cavo",
+      "stl_triangles": 28,
+      "3mf_triangles": 28,
+      "sha256": {
+        ".stl": "9c03b8da56bbb8804b0ac7b933d5ffa6b2b159d01e4b04e1220c2531d2bee6ce",
+        ".3mf": "cf11f4f65b359741b8df3c61b78a4796d0ffb05758adf89ddcbc98e286a1cea6",
+        ".step": "d350c1f4fbe0fbf22f6bf865fc270f8202cb5b2d2c977d63aaf38ee0be2b3123"
+      }
+    },
+    {
+      "part": "centratore",
+      "stl_triangles": 24,
+      "3mf_triangles": 24,
+      "sha256": {
+        ".stl": "78c511b59cc2fede9a30709e314ffe5a00d471340857ab9657d1eac2cbde025a",
+        ".3mf": "f06aeb43ec09d5408383afde10ea9e6cbd390b81f27e25952bee6b64ffdaa4c3",
+        ".step": "e38823e429343aa01ff0be7731d44e0cda70a606dfe79b2c734e86ad0247d923"
+      }
+    },
+    {
+      "part": "riferimento_calibrazione",
+      "stl_triangles": 64,
+      "3mf_triangles": 64,
+      "sha256": {
+        ".stl": "8013e9a4fbf1f2053df8331f5914318c7bcaffb2ea402af1c9109e42839edeb4",
+        ".3mf": "02719cff28895b562a49cda7f72ad11a4d5f5c66e5640aaffd5b57dd95eb3934",
+        ".step": "648cbacf3a50e354b8e597b163cf9b8a932579a765ba4859076d3e49ae0aefec"
+      }
+    },
+    {
+      "part": "dima_ingombro_base",
+      "stl_triangles": 48,
+      "3mf_triangles": 48,
+      "sha256": {
+        ".stl": "80bc730fc5e82931dd47c7a56907750acd821e9eea70e470eba4fe7908d0ec22",
+        ".3mf": "0bd072604943d5618d4c4db3a219a65e1df96b873882ff83e1409f843f1c41b6",
+        ".step": "3eb08f5421f9694a9ee1f11d8841b7c0d72635b5391324564e8681da075a33f7"
+      }
+    },
+    {
+      "part": "dima_fori_STEP_solo_banco",
+      "stl_triangles": 3404,
+      "3mf_triangles": 3404,
+      "sha256": {
+        ".stl": "22ea8976e5e9117d1758a411282fdf2a24d6a5cf060b0ed7e4662e0d1e1e05da",
+        ".3mf": "3a6673806f56a86eaf75a06b2da62e0ba1ab5fdefee4b6b3008b933f1a085e7e",
+        ".step": "317d03772f3bb9400c3140e548cc65d688fe653133d3e754e01907ce9e474487"
+      }
+    },
+    {
+      "part": "femmina_tolleranza_20",
+      "stl_triangles": 176,
+      "3mf_triangles": 176,
+      "sha256": {
+        ".stl": "71ae251fc90ef7ca67804483d809fef3f94e216c316b28e64b8897e2660d93c4",
+        ".3mf": "468ebcb52cc8e16def062c99dfc9c791682446fabc2430acee4959f86c3349be",
+        ".step": "74c4f38141159c94d2fffa51c283f16d2c8b510404f154f9bbeefe9d6ce1e396"
+      }
+    },
+    {
+      "part": "maschio_tolleranza_20",
+      "stl_triangles": 72,
+      "3mf_triangles": 72,
+      "sha256": {
+        ".stl": "84c44345a5d91e19292c3181c7b9e4bf611a558356245849fb67e5ecf64104c9",
+        ".3mf": "7a43453e239966b6fb57a018641e082f99bfd197ccd42147e97ccfb16d86deb8",
+        ".step": "ff698996ed67f01c742df1cf6078ae536a77ec50dd3b6524c6a6ef1fdcbfbc8f"
+      }
+    },
+    {
+      "part": "femmina_tolleranza_35",
+      "stl_triangles": 176,
+      "3mf_triangles": 176,
+      "sha256": {
+        ".stl": "71ae251fc90ef7ca67804483d809fef3f94e216c316b28e64b8897e2660d93c4",
+        ".3mf": "cdfd4211369159f3f08073c96e7fcaddf931f8f7e3289c37ccfcda95845666f3",
+        ".step": "7cda70455dddc7df8f0db70e4f7ee2c97fcb06866f4cab7fd2515574a10a2de0"
+      }
+    },
+    {
+      "part": "maschio_tolleranza_35",
+      "stl_triangles": 72,
+      "3mf_triangles": 72,
+      "sha256": {
+        ".stl": "a9c2f7652bc9be886fcffbe7f638248bc174b7bc2f882cbd16b6e23771ef8fe1",
+        ".3mf": "2dc84d66cc40c18c3d44bedf5b4d561344ac068849d44b2cb4de11c678f62dd6",
+        ".step": "9c05a076318c0d412ee92a601438cc5e64f2c4307be57081b174096033ad45dd"
+      }
+    },
+    {
+      "part": "femmina_tolleranza_50",
+      "stl_triangles": 176,
+      "3mf_triangles": 176,
+      "sha256": {
+        ".stl": "71ae251fc90ef7ca67804483d809fef3f94e216c316b28e64b8897e2660d93c4",
+        ".3mf": "9b476f624a821174e3db532bfdebf896a0ce20d061a47a523d448a70090ac546",
+        ".step": "683fd0d0063300848a7f6f4c88ba41b5a233f30e2e40f4df2b8cc1d3f4559a9e"
+      }
+    },
+    {
+      "part": "maschio_tolleranza_50",
+      "stl_triangles": 72,
+      "3mf_triangles": 72,
+      "sha256": {
+        ".stl": "78a0117074d8dc053327c12a6ecf1cd7c44e608a26194bd689a0a32c7c75cbcc",
+        ".3mf": "68fdb76bc19c36deed9090ee0eaccfe3fb36b77ba2f8381ae41147a1d0915e15",
+        ".step": "02f24f2302f36d36bc95a6f415748427bd316dbc801a7453b9ebbaaaecc63923"
+      }
+    }
+  ]
+}

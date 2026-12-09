@@ -1,5 +1,13 @@
 # Piano di implementazione
 
+## 0.4.7.post1
+
+1. Fissare `baseline-ui-ux-0.4.7` e mappare i pannelli Qt, i collegamenti alla sessione e le protezioni della partita online.
+2. Integrare la navigazione e il tema in Qt conservando le pagine e i loro riferimenti. Verificare che ogni azione riusi il comando esistente.
+3. Riorganizzare partita locale, lobby e partita Lichess. Accettare il percorso online dopo l’invio della prima risposta del Nero al server di prova e la conferma separata dello stream, anche attraverso Concentrazione.
+4. Collegare le preferenze estetiche, uniformare la visione e i pannelli tecnici. Verificare la geometria a più dimensioni, i quattro profili e i flussi simulati.
+5. Salvare schermate sintetiche dell’applicazione Qt nativa, registrare le prove e fare il commit locale.
+
 ## 0.4.1
 
 1. Riprodurre la baseline 0.4.0. Lavorare su un branch locale e registrare la segnalazione e8c8.

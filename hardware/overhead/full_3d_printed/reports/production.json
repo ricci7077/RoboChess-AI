@@ -1,0 +1,131 @@
+{
+  "status": "SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI",
+  "architecture": [
+    {
+      "architecture": "Portale",
+      "posts": 2,
+      "modules": 9,
+      "splices": 6,
+      "nodes": 2,
+      "diagonals_pending": false
+    },
+    {
+      "architecture": "Quattro montanti",
+      "posts": 4,
+      "modules": 29,
+      "splices": 18,
+      "nodes": 6,
+      "diagonals_pending": false
+    },
+    {
+      "architecture": "Reticolare",
+      "posts": 4,
+      "modules": 29,
+      "splices": 18,
+      "nodes": 6,
+      "diagonals_pending": true
+    }
+  ],
+  "dimensions_mm": [
+    768.0,
+    728.0,
+    674.0
+  ],
+  "section_i_mm4": 1548820.0,
+  "static_force_n": 9.546773775,
+  "ideal_solid_span_mm": 608.0,
+  "ideal_beam_sensitivity": [
+    {
+      "hypothetical_e_mpa": 500,
+      "deflection_mm": 0.057723835379596855
+    },
+    {
+      "hypothetical_e_mpa": 1000,
+      "deflection_mm": 0.028861917689798428
+    },
+    {
+      "hypothetical_e_mpa": 2000,
+      "deflection_mm": 0.014430958844899214
+    }
+  ],
+  "beam_fem": {
+    "modulus_mpa_assumed": 1000.0,
+    "supports": "simple",
+    "only_load": "static arm mass, midpoint",
+    "ideal_analytic_mm": 0.028861917689798428,
+    "cases": [
+      {
+        "spring_relative_to_ei_over_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.028861917689798317,
+          0.028861917689799867,
+          0.028861917689800825
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 10.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.036558429073745326,
+          0.03655842907374394,
+          0.036558429073825706
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.10582703152926326,
+          0.10582703152915277,
+          0.10582703152933158
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.7985130560844307,
+          0.7985130560860664,
+          0.7985130561322005
+        ]
+      }
+    ]
+  },
+  "mount_adapter": "geometry and inverted rating unverified",
+  "assembly_bbox_mm": [
+    768.0,
+    728.0,
+    674.0
+  ],
+  "plates_shelf_scenario": {
+    "Voron 350": 8,
+    "Creality K2": 3,
+    "Flashforge AD5X": 2,
+    "Bambu Lab A1 Mini": 1
+  },
+  "solid_interference_mm3": [],
+  "parts": 132,
+  "samples": 9,
+  "grams_parts": 16919.7,
+  "hours_at_8_mm3_s_scenario": 678.7,
+  "material_eur_at_25_per_kg_scenario": 473.75,
+  "energy_kwh_at_140_w_scenario": 95.02,
+  "unassigned_sizes": []
+}

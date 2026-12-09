@@ -1,3 +1,4 @@
+import json
 import os
 import time
 
@@ -85,3 +86,38 @@ def test_desktop_archive_profile_and_calibration(window, tmp_path, monkeypatch):
     window.calibrate()
     assert window.session.sim.profile.square_mm == pytest.approx(36)
     assert window.session.sim.scene == window.session.game.board.piece_map()
+
+def test_robot_interruption_can_be_saved_and_retried_with_confirmation(window, tmp_path, monkeypatch):
+    window.automatic.setChecked(False)
+    session = window.session
+    session.human_color = None
+    move = chess.Move.from_uci("e2e4")
+    session.start_robot(move)
+    while session.sim.held is None:
+        session.tick(2)
+    window.emergency_stop()
+    held = session.sim.held
+
+    archive = tmp_path / "presa-interrotta.json"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(archive), ""))
+    window.save_game()
+    saved = json.loads(archive.read_text(encoding="utf-8"))
+    saved_failure = saved["settings"]["robotics_interruption"]["failures"][0]
+    assert saved_failure["move"] == move.uci()
+    assert saved_failure["before"]["inventory"] != saved_failure["partial"]["inventory"]
+
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.No)
+    window.retry_robot_move()
+    assert session.sim.held == held and session.fault and window.preflight is None
+    assert not session.game.board.move_stack
+
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    window.retry_robot_move()
+    assert window.preflight is not None
+    window.preflight[2].result(timeout=20)
+    window.on_tick()
+    while session.active:
+        session.tick(2)
+    assert not session.fault
+    assert session.game.board.peek() == move
+    assert len(session.sim.stock.records) == 32

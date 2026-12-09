@@ -1,0 +1,26 @@
+{
+  "poses": 14140,
+  "with_piece": 13307,
+  "clear": 8029,
+  "seconds": {
+    "previous": [
+      14.328454700000066,
+      16.97454340000013,
+      17.40080140000009,
+      12.76862959999994
+    ],
+    "filtered": [
+      14.022124399999939,
+      17.687298399999918,
+      13.802739799999927,
+      12.210675000000037
+    ]
+  },
+  "median_seconds": {
+    "previous": 15.651499050000098,
+    "filtered": 13.912432099999933
+  },
+  "identical": true,
+  "profile": "stepped tray candidate, 14 occupied deposit sites",
+  "trials": "four alternating comparisons of old and new exact obstacle predicates"
+}

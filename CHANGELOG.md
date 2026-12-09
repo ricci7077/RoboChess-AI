@@ -1,5 +1,65 @@
 # Cronologia
 
+## Portabilità dello sviluppo · 0.4.7.post1
+
+- Manifesti di risorse e dipendenze Windows. Strumenti di ripristino, verifica e backup locale con integrità SHA256.
+- Indice delle campagne, lettura dei 194 checkpoint e documentazione per riprendere il lavoro. [Guida al ripristino](RESTORE_GUIDE.md)
+
+## 0.4.7.post1 · UI & UX Edition
+
+- Menu laterale con accessi diretti, nuova Dashboard, barra con accesso alle impostazioni e arresto del robot in evidenza.
+- Partita locale e Lichess con scacchiera, giocatori e orologi in primo piano. Lobby distinta dalla partita, pannelli ridimensionabili e Concentrazione con F11.
+- Quattro temi dell’app e cinque palette della scacchiera. Salvataggio automatico delle preferenze grafiche.
+- Visione con posizione fisica confermata, anteprima richiudibile e modello accessibile. Controlli del simulatore, pannelli tecnici e web locale uniformati. [Guida e schermate](docs/ui/INTERFACCIA.md)
+
+## 0.4.7 · Physical Online Chess
+
+- Scacchiera fisica e webcam in **Online → Lichess.org**, con proposta ottica, conferma esplicita e replica manuale verificata.
+- Calibrazione riutilizzabile, anteprima locale, stato della lettura e annunci vocali tecnici.
+- Ripristino dopo disconnessione o errore ottico. **Continua in digitale** conserva la partita e la posizione confermata da Lichess.
+
+## 0.4.6.dev2 · Anteprima 3
+
+- Vista partita Online separata dalla lobby, con scacchiera più grande, turno in evidenza e orologio attivo riconoscibile.
+- Cronologia a colonne Bianco e Nero, ultima mossa evidenziata e tastiera accanto alla scacchiera. Patta ricevuta con risposta diretta e azioni secondarie raccolte nel menu.
+- Risultato in primo piano e pulsante **Nuova partita** per tornare all’abbinamento. L’ultimo risultato resta consultabile dalla lobby.
+
+## 0.4.6.dev1 · Anteprima 2
+
+- La scacchiera riceve due clic o il trascinamento. Nella scheda **Mosse** si può inviare la mossa scelta con coordinate UCI.
+- **Copia verifica della mossa** riporta turno, clic, invio HTTP e conferma con dati tecnici temporanei.
+- Prova Qt massimizzata dal flusso di abbinamento a 1.c4, tre mosse inviate e conclusione, su un server di prova in loopback.
+
+## 0.4.6.dev0 · Correzione del primo turno online
+
+- La scacchiera di una partita sincronizzata accetta il turno anche durante il recupero delle notifiche dell’account. Gli invii si sospendono se perde il flusso della partita.
+- Indicazioni per i due clic, conto alla rovescia della prima mossa e stato dell’ultimo invio visibili sotto la scacchiera.
+
+## 0.4.6.dev0 · Online Multiplayer
+
+- Scheda **Online** con account personale Lichess, controlli Rapid e Classical, Blitz per le sfide dirette compatibili, ricerca annullabile, sfide ricevute e ripresa delle partite.
+- Scacchiera digitale riutilizzata con colore, orologi, mosse e risultato confermati dal server. Recupero dello stream e invii incerti verificati prima di accettare ulteriori mosse.
+- Fair Play condiviso da Stockfish, Allenatore, voce e web locale. Annunci tecnici delle partite online e conservazione locale del recupero delle partite aperte.
+- Chess.com PubAPI per profilo, rating, statistiche, storico e revisione o esportazione PGN. [Guida Lichess](docs/common/ONLINE_MULTIPLAYER.md) · [Guida Chess.com](docs/common/CHESS_COM_ONLINE.md)
+
+## 0.4.5.dev0 · Assistente vocale italiano
+
+- Scheda **Voce** con voci italiane Windows locali, annunci dopo la conferma, spiegazioni dell’allenatore, regolazioni e preferenze salvate.
+- Comandi italiani offline con Vosk e pulsante **Premi per parlare**. Coda limitata, annullamento, filtro delle frasi e blocco dell’ascolto durante la sintesi.
+- Scheda **Allenatore** e pulsante superiore collegati allo stesso pannello. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+
+## 0.4.4.dev0 · Smart Chess Assistant
+
+- Dock Qt con quattro modalità, tre livelli di aiuto, scacchiera di analisi e freccia su richiesta. Partita fisica live legata alla posizione confermata.
+- Analisi locale Stockfish fino a tre varianti, punteggi in centipawn e di matto, stime WDL e giudizi indicativi sulle mosse. Spiegazioni italiane basate su elementi verificabili con python-chess.
+- Revisione per singola mossa, cache in memoria, tempo e profondità configurabili, annullamento e cinque livelli dell’avversario. Esito consultabile nel web locale. [Guida](docs/common/SMART_CHESS_ASSISTANT.md)
+
+## 0.4.3.dev0 · Anteprima robotica
+
+- Corretto il caso simulato e8c8 ricostruito dalla partita segnalata. La ricerca tenta l'orientamento neutro quando il roll precedente può ostacolare una discesa.
+- Preflight dei due ordini di trasferimento negli arrocchi standard. Diagnostica per fase e pezzo, comparazione della rotta originale nel viewport e archivi delle interruzioni.
+- Candidati di montaggio sui quattro lati con verifica delle impronte. Campagna riproducibile di partite, controlli di presa e rilascio e misure di raggiungibilità.
+
 ## 0.4.2.dev3 · Anteprima 3
 
 - Selezione della webcam e ricerca dei dispositivi ripristinate nella schermata Visione AI. La ricerca conserva l’indice selezionato.

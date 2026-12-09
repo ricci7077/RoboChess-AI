@@ -1,0 +1,506 @@
+{
+  "all_step_reimported": true,
+  "unique_parts": 50,
+  "parts": [
+    {
+      "part": "montante-1",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "62a32839e161572a6a738e7d3d87ce1865bb66bcd0be557cacd23ade24aba4db",
+        ".3mf": "ec187f331d645f29b292c0ae4c7b87929f490a500faf402b134e0200911925d6",
+        ".step": "a1ad5a81d7fef382f1c0ce9cead1eba86b3c01f8a2538f643014b83056626e71"
+      }
+    },
+    {
+      "part": "montante-2",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "283cf8cd9fd56c6692a46e20ee1629e0f0b0debd8f71e51a01276a7b4ae572d2",
+        ".3mf": "eeeb0c5f8a1286330d98d30be4f6cf5f88f9ce0e31bbbc00e9cd28f8f192ee24",
+        ".step": "6ad19a1aee958520abec70b220701175b14d1be40974d4c2ad0ba11ff549c44a"
+      }
+    },
+    {
+      "part": "traversa_laterale-3",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "2f17f5e877f3a594bf5c67442943c190314fe303af03aa7e2c64183f34abe4f5",
+        ".3mf": "7aa155912aa91c20435246616ccf2527d4445d0938c406b39e95a7ca25f3948d",
+        ".step": "0cb6343c7cf3a6e4b83bcf17805977f318374764aef06681112d95ee594d77b9"
+      }
+    },
+    {
+      "part": "traversa_periferica-4",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "613a3a55c89b31dbed68152bf09d44ae50e7b9bfbd05a3bd622aa8de4d26bbdc",
+        ".3mf": "40d0b3404191ab239891326da90a42c160f88c01bbb38f1feb3c956a1ab96e8d",
+        ".step": "83ff199894c05bb269911ccba2045d4291d80a3f52ccbac6d1478ee4bd898f73"
+      }
+    },
+    {
+      "part": "traversa_centrale-5",
+      "stl_triangles": 384,
+      "3mf_triangles": 384,
+      "sha256": {
+        ".stl": "613a3a55c89b31dbed68152bf09d44ae50e7b9bfbd05a3bd622aa8de4d26bbdc",
+        ".3mf": "cf845d2b545e4aa162e363ba70fcf7690fcdc9d0dc44858f19ac3a03b53c105a",
+        ".step": "3aac59ae36769f6c994b5877a3d71281d5f610dec6f28a8667dd38441e7d9db9"
+      }
+    },
+    {
+      "part": "manicotto_stampa",
+      "stl_triangles": 112,
+      "3mf_triangles": 112,
+      "sha256": {
+        ".stl": "ad1e83d516cff8259ead1e419922f4774234fb10d13f58775ff7e9bffc6bb582",
+        ".3mf": "d3f905cb03edccc0fd03637c5ddd797135203602270b7177ef01132787489cbb",
+        ".step": "7ae53aaedee7ff7f91bb5e28d0b41c1490dfcdd33c234cb222555ab23fd2e8bc"
+      }
+    },
+    {
+      "part": "nodo-1",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "f07585b6e774526ab367fff7c739820f69a86d6dfd1aba03a5ab675ac98cdeb6",
+        ".3mf": "754bdaee600dc4a85bee5f4bec728aa7d0f9003df638aea6489367999f0ca3dc",
+        ".step": "f63739d8e9038d89ea1db8e151b671b688d0c53a591a56d8acac74c1347c1e15"
+      }
+    },
+    {
+      "part": "nodo-2",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "1832d91ae2c190c555e740a5f1e772c79c043c580c84875fc92a1924e68e7aee",
+        ".3mf": "ac869a270a4b1b950d541da1d418a1c2ebb947b0ab5af74472920ea374642d8b",
+        ".step": "791b65055b5447036f34ee32096002ad6479c0e5e64cadb9022355adc238e153"
+      }
+    },
+    {
+      "part": "nodo-3",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "02e4b5520cf76aea09c3e90a8cccf19b30a7e56feed06106b1fa5ca4f34060f2",
+        ".3mf": "7795e3d0951c8f5de5317ac9a1beb1d34cd157f243b908200825eda566987d86",
+        ".step": "2e7d943df11ebfa67ecdfe4fe80bce9bf7ca13b939a510079e50f2e7c1e1cdbf"
+      }
+    },
+    {
+      "part": "nodo-4",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "51e6bb15291f94fd0e9200c38f1b8b5099b2cd7a6ae7da17bbde86a93d3c5009",
+        ".3mf": "fdde8d8cabcbca34e7d98052bff30f862094b0ed46a1f7d517ab704f3492747b",
+        ".step": "79ffb823d1e8df8bf65471d85716b8c0b69417c861c402e960ae053f14e92348"
+      }
+    },
+    {
+      "part": "nodo-5",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "f3d3a4326472061994c2020b79acf6a5979038b330ca2443e953ae8a984b3b42",
+        ".3mf": "7d11b65907dff91b4dff279320acc69663d9cbc9774638bb00bea809cc5955b3",
+        ".step": "6d883be1ab3902319097a2a29f3d02c2dd902ed4aa6a88ccf1ffb0e096a23e3e"
+      }
+    },
+    {
+      "part": "nodo-6",
+      "stl_triangles": 292,
+      "3mf_triangles": 292,
+      "sha256": {
+        ".stl": "bf2796b8a991742ab95ffeb146ccf422ba5627c981e1e850e66498eddc86b356",
+        ".3mf": "cd989cfaa4470e330ff9c18a203d38c3c9fdeb1f3149277d53efbdc942eabcf0",
+        ".step": "0aad62d281bf865d7f7205ca7065ff0e64ed38c2493c0e9aed25e1e2fccd9f85"
+      }
+    },
+    {
+      "part": "chiavetta_prototipo",
+      "stl_triangles": 28,
+      "3mf_triangles": 28,
+      "sha256": {
+        ".stl": "0b199acd7e0527879f5587f7c3779ff9fbba962f674f301fd527222ba5534f60",
+        ".3mf": "121c808f4e677940abb57ab31159b5e52a860a08b48adbb6e46f929daf833091",
+        ".step": "e3a2ff18fd21b17dc71785c823c247ffaced3a2a202055b4fc89e7a1795f148d"
+      }
+    },
+    {
+      "part": "piedino",
+      "stl_triangles": 84,
+      "3mf_triangles": 84,
+      "sha256": {
+        ".stl": "c76f37efa1014efe318f9c7d753ed8b912f35aff205fddc443dafdd615f8b0d6",
+        ".3mf": "c7efe09d59104f7b03f75f2a3097813af91d65dfd31f1ca3f019d14730cfa286",
+        ".step": "e1c26330f5b3b7349ce10040dc2c0c28dcad3be4de38cd63241670f369fe01b6"
+      }
+    },
+    {
+      "part": "montante_con_attacco-1",
+      "stl_triangles": 1256,
+      "3mf_triangles": 1256,
+      "sha256": {
+        ".stl": "9e23edae93cc3965e6d7232abf57e18ecf561af0fddf11aadbe3f53faee3a7d1",
+        ".3mf": "f9b7e6bc6cb30d9c5fe22f8123e040053953f1a1b1347d0f292476716823e1bf",
+        ".step": "59838041a8ddd9b53650b30e050e265bc68f5863fc61f29f20530982adb1ebb1"
+      }
+    },
+    {
+      "part": "montante_con_attacco-2",
+      "stl_triangles": 820,
+      "3mf_triangles": 820,
+      "sha256": {
+        ".stl": "4e617f6e179601de49327b2d9b59dc07d9829855af82bc11a7eac7f484cc139b",
+        ".3mf": "303f1b531c2d194866fa383c79b3d48c48a75d18bbeac7ef44f2573a44eafa1e",
+        ".step": "4284061b52c35fe1e66ca381290b5ffa5bb89b6a73eb3d1a2958d609fd0181f7"
+      }
+    },
+    {
+      "part": "montante_con_attacco-3",
+      "stl_triangles": 820,
+      "3mf_triangles": 820,
+      "sha256": {
+        ".stl": "e7e6cb2343f5616ed3f988f919f11f819ef11faf9e913c6df3ed5f45d67d8360",
+        ".3mf": "6e06f58cca9150cd4afa851fc019906c1a84499d5bbeb8dbc8697ca6fd27cff4",
+        ".step": "b6ee6a5267835b1164a67c4b92d0f8a7a302dc0fb8230fbc2fe8730f32c63d50"
+      }
+    },
+    {
+      "part": "montante_con_attacco-4",
+      "stl_triangles": 820,
+      "3mf_triangles": 820,
+      "sha256": {
+        ".stl": "279270be9ee617c6f4f10f62f43c2394593d05f2be82bf5df29139a604c2bb26",
+        ".3mf": "17bbf59f05fd9ab6c79522fabb03305682df96af737456c9b767acee6c1a0cc5",
+        ".step": "40c4dc630e562f37e3682aadc9dffd149ba9d9e992abe8c5d1b1ae5977d351f5"
+      }
+    },
+    {
+      "part": "montante_con_attacco-5",
+      "stl_triangles": 820,
+      "3mf_triangles": 820,
+      "sha256": {
+        ".stl": "5b4b9c2c23b0b1f3fb9cda770e855d516d7c2f8c15a6da20c1563a427fad0b3c",
+        ".3mf": "dbb2a5a01a8543cee20ac218e0727ebb4efa7302f592d02aa3dafc6972d259b7",
+        ".step": "e3cdb65de36444e66fe8765973c782da8d0e167a42f49d68d91c09943a0561a8"
+      }
+    },
+    {
+      "part": "montante_con_attacco-6",
+      "stl_triangles": 1256,
+      "3mf_triangles": 1256,
+      "sha256": {
+        ".stl": "be574349c649c7776d66abd2b5ce56a83a6de45e13545aa7a0f16d6545a2ef60",
+        ".3mf": "ad02e2d7fb820802c9d06ea9bbd79c52c97abb775445c477085cdf667137fe17",
+        ".step": "d560003886e729fa3482bcd785ccd91ec06bf4ca506394e03ff3324b551ff032"
+      }
+    },
+    {
+      "part": "controvento-1-1",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "f6c3a49559411744864e3983b55c208d42fae0058c1d6d4f6285381a203193e9",
+        ".3mf": "01bd504ae4d54fee3d961ef01a43312f855a0148f541e072996e34142d7c49b7",
+        ".step": "95d7e38a2e26135a0c20cc7f5c0b51f53a9dca1e572f132e0d570b6fb8517599"
+      }
+    },
+    {
+      "part": "controvento-1-2",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "f6c3a49559411744864e3983b55c208d42fae0058c1d6d4f6285381a203193e9",
+        ".3mf": "6399a394ae9640f2cf40bf1a2591b1ee5fe434dcffda7e2b327004d0714ab277",
+        ".step": "69ddf99fccb004d7e88462671683769c9f236daf9dfbdd01bc7c8b6d0e0f474e"
+      }
+    },
+    {
+      "part": "controvento-1-3",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "f6c3a49559411744864e3983b55c208d42fae0058c1d6d4f6285381a203193e9",
+        ".3mf": "4eb2a4b0227a36d356b407d0e61539c2bf3a206c52ea0959334991dee18a2e9f",
+        ".step": "18b2c9e31cfe0e4a994aa7749d26309db0da53f0b344b7b1f53fe289b8ef402e"
+      }
+    },
+    {
+      "part": "controvento-1-4",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "3c2f7d8d4e263350187d369786242e2e4aa4c196360bb72f095967802f562bd9",
+        ".3mf": "97dce449441a255adb5162b8fad5a9a9e87e8397312a71b03cc6a9fd384b1945",
+        ".step": "f2c811a5d88ab0837597b168a70a3a4db99c0bac22a9fe4cefdaffa773556341"
+      }
+    },
+    {
+      "part": "controvento-2-1",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "f6c3a49559411744864e3983b55c208d42fae0058c1d6d4f6285381a203193e9",
+        ".3mf": "881e7e514ea15b196cec977843879786c9e870c1b68149d0cb10e9e89f652ca8",
+        ".step": "53275326373570d7a67e78fafe0ee1ff99934f657f254bb0fe475cf6599dc848"
+      }
+    },
+    {
+      "part": "controvento-2-2",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "f6c3a49559411744864e3983b55c208d42fae0058c1d6d4f6285381a203193e9",
+        ".3mf": "e0735d241a7a19cf0035664cba12d6737bf91734e921d7d6f1f8132a06501b4b",
+        ".step": "f983f45e294fbc84494b4200ad13ff1867ce489bc629dc086b4537ccc307e78d"
+      }
+    },
+    {
+      "part": "controvento-2-3",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "f6c3a49559411744864e3983b55c208d42fae0058c1d6d4f6285381a203193e9",
+        ".3mf": "883c228f0ac76937e98cdaeda9b56ee7685f12b7118229353d2796f299dacaa3",
+        ".step": "6cb0b89104ee845d36e8515e2ff1dcfc97b49d15183400e8c61df563ac796b9b"
+      }
+    },
+    {
+      "part": "controvento-2-4",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "3c2f7d8d4e263350187d369786242e2e4aa4c196360bb72f095967802f562bd9",
+        ".3mf": "726fecef4dddb7acdfbc31f5c300dbab50ace13a507d63fb085a6782249b7d64",
+        ".step": "23887b6de8bfeaf8099ebf5da1c078189d0f1fff1f8db22532175a94fe172aa1"
+      }
+    },
+    {
+      "part": "controvento-3-1",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "e0d5963c3963354a462f7fe619eabcc0a6fe7d39feb72684183899d1119a69bc",
+        ".3mf": "78797b390381c4936591a79c284f9b4679a51f6ebe3d4b7f296fbedb5bc3d615",
+        ".step": "da5d53ec4c54f9afb4512ad5d599c90e899d9ee0b805dbbd712810a2a7582e4d"
+      }
+    },
+    {
+      "part": "controvento-3-2",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "e0d5963c3963354a462f7fe619eabcc0a6fe7d39feb72684183899d1119a69bc",
+        ".3mf": "cfdd1be668d7bbd2a6ea5cc51c5cc9f988c991e01044dcda4525c4c19154bd58",
+        ".step": "94b3ed9a49890b86e5ac553720b5e011a146757c81351431b0feaa5b46bb73c0"
+      }
+    },
+    {
+      "part": "controvento-3-3",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "e0d5963c3963354a462f7fe619eabcc0a6fe7d39feb72684183899d1119a69bc",
+        ".3mf": "51069e672680e8ae18cacf58efdc0a8bc448563e037f918443e3c4f733b2b8ac",
+        ".step": "44cce280957c87f5dc6e23e15d90a1d12c97bd75e65080d3c348bfcf7d108e84"
+      }
+    },
+    {
+      "part": "controvento-3-4",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "abcb120e3f4254bd5a7fee7670ab76a67582c5de8e1c18b9e2d3d0f4b124e8ae",
+        ".3mf": "7ac727f52b6b4eb16e377637448d8edbc27bdf266b16c30f6d1ebc55513145cf",
+        ".step": "8c0028dc55bce1f06ae77dc5c580e5ae792633b15a70a77df018b65a887a3677"
+      }
+    },
+    {
+      "part": "controvento-4-1",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "e0d5963c3963354a462f7fe619eabcc0a6fe7d39feb72684183899d1119a69bc",
+        ".3mf": "9c4fd0e18a3d79bbae1120614607aad30c7c6492823547745b2be2cfd07005c0",
+        ".step": "20eb1082545df4ea8c738bb1135c639901c241946e496efe7b55eaa8b83d23eb"
+      }
+    },
+    {
+      "part": "controvento-4-2",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "e0d5963c3963354a462f7fe619eabcc0a6fe7d39feb72684183899d1119a69bc",
+        ".3mf": "328f08c84ebe3a1dcde66a6b7c644b8b6293a0d7063ffd04017fb14476c1df3c",
+        ".step": "0808d23b66217ff2ec8711131214501a2c72f262e0656a59fa01e1f6c171d84f"
+      }
+    },
+    {
+      "part": "controvento-4-3",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "e0d5963c3963354a462f7fe619eabcc0a6fe7d39feb72684183899d1119a69bc",
+        ".3mf": "ad5e42fde00bede70bc532a93b53fd6b123ed2cc8e6e43f94db4cebbc718738a",
+        ".step": "c302d07b77a1491cfeadb4e731d04978d4efcbbf58f6bbf7f37fa0ed8f6f7b17"
+      }
+    },
+    {
+      "part": "controvento-4-4",
+      "stl_triangles": 876,
+      "3mf_triangles": 876,
+      "sha256": {
+        ".stl": "abcb120e3f4254bd5a7fee7670ab76a67582c5de8e1c18b9e2d3d0f4b124e8ae",
+        ".3mf": "f755cdf7158fda34e38b54edd739944619c45d1be9335f0863470647e57ff003",
+        ".step": "6214833080204997b42c7d024994cfdf1a5fc29b97b5da0b35768d4974ac8da7"
+      }
+    },
+    {
+      "part": "perno_controvento",
+      "stl_triangles": 836,
+      "3mf_triangles": 836,
+      "sha256": {
+        ".stl": "f31420ddcd6d86f5febbc464889ed68399d3e6f83a69dedab721ee6741efc4d1",
+        ".3mf": "0c4d63f36ee24fedb4e1ab44d4524f37ad4f0e8f045f67c30298d92f11888dc4",
+        ".step": "a7ca423a60efeeb7bf56a5d8643af5457a9d126606715360025ae6b57840bf56"
+      }
+    },
+    {
+      "part": "vassoio_5_posizioni",
+      "stl_triangles": 2112,
+      "3mf_triangles": 2112,
+      "sha256": {
+        ".stl": "0df568d39bb9a7724e9a00c8d8b0b05ed803d8e246f6ef95dbfb0962e4facc6d",
+        ".3mf": "bb4f9a4b167f401468dbb26b179c07bc57f495735b0644a19e32cd53178db77b",
+        ".step": "53a2fe585e319997499eae11eaaf909826d4eb2d2be2b813b5cd3115cde3122c"
+      }
+    },
+    {
+      "part": "mensola_webcam_provino",
+      "stl_triangles": 20,
+      "3mf_triangles": 20,
+      "sha256": {
+        ".stl": "9999674184f77ed8a0009abecfa6a2abe469d43b2cd5ffa93def6c6816c6142b",
+        ".3mf": "7b2894af3a142e6948a9da8f9410c0d58805371233fed61d7b8bd631210e29eb",
+        ".step": "38a41ae3f01acc17e73c5ec6b0abce2b6628223fbcd359741d515ebb7bf50d5e"
+      }
+    },
+    {
+      "part": "guida_cavo",
+      "stl_triangles": 28,
+      "3mf_triangles": 28,
+      "sha256": {
+        ".stl": "9c03b8da56bbb8804b0ac7b933d5ffa6b2b159d01e4b04e1220c2531d2bee6ce",
+        ".3mf": "5ee2a940382931b49917da1317e8b25eca69731ec0a9f8cfc91fd77fa4e45024",
+        ".step": "237da5f567d929639993ebd20ed911aab761c66012046c900d832d33fcb51057"
+      }
+    },
+    {
+      "part": "centratore",
+      "stl_triangles": 24,
+      "3mf_triangles": 24,
+      "sha256": {
+        ".stl": "78c511b59cc2fede9a30709e314ffe5a00d471340857ab9657d1eac2cbde025a",
+        ".3mf": "2b07ea36cfdc0525a2ad54e5eb9b266ab0bf26c5166c17960aae996fccdded39",
+        ".step": "b8e945e1fbd5ef2024fd605499d75a55eabc02392a5fcf2b5b3c3cf42d83c625"
+      }
+    },
+    {
+      "part": "riferimento_calibrazione",
+      "stl_triangles": 64,
+      "3mf_triangles": 64,
+      "sha256": {
+        ".stl": "8013e9a4fbf1f2053df8331f5914318c7bcaffb2ea402af1c9109e42839edeb4",
+        ".3mf": "6020d8fd4e51252a4a8277172634e4344ab48c3d170630a80429e6c974da91c2",
+        ".step": "aea07dec0f0b478bc656c2f7497e41ed0c5b4742096f2fa623934a4595a486a0"
+      }
+    },
+    {
+      "part": "dima_ingombro_base",
+      "stl_triangles": 48,
+      "3mf_triangles": 48,
+      "sha256": {
+        ".stl": "80bc730fc5e82931dd47c7a56907750acd821e9eea70e470eba4fe7908d0ec22",
+        ".3mf": "a880c46baf4b03216b3f2a3b203082fe4a3935ca884ab34810186d580cfab4b3",
+        ".step": "594a7b5428b04cec0751ed5a51a41c21c31c13400cea07a5d39543405c65fe61"
+      }
+    },
+    {
+      "part": "dima_fori_STEP_solo_banco",
+      "stl_triangles": 3404,
+      "3mf_triangles": 3404,
+      "sha256": {
+        ".stl": "22ea8976e5e9117d1758a411282fdf2a24d6a5cf060b0ed7e4662e0d1e1e05da",
+        ".3mf": "9fd9ba6457456889eefb4396aaaca16ee47fe3e97a5b78188ebe78e013fb9714",
+        ".step": "00831c5631cd9430f57e8292e35098bce32816fcfb177d8971a2a16896e17c87"
+      }
+    },
+    {
+      "part": "femmina_tolleranza_20",
+      "stl_triangles": 176,
+      "3mf_triangles": 176,
+      "sha256": {
+        ".stl": "71ae251fc90ef7ca67804483d809fef3f94e216c316b28e64b8897e2660d93c4",
+        ".3mf": "1a114e943dbf8e24ac24af701bef27110e27c40d9b20296f94f6b4ed1dd21fc4",
+        ".step": "1746ba36274ff745f4d594af168c7ed9e0fbc80fe3d1ddc1f47628232814172c"
+      }
+    },
+    {
+      "part": "maschio_tolleranza_20",
+      "stl_triangles": 72,
+      "3mf_triangles": 72,
+      "sha256": {
+        ".stl": "84c44345a5d91e19292c3181c7b9e4bf611a558356245849fb67e5ecf64104c9",
+        ".3mf": "d9fca52147ad7f5a7b091856eb926d4dbe403d25679ed47437e349cb8edae2ff",
+        ".step": "3a943dd4dc4df245de6444325952a7fba8b377c7b76e5fa66fd0adcc37190263"
+      }
+    },
+    {
+      "part": "femmina_tolleranza_35",
+      "stl_triangles": 176,
+      "3mf_triangles": 176,
+      "sha256": {
+        ".stl": "71ae251fc90ef7ca67804483d809fef3f94e216c316b28e64b8897e2660d93c4",
+        ".3mf": "8addf15bc12633d718e02b78792c1357c47118dc148e476275758f3949f4f37a",
+        ".step": "be846e237507a59b73bbee5ed774945fa7c332f0ac417bc176fa23e8ec4a5819"
+      }
+    },
+    {
+      "part": "maschio_tolleranza_35",
+      "stl_triangles": 72,
+      "3mf_triangles": 72,
+      "sha256": {
+        ".stl": "a9c2f7652bc9be886fcffbe7f638248bc174b7bc2f882cbd16b6e23771ef8fe1",
+        ".3mf": "9576dbf1c8104f8c20f68422779bb89296abc9febeda361ffbfe38067bd9520e",
+        ".step": "d18bc9bc1b3f8412f1c2a324d9a15351728b6e687587bcb320ca7eb7cca2c8b3"
+      }
+    },
+    {
+      "part": "femmina_tolleranza_50",
+      "stl_triangles": 176,
+      "3mf_triangles": 176,
+      "sha256": {
+        ".stl": "71ae251fc90ef7ca67804483d809fef3f94e216c316b28e64b8897e2660d93c4",
+        ".3mf": "2fd3a749033e6c5503c137694e9073453cad089dc79bf43f198ba12e50b43972",
+        ".step": "0b9dcc8339b661b2356a69e4a20bb0bef62ce6f200849b6ecd5d956a3182367c"
+      }
+    },
+    {
+      "part": "maschio_tolleranza_50",
+      "stl_triangles": 72,
+      "3mf_triangles": 72,
+      "sha256": {
+        ".stl": "78a0117074d8dc053327c12a6ecf1cd7c44e608a26194bd689a0a32c7c75cbcc",
+        ".3mf": "26f243e16fb47a3ae10759f7decf1a66994ec9d992d6093db33c434e24b7eecb",
+        ".step": "039c630de7c43bddea5f3cb5967f7ff59d89e9dbffc802476ea0188d9523e39d"
+      }
+    }
+  ]
+}

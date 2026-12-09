@@ -1,11 +1,27 @@
-# Guida utente · RoboChess AI 0.4.1
+# Guida utente · RoboChess AI
+
+## UI & UX Edition · 0.4.7.post1
+
+La **Dashboard** è la pagina iniziale delle nuove installazioni. Cerca **Partita locale** o **Gioca online** nel menu laterale. Apri **Impostazioni → Aspetto** per il tema dell’app e **Impostazioni → Scacchiera** per colori e coordinate. Premi **F11** durante una partita per attivare Concentrazione. [Menu, comandi e schermate](docs/ui/INTERFACCIA.md)
+
+## Assistente vocale italiano · 0.4.5
+
+Apri **Assistente vocale**, attiva l’assistente e premi **Prova voce**. **Allenatore AI** apre il pannello dei suggerimenti e delle spiegazioni. Con Vosk puoi chiedere un indizio, ripetere una mossa e ottenere una valutazione con **Premi per parlare**. [Configurazione e comandi](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+
+## Smart Chess Assistant · 0.4.4
+
+Premi **Allenatore** e spunta **Attiva allenatore**. Parti da un indizio generale o scegli la mossa completa con le relative varianti. **Analisi libera** accetta una FEN e **Revisione partita** usa la cronologia della partita corrente o aperta con **Apri…**. [Guida all’allenatore](docs/common/SMART_CHESS_ASSISTANT.md)
+
+## Anteprima robotica 0.4.3
+
+Nel Simulatore 3D una linea puntinata indica la rotta originale quando la variante cambia i waypoint. La rotta scelta conserva il tratto tratteggiato. Dopo un arresto, **Riprova la mossa interrotta…** richiede conferma, ricostruisce la scena simulata confermata e ripete il preflight. **Salva** conserva la partita confermata e registra separatamente lo stato parziale. Da **Diagnostica** si può esportare lo stesso rilievo per il replay offline.
 
 1. Disponi i 32 pezzi nella posizione iniziale e apri **Visione AI**.
 2. Premi **Attiva webcam** dopo aver scelto il dispositivo dal menu **Webcam**. Lascia visibili i quattro angoli. Le nuove installazioni partono con **ChessQ Lite V6 · Default**.
 3. Attendi **Scacchiera riconosciuta · Pronto per giocare**. Premi **Gioca**, scegli colore, difficoltà di Stockfish, tempo e conferma delle mosse.
 4. Muovi un pezzo e togli la mano. Aspetta che la mossa venga confermata prima di eseguire a mano la risposta di Stockfish. Il programma verifica anche quella. [Partita fisica](PHYSICAL_CHESS_MODE.md) · [Webcam e calibrazione](LIVE_CAMERA_SETUP.md)
 
-**Avvio.** Da Windows eseguire `Avvia RoboChess.cmd`. La GUI iniziale si apre in Partita. In Impostazioni si possono modificare motore, tempo di calcolo, abilità, tema, cartella e scheda di avvio. **Salva preferenze** memorizza le scelte localmente. Connessione robotica fisica disabilitata.
+**Avvio.** Da Windows eseguire `Avvia RoboChess.cmd`. La pagina iniziale segue **Impostazioni → Generale → Scheda all’avvio**. In Impostazioni si possono modificare motore, tempo di calcolo, abilità, tema e cartella. **Salva preferenze** memorizza le scelte localmente. Connessione robotica fisica disabilitata.
 
 **Partita.** Per cambiare colore o attivare computer contro computer scegliere la modalità in Impostazioni e avviare una nuova partita. L’orologio è opzionale. Selezionare una casella evidenziata o digitare una mossa SAN/UCI. Stockfish risponde automaticamente quando abilitato. La scacchiera mostra ultima mossa, scacco e catture. **Apri** e **Salva** usano JSON. Per scambiare la partita usare **Esporta PGN**. L’orologio si ferma durante la riproduzione robotica. In computer contro computer può essere utile disattivare la risposta automatica e far calcolare una mossa alla volta.
 
@@ -21,7 +37,7 @@
 
 **Inventario.** I due vassoi partono vuoti e ricevono le catture e i pedoni ritirati. L'elenco mostra identità, colore, tipo, stato, posizione e dimensioni di tutti i 32 pezzi. La scheda Partita elenca i pezzi recuperabili per promozione. Una promozione fisica richiede un originale catturato dello stesso colore e tipo e un percorso valido. La finestra di scelta indica eventuali tipi assenti. Se un'operazione si blocca, **Continua solo in digitale** conserva le mosse confermate. Durante il gioco digitale la scacchiera segue le regole ordinarie, anche quando servono più pezzi dello stesso tipo. Il salvataggio conserva la modalità e, per la simulazione fisica confermata, la posizione di ogni originale.
 
-**Analisi dei depositi.** I posti C0–C29 sono condivisi tra i colori. Cliccare sui posti dopo l'analisi per leggere esito di rilascio e recupero per ciascun livello di occupazione. Il confronto grafico riassume le prove sentinella del montaggio iniziale e di quello proposto. Avviare l'analisi integrale sul profilo selezionato per ottenere le mappe definitive del modello.
+**Analisi dei depositi.** I posti C0–C29 sono condivisi tra i colori. Cliccare sui posti dopo l'analisi per leggere esito di rilascio e recupero per ciascun livello di occupazione. L’ottimizzazione usa le sentinelle per scegliere il candidato. Il confronto grafico riassume poi le prove integrali del montaggio iniziale e della variante.
 
 ## Visione AI, calibrazione e diagnostica
 

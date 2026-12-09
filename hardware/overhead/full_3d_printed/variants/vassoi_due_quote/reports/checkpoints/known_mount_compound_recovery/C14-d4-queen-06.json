@@ -1,0 +1,84 @@
+{
+  "fingerprint": "b14fe4310f1e92db4a56a4d6e6bc601b4a719d795ba11159cefb2c2f398cbb94",
+  "result": {
+    "key": "C14-d4-queen-06",
+    "route": "C14-d4-queen",
+    "scene": "full_deposit",
+    "axes": [
+      -0.1,
+      0.17677669529663684,
+      -0.17677669529663692,
+      0.1,
+      225,
+      0.25
+    ],
+    "grip_lift_mm": 0.5,
+    "prior_collision": {
+      "phase": "Risalita da C14",
+      "tcp_mm": [
+        -97.13148986358891,
+        327.8754109808739,
+        116.72436297603451
+      ],
+      "scene": "before_update"
+    },
+    "prior_contacts": [
+      {
+        "site": "C14",
+        "action": "pick",
+        "error_mm": 0.91967823,
+        "in_position": true,
+        "grip_angle_deg": 0.1,
+        "angle_in_tolerance": true,
+        "nominal_error_mm": 0.91967823,
+        "nominal_position_in_tolerance": true
+      },
+      {
+        "site": "d4",
+        "action": "place",
+        "error_mm": 1.14283639,
+        "in_position": true,
+        "grip_angle_deg": 0.1,
+        "angle_in_tolerance": true,
+        "nominal_error_mm": 1.14283639,
+        "nominal_position_in_tolerance": true
+      }
+    ],
+    "recovered": true,
+    "verification": {
+      "yaw_deg": -0.1,
+      "offset_xy_mm": [
+        0.17677669529663684,
+        -0.17677669529663692
+      ],
+      "tilt_deg": 0.1,
+      "axis_azimuth_deg": 225,
+      "height_error_mm": 0.25,
+      "contacts": [
+        {
+          "site": "C14",
+          "action": "pick",
+          "error_mm": 0.0,
+          "in_position": true,
+          "grip_angle_deg": 0.1,
+          "angle_in_tolerance": true,
+          "nominal_error_mm": 0.5,
+          "nominal_position_in_tolerance": true
+        },
+        {
+          "site": "d4",
+          "action": "place",
+          "error_mm": 0.0,
+          "in_position": true,
+          "grip_angle_deg": 0.1,
+          "angle_in_tolerance": true,
+          "nominal_error_mm": 0.5,
+          "nominal_position_in_tolerance": true
+        }
+      ],
+      "conditional_collision": null,
+      "pose_samples_checked": 6189
+    },
+    "used_alternative": true
+  }
+}

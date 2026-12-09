@@ -19,10 +19,11 @@ from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
                                QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox,
-                               QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter,
+                               QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QTabWidget,
                                QVBoxLayout, QWidget)
 
 from .autonomy import RecognitionMode
+from .design import Disclosure
 from .game import write_json
 from .live_vision import (detect_board, detect_starting_board, grid_alignment, light_home_corner,
                           load_geometry, load_live_profile, observed_fen, save_geometry, save_live_profile,
@@ -348,6 +349,7 @@ class VisionPanel(QWidget):
         self.active_device: tuple[int,CameraOptions] | None = None
         self.profile_device: tuple[int,CameraOptions] | None = None
         self.physical_active = False
+        self.online_observer = None
         self.on_physical: Callable[[OpticalReading | None, OpticalReading | None, float], None] | None = None
         self.refine_physical: Callable[[OpticalReading], OpticalReading] | None = None
         self.physical_alignment_reference: Callable[[], np.ndarray | None] | None = None
@@ -412,17 +414,25 @@ class VisionPanel(QWidget):
         self.original.setText("Webcam disattivata.")
         layout = QVBoxLayout(self)
         views = QSplitter()
-        for label, view in (("Webcam in diretta", self.original),
-                            ("Scacchiera riconosciuta", self.observed_board)):
+        camera = QWidget()
+        camera_layout = QVBoxLayout(camera)
+        camera_layout.setContentsMargins(2, 0, 2, 0)
+        camera_layout.addWidget(QLabel("Webcam in diretta"))
+        camera_layout.addWidget(self.original, 1)
+        self.board_views = QTabWidget()
+        self.board_views.addTab(self.observed_board, "Scacchiera riconosciuta")
+        for view in (self.original, self.observed_board):
             view.setMinimumSize(220, 150)
-            pane = QWidget()
-            box = QVBoxLayout(pane)
-            box.setContentsMargins(2, 0, 2, 0)
-            box.addWidget(QLabel(label))
-            box.addWidget(view, 1)
-            views.addWidget(pane)
+        views.addWidget(self.board_views)
+        views.addWidget(camera)
+        views.setStretchFactor(0, 5)
+        views.setStretchFactor(1, 3)
         views.setSizes([500, 500])
         layout.addWidget(views, 1)
+        self.show_camera_preview = QCheckBox("Mostra anteprima webcam")
+        self.show_camera_preview.setChecked(True)
+        self.show_camera_preview.toggled.connect(camera.setVisible)
+        layout.addWidget(self.show_camera_preview)
         layout.addWidget(self.status)
         self.live_sync = QLabel()
         self.live_sync.setWordWrap(True)
@@ -473,7 +483,8 @@ class VisionPanel(QWidget):
         self.analysis_detail.setObjectName("visionProfileDetail")
         self.analysis_detail.setWordWrap(True)
         profiles.addWidget(self.analysis_detail, 2, 1)
-        footer_layout.addWidget(selection)
+        self.acquisition_settings = Disclosure("Modello e webcam", selection, expanded=True)
+        footer_layout.addWidget(self.acquisition_settings)
 
         self.live_controls = QGridLayout()
         self.live_controls.setHorizontalSpacing(10)
@@ -601,7 +612,7 @@ class VisionPanel(QWidget):
             indicator.setWordWrap(True)
             diagnostic_layout.addWidget(indicator)
 
-        self.virtual_controls = QHBoxLayout()
+        self.virtual_controls = QVBoxLayout()
         virtual_settings = QPushButton("Impostazioni camera virtuale…")
         virtual_settings.clicked.connect(lambda: self.run(self.configure_virtual))
         self.virtual_controls.addWidget(virtual_settings)
@@ -962,6 +973,8 @@ class VisionPanel(QWidget):
         self.show_calibration_state()
         if self.physical_active and self.on_physical:
             self.on_physical(None, None, monotonic())
+        if self.online_observer:
+            self.online_observer(None, None)
         if message:
             self.status.setText(message)
             self.log_live(message)
@@ -1063,7 +1076,8 @@ class VisionPanel(QWidget):
         self.orientation_confirmed = True
         self.remember_geometry()
         self.preview.show_frame(warped,rectified=True)
-        self.invalidate_live("Orientamento confermato. Verifica della scacchiera in corso." if self.assisted_camera
+        self.invalidate_live("Orientamento confermato. Verifica della scacchiera in corso."
+                             if self.assisted_camera or self.online_observer
                              else "Orientamento confermato. Acquisisci la tavola vuota.")
 
     def export_geometry(self) -> None:
@@ -1105,7 +1119,7 @@ class VisionPanel(QWidget):
                 self.log_live(f"Profilo geometrico non salvato. {exc}")
 
     def restore_neural_geometry(self) -> None:
-        if not ((self.assisted_camera or self.free) and self.profile_pointer
+        if not ((self.assisted_camera or self.free or self.online_observer) and self.profile_pointer
                 and self.calibration is None and self.active_device is not None):
             return
         path = self.profile_pointer.with_name("live-geometry.json")
@@ -1441,7 +1455,7 @@ class VisionPanel(QWidget):
             self.follow_start_since = monotonic()
             self.geometry_jobs = 0.
             self.status.setText("Ricerca della scacchiera. Inquadra tutti e quattro gli angoli.")
-        elif not self.free and self.can_follow_start is not None and self.can_follow_start():
+        elif not self.online_observer and not self.free and self.can_follow_start is not None and self.can_follow_start():
             self.request_starting_position()
 
     def require_released_camera(self):
@@ -1594,6 +1608,12 @@ class VisionPanel(QWidget):
         return False
 
     def analysis_arguments(self):
+        if self.online_observer:
+            calibration = self.calibration
+            reader = (NeuralFreeOptics(calibration, DEFAULT_MODEL, Path(".local/model-evaluation"),
+                                      orient_chessq=True)
+                      if calibration and self.orientation_confirmed and not self.preview.selecting_corners else None)
+            return reader, True, self.wants_detection()
         if self.assisted_camera and not self.free:
             now = monotonic()
             detect = (not self.preview.selecting_corners and self.assisted_reader is None and
@@ -1698,7 +1718,7 @@ class VisionPanel(QWidget):
         if self.video is None:
             return
         try:
-            board = self.current_reference()
+            board = None if self.online_observer else self.current_reference()
         except (ValueError,RuntimeError,OSError) as exc:
             self.halt_capture(str(exc))
             return
@@ -1712,7 +1732,10 @@ class VisionPanel(QWidget):
                     if not self.pairs_source_with_detections():
                         self.original.show_frame(new_frame)
                 elif self.last_capture_time is not None and monotonic()-self.last_capture_time > .55:
-                    if self.stable_at is not None:
+                    if self.online_observer:
+                        self.invalidate_live("Fotogrammi in ritardo. Attendi una lettura stabile.")
+                        self.last_capture_time = None  # Invalida una volta fino alla prossima lettura.
+                    elif self.stable_at is not None:
                         self.invalidate_live("Fotogrammi in ritardo. Attendi una lettura stabile.")
                     elif self.ready_at is not None:
                         self.invalidate_live("Fotogrammi in ritardo. Attendi una lettura stabile.")
@@ -1800,6 +1823,10 @@ class VisionPanel(QWidget):
         if original and self.live:
             self.last_capture_time = monotonic()
         self.frame_number += 1
+        if self.online_observer:
+            self.display(frame, reading, streamed=True, original=original)
+            self.online_observer(reading, frame)
+            return
         if reading is not None and self.physical_active and self.refine_physical:
             reading = self.refine_physical(reading)
         self.display(frame,reading,streamed=True,original=original)

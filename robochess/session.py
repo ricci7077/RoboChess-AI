@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
 from itertools import islice
+from math import dist
 from pathlib import Path
 from threading import Event
 
@@ -15,8 +16,9 @@ from .game import Game, GameError
 from .kinematics import ArmModel, ArmPose, JointPose
 from .geometry import MotionError, Point, number
 from .inventory import GRIP, InventoryError, PhysicalInventory, PromotionUnavailable, alternatives
-from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator
+from .motion import MotionPlan, MotionProfile, MoveRequest, Simulator, _planar_segment_distance, raised_tray_profile
 from .optics import Optics, TrayOptics
+from .robotics.hybrid import configuration_id
 from .vision import SyntheticCamera, colors, infer_move, observe, render_scene
 
 
@@ -28,36 +30,160 @@ def resolve_move(request: MoveRequest, pose: ArmPose, cancelled: Event | None = 
     """Cerca prima uno slot e una sequenza diretta, poi prova le varianti del percorso."""
     failures = []
     direct = []
-    try:
-        for plan in islice(request.plans(),30):
+    profile = request.profile
+    staged_capture = (profile.two_level_trays and not request.move.promotion
+                      and request.board.is_capture(request.move))
+
+    def try_direct(plans):
+        for plan in plans:
             if cancelled is not None and cancelled.is_set():
                 raise MotionError("Pianificazione annullata.")
-            direct.append(plan)
             try:
-                return ArticulatedRun(request.profile,plan,pose,cancelled)
+                return ArticulatedRun(profile, plan, pose, cancelled)
             except MotionError as exc:
                 failures.append(exc)
+                step_index = exc.step_index if isinstance(exc, TrajectoryError) else None
+                direct.append((-1 if step_index is None else step_index, plan))
+        return None
+
+    plans = islice(request.plans(), 30)
+    deferred = []
+    try:
+        if staged_capture:
+            source_xy = profile.square_xyz(request.move.from_square)[:2]
+
+            def capture_order(plan):
+                deposit = next(step for step in plan.steps if step.kind == "place")
+                x, y, z = profile.site_xyz(deposit.site)
+                return -z, abs(y - profile.arm_origin[1]), dist((x, y), source_xy)
+
+            available = []
+            try:
+                for plan in plans:
+                    available.append(plan)
+            except MotionError as exc:
+                failures.append(exc)
+            # Verify a shortlist before the expensive articulated recovery.
+            # Untried direct plans remain available if that recovery fails.
+            shortlist = sorted(available, key=capture_order)[:4]
+            selected = {id(plan) for plan in shortlist}
+            deferred = [plan for plan in available if id(plan) not in selected]
+            result = try_direct(shortlist)
+        else:
+            result = try_direct(plans)
+        if result is not None:
+            return result
     except PromotionUnavailable:
         raise
     except MotionError as exc:
         failures.append(exc)
     if cancelled is not None and cancelled.is_set():
         raise MotionError("Pianificazione annullata.")
-    if direct:
-        for plan in direct[:5]:
+    if direct and staged_capture:
+        from .robotics.compound_route import capture_route
+
+        candidates = tuple(direct)
+        attempts = [(plan, "either") for _, plan in candidates]
+        farthest, advanced = max(candidates, key=lambda candidate: candidate[0])
+        deposit_index = next(i for i, step in enumerate(advanced.steps) if step.kind == "place")
+        preferred = candidates[0][1]
+        if advanced is not preferred and farthest > deposit_index:
+            # Give an alternative that already verified the deposit an early
+            # attempt from that pose before exhausting the nearest slot.
+            attempts[:0] = [(preferred, "parking"), (advanced, "columns")]
+        for plan, second_leg in attempts:
             if cancelled is not None and cancelled.is_set():
                 raise MotionError("Pianificazione annullata.")
             try:
-                return plan_route(request.profile,plan,pose,cancelled,max_alternatives=16)
+                return capture_route(profile, plan, pose, cancelled, second_leg=second_leg)
             except MotionError as exc:
                 failures.append(exc)
+        result = try_direct(deferred)
+        if result is not None:
+            return result
+        original_order = {id(plan): index for index, plan in enumerate(available)}
+        direct.sort(key=lambda candidate: original_order[id(candidate[1])])
+    if (direct and profile.two_level_trays
+            and request.board.piece_type_at(request.move.from_square) == chess.KING
+            and not request.board.is_capture(request.move) and not request.board.is_castling(request.move)):
+        from .robotics.compound_route import board_king_corridor_route
+
+        try:
+            return board_king_corridor_route(profile, direct[0][1], pose, cancelled)
+        except MotionError as exc:
+            failures.append(exc)
+    if direct and profile.two_level_trays and request.board.is_castling(request.move):
+        from .robotics.compound_route import castling_route
+
+        king_first = next((plan for _,plan in direct
+                           if next(step for step in plan.steps if step.kind=="pick").piece.piece_type==chess.KING),
+                          None)
+        if king_first is not None:
+            try:
+                return castling_route(profile,king_first,pose,cancelled)
+            except MotionError as exc:
+                failures.append(exc)
+    if direct and profile.two_level_trays and request.move.promotion:
+        from .robotics.compound_route import promotion_route
+
+        source_xy = profile.square_xyz(request.move.from_square)[:2]
+        capture = request.board.is_capture(request.move)
+
+        def promotion_order(candidate):
+            deposits = [step for step in candidate[1].steps if step.kind=="place"]
+            x,y,_ = profile.site_xyz(deposits[-2].site)
+            # Quiet promotions can prefer the lateral plates with verified two-way paths.
+            outside = 0. if capture else -abs(x-profile.arm_origin[0])
+            return abs(y-profile.arm_origin[1]),outside,dist((x,y),source_xy)
+
+        for _,plan in sorted(direct,key=promotion_order)[:4]:
+            if cancelled is not None and cancelled.is_set():
+                raise MotionError("Pianificazione annullata.")
+            try:
+                return promotion_route(profile,plan,pose,cancelled)
+            except MotionError as exc:
+                failures.append(exc)
+    if (direct and profile.two_level_trays
+            and not request.board.is_capture(request.move) and not request.board.is_castling(request.move)
+            and not request.move.promotion):
+        failed_index, plan = direct[0]
+        pick_index = next(i for i, step in enumerate(plan.steps) if step.kind == "pick")
+        if 0 <= failed_index < pick_index and not plan.steps[failed_index].site:
+            start = plan.steps[failed_index - 1].target if failed_index else plan.start_xyz
+            target = plan.steps[failed_index].target
+            axis_gap = _planar_segment_distance(profile.arm_origin, start, target)
+            if axis_gap > profile.tool_radius_mm + profile.clearance_mm:
+                from .robotics.compound_route import contact_column_route
+
+                # Preserve quick Cartesian routes and their final poses. Across
+                # the central axis the normal planner already prioritizes detours.
+                try:
+                    return plan_route(profile, plan, pose, cancelled, max_alternatives=4, _retrace=False)
+                except MotionError as exc:
+                    failures.append(exc)
+                try:
+                    return contact_column_route(profile, plan, pose, cancelled)
+                except MotionError as exc:
+                    failures.append(exc)
+    retries = [(plan,16) for _,plan in direct[:5]]
+    if request.move.promotion and raised_tray_profile(request.profile):
+        # Give the retry budget to plans that have already verified more of the compound move.
+        preferred = sorted(direct,key=lambda failed: failed[0],reverse=True)
+        retries = [(plan,4) for _,plan in preferred[:5]] + retries
+    for plan,budget in retries:
+        if cancelled is not None and cancelled.is_set():
+            raise MotionError("Pianificazione annullata.")
+        try:
+            return plan_route(request.profile,plan,pose,cancelled,max_alternatives=budget)
+        except MotionError as exc:
+            failures.append(exc)
     if failures:
         cause = failures[-1]
         note = ""
         if request.move.promotion:
             choices = alternatives(request.board,request.move,request.stock)
             note = " Promozioni con pezzo presente: " + (", ".join(m.uci() for m in choices) or "nessuna") + "."
-        raise MotionError(f"Sequenza non eseguibile per {request.move.uci()}. {cause}{note}",target=cause.target)
+        raise MotionError(f"Sequenza non eseguibile per {request.move.uci()}. {cause}{note}",target=cause.target) from cause
     raise MotionError("Nessuna sequenza fisica candidata.")
 
 
@@ -75,6 +201,9 @@ class Session:
             except (TypeError,ValueError) as exc:
                 raise InventoryError(f"Profilo fisico archiviato non valido. {exc}") from exc
         profile = profile or MotionProfile()
+        if (not self.digital and self.game.physical_profile is not None
+                and configuration_id(self.game.physical_profile.get("configuration", "DESKTOP")) != profile.configuration):
+            raise SessionError("La partita appartiene a una diversa configurazione robotica.")
         board_scene = chess.Board() if self.digital else self.game.board
         archived = None if self.digital else self.game.physical
         if stock is None and archived is not None:
@@ -90,6 +219,10 @@ class Session:
         self.human_color = human_color
         self.paused = False
         self.planned: tuple[Point, ...] = ()
+        self.original_waypoints: tuple[Point, ...] = ()
+        self.robot_preflight_state: dict | None = None
+        self.robot_path_margin: tuple[str, float, str] | None = None
+        self.robot_path_failure: dict | None = None
         self.collision_point: Point | None = None
         self.camera = SyntheticCamera(lambda: self.sim.scene)
         self.read_frame: Callable[[], np.ndarray] = self.camera.read
@@ -186,8 +319,7 @@ class Session:
             request = self.prepare_robot(move)
             self.accept_robot(move,request,resolve_move(request,self.arm_pose))
         except Exception as exc:
-            if isinstance(exc, MotionError):
-                self.collision_point = exc.target
+            self.record_robot_error(exc)
             self.stop(str(exc),robot_move=move)
             raise
 
@@ -199,6 +331,8 @@ class Session:
 
     def prepare_robot(self, move: chess.Move) -> MoveRequest:
         self._robot_ready(move)
+        self.robot_preflight_state = self.robot_state()
+        self.robot_path_margin = self.robot_path_failure = None
         board = self.game.board
         self.verify(board.piece_map())
         if self.arm_pose.joints[5] != self.sim.profile.arm.limits[5][0]:
@@ -217,6 +351,8 @@ class Session:
             self.verify(self.game.board.piece_map(),inventory=dict(plan.start_inventory))
         self.sim.start_verified(request,plan)
         self.planned = plan.waypoints
+        self.original_waypoints = articulated.original_waypoints
+        self.robot_path_margin = articulated.minimum_joint_clearance()
         self.collision_point = None
         self.articulated = articulated
         self.pending = move
@@ -327,7 +463,7 @@ class Session:
             self.manual_joints((*self.arm_pose.joints[:5],opened))
             self.home_after_open = True
         else:
-            self.manual(*self.sim.profile.a1[:2], self.sim.profile.safe_z)
+            self.manual(*self.sim.profile.home_xyz)
 
     def step(self) -> None:
         self.paused = True
@@ -361,11 +497,55 @@ class Session:
         self.fault = ""
         self.collision_point = None
         self.planned = ()
+        self.original_waypoints = ()
+        self.robot_preflight_state = None
+        self.robot_path_margin = self.robot_path_failure = None
         self.paused = False
+
+    def record_robot_error(self, error: BaseException) -> None:
+        self.collision_point = getattr(error, "target", None)
+        source = error
+        while source is not None:
+            if isinstance(source, TrajectoryError) and source.step is not None:
+                self.robot_path_failure = {
+                    "fase": source.step.label, "sito": source.step.site,
+                    "pezzo": source.piece.symbol() if source.piece else None,
+                    "vincoli": source.constraints,
+                }
+                break
+            source = source.__cause__
+
+    def robot_state(self) -> dict:
+        return {"configuration": self.sim.profile.configuration,
+                "fen": self.game.board.fen(), "inventory": self.sim.stock.dump(),
+                "joints": self.arm_pose.joints, "tcp": self.sim.position}
+
+    def robot_interruption(self) -> dict | None:
+        if not self.fault or self.digital:
+            return None
+        move = self.failed_robot_move
+        return {"profile": asdict(self.sim.profile), "failures": [{
+            "message": self.fault, "target": self.collision_point, "move": move.uci() if move else None,
+            "before": self.robot_preflight_state if move else None, "partial": self.robot_state(),
+            "trajectory": self.robot_path_failure,
+        }]}
 
     def save(self, path: Path) -> None:
         self.idle()
+        self._write_archive(path, self.sim.stock)
+
+    def save_interrupted(self, path: Path) -> None:
+        interruption = self.robot_interruption()
+        if interruption is None or self.active:
+            raise SessionError("Arresta la simulazione prima di salvare lo stato parziale.")
+        self._write_archive(path, self.confirmed, interruption)
+
+    def _write_archive(self, path: Path, stock: PhysicalInventory, interruption: dict | None = None) -> None:
         self.game.settings["digital"] = self.digital
-        self.game.physical = None if self.digital else self.sim.stock.dump()
+        if interruption:
+            self.game.settings["robotics_interruption"] = interruption
+        else:
+            self.game.settings.pop("robotics_interruption", None)
+        self.game.physical = None if self.digital else stock.dump()
         self.game.physical_profile = None if self.digital else asdict(self.sim.profile)
         self.game.save(path)

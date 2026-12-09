@@ -1,0 +1,528 @@
+{
+  "orca": "2.5.2",
+  "bed": "Textured PEI Plate",
+  "nominal_nozzle_mm": 0.4,
+  "arrange": false,
+  "plates": {
+    "variants/nervato/slicer_profiles/geometric_plates/01-bambu-lab-a1-mini-01.3mf": {
+      "input_sha256": "3b41e1354dc4e323286bd50e8ed09828c91abbc72b217f9db2b57ab905825079",
+      "vendor": "BBL",
+      "stock": {
+        "exit": 0,
+        "pilot_reused": true,
+        "sliced_objects": 15,
+        "predicted_s": 7059,
+        "estimated_g": 52.17,
+        "supports": false,
+        "warnings": [
+          {
+            "msg": "bed_temperature_too_high_than_filament",
+            "level": "3",
+            "error_code": "1000C001"
+          }
+        ]
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/02-creality-k2-01.3mf": {
+      "input_sha256": "a2b121fe3d3fce9a28342634934c8c07abcc2cedba1cd25331fd4e8e531fe1ef",
+      "vendor": "Creality",
+      "stock": {
+        "exit": -18,
+        "seconds": 0.653,
+        "stderr": "Param values in 3mf/config error: \nretraction_distances_when_cut: 30 not in range [10, 18]"
+      },
+      "diagnostic_retraction_mm_18": {
+        "exit": 0,
+        "seconds": 12.848,
+        "sliced_objects": 2,
+        "predicted_s": 44651,
+        "estimated_g": 354.92,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/02-creality-k2-02.3mf": {
+      "input_sha256": "e0feda5d58a6e29cbb1b11743cafa53e22b1aa340847ce380576dd745ecd41e9",
+      "vendor": "Creality",
+      "stock": {
+        "exit": -18,
+        "seconds": 0.78,
+        "stderr": "Param values in 3mf/config error: \nretraction_distances_when_cut: 30 not in range [10, 18]"
+      },
+      "diagnostic_retraction_mm_18": {
+        "exit": 0,
+        "seconds": 13.593,
+        "sliced_objects": 2,
+        "predicted_s": 44651,
+        "estimated_g": 354.92,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/03-flashforge-ad5x-01.3mf": {
+      "input_sha256": "e9267778409fc4952f587377253a58d42df5cc7c73648039ead430d064fbb0de",
+      "vendor": "Flashforge",
+      "stock": {
+        "exit": 0,
+        "pilot_reused": true,
+        "sliced_objects": 4,
+        "predicted_s": 10889,
+        "estimated_g": 109.7,
+        "supports": false,
+        "warnings": [
+          {
+            "msg": "bed_temperature_too_high_than_filament",
+            "level": "3",
+            "error_code": "1000C001"
+          }
+        ]
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/03-flashforge-ad5x-02.3mf": {
+      "input_sha256": "edac0753b8102b4ddd13abb0021e1afbba15337f9286600bdcc690a8fb3e54fd",
+      "vendor": "Flashforge",
+      "stock": {
+        "exit": 0,
+        "seconds": 4.862,
+        "sliced_objects": 2,
+        "predicted_s": 5492,
+        "estimated_g": 55.17,
+        "supports": false,
+        "warnings": [
+          {
+            "msg": "bed_temperature_too_high_than_filament",
+            "level": "3",
+            "error_code": "1000C001"
+          }
+        ]
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-01.3mf": {
+      "input_sha256": "5ef7dda3162ef930849f0f9fe7ef6d13429df20d259c67df7d94db061d3e6e8c",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "pilot_reused": true,
+        "sliced_objects": 8,
+        "predicted_s": 131885,
+        "estimated_g": 909.94,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-02.3mf": {
+      "input_sha256": "66a90d2cd963cf31871dae9b3c707b4a5f759867daeae0ca1633f57d9bae6c0f",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 58.958,
+        "sliced_objects": 12,
+        "predicted_s": 150674,
+        "estimated_g": 1050.31,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-03.3mf": {
+      "input_sha256": "836c33d7e2cce0179e563c0616730bf5b047952494905dd41fb1ebfe5e8a5f0b",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 36.368,
+        "sliced_objects": 8,
+        "predicted_s": 125754,
+        "estimated_g": 889.56,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-04.3mf": {
+      "input_sha256": "1bf3e89977710c0c8bd338518f221f38964df9a4eac0aebf722ea3568e078fb0",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 26.228,
+        "sliced_objects": 13,
+        "predicted_s": 100480,
+        "estimated_g": 709.7,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-05.3mf": {
+      "input_sha256": "c0ec778d44e4d01768e650c8827b0dad5741fd27a2e13f045b276562bd802ab0",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 25.715,
+        "sliced_objects": 9,
+        "predicted_s": 103599,
+        "estimated_g": 729.14,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-06.3mf": {
+      "input_sha256": "6e0767f8f742373e5c00b7be196f71b1e089d89e5a5d86ee82da1aa9d9df3506",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 22.127,
+        "sliced_objects": 14,
+        "predicted_s": 101072,
+        "estimated_g": 706.81,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-07.3mf": {
+      "input_sha256": "cafcc38a7c64bc207778c3f548f62a7b7a88a495a95d55bbd9d943decac88bd7",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 20.026,
+        "sliced_objects": 18,
+        "predicted_s": 83170,
+        "estimated_g": 576.94,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/nervato/slicer_profiles/geometric_plates/04-voron-350-08.3mf": {
+      "input_sha256": "6cc9c5558fdb4eda4c94d5f332a96cc40a0c8675eb433a06b5f7e48522373ceb",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 21.888,
+        "sliced_objects": 9,
+        "predicted_s": 91099,
+        "estimated_g": 647.96,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/01-bambu-lab-a1-mini-01.3mf": {
+      "input_sha256": "3b41e1354dc4e323286bd50e8ed09828c91abbc72b217f9db2b57ab905825079",
+      "vendor": "BBL",
+      "stock": {
+        "exit": 0,
+        "seconds": 4.391,
+        "sliced_objects": 15,
+        "predicted_s": 7059,
+        "estimated_g": 52.17,
+        "supports": false,
+        "warnings": [
+          {
+            "msg": "bed_temperature_too_high_than_filament",
+            "level": "3",
+            "error_code": "1000C001"
+          }
+        ]
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/02-creality-k2-01.3mf": {
+      "input_sha256": "a2b121fe3d3fce9a28342634934c8c07abcc2cedba1cd25331fd4e8e531fe1ef",
+      "vendor": "Creality",
+      "stock": {
+        "exit": -18,
+        "seconds": 0.688,
+        "stderr": "Param values in 3mf/config error: \nretraction_distances_when_cut: 30 not in range [10, 18]"
+      },
+      "diagnostic_retraction_mm_18": {
+        "exit": 0,
+        "seconds": 41.857,
+        "sliced_objects": 2,
+        "predicted_s": 44651,
+        "estimated_g": 354.92,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/02-creality-k2-02.3mf": {
+      "input_sha256": "e0feda5d58a6e29cbb1b11743cafa53e22b1aa340847ce380576dd745ecd41e9",
+      "vendor": "Creality",
+      "stock": {
+        "exit": -18,
+        "seconds": 0.619,
+        "stderr": "Param values in 3mf/config error: \nretraction_distances_when_cut: 30 not in range [10, 18]"
+      },
+      "diagnostic_retraction_mm_18": {
+        "exit": 0,
+        "seconds": 11.556,
+        "sliced_objects": 2,
+        "predicted_s": 44651,
+        "estimated_g": 354.92,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/03-flashforge-ad5x-01.3mf": {
+      "input_sha256": "defac6b35f85e56bd697818deb836e8e525145395237c2e3dfb20ded00053a1f",
+      "vendor": "Flashforge",
+      "stock": {
+        "exit": 0,
+        "seconds": 9.161,
+        "sliced_objects": 4,
+        "predicted_s": 11109,
+        "estimated_g": 110.08,
+        "supports": false,
+        "warnings": [
+          {
+            "msg": "bed_temperature_too_high_than_filament",
+            "level": "3",
+            "error_code": "1000C001"
+          }
+        ]
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/03-flashforge-ad5x-02.3mf": {
+      "input_sha256": "4f4c30c0c3c61bfd3106c2256d29406364bf454337abc69aac2ede93e8155483",
+      "vendor": "Flashforge",
+      "stock": {
+        "exit": 0,
+        "seconds": 5.978,
+        "sliced_objects": 2,
+        "predicted_s": 5601,
+        "estimated_g": 55.36,
+        "supports": false,
+        "warnings": [
+          {
+            "msg": "bed_temperature_too_high_than_filament",
+            "level": "3",
+            "error_code": "1000C001"
+          }
+        ]
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-01.3mf": {
+      "input_sha256": "30b348723943e1b404df8c00b496ddb93039f13e785fa921f3b40e490c44f0e7",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 54.624,
+        "sliced_objects": 10,
+        "predicted_s": 138996,
+        "estimated_g": 957.07,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-02.3mf": {
+      "input_sha256": "66a90d2cd963cf31871dae9b3c707b4a5f759867daeae0ca1633f57d9bae6c0f",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 43.178,
+        "sliced_objects": 12,
+        "predicted_s": 150674,
+        "estimated_g": 1050.31,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-03.3mf": {
+      "input_sha256": "18cbfd76800d2254184d8248bfee863eb43304510b071d4e002b945f66d786ce",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 36.443,
+        "sliced_objects": 10,
+        "predicted_s": 132893,
+        "estimated_g": 936.69,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-04.3mf": {
+      "input_sha256": "1bf3e89977710c0c8bd338518f221f38964df9a4eac0aebf722ea3568e078fb0",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 25.518,
+        "sliced_objects": 13,
+        "predicted_s": 100480,
+        "estimated_g": 709.7,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-05.3mf": {
+      "input_sha256": "d185ed4ff4f0f0a8a60d82f0b3ab96fb2f956f7d553829d204da8c77fafd8750",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 29.318,
+        "sliced_objects": 11,
+        "predicted_s": 110731,
+        "estimated_g": 776.28,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-06.3mf": {
+      "input_sha256": "6e0767f8f742373e5c00b7be196f71b1e089d89e5a5d86ee82da1aa9d9df3506",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 27.301,
+        "sliced_objects": 14,
+        "predicted_s": 101072,
+        "estimated_g": 706.81,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-07.3mf": {
+      "input_sha256": "cafcc38a7c64bc207778c3f548f62a7b7a88a495a95d55bbd9d943decac88bd7",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 20.429,
+        "sliced_objects": 18,
+        "predicted_s": 83170,
+        "estimated_g": 576.94,
+        "supports": false,
+        "warnings": []
+      }
+    },
+    "variants/vassoi_due_quote/slicer_profiles/geometric_plates/04-voron-350-08.3mf": {
+      "input_sha256": "73376586b700cfbe503a359c3778a84b429c5e4b1c7f16ea3ea6228e66157d45",
+      "vendor": "Voron",
+      "stock": {
+        "exit": 0,
+        "seconds": 29.63,
+        "sliced_objects": 15,
+        "predicted_s": 113928,
+        "estimated_g": 799.85,
+        "supports": false,
+        "warnings": []
+      }
+    }
+  },
+  "scope": "offline nominal slicing, no firmware, delivery G-code, or structural validation",
+  "source_tag": "v2.5.2",
+  "windows_portable_sha256": "730892ef174b0197e896234b8ade9df184966d2bec80cc83c8522715a25df54f",
+  "source_profiles_sha256": {
+    "BBL/filament/fdm_filament_common.json": "8c7105b7d59a28f600c43a946f067b8b4d707b9711c0bf6b88e9166e48878548",
+    "BBL/filament/fdm_filament_pet.json": "3ed1b36367fe6df800103a9deaaa036f9d79c7afda3f3a17514dff23aa96c7d8",
+    "BBL/filament/Generic PETG @base.json": "c78b83fac39ee00de5f0de719213031ebcacbf25b1a6dea03af181f653729339",
+    "BBL/filament/Generic PETG @BBL A1M.json": "6190f0d0085a94c521692389d5961fa082c414ef9c07acb44d54805a34e3c636",
+    "BBL/machine/Bambu Lab A1 mini 0.4 nozzle.json": "5073967857bfbdc3f7745c3d1dda0962386f313bea9fe187f6b011889d7a2a36",
+    "BBL/machine/fdm_bbl_3dp_001_common.json": "982c81d5f93762970befc453bb99352b6dbeb4c8b88dd5ae271eb7fa416fe5b0",
+    "BBL/machine/fdm_machine_common.json": "cee021d6dbf12c2bf0bc6e2394cb4f0fa37af78296930cc753498f7ad3341a4a",
+    "BBL/process/0.20mm Standard @BBL A1M.json": "1686a1079a422374a84bbd79e8d21ded75a87474ee4c745c155de165e3d19d4e",
+    "BBL/process/fdm_process_common.json": "25602054557e1fed37fd530e12914640c1ec33910f526dbc96deab4a016997d1",
+    "BBL/process/fdm_process_single_0.20.json": "cdda8d56d67f62a0faa892cb6efc605ebb5c745bf742f6ead4daaeb6627c182a",
+    "BBL/process/fdm_process_single_common.json": "05b38ac1318e465e817978b36da51754f928da0172738a20bb3a8d4a69eb4769",
+    "Creality/machine/Creality K2 0.4 nozzle.json": "2053a585397303e90fc03c62a8fb98d92dba8a3a59079ddf9135e53c9b88b2fc",
+    "Creality/machine/fdm_creality_common.json": "932c7beb257f7c5227bb5334432cca0c835601d8871b35c3e2b86bbe2f29d042",
+    "Creality/machine/fdm_machine_common.json": "cd8bc41e5742c4255d20286dd22bc70567d5f366975c17cd909e308c9fa224cd",
+    "Creality/process/0.20mm Standard @Creality K2 0.4 nozzle.json": "2e769e175b38eeac0cdd8d6cd4c02390d8a886441600f3dd69cb6870cff27f3e",
+    "Creality/process/fdm_process_common.json": "1b5498eb7fdb944e478885e4971ea7f7b30b7db101b9438f0002d00bd6c748f8",
+    "Creality/process/fdm_process_creality_common.json": "40a5e4a485f0e1d6fecd6af17b7b4d478d6c85680da22068edb4ce0a50ae88d3",
+    "Flashforge/filament/fdm_filament_common.json": "f3e9217dbc09b202b2261e4a49eb9d6a5d4db68e3fe8b4ffeabd958e34066ff2",
+    "Flashforge/filament/fdm_filament_pet.json": "59289bb1b26903c28a4519a76f912ed052aafaa66fb2916acc681bcb21b7411a",
+    "Flashforge/filament/Generic PETG @Flashforge.json": "63e5fc4acd5354e8862f1deef0e42785bafede1f80822184fd93183e78ce2e0a",
+    "Flashforge/machine/fdm_adventurer5m_common.json": "9e4962d9f10044545bc562ae22672def93657e90fd90de1f5b58b26b35030424",
+    "Flashforge/machine/fdm_flashforge_common.json": "b2e54f3ba43492e84ae604139ca84b59b09fbfa3e1f81ddc382bef2f09e85a47",
+    "Flashforge/machine/fdm_machine_common.json": "cce8dad3a72eed9df024edd4218d9f1ff9f671a58006ae3acef941aa54a51253",
+    "Flashforge/machine/Flashforge AD5X 0.4 nozzle.json": "c66f69a720b7e0e03da7786568436d0aca1a5a02a7239e753fc89256787c4152",
+    "Flashforge/machine/Flashforge Adventurer 5M Pro 0.4 Nozzle.json": "2d5c20fac0e21074118704033b35d174282ee3050bdcccf9542df7cf041cfed8",
+    "Flashforge/process/0.20mm Standard @FF AD5X.json": "163385410671b400e22b7e0d82b4dba436b28dceb0d8ce58731b36ad177e6cae",
+    "Flashforge/process/0.20mm Standard @Flashforge AD5M Pro 0.4 Nozzle.json": "05319dc74ed6ff3268630579f1486062dcc854b712d685bc76ad14ae4a4a85a2",
+    "Flashforge/process/fdm_process_common.json": "100c105e080c9c29b3fd2f5c9d2840ae4c716408dd1a8284bedea3dedccc92f4",
+    "Flashforge/process/fdm_process_flashforge_0.20.json": "4b1843bb9a80158d883f97b06c80e8de7b3b4cfcb33f360ab9461b5469ba2e8c",
+    "Flashforge/process/fdm_process_flashforge_common.json": "f6ff7426a41d6516a3d0b2c6988dcc07dd224e3d41de5824f7c3342d02d7b9ce",
+    "OrcaFilamentLibrary/filament/base/fdm_filament_asa.json": "535abc3519fe316945e3737d18abb53c25cdb189506fbfea1e4306fd840dcc5d",
+    "OrcaFilamentLibrary/filament/base/fdm_filament_common.json": "1928f6fe4d9a572d51c4172c8f0df2b39684341c3f687ce39c8f4138d63809fb",
+    "OrcaFilamentLibrary/filament/Generic ASA @System.json": "00f7de0d118f0130ff9f128257c41698b423928c7a4e2cd6c2c5a1696659fb2e",
+    "Voron/machine/fdm_klipper_common.json": "8b97b44412443433979edc8ed6f95cca683d203e72d14f68b48a5173ce90b203",
+    "Voron/machine/fdm_machine_common.json": "fafef3cbc2c417e840f4c856da23305ad89991416e0cb7cef34e232d1fdf72c9",
+    "Voron/machine/Voron 2.4 350 0.4 nozzle.json": "707136c03c926ca2fca553e68fbe58efc42726be6759c5e49be85909ee11d751",
+    "Voron/process/0.20mm Standard @Voron.json": "8fc8ba05fc17318253c7d85ba64ccb59e13b2273b605b981461b29027ff696eb",
+    "Voron/process/fdm_process_common.json": "8bdc518acf25e8ef9b173fc6e79097c4635a95bda35df6361056262ad33d5c6b",
+    "Voron/process/fdm_process_voron_common.json": "515389fcf011d1b930ccbc6bd98e7410579b835fec512c2d87f064803bf9b75d"
+  },
+  "source_manifests_sha256": {
+    "BBL.json": "56539337bf38c682708d07a8c78540134bb2f7933ed071be3d4786d4bf1ceea4",
+    "Creality.json": "63b845b012a1111816ebe3c6e0f50ef76d0cb4c43ec2dd44d0ddbefa0b6ed2db",
+    "Flashforge.json": "80a921e580e0f1c70bea4a0769941cfc8d7c0b4f576ffad0ca25d2fb69917609",
+    "OrcaFilamentLibrary.json": "e6cebd75c406251308c9ac786fece00471e49b26d20921419780e2e1afb1f5b0",
+    "Voron.json": "fdb25c9cd99f60770b7111df9843dbec8cab60e3f56a7c49b6f3cfb7aef85dee"
+  },
+  "profile_inputs": {
+    "BBL": {
+      "machine": "Bambu Lab A1 mini 0.4 nozzle",
+      "process": "0.20mm Standard @BBL A1M",
+      "layer_mm": 0.2,
+      "walls": 2,
+      "infill_percent": 15.0,
+      "supports": false,
+      "filament": "Generic PETG @BBL A1M"
+    },
+    "Creality": {
+      "machine": "Creality K2 0.4 nozzle",
+      "process": "0.20mm Standard @Creality K2 0.4 nozzle",
+      "layer_mm": 0.2,
+      "walls": 2,
+      "infill_percent": 15.0,
+      "supports": false,
+      "filament": "Generic ASA @System"
+    },
+    "Flashforge": {
+      "machine": "Flashforge AD5X 0.4 nozzle",
+      "process": "0.20mm Standard @FF AD5X",
+      "layer_mm": 0.2,
+      "walls": 2,
+      "infill_percent": 15.0,
+      "supports": false,
+      "filament": "Generic PETG @Flashforge"
+    },
+    "Voron": {
+      "machine": "Voron 2.4 350 0.4 nozzle",
+      "process": "0.20mm Standard @Voron",
+      "layer_mm": 0.2,
+      "walls": 3,
+      "infill_percent": 15.0,
+      "supports": false,
+      "filament": "Generic ASA @System"
+    }
+  },
+  "diagnostic_k2": {
+    "upstream_issue": "https://github.com/OrcaSlicer/OrcaSlicer/issues/17996",
+    "stock_retraction_when_cut_mm": 30,
+    "diagnostic_retraction_when_cut_mm": 18,
+    "scope": "single-material offline diagnostic"
+  },
+  "creality_print_pilot": {
+    "version": "7.3.3.6461",
+    "plate": "variants/nervato/slicer_profiles/geometric_plates/02-creality-k2-01.3mf",
+    "input_sha256": "a2b121fe3d3fce9a28342634934c8c07abcc2cedba1cd25331fd4e8e531fe1ef",
+    "machine": "Creality K2 0.4 nozzle",
+    "process": "0.20mm Standard @Creality K2 0.4 nozzle",
+    "filament": "Generic ASA @Creality K2 0.4 nozzle",
+    "cli_exit": -51,
+    "message": "Filament nozzle mapping is incomplete.",
+    "outcome": "the native CLI did not complete slicing with the machine-specific preset inputs"
+  },
+  "summary": {
+    "nervato": {
+      "stock_plates": 11,
+      "objects": 116,
+      "predicted_s": 1000475,
+      "estimated_g": 7147.24,
+      "support_plates": 0,
+      "warning_plates": 3,
+      "diagnostic_plates": 2
+    },
+    "vassoi_due_quote": {
+      "stock_plates": 11,
+      "objects": 128,
+      "predicted_s": 1045015,
+      "estimated_g": 7441.1,
+      "support_plates": 0,
+      "warning_plates": 3,
+      "diagnostic_plates": 2
+    }
+  }
+}
