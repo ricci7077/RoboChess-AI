@@ -2065,7 +2065,12 @@ class MainWindow(QMainWindow):
                 human = archived_color(game.settings)
                 if human is None:
                     raise ValueError("La partita fisica richiede il colore del giocatore.")
-                profile = MotionProfile.from_mapping(game.physical_profile)
+                if not isinstance(game.physical_profile, dict):
+                    raise ValueError("La partita fisica non contiene il profilo robotico.")
+                try:
+                    profile = MotionProfile.from_mapping(game.physical_profile)
+                except TypeError as exc:
+                    raise ValueError("Il profilo robotico della partita fisica non è valido.") from exc
                 stock = PhysicalInventory.load(game.physical,game.board,profile)
                 physical = PhysicalGame(game,human,profile,stock,mirror=game.settings.get("physical_mirror") is True)
                 if (pending := game.settings.get("physical_reply")) and not game.finished:
