@@ -1,0 +1,47 @@
+{
+  "scope": "Solo provino da banco, escluso dalla distinta e da carichi sospesi",
+  "indexed_angles_deg": [
+    -20,
+    0,
+    20
+  ],
+  "positive_volume_interference": false,
+  "parts_size_mm": {
+    "base": [
+      40.0,
+      54.0,
+      55.0
+    ],
+    "culla": [
+      34.0,
+      43.0,
+      56.5
+    ],
+    "perno": [
+      30.5,
+      11.0,
+      11.0
+    ],
+    "indice": [
+      30.5,
+      8.0,
+      8.0
+    ]
+  },
+  "platform_mm": [
+    34,
+    32,
+    4
+  ],
+  "camera_pilot_hole_mm": 4,
+  "remaining": "Misurare corpo, lente, attacco e cavo della webcam. Provare fissaggio e ritenzione dei perni.",
+  "export_verification": {
+    "closed_mesh": [
+      "STL",
+      "3MF"
+    ],
+    "millimetres_and_dimensions_verified": true,
+    "reimported_step_parts": 4,
+    "reimported_step_assemblies": 3
+  }
+}

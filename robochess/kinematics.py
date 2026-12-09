@@ -31,6 +31,8 @@ class ArmPose:
     joints: JointPose
     origins: tuple[Point, ...]
     jaws: tuple[tuple[Point, Point], tuple[Point, Point]]
+    down_pitch: float = pi
+    world_tilt_rad: float | None = None
 
     @property
     def tcp(self) -> Point:
@@ -39,7 +41,9 @@ class ArmPose:
     @property
     def tilt(self) -> float:
         """Errore angolare rispetto alla verticale orientata verso il basso."""
-        return abs((sum(self.joints[1:4]) % (2*pi)) - pi)
+        if self.world_tilt_rad is not None:
+            return self.world_tilt_rad
+        return abs((sum(self.joints[1:4]) - self.down_pitch + pi) % (2*pi) - pi)
 
 
 @dataclass(frozen=True)
@@ -56,7 +60,17 @@ class ArmModel:
 
     @classmethod
     def from_profile(cls, profile: MotionProfile) -> ArmModel:
+        if profile.is_overhead:
+            from .robotics.overhead import OverheadArmModel
+
+            return OverheadArmModel(profile.arm_origin, profile.arm, profile.arm_yaw_deg, profile.mount_correction)
         return cls(profile.arm_origin, profile.arm, profile.arm_yaw_deg)
+
+    def pitch_error(self, joints: JointPose, preferred: float) -> float:
+        return abs((sum(joints[1:4])-preferred+pi)%(2*pi)-pi)
+
+    def down_error(self, joints: JointPose) -> float:
+        return self.pitch_error(joints, pi)
 
     def joint_margin(self, joints: JointPose) -> float:
         return min(min(value-lo, hi-value) for value, (lo, hi) in zip(joints[:5], self.geometry.limits))
@@ -158,8 +172,7 @@ class ArmModel:
             raise MotionError(f"Utensile fuori dalla portata del modello articolato: {target}.")
 
         def rank(joints: JointPose) -> float:
-            pitch = sum(joints[1:4])
-            error = abs((pitch-preferred+pi)%(2*pi)-pi)
+            error = self.pitch_error(joints, preferred)
             continuity = dist(previous.joints[:5], joints[:5]) if previous else 0.
             return error + 3.*continuity
 

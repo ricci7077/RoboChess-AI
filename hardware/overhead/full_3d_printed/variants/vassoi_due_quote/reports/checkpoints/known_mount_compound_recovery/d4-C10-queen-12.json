@@ -1,0 +1,84 @@
+{
+  "fingerprint": "b14fe4310f1e92db4a56a4d6e6bc601b4a719d795ba11159cefb2c2f398cbb94",
+  "result": {
+    "key": "d4-C10-queen-12",
+    "route": "d4-C10-queen",
+    "scene": "full_deposit",
+    "axes": [
+      -0.25,
+      -0.35355339059327384,
+      -0.35355339059327373,
+      0.1,
+      135,
+      -0.5
+    ],
+    "grip_lift_mm": 0.5,
+    "prior_collision": {
+      "phase": "Risalita da d4",
+      "tcp_mm": [
+        221.36711490073904,
+        221.6070969114001,
+        31.56869078746513
+      ],
+      "scene": "before_update"
+    },
+    "prior_contacts": [
+      {
+        "site": "d4",
+        "action": "pick",
+        "error_mm": 1.50556707,
+        "in_position": true,
+        "grip_angle_deg": 0.1,
+        "angle_in_tolerance": true,
+        "nominal_error_mm": 1.50556707,
+        "nominal_position_in_tolerance": true
+      },
+      {
+        "site": "C10",
+        "action": "place",
+        "error_mm": 1.38715935,
+        "in_position": true,
+        "grip_angle_deg": 0.1,
+        "angle_in_tolerance": true,
+        "nominal_error_mm": 1.38715935,
+        "nominal_position_in_tolerance": true
+      }
+    ],
+    "recovered": true,
+    "verification": {
+      "yaw_deg": -0.25,
+      "offset_xy_mm": [
+        -0.35355339059327384,
+        -0.35355339059327373
+      ],
+      "tilt_deg": 0.1,
+      "axis_azimuth_deg": 135,
+      "height_error_mm": -0.5,
+      "contacts": [
+        {
+          "site": "d4",
+          "action": "pick",
+          "error_mm": 0.0,
+          "in_position": true,
+          "grip_angle_deg": 0.0,
+          "angle_in_tolerance": true,
+          "nominal_error_mm": 0.5,
+          "nominal_position_in_tolerance": true
+        },
+        {
+          "site": "C10",
+          "action": "place",
+          "error_mm": 0.0,
+          "in_position": true,
+          "grip_angle_deg": 0.1,
+          "angle_in_tolerance": true,
+          "nominal_error_mm": 0.5,
+          "nominal_position_in_tolerance": true
+        }
+      ],
+      "conditional_collision": null,
+      "pose_samples_checked": 239
+    },
+    "used_alternative": true
+  }
+}

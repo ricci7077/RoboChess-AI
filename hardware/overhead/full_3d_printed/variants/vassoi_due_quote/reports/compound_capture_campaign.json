@@ -1,0 +1,76 @@
+{
+  "entrypoint": "Session.start_robot",
+  "scope": "two synthetic legal positions",
+  "cases": [
+    {
+      "case": "capture",
+      "prefix": [
+        "e2e4",
+        "d7d5"
+      ],
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "move": "e4d5",
+      "planning_seconds": 19.704,
+      "actions": [
+        [
+          "pick",
+          "d5",
+          "d7"
+        ],
+        [
+          "place",
+          "C27",
+          "d7"
+        ],
+        [
+          "pick",
+          "e4",
+          "e2"
+        ],
+        [
+          "place",
+          "d5",
+          "e2"
+        ]
+      ],
+      "bridge_steps": 688,
+      "complete": true
+    },
+    {
+      "case": "en-passant",
+      "prefix": [
+        "e2e4",
+        "a7a6",
+        "e4e5",
+        "d7d5"
+      ],
+      "fen": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+      "move": "e5d6",
+      "planning_seconds": 18.951,
+      "actions": [
+        [
+          "pick",
+          "d5",
+          "d7"
+        ],
+        [
+          "place",
+          "C27",
+          "d7"
+        ],
+        [
+          "pick",
+          "e5",
+          "e2"
+        ],
+        [
+          "place",
+          "d6",
+          "e2"
+        ]
+      ],
+      "bridge_steps": 660,
+      "complete": true
+    }
+  ]
+}

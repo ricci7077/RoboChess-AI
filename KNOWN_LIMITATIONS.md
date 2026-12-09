@@ -1,5 +1,9 @@
 # Limitazioni note
 
+## 0.4.3 · Banco simulato
+
+V42-01 è corretta per la scena ricostruita con il profilo predefinito. Pose e margini restano quelli del modello. Un limite di tentativi esaurito indica che la ricerca configurata non ha trovato una soluzione. L'apertura della pinza, la ripetibilità, i giochi dei servo e i volumi dei cavi richiedono il collaudo supervisionato. [Rapporto](ROBOTICS_RELIABILITY_REPORT.md)
+
 Per ChessQ su CPU attendi la conferma di ogni mossa. Brevissimi intervalli fra due mosse possono impedire la conferma. La robustezza dipende da luce, posa della webcam e visibilità dei pezzi. La configurazione personale al momento della prova precedente non è recuperabile dalla copia di lavoro. Il caso robotico e8c8 rimane registrato in V42-01. [Misure](PERFORMANCE_BENCHMARK.md)
 
 ## Visione neurale 0.4.2 in sviluppo
@@ -17,7 +21,7 @@ Per ChessQ su CPU attendi la conferma di ogni mossa. Brevissimi intervalli fra d
 - La griglia alternata richiede contrasto e bordi leggibili. Rotazioni, ombre locali e cambi di fuoco importanti possono richiedere calibrazione o conferma manuale. La fase di orientamento richiede l'identificazione di a8.
 - Il tipo usa descrittori locali. Può restare senza classificazione sui pezzi simili o poco nitidi, o produrre un conflitto da correggere. Due originali identici sono otticamente indistinguibili. La mano viene rilevata tramite movimento, copertura e ambiguità dei pixel.
 - La webcam verifica l'area di gioco. Catture e pedoni ritirati si conservano a lato e l'inventario registra le identità per regola. Il conteggio ottico dei depositi resta un'attività distinta.
-- L'arrocco robotico e8c8 segnalato resta aperto in V42-01. La prova della stessa mossa nella modalità manuale riguarda soltanto la scacchiera e l'inventario.
+- Nell'Anteprima 3 l'arrocco robotico e8c8 risultava aperto in V42-01. La prova della stessa mossa nella modalità manuale riguarda soltanto la scacchiera e l'inventario.
 
 ## Simulazione 0.3.0
 - Il modello articolare usa le quote ROS. Il rendering parametrico approssima forme e occlusioni. La collisione dei link usa capsule, cilindri e verifiche campionate. Le forze, attriti, giochi, elasticità, cavi e risposta dinamica dei servo richiedono dati fisici.

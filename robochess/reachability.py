@@ -100,7 +100,7 @@ def _interference(profile: MotionProfile, site: str, piece: chess.Piece, neighbo
 
 def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: str, *,
                move_check: bool = True, cancelled: Event | None = None,
-               max_alternatives: int = 5, crowded: bool = True) -> CellResult:
+               max_alternatives: int = 5, crowded: bool = True, from_parking: bool = False) -> CellResult:
     x, y, plane = profile.site_xyz(site)
     away = (x,y,profile.safe_z)
     neighbors = _neighbors(site, profile) if crowded else {}
@@ -112,6 +112,8 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
         for other in profile.deposit_sites:
             if other != site and dist(profile.site_xyz(other), (x,y,plane)) <= profile.tray_pitch_mm*1.45:
                 neighbors[other] = chess.Piece(chess.KING, chess.BLACK)
+    if move_check and from_parking:
+        notes.append("Trasferimento dalla posa di parcheggio.")
     pose = None
     picks = 0
     margins = []
@@ -120,7 +122,12 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
     evidence = []
     opened = profile.arm.limits[5][0]
     clear = obstacle_check(profile, neighbors)
-    max_tilt = radians(min(VERTICAL_LIMIT, profile.grip_tilt_deg))
+    upright_overhead = (profile.is_overhead
+                        and (profile.mount_correction is None or profile.mount_correction.tilt_deg == 0.))
+    max_tilt = 0. if upright_overhead else radians(min(VERTICAL_LIMIT, profile.grip_tilt_deg))
+
+    def clear_grasp(pose):
+        return pose.tilt <= max_tilt + 1.e-8 and clear(pose)
     try:
         above = model.inverse(away, grip=opened, is_clear=clear)
     except MotionError as exc:
@@ -128,10 +135,10 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
                           None, False, (*notes, str(exc)))
     for index, kind in enumerate(chess.PIECE_TYPES):
         piece = chess.Piece(kind, chess.WHITE)
-        target = (x,y,plane+profile.grip_heights[index])
+        target = profile.grip_target(site, kind)
         # La presa statica verifica l'IK e gli ostacoli anche a quote diverse.
         try:
-            grasp = model.inverse(target, previous=above, grip=opened, pitch_window=max_tilt, is_clear=clear)
+            grasp = model.inverse(target, previous=above, grip=opened, pitch_window=max_tilt, is_clear=clear_grasp)
         except MotionError as exc:
             notes.append(f"{PIECES[index].capitalize()} · {exc}")
             continue
@@ -150,7 +157,7 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
     rerouted = 0
     if pose is not None:
         target = pose.tcp
-        robust = all(any(clear(model.forward(q)) for q in model.solutions(
+        robust = all(any(clear_grasp(model.forward(q)) for q in model.solutions(
             (target[0]+dx, target[1]+dy, target[2]+dz), grip=opened, pitch_window=max_tilt, increments=8))
             for dx,dy,dz in ((SENSITIVITY_MM,0,0),(-SENSITIVITY_MM,0,0),(0,SENSITIVITY_MM,0),
                              (0,-SENSITIVITY_MM,0),(0,0,SENSITIVITY_MM),(0,0,-SENSITIVITY_MM)))
@@ -164,8 +171,12 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
                     inv |= {key: value for key,value in _neighbors(destination, profile).items() if key != site}
                 inv.pop(destination, None)
                 try:
-                    plan = transfer_plan(profile, away, inv, [(site, destination)])
-                    run = plan_route(profile,plan,above,cancelled,max_alternatives=max_alternatives)
+                    start, initial = away, above
+                    if from_parking:
+                        start = profile.home_xyz
+                        initial = model.inverse(start, grip=opened, is_clear=obstacle_check(profile, inv))
+                    plan = transfer_plan(profile, start, inv, [(site, destination)])
+                    run = plan_route(profile, plan, initial, cancelled, max_alternatives=max_alternatives)
                     contact = next(step for step in run.plan.steps if step.kind == "pick")
                     if run.at(contact, grip_target).tilt > max_tilt + 1e-8:
                         raise MotionError("L'inclinazione durante la presa supera la tolleranza.")
@@ -192,10 +203,13 @@ def check_cell(profile: MotionProfile, model: ArmModel, site: str, destination: 
                       rerouted=rerouted)
 
 
-def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
-                  cancelled: Event | None = None, max_alternatives: int = 4) -> CellResult:
-    """Prova bidirezionale con una donna originale, gli altri originali occupano i posti."""
-    piece = chess.Piece(chess.QUEEN,chess.WHITE)
+DEPOSIT_OCCUPANCY = {"empty":"Vuoto","partial":"Parziale","full":"Pieno"}
+
+
+def _deposit_scenes(profile, site, piece_type):
+    if piece_type not in chess.PIECE_TYPES[:-1]:
+        raise MotionError("Tipo di pezzo non valido per un deposito.")
+    piece = chess.Piece(piece_type,chess.WHITE)
     others = [chess.Piece(kind,color) for color in chess.COLORS
               for kind,count in ((chess.PAWN,8),(chess.KNIGHT,2),(chess.BISHOP,2),(chess.ROOK,2),(chess.QUEEN,1))
               for _ in range(count)]
@@ -203,22 +217,58 @@ def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
     others.sort(key=lambda item:profile.radii[item.piece_type-1],reverse=True)
     available = sorted((item for item in profile.deposit_sites if item != site),
                        key=lambda item:dist(profile.site_xyz(item),profile.site_xyz(site)))
+    capacities = (0,len(available)//2,len(available))
+    return piece, {label:dict(zip(available[:count],others))
+                   for label,count in zip(DEPOSIT_OCCUPANCY.values(),capacities)}
+
+
+def _deposit_transfer(profile, model, world, source, target, from_parking, cancelled, alternatives):
+    start = profile.home_xyz if from_parking else (*profile.site_xyz(source)[:2],profile.safe_z)
+    above = model.inverse(start,grip=profile.arm.limits[5][0],is_clear=obstacle_check(profile,world))
+    plan = transfer_plan(profile,start,world,[(source,target)])
+    return plan_route(profile,plan,above,cancelled,max_alternatives=alternatives)
+
+
+def check_deposit_direction(profile, model, site, *, occupancy, direction,
+                            board_site="d4", from_parking=False, piece_type=chess.QUEEN,
+                            max_alternatives=4):
+    """Run one case of the same bidirectional deposit campaign."""
+    if site not in profile.deposit_sites or board_site not in chess.SQUARE_NAMES:
+        raise MotionError("Casella di collegamento o sede di deposito non valida.")
+    if occupancy not in DEPOSIT_OCCUPANCY or direction not in ("store","retrieve"):
+        raise MotionError("Occupazione o direzione del deposito non valida.")
+    piece, scenes = _deposit_scenes(profile,site,piece_type)
+    occupied = scenes[DEPOSIT_OCCUPANCY[occupancy]]
+    source,target = (board_site,site) if direction=="store" else (site,board_site)
+    evidence = {"site":site,"occupancy":occupancy,"direction":direction,"source":source,
+                "target":target,"other_pieces":len(occupied)}
+    try:
+        run = _deposit_transfer(profile,model,occupied|{source:piece},source,target,
+                                from_parking,None,max_alternatives)
+    except MotionError as exc:
+        return {**evidence,"complete":False,"cause":str(exc)}
+    return {**evidence,"complete":True,"used_alternative":run.used_alternative,
+            "steps":len(run.plan.steps),"end_xyz":run.plan.steps[-1].target}
+
+
+def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
+                  cancelled: Event | None = None, max_alternatives: int = 4,
+                  board_site: str = "d4", from_parking: bool = False,
+                  piece_type: int = chess.QUEEN) -> CellResult:
+    """Prova bidirezionale tra una casella e un deposito con un pezzo originale."""
+    piece, scenes = _deposit_scenes(profile,site,piece_type)
     static = check_cell(profile,model,site,"",move_check=False)
     notes = []
     results, path, rerouted = [], (), 0
-    for label,count in (("Vuoto",0),("Parziale",len(available)//2),("Pieno",len(available))):
+    for label,occupied in scenes.items():
         if cancelled and cancelled.is_set():
             raise MotionError("Analisi di raggiungibilità annullata.")
-        occupied = dict(zip(available[:count],others))
         directions = []
-        for source,target in (("d4",site),(site,"d4")):
+        for source,target in ((board_site,site),(site,board_site)):
             world = occupied|{source:piece}
             try:
-                start = (*profile.site_xyz(source)[:2],profile.safe_z)
-                above = model.inverse(start,grip=profile.arm.limits[5][0],
-                                      is_clear=obstacle_check(profile,world))
-                plan = transfer_plan(profile,start,world,[(source,target)])
-                run = plan_route(profile,plan,above,cancelled,max_alternatives=max_alternatives)
+                run = _deposit_transfer(profile,model,world,source,target,from_parking,
+                                        cancelled,max_alternatives)
             except MotionError as exc:
                 directions.append(False)
                 notes.append(f"{label} · {source} → {target} · {exc}")
@@ -233,7 +283,7 @@ def check_deposit(profile: MotionProfile, model: ArmModel, site: str, *,
     if stored and retrieved:
         flag = "green" if static.robust and (static.margin_deg or 0.) >= 8. else "yellow"
     return replace(static,status=flag,transfer=stored,recoverable=retrieved,path=path,
-                   notes=(*notes,"Ogni prova usa una donna originale come carico rappresentativo."),
+                   notes=(*notes,f"Pezzo originale movimentato · {PIECES[piece_type-1]}"),
                    deposit_checks=tuple(results),rerouted=rerouted)
 
 
@@ -301,22 +351,90 @@ def rank_mounts(profile: MotionProfile, cancelled: Event | None = None) -> list[
     return sorted(result, key=lambda item: item[:2], reverse=True)
 
 
+def _footprints(profile: MotionProfile) -> tuple[tuple[tuple[float, float], ...], ...]:
+    angle = radians(profile.yaw_deg)
+    c, s = cos(angle), sin(angle)
+    edge = (profile.board_mm - 7*profile.square_mm)/2
+    board = tuple((profile.a1[0]+c*x-s*y, profile.a1[1]+s*x+c*y)
+                  for x in (-edge, 7*profile.square_mm+edge) for y in (-edge, 7*profile.square_mm+edge))
+    trays = []
+    for origin, _, count, columns, sign in profile.trays:
+        rows = (count+columns-1)//columns
+        trays.append(tuple(profile.tray_xyz(origin, x, y, sign)[:2]
+                           for x in (-.5, columns-.5) for y in (-.5, rows-.5)))
+    angle = radians(profile.arm_yaw_deg)
+    c, s = cos(angle), sin(angle)
+    base = tuple((profile.arm_origin[0]+c*x-s*y, profile.arm_origin[1]+s*x+c*y)
+                 for x in (BASE_LOW[0], BASE_HIGH[0]) for y in (BASE_LOW[1], BASE_HIGH[1]))
+    return (board, *trays, base)
+
+
 def bench_dimensions(profile: MotionProfile) -> tuple[float,float]:
     """Ingombro XY di tavola, vassoi e base da STL. Esclude cablaggi e corsa del braccio."""
-    angle = radians(profile.yaw_deg)
-    c,s = cos(angle),sin(angle)
-    edge = (profile.board_mm-7*profile.square_mm)/2
-    points = [(profile.a1[0]+c*x-s*y,profile.a1[1]+s*x+c*y) for x in (-edge,7*profile.square_mm+edge)
-              for y in (-edge,7*profile.square_mm+edge)]
-    for origin,_, count,columns,sign in profile.trays:
-        rows = (count+columns-1)//columns
-        points.extend(profile.tray_xyz(origin,x,y,sign)[:2] for x in (-.5,columns-.5) for y in (-.5,rows-.5))
-    angle = radians(profile.arm_yaw_deg)
-    c,s = cos(angle),sin(angle)
-    points.extend((profile.arm_origin[0]+c*x-s*y,profile.arm_origin[1]+s*x+c*y)
-                  for x in (BASE_LOW[0],BASE_HIGH[0]) for y in (BASE_LOW[1],BASE_HIGH[1]))
-    xs,ys = zip(*points)
-    return max(xs)-min(xs),max(ys)-min(ys)
+    footprints = _footprints(profile)
+    if profile.is_overhead:
+        from .robotics.overhead import support_boxes
+
+        footprints += tuple((lo[:2], hi[:2]) for lo, hi in support_boxes(profile))
+    if profile.hybrid_frame is not None:
+        from .robotics.hybrid import oriented_steel
+
+        footprints += tuple(box.corners()[:, :2] for box in oriented_steel())
+    xs, ys = zip(*(point for footprint in footprints for point in footprint))
+    return max(xs)-min(xs), max(ys)-min(ys)
+
+
+def _mount_clear(profile: MotionProfile) -> bool:
+    *obstacles, base = _footprints(profile)
+    # Il rettangolo d'ingombro globale è conservativo per figure ruotate.
+    padding = profile.clearance_mm
+    return all(any(max(a)+padding <= min(b) or max(b)+padding <= min(a)
+                   for a, b in zip(zip(*base), zip(*footprint))) for footprint in obstacles)
+
+
+def _side_mounts(profile: MotionProfile) -> tuple[MotionProfile, ...]:
+    board_center = tuple((a+b)/2 for a, b in zip(profile.square_xyz(chess.A1), profile.square_xyz(chess.H8)))
+    origin_z = profile.arm_origin[2]
+    spacing = profile.board_mm/2 + BASE_HIGH[0] + profile.clearance_mm + 12.
+    profiles = []
+    for heading in (0, 90, 180, -90):
+        yaw = profile.yaw_deg + heading
+        angle = radians(yaw)
+        outward = max(cos(angle)*(board_center[0]-x) + sin(angle)*(board_center[1]-y)
+                      for footprint in _footprints(profile)[:-1] for x, y in footprint)
+        outside_trays = outward + BASE_HIGH[0] + profile.clearance_mm + 1.
+        for lateral, elevation in ((0., 0.), (-2*profile.square_mm, 20.), (2*profile.square_mm, -20.)):
+            for distance in (spacing, outside_trays, outside_trays+profile.square_mm):
+                x = board_center[0] - cos(angle)*distance - sin(angle)*lateral
+                y = board_center[1] - sin(angle)*distance + cos(angle)*lateral
+                candidate = replace(profile, arm_origin=(x, y, origin_z+elevation), arm_yaw_deg=yaw)
+                if _mount_clear(candidate):
+                    profiles.append(candidate)
+                    break
+    return tuple(profiles)
+
+
+def _side_tray_mounts(profile: MotionProfile) -> tuple[MotionProfile, ...]:
+    """Per un braccio a nord o a sud, sposta la coppia di vassoi sugli altri due lati."""
+    a1, h8 = profile.square_xyz(chess.A1), profile.square_xyz(chess.H8)
+    x, y = ((a+b)/2 for a, b in zip(a1[:2], h8[:2]))
+
+    def rotate_tray(origin: Point) -> Point:
+        return (x + y - origin[1], y + origin[0] - x, origin[2])
+
+    # Two compact rows leave the outside workspace for the arm.
+    try:
+        rotated = replace(profile, capture_origin=rotate_tray(profile.capture_origin),
+                          second_tray_origin=rotate_tray(profile.second_tray_origin),
+                          tray_columns=max(8, profile.tray_columns),
+                          tray_yaw_deg=profile.tray_yaw_deg+90.)
+    except MotionError:
+        return ()
+    by_side = {}
+    for candidate in _side_mounts(rotated):
+        if candidate.arm_yaw_deg in (profile.yaw_deg+90., profile.yaw_deg-90.):
+            by_side.setdefault(candidate.arm_yaw_deg, candidate)
+    return tuple(by_side.values())
 
 
 @dataclass(frozen=True)
@@ -331,13 +449,23 @@ class LayoutRank:
 
     @property
     def score(self) -> tuple:
-        return (self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
+        return (self.profile.is_overhead or _mount_clear(self.profile), self.board_probes,self.depot_probes,self.static_probes,self.angular_margin,
                 -self.extent[0]*self.extent[1],-self.travel_mm)
 
 
 def layout_candidates(profile: MotionProfile) -> tuple[MotionProfile,...]:
     """Ricerca locale deterministica con quote dei pezzi preservate."""
+    if profile.hybrid_frame is not None:
+        return (profile,)
     x,y,z = profile.arm_origin
+    if profile.printed_frame is not None:
+        f = profile.printed_frame
+        return (profile, *(replace(profile, printed_frame=replace(f,height=h,camera_z=h+100.),
+                                   arm_origin=(x,y,h-1.), high=(*profile.high[:2],max(profile.high[2],h)))
+                           for h in (525.,537.5,550.,562.5,567.5,575.,587.5,600.) if h != f.height))
+    if profile.configuration == "OVERHEAD":
+        return (profile, *(replace(profile, arm_origin=(x, y, h), high=(*profile.high[:2], max(profile.high[2], h)))
+                           for h in (500., 525., 550., 575., 600., 625., 650.) if h != z))
     pitch = profile.square_mm
     variants = [
         {"arm_origin":(x-18.,y,z),"arm_yaw_deg":12.},
@@ -358,7 +486,7 @@ def layout_candidates(profile: MotionProfile) -> tuple[MotionProfile,...]:
                          "tray_pitch_mm":profile.tray_pitch_mm+pitch_offset,
                          "capture_origin":(first[0]+offset,first[1]+abs(yaw)*2,first[2]+raise_mm),
                          "second_tray_origin":(second[0]+offset,second[1]-abs(yaw)*2,second[2]+raise_mm)})
-    candidates = [profile]
+    candidates = [profile, *_side_mounts(profile), *_side_tray_mounts(profile)]
     for changes in variants:
         try:
             variant = replace(profile,**changes)

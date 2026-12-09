@@ -1,0 +1,108 @@
+{
+  "scene": "synthetic geometry benchmark",
+  "configuration": "OVERHEAD",
+  "profile": "stepped-tray candidate",
+  "frame_height_mm": 567.5,
+  "initial_pose": "above source at nominal transit height",
+  "neighbors": "crowded at source and destination, king-sized model obstacles",
+  "standard_alternatives": 4,
+  "cases": [
+    {
+      "source": "c1",
+      "target": "h8",
+      "piece": "pawn",
+      "standard": {
+        "success": false,
+        "cause": "Discesa su c1: Nessun assetto articolare continuo e libero per (167.5, 57.5, 19.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su c1: Nessun assetto articolare continuo e libero per (167.5, 57.5, 19.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su c1: Nessun assetto articolare continuo e libero per (167.5, 57.5, 19.0).",
+        "seconds": 22.528
+      },
+      "columns": {
+        "success": true,
+        "steps": 1306,
+        "seconds": 42.079
+      }
+    },
+    {
+      "source": "d1",
+      "target": "h8",
+      "piece": "queen",
+      "standard": {
+        "success": true,
+        "steps": 8,
+        "seconds": 6.233
+      },
+      "columns": {
+        "success": true,
+        "steps": 972,
+        "seconds": 28.399
+      }
+    },
+    {
+      "source": "e1",
+      "target": "a8",
+      "piece": "knight",
+      "standard": {
+        "success": true,
+        "steps": 19,
+        "seconds": 15.67
+      },
+      "columns": {
+        "success": true,
+        "steps": 1016,
+        "seconds": 25.657
+      }
+    },
+    {
+      "source": "c1",
+      "target": "h8",
+      "piece": "rook",
+      "standard": {
+        "success": false,
+        "cause": "Discesa su c1: Nessun assetto articolare continuo e libero per (167.5, 57.5, 22.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Discesa su c1: Nessun assetto articolare continuo e libero per (167.5, 57.5, 22.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su c1: Nessun assetto articolare continuo e libero per (167.5, 57.5, 22.0).",
+        "seconds": 23.312
+      },
+      "columns": {
+        "success": true,
+        "steps": 1306,
+        "seconds": 42.624
+      }
+    }
+  ],
+  "legal_moves": {
+    "king_grip_mm": 58,
+    "nominal_transit_mm": 250,
+    "inventory_size": 32,
+    "cases": [
+      {
+        "move": "e1e2",
+        "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+        "history": [
+          "e2e4",
+          "e7e5"
+        ],
+        "success": true,
+        "steps": 531,
+        "king": "e1",
+        "columns": true,
+        "seconds": 50.026
+      },
+      {
+        "move": "e1f1",
+        "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+        "history": [
+          "g1f3",
+          "g8f6",
+          "e2e4",
+          "e7e5",
+          "f1c4",
+          "f8c5"
+        ],
+        "success": true,
+        "steps": 550,
+        "king": "e1",
+        "columns": true,
+        "seconds": 53.753
+      }
+    ]
+  }
+}

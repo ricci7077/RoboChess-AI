@@ -1,0 +1,511 @@
+{
+  "scope": "synthetic transfer to d4 from parking",
+  "code_before_probe": "d5e661e",
+  "entry_direction_modified_in_probe": true,
+  "time_limit_s": 150,
+  "cases": [
+    {
+      "type": "rook",
+      "deposit": "C14",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "anchor": "d4",
+      "start": "parking",
+      "entry_search": "from contact-column endpoint",
+      "complete": true,
+      "steps": 1734,
+      "used_alternative": true,
+      "seconds": 38.175,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -97.99999999999994,
+            328.00000000000006,
+            164.9999999999999
+          ],
+          "complete": true,
+          "steps": 997,
+          "seconds": 7.235
+        },
+        {
+          "label": "Trasferimento articolare del deposito",
+          "start_xyz": [
+            -97.99999999999994,
+            328.00000000000006,
+            164.9999999999999
+          ],
+          "finish_xyz": [
+            222.49999999999997,
+            222.49999999999997,
+            165.0
+          ],
+          "complete": true,
+          "steps": 731,
+          "seconds": 7.532
+        }
+      ]
+    },
+    {
+      "type": "bishop",
+      "deposit": "C10",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "anchor": "d4",
+      "start": "parking",
+      "entry_search": "from contact-column endpoint",
+      "complete": true,
+      "steps": 1971,
+      "used_alternative": true,
+      "seconds": 50.227,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            171.99999999999994,
+            165.00000000000023
+          ],
+          "complete": true,
+          "steps": 959,
+          "seconds": 9.568
+        },
+        {
+          "label": "Trasferimento articolare del deposito",
+          "start_xyz": [
+            -98.0,
+            171.99999999999994,
+            165.00000000000023
+          ],
+          "finish_xyz": [
+            222.49999999999997,
+            222.49999999999997,
+            165.0
+          ],
+          "complete": true,
+          "steps": 1006,
+          "seconds": 9.803
+        }
+      ]
+    },
+    {
+      "type": "knight",
+      "deposit": "C14",
+      "occupancy": "full",
+      "direction": "retrieve",
+      "anchor": "d4",
+      "start": "parking",
+      "entry_search": "from contact-column endpoint",
+      "complete": false,
+      "cancelled": true,
+      "cause": "Pianificazione annullata.",
+      "seconds": 150.027,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            328.00000000000006,
+            183.06888370749715
+          ],
+          "complete": false,
+          "cause": "Pianificazione annullata.",
+          "seconds": 128.028
+        }
+      ]
+    }
+  ],
+  "focused_entry_probe": {
+    "type": "knight",
+    "deposit": "C14",
+    "occupancy": "full",
+    "direction": "retrieve",
+    "anchor": "d4",
+    "start": "parking",
+    "entry_search": "from contact-column endpoint, focused samples",
+    "complete": true,
+    "steps": 1858,
+    "used_alternative": true,
+    "seconds": 45.583,
+    "bridge_attempts": [
+      {
+        "label": "Raccordo verso la colonna di presa",
+        "start_xyz": [
+          250.0,
+          99.99999999999997,
+          240.0
+        ],
+        "finish_xyz": [
+          -98.0,
+          328.00000000000006,
+          183.06888370749715
+        ],
+        "complete": true,
+        "steps": 1021,
+        "seconds": 15.421
+      },
+      {
+        "label": "Trasferimento articolare del deposito",
+        "start_xyz": [
+          -98.0,
+          328.00000000000006,
+          183.06888370749715
+        ],
+        "finish_xyz": [
+          222.5,
+          222.5,
+          183.0688837074972
+        ],
+        "complete": true,
+        "steps": 831,
+        "seconds": 5.191
+      }
+    ]
+  },
+  "prototype_empty_candidates": [
+    {
+      "site": "C14",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "source": "C14",
+      "target": "d4",
+      "other_pieces": 0,
+      "complete": true,
+      "used_alternative": true,
+      "steps": 1734,
+      "end_xyz": [
+        222.5,
+        222.5,
+        165.0
+      ],
+      "piece": "rook",
+      "seconds": 20.916
+    },
+    {
+      "site": "C10",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "source": "C10",
+      "target": "d4",
+      "other_pieces": 0,
+      "complete": true,
+      "used_alternative": true,
+      "steps": 1971,
+      "end_xyz": [
+        222.5,
+        222.5,
+        165.0
+      ],
+      "piece": "bishop",
+      "seconds": 21.71
+    },
+    {
+      "site": "C8",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "source": "C8",
+      "target": "d4",
+      "other_pieces": 0,
+      "complete": true,
+      "used_alternative": true,
+      "steps": 2177,
+      "end_xyz": [
+        222.5,
+        222.5,
+        165.0
+      ],
+      "piece": "queen",
+      "seconds": 21.83
+    }
+  ],
+  "integrated_scope": {
+    "empty_tray": true,
+    "from_parking": true,
+    "types": [
+      "bishop",
+      "rook"
+    ],
+    "native_targeted_tests": 3,
+    "elapsed_s": 111.59,
+    "preserved_queen_C5_target_height_mm": 175,
+    "candidate_queen_C5_target_height_mm_before_narrowing": 195
+  },
+  "bounded_focused_probe": {
+    "max_iterations": 2048,
+    "result": {
+      "type": "knight",
+      "deposit": "C14",
+      "occupancy": "full",
+      "direction": "retrieve",
+      "anchor": "d4",
+      "start": "parking",
+      "entry_search": "from contact-column endpoint, focused samples",
+      "complete": false,
+      "cancelled": false,
+      "cause": "Trasferimento sopra C14: Nessun assetto articolare continuo e libero per (11.371428571428567, 256.34285714285716, 240.0). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+      "seconds": 39.429,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            328.00000000000006,
+            183.06888370749715
+          ],
+          "complete": false,
+          "cause": "Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+          "seconds": 2.308
+        },
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            328.00000000000006,
+            183.06888370749715
+          ],
+          "complete": false,
+          "cause": "Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+          "seconds": 2.044
+        },
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            328.00000000000006,
+            194.99999999999994
+          ],
+          "complete": false,
+          "cause": "Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+          "seconds": 2.115
+        },
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            328.00000000000006,
+            194.99999999999994
+          ],
+          "complete": false,
+          "cause": "Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+          "seconds": 2.094
+        },
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            328.00000000000006,
+            239.9999999999999
+          ],
+          "complete": false,
+          "cause": "Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+          "seconds": 3.314
+        },
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            250.0,
+            99.99999999999997,
+            240.0
+          ],
+          "finish_xyz": [
+            -98.0,
+            328.00000000000006,
+            239.9999999999999
+          ],
+          "complete": false,
+          "cause": "Il raccordo articolare non è stato trovato entro il limite della ricerca.",
+          "seconds": 3.328
+        }
+      ]
+    }
+  },
+  "integrated_occupied_knight_scope": {
+    "from_parking": true,
+    "tests": 4,
+    "test_duration_s": 183.51,
+    "preferred_focus_iterations": 16000,
+    "fallback": "original forward approach",
+    "replayed_sites": [
+      "C14",
+      "C10",
+      "C5"
+    ]
+  },
+  "bishop_c14_empty_current": {
+    "geometry": {
+      "height": 567.5,
+      "width": 760.0,
+      "depth": 720.0,
+      "segment": 235.0,
+      "section": 94.0,
+      "wall": 3.5,
+      "ribbed": true,
+      "pocketed_nodes": true,
+      "board_thickness": 18.0,
+      "architecture": "Quattro montanti",
+      "fit": 0.25,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "camera_x": 250.0,
+      "camera_y": -300.0,
+      "camera_z": 667.5,
+      "tray_distance": 20.0,
+      "tray_z": 75.0,
+      "tray_y": 172.0,
+      "printer": "Voron 350",
+      "material": "ASA",
+      "nozzle": 0.4,
+      "printer_x": null,
+      "printer_y": null,
+      "printer_z": null,
+      "bed_margin": 6.0,
+      "max_nozzle_c": null,
+      "actual_enclosure": null,
+      "supported_materials": null,
+      "joint": "Chiavetta",
+      "outer_tray_z": 85.0
+    },
+    "piece": "bishop",
+    "anchor": "d4",
+    "from_parking": true,
+    "alternatives": 1,
+    "result": {
+      "site": "C14",
+      "occupancy": "empty",
+      "direction": "retrieve",
+      "source": "C14",
+      "target": "d4",
+      "other_pieces": 0,
+      "complete": true,
+      "used_alternative": true,
+      "steps": 1901,
+      "end_xyz": [
+        222.5,
+        222.5,
+        165.0
+      ]
+    }
+  },
+  "bishop_campaign_resume": {
+    "previous_fingerprint": "9ed6e2eaeb8f201fe1cdaed08e2bde9b2e4cb5406c4b60158b5d15e9f78c04ec",
+    "previous_checkpoints": 105,
+    "reused_standalone_C14": true,
+    "source_planner": "3c01e3e",
+    "remaining_keys": [
+      "C16-full-store",
+      "C16-full-retrieve",
+      "C17-empty-store",
+      "C17-empty-retrieve",
+      "C17-partial-store",
+      "C17-partial-retrieve",
+      "C17-full-store",
+      "C17-full-retrieve",
+      "C18-empty-store",
+      "C18-empty-retrieve",
+      "C18-partial-store",
+      "C18-partial-retrieve",
+      "C18-full-store",
+      "C18-full-retrieve",
+      "C19-empty-store",
+      "C19-empty-retrieve",
+      "C19-partial-store",
+      "C19-partial-retrieve",
+      "C19-full-store",
+      "C19-full-retrieve",
+      "C20-empty-store",
+      "C20-empty-retrieve",
+      "C20-partial-store",
+      "C20-partial-retrieve",
+      "C20-full-store",
+      "C20-full-retrieve",
+      "C21-empty-store",
+      "C21-empty-retrieve",
+      "C21-partial-store",
+      "C21-partial-retrieve",
+      "C21-full-store",
+      "C21-full-retrieve",
+      "C22-empty-store",
+      "C22-empty-retrieve",
+      "C22-partial-store",
+      "C22-partial-retrieve",
+      "C22-full-store",
+      "C22-full-retrieve",
+      "C24-empty-store",
+      "C24-empty-retrieve",
+      "C24-partial-store",
+      "C24-partial-retrieve",
+      "C24-full-store",
+      "C24-full-retrieve",
+      "C25-empty-store",
+      "C25-empty-retrieve",
+      "C25-partial-store",
+      "C25-partial-retrieve",
+      "C25-full-store",
+      "C25-full-retrieve",
+      "C26-empty-store",
+      "C26-empty-retrieve",
+      "C26-partial-store",
+      "C26-partial-retrieve",
+      "C26-full-store",
+      "C26-full-retrieve",
+      "C27-empty-store",
+      "C27-empty-retrieve",
+      "C27-partial-store",
+      "C27-partial-retrieve",
+      "C27-full-store",
+      "C27-full-retrieve",
+      "C28-empty-store",
+      "C28-empty-retrieve",
+      "C28-partial-store",
+      "C28-partial-retrieve",
+      "C28-full-store",
+      "C28-full-retrieve",
+      "C29-empty-store",
+      "C29-empty-retrieve",
+      "C29-partial-store",
+      "C29-partial-retrieve",
+      "C29-full-store",
+      "C29-full-retrieve"
+    ]
+  }
+}

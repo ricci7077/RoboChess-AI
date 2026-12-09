@@ -1,0 +1,46 @@
+{
+  "scope": "synthetic queen retrieval C13 to d4, 14 other stored originals, parking, four alternatives",
+  "baseline_commit": "ed51d8d",
+  "baseline": {
+    "exact_box_checks": 18313796,
+    "profiled_seconds": 472.421
+  },
+  "with_filter": {
+    "exact_box_checks": 1117530,
+    "profiled_seconds": 255.973
+  },
+  "same_outcome_and_first_failure": "Trasferimento sopra C13: Nessun assetto articolare continuo e libero per (-26.35294117647061, 250.08823529411765, 240.0). Ricerca terminata dopo 8 alternative. Ultimo impedimento: Trasferimento sopra C13: Nessun assetto articolare continuo e libero per (-26.35294117647061, 250.08823529411765, 230.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Discesa su C13: Nessun assetto articolare continuo e libero per (-98.0, 289.0, 139.6).",
+  "identical_clearance_results_random_poses": 2500,
+  "pose_microbenchmark": {
+    "samples": 98,
+    "clear": 98,
+    "times_seconds": [
+      [
+        0,
+        0.1206
+      ],
+      [
+        1,
+        0.0465
+      ],
+      [
+        1,
+        0.047
+      ],
+      [
+        0,
+        0.0938
+      ],
+      [
+        0,
+        0.0932
+      ],
+      [
+        1,
+        0.0475
+      ]
+    ],
+    "baseline_median": 0.0938,
+    "filtered_median": 0.047
+  }
+}

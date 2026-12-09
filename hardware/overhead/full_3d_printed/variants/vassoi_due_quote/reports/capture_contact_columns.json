@@ -1,0 +1,135 @@
+{
+  "scene": "synthetic",
+  "configuration": "OVERHEAD",
+  "profile": "stepped-tray candidate",
+  "frame_height_mm": 567.5,
+  "pieces": 32,
+  "entry_point": "Session.accept_robot with selected deposit candidate",
+  "cases": [
+    {
+      "move": "e4d5",
+      "slot": "C0",
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "history": [
+        "e2e4",
+        "d7d5"
+      ],
+      "previous": {
+        "ok": false,
+        "cause": "Trasferimento sopra d5: Nessun assetto articolare continuo e libero per (226.16666666666666, 253.83333333333334, 230.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Trasferimento sopra C0: Nessun assetto articolare continuo e libero per (159.23913043478262, 249.97826086956522, 230.0)."
+      },
+      "guided": {
+        "ok": true,
+        "steps": 2379,
+        "identities": [
+          [
+            "pick",
+            "d5",
+            "d7"
+          ],
+          [
+            "place",
+            "C0",
+            "d7"
+          ],
+          [
+            "pick",
+            "e4",
+            "e2"
+          ],
+          [
+            "place",
+            "d5",
+            "e2"
+          ]
+        ]
+      }
+    },
+    {
+      "move": "e4d5",
+      "slot": "C2",
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "history": [
+        "e2e4",
+        "d7d5"
+      ],
+      "previous": {
+        "ok": false,
+        "cause": "Trasferimento sopra d5: Nessun assetto articolare continuo e libero per (226.16666666666666, 253.83333333333334, 230.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Trasferimento sopra C2: Nessun assetto articolare continuo e libero per (-20.0, 250.0, 230.0)."
+      },
+      "guided": {
+        "ok": true,
+        "steps": 2708,
+        "identities": [
+          [
+            "pick",
+            "d5",
+            "d7"
+          ],
+          [
+            "place",
+            "C2",
+            "d7"
+          ],
+          [
+            "pick",
+            "e4",
+            "e2"
+          ],
+          [
+            "place",
+            "d5",
+            "e2"
+          ]
+        ]
+      }
+    },
+    {
+      "move": "e5d6",
+      "slot": "C0",
+      "fen": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+      "history": [
+        "e2e4",
+        "a7a6",
+        "e4e5",
+        "d7d5"
+      ],
+      "previous": {
+        "ok": false,
+        "cause": "Trasferimento sopra d5: Nessun assetto articolare continuo e libero per (226.16666666666666, 253.83333333333334, 230.0). Ricerca terminata dopo 4 alternative. Ultimo impedimento: Trasferimento sopra C0: Nessun assetto articolare continuo e libero per (159.23913043478262, 249.97826086956522, 230.0)."
+      },
+      "guided": {
+        "ok": true,
+        "steps": 2391,
+        "identities": [
+          [
+            "pick",
+            "d5",
+            "d7"
+          ],
+          [
+            "place",
+            "C0",
+            "d7"
+          ],
+          [
+            "pick",
+            "e5",
+            "e2"
+          ],
+          [
+            "place",
+            "d6",
+            "e2"
+          ]
+        ]
+      }
+    }
+  ],
+  "focused_verification": {
+    "tests": 3,
+    "seconds": 131.888,
+    "public_entry": "Session.start_robot",
+    "selected_candidate_regression": "e4d5, C0"
+  }
+}

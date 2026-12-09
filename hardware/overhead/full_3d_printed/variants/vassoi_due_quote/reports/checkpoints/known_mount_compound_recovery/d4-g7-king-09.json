@@ -1,0 +1,76 @@
+{
+  "fingerprint": "b14fe4310f1e92db4a56a4d6e6bc601b4a719d795ba11159cefb2c2f398cbb94",
+  "result": {
+    "key": "d4-g7-king-09",
+    "route": "d4-g7-king",
+    "scene": "crowded_board",
+    "axes": [
+      0.25,
+      3.061616997868383e-17,
+      0.5,
+      0.1,
+      0,
+      0.5
+    ],
+    "grip_lift_mm": 0.5,
+    "prior_collision": null,
+    "prior_contacts": [
+      {
+        "site": "d4",
+        "action": "pick",
+        "error_mm": 1.35152784,
+        "in_position": true,
+        "grip_angle_deg": 0.1,
+        "angle_in_tolerance": true,
+        "nominal_error_mm": 1.35152784,
+        "nominal_position_in_tolerance": true
+      },
+      {
+        "site": "g7",
+        "action": "place",
+        "error_mm": 2.2035715,
+        "in_position": false,
+        "grip_angle_deg": 0.1,
+        "angle_in_tolerance": true,
+        "nominal_error_mm": 2.2035715,
+        "nominal_position_in_tolerance": false
+      }
+    ],
+    "recovered": true,
+    "verification": {
+      "yaw_deg": 0.25,
+      "offset_xy_mm": [
+        3.061616997868383e-17,
+        0.5
+      ],
+      "tilt_deg": 0.1,
+      "axis_azimuth_deg": 0,
+      "height_error_mm": 0.5,
+      "contacts": [
+        {
+          "site": "d4",
+          "action": "pick",
+          "error_mm": 0.0,
+          "in_position": true,
+          "grip_angle_deg": 0.1,
+          "angle_in_tolerance": true,
+          "nominal_error_mm": 0.5,
+          "nominal_position_in_tolerance": true
+        },
+        {
+          "site": "g7",
+          "action": "place",
+          "error_mm": 0.0,
+          "in_position": true,
+          "grip_angle_deg": 0.07700498,
+          "angle_in_tolerance": true,
+          "nominal_error_mm": 0.5,
+          "nominal_position_in_tolerance": true
+        }
+      ],
+      "conditional_collision": null,
+      "pose_samples_checked": 3427
+    },
+    "used_alternative": true
+  }
+}

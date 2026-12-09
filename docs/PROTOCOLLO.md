@@ -2,6 +2,8 @@
 
 Il modulo `robochess.protocol` offre lo stesso controller articolare su tre trasporti. `JointArm()` usa la memoria del processo. Le fabbriche `JointArm.usb` e `JointArm.wifi` richiedono rispettivamente una porta o un indirizzo IP esplicito, un profilo articolare e il consenso al collegamento. L'interfaccia di gioco usa il simulatore geometrico. L'adattatore articolare è destinato al successivo collaudo al banco.
 
+Il pannello diagnostico della Fase 4A usa un trasporto dedicato di sola lettura con richiesta T105. L'emulatore alimenta il feedback dal banco didattico e le prove USB usano doppi seriali. [Connessione e diagnostica robot](common/ROBOT_DIAGNOSTICS.md)
+
 | Operazione | Protocollo | Verifica |
 |---|---|---|
 | Leggere lo stato | Richiesta T105, risposta T1051 | XYZ in mm, sei angoli in rad, carichi, coppia abilitata su ogni servo, tensione in centesimi di volt |

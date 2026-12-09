@@ -708,6 +708,7 @@ class NeuralFreeOptics:
     calibration: Calibration
     name: str
     models: Path
+    orient_chessq: bool = False
 
     def read(self, frame: Frame) -> OpticalReading:
         begin = perf_counter()
@@ -720,8 +721,15 @@ class NeuralFreeOptics:
         try:
             backend = _free_backend(self.name, self.models)
             if isinstance(backend, (ChessCogPhotoClassifier, ChessQLiteClassifier, ChessCamMobileClassifier)):
-                probabilities = (backend.classify(frame) if isinstance(backend, ChessQLiteClassifier)
-                                 else backend.classify(frame, self.calibration))
+                if isinstance(backend, ChessQLiteClassifier):
+                    image = frame
+                    if self.orient_chessq:
+                        corners = np.asarray(self.calibration.corners)
+                        # Calibrazione in ordine a8, h8, h1, a1. Mantieni il fotogramma intero.
+                        image = np.rot90(frame, -int(corners.sum(axis=1).argmin()))
+                    probabilities = backend.classify(image)
+                else:
+                    probabilities = backend.classify(frame, self.calibration)
                 for square, row in enumerate(probabilities):
                     index = int(row.argmax())
                     scores[square] = float(row[index])

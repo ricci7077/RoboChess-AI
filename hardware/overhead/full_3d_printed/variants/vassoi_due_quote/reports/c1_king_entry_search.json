@@ -1,0 +1,163 @@
+{
+  "configuration": "stepped trays, crowded board, above c1 start, synthetic king",
+  "king_grip_mm": 58,
+  "safe_z_mm": 250,
+  "comparison_budget_s": 150,
+  "baseline_code": "2cfcccf",
+  "cases": {
+    "reverse": {
+      "source": "c1",
+      "target": "h8",
+      "search": "from destination",
+      "configuration": "synthetic grip 58 mm, transit 250 mm",
+      "complete": false,
+      "cancelled": true,
+      "cause": "Pianificazione annullata.",
+      "seconds": 150.103
+    },
+    "direct-columns": {
+      "source": "c1",
+      "target": "h8",
+      "search": "from destination",
+      "configuration": "synthetic grip 58 mm, transit 250 mm",
+      "complete": false,
+      "cancelled": true,
+      "cause": "Pianificazione annullata.",
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            167.5,
+            57.49999999999997,
+            250.0
+          ],
+          "finish_xyz": [
+            167.5,
+            57.5,
+            165.00000000000006
+          ],
+          "complete": false,
+          "cause": "Pianificazione annullata.",
+          "seconds": 145.905
+        }
+      ],
+      "seconds": 150.071
+    },
+    "high-column": {
+      "source": "c1",
+      "target": "h8",
+      "search": "highest verified columns first",
+      "configuration": "synthetic grip 58 mm, transit 250 mm",
+      "complete": false,
+      "cancelled": true,
+      "cause": "Pianificazione annullata.",
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            167.5,
+            57.49999999999997,
+            250.0
+          ],
+          "finish_xyz": [
+            167.5,
+            57.5,
+            165.00000000000006
+          ],
+          "complete": false,
+          "cause": "Pianificazione annullata.",
+          "seconds": 140.954
+        }
+      ],
+      "seconds": 150.019
+    },
+    "empty-reverse": {
+      "source": "c1",
+      "target": "h8",
+      "search": "entry from contact-column endpoint",
+      "configuration": "synthetic grip 58 mm, transit 250 mm",
+      "complete": true,
+      "steps": 832,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            167.5,
+            57.49999999999997,
+            250.0
+          ],
+          "finish_xyz": [
+            167.5,
+            57.5,
+            165.00000000000006
+          ],
+          "complete": true,
+          "steps": 544,
+          "seconds": 4.493
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            167.5,
+            57.5,
+            165.00000000000006
+          ],
+          "finish_xyz": [
+            442.5,
+            442.5,
+            165.0
+          ],
+          "complete": true,
+          "steps": 282,
+          "seconds": 7.277
+        }
+      ],
+      "seconds": 21.081
+    },
+    "empty-reverse-normal": {
+      "source": "c1",
+      "target": "h8",
+      "search": "entry from contact-column endpoint",
+      "configuration": "synthetic grip 58 mm, transit 250 mm",
+      "complete": true,
+      "steps": 832,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            167.5,
+            57.49999999999997,
+            250.0
+          ],
+          "finish_xyz": [
+            167.5,
+            57.5,
+            165.00000000000006
+          ],
+          "complete": true,
+          "steps": 544,
+          "seconds": 3.927
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            167.5,
+            57.5,
+            165.00000000000006
+          ],
+          "finish_xyz": [
+            442.5,
+            442.5,
+            165.0
+          ],
+          "complete": true,
+          "steps": 282,
+          "seconds": 6.415
+        }
+      ],
+      "seconds": 21.742
+    }
+  }
+}

@@ -1,0 +1,852 @@
+{
+  "profile_sha256": "839a6bf8a8bb20361645bec82ffd6b1fcb11ab555b0cf4b8c37e52346f6b23cf",
+  "scope": "Rigid displacement at grasp height only. Any horizontal tilt axis through the arm origin and either vertical offset sign. No collision or grip orientation assessment.",
+  "arm_origin_mm": [
+    250.0,
+    250.0,
+    566.5
+  ],
+  "position_tolerance_mm": 2.0,
+  "scenarios": [
+    {
+      "max_tilt_deg": 0.0,
+      "max_height_error_mm": 0.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 0.0,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "rook"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 0.0,
+          "one_worst_contact": {
+            "site": "C9",
+            "piece": "rook"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.0,
+      "max_height_error_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 0.25,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "rook"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 0.25,
+          "one_worst_contact": {
+            "site": "C9",
+            "piece": "rook"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.0,
+      "max_height_error_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 0.5,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "rook"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 0.5,
+          "one_worst_contact": {
+            "site": "C9",
+            "piece": "rook"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.0,
+      "max_height_error_mm": 1.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 1.0,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "rook"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 1.0,
+          "one_worst_contact": {
+            "site": "C9",
+            "piece": "rook"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.0,
+      "max_height_error_mm": 2.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 2.0,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "rook"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 2.0,
+          "one_worst_contact": {
+            "site": "C9",
+            "piece": "rook"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.05,
+      "max_height_error_mm": 0.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 0.5335890898818909,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 0.509664702881165,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.05,
+      "max_height_error_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 0.6827202574402305,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 0.6913444853691316,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.05,
+      "max_height_error_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 0.8789178476954058,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 0.9061767407838676,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.05,
+      "max_height_error_mm": 1.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 1.3267538766305016,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 1.3720621202089938,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.05,
+      "max_height_error_mm": 2.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 2.2881945680966784,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 2.3463483999742776,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.1,
+      "max_height_error_mm": 0.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 1.0671780781759512,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 1.0193293087293651,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.1,
+      "max_height_error_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 1.199731927844577,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 1.1887415211779309,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.1,
+      "max_height_error_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 1.3655930385147745,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 1.3828161731445567,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.1,
+      "max_height_error_mm": 1.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 384,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 64,
+          "sites_total": 64,
+          "maximum_error_mm": 1.7580727070120599,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 150,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 30,
+          "sites_total": 30,
+          "maximum_error_mm": 1.8125476263496165,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.1,
+      "max_height_error_mm": 2.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 2.65382181687884,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 2.7443807235761897,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.2,
+      "max_height_error_mm": 0.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 232,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 32,
+          "sites_total": 64,
+          "maximum_error_mm": 2.1343553436493723,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 108,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 20,
+          "sites_total": 30,
+          "maximum_error_mm": 2.0386578411951195,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.2,
+      "max_height_error_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 104,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 12,
+          "sites_total": 64,
+          "maximum_error_mm": 2.2571621993752826,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 2,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 2.2005630191015473,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.2,
+      "max_height_error_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 28,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 2.399810337425168,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 2.37777825051208,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.2,
+      "max_height_error_mm": 1.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 2.731795486170362,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 2.7661404562585448,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.2,
+      "max_height_error_mm": 2.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 3.5170926094655086,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 3.6258709648902445,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.25,
+      "max_height_error_mm": 0.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 2.6679434176532455,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 2.54832157374691,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.25,
+      "max_height_error_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 2.7887189097061182,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 2.7086337846901256,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.25,
+      "max_height_error_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 2.9259159651134348,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 2.8817444570790065,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.25,
+      "max_height_error_mm": 1.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 3.240994660596047,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 3.2580606790830684,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.25,
+      "max_height_error_mm": 2.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 3.9862476967976903,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 4.090962714808157,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.5,
+      "max_height_error_mm": 0.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 5.335874136842153,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 5.096631018387028,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.5,
+      "max_height_error_mm": 0.25,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 5.452734672403695,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 5.253859897448038,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.5,
+      "max_height_error_mm": 0.5,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 5.578358003126535,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 5.418066067005884,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.5,
+      "max_height_error_mm": 1.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 5.853597459500503,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 5.765000613642329,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    },
+    {
+      "max_tilt_deg": 0.5,
+      "max_height_error_mm": 2.0,
+      "groups": {
+        "board": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 384,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 64,
+          "maximum_error_mm": 6.4851872472212,
+          "one_worst_contact": {
+            "site": "h8",
+            "piece": "pawn"
+          }
+        },
+        "deposits": {
+          "contacts_within_tolerance": 0,
+          "contacts_total": 150,
+          "sites_all_contacts_within_tolerance": 0,
+          "sites_total": 30,
+          "maximum_error_mm": 6.518804830105596,
+          "one_worst_contact": {
+            "site": "C29",
+            "piece": "pawn"
+          }
+        }
+      }
+    }
+  ]
+}

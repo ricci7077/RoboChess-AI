@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="805" viewBox="0 0 1000 805"
+ role="img" aria-labelledby="tit desc">
+<title id="tit">Desktop Laterale 50 cm · pianta quotata</title>
+<desc id="desc">Scacchiera a sinistra, RoArm al centro del bordo destro e due depositi sullo stesso lato.</desc>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+    <path d="M0 0L7 3.5L0 7Z" fill="#275b91"/>
+  </marker>
+</defs>
+<style>
+text{font-family:Segoe UI,Arial,sans-serif;fill:#192b40}
+.title{font-size:29px;font-weight:700}.subtitle{font-size:16px;fill:#435b73}
+.dim{font-size:14px;fill:#275b91;font-weight:650}.note{font-size:14px;fill:#435b73}
+.strong{font-size:17px;font-weight:700}.slot{font-size:9px;fill:#1e3549;text-anchor:middle}
+.extension{stroke:#90a2b3;stroke-width:1}.dimension{stroke:#275b91;stroke-width:1.25}
+</style>
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<text x="54" y="52" class="title">Desktop Laterale 50 cm</text>
+<text x="54" y="80" class="subtitle">Pianta nominale del banco virtuale · quote in millimetri</text>
+<rect x="105" y="185" width="500" height="500" rx="2" fill="#9a6d4d" stroke="#694630" stroke-width="2"/>
+<rect x="135" y="600" width="55" height="55" fill="#b28662"/>
+<rect x="190" y="600" width="55" height="55" fill="#e7c89e"/>
+<rect x="245" y="600" width="55" height="55" fill="#b28662"/>
+<rect x="300" y="600" width="55" height="55" fill="#e7c89e"/>
+<rect x="355" y="600" width="55" height="55" fill="#b28662"/>
+<rect x="410" y="600" width="55" height="55" fill="#e7c89e"/>
+<rect x="465" y="600" width="55" height="55" fill="#b28662"/>
+<rect x="520" y="600" width="55" height="55" fill="#e7c89e"/>
+<text x="120" y="632.5" text-anchor="middle" font-size="13">1</text>
+<text x="162.5" y="674" text-anchor="middle" font-size="13">a</text>
+<rect x="135" y="545" width="55" height="55" fill="#e7c89e"/>
+<rect x="190" y="545" width="55" height="55" fill="#b28662"/>
+<rect x="245" y="545" width="55" height="55" fill="#e7c89e"/>
+<rect x="300" y="545" width="55" height="55" fill="#b28662"/>
+<rect x="355" y="545" width="55" height="55" fill="#e7c89e"/>
+<rect x="410" y="545" width="55" height="55" fill="#b28662"/>
+<rect x="465" y="545" width="55" height="55" fill="#e7c89e"/>
+<rect x="520" y="545" width="55" height="55" fill="#b28662"/>
+<text x="120" y="577.5" text-anchor="middle" font-size="13">2</text>
+<text x="217.5" y="674" text-anchor="middle" font-size="13">b</text>
+<rect x="135" y="490" width="55" height="55" fill="#b28662"/>
+<rect x="190" y="490" width="55" height="55" fill="#e7c89e"/>
+<rect x="245" y="490" width="55" height="55" fill="#b28662"/>
+<rect x="300" y="490" width="55" height="55" fill="#e7c89e"/>
+<rect x="355" y="490" width="55" height="55" fill="#b28662"/>
+<rect x="410" y="490" width="55" height="55" fill="#e7c89e"/>
+<rect x="465" y="490" width="55" height="55" fill="#b28662"/>
+<rect x="520" y="490" width="55" height="55" fill="#e7c89e"/>
+<text x="120" y="522.5" text-anchor="middle" font-size="13">3</text>
+<text x="272.5" y="674" text-anchor="middle" font-size="13">c</text>
+<rect x="135" y="435" width="55" height="55" fill="#e7c89e"/>
+<rect x="190" y="435" width="55" height="55" fill="#b28662"/>
+<rect x="245" y="435" width="55" height="55" fill="#e7c89e"/>
+<rect x="300" y="435" width="55" height="55" fill="#b28662"/>
+<rect x="355" y="435" width="55" height="55" fill="#e7c89e"/>
+<rect x="410" y="435" width="55" height="55" fill="#b28662"/>
+<rect x="465" y="435" width="55" height="55" fill="#e7c89e"/>
+<rect x="520" y="435" width="55" height="55" fill="#b28662"/>
+<text x="120" y="467.5" text-anchor="middle" font-size="13">4</text>
+<text x="327.5" y="674" text-anchor="middle" font-size="13">d</text>
+<rect x="135" y="380" width="55" height="55" fill="#b28662"/>
+<rect x="190" y="380" width="55" height="55" fill="#e7c89e"/>
+<rect x="245" y="380" width="55" height="55" fill="#b28662"/>
+<rect x="300" y="380" width="55" height="55" fill="#e7c89e"/>
+<rect x="355" y="380" width="55" height="55" fill="#b28662"/>
+<rect x="410" y="380" width="55" height="55" fill="#e7c89e"/>
+<rect x="465" y="380" width="55" height="55" fill="#b28662"/>
+<rect x="520" y="380" width="55" height="55" fill="#e7c89e"/>
+<text x="120" y="412.5" text-anchor="middle" font-size="13">5</text>
+<text x="382.5" y="674" text-anchor="middle" font-size="13">e</text>
+<rect x="135" y="325" width="55" height="55" fill="#e7c89e"/>
+<rect x="190" y="325" width="55" height="55" fill="#b28662"/>
+<rect x="245" y="325" width="55" height="55" fill="#e7c89e"/>
+<rect x="300" y="325" width="55" height="55" fill="#b28662"/>
+<rect x="355" y="325" width="55" height="55" fill="#e7c89e"/>
+<rect x="410" y="325" width="55" height="55" fill="#b28662"/>
+<rect x="465" y="325" width="55" height="55" fill="#e7c89e"/>
+<rect x="520" y="325" width="55" height="55" fill="#b28662"/>
+<text x="120" y="357.5" text-anchor="middle" font-size="13">6</text>
+<text x="437.5" y="674" text-anchor="middle" font-size="13">f</text>
+<rect x="135" y="270" width="55" height="55" fill="#b28662"/>
+<rect x="190" y="270" width="55" height="55" fill="#e7c89e"/>
+<rect x="245" y="270" width="55" height="55" fill="#b28662"/>
+<rect x="300" y="270" width="55" height="55" fill="#e7c89e"/>
+<rect x="355" y="270" width="55" height="55" fill="#b28662"/>
+<rect x="410" y="270" width="55" height="55" fill="#e7c89e"/>
+<rect x="465" y="270" width="55" height="55" fill="#b28662"/>
+<rect x="520" y="270" width="55" height="55" fill="#e7c89e"/>
+<text x="120" y="302.5" text-anchor="middle" font-size="13">7</text>
+<text x="492.5" y="674" text-anchor="middle" font-size="13">g</text>
+<rect x="135" y="215" width="55" height="55" fill="#e7c89e"/>
+<rect x="190" y="215" width="55" height="55" fill="#b28662"/>
+<rect x="245" y="215" width="55" height="55" fill="#e7c89e"/>
+<rect x="300" y="215" width="55" height="55" fill="#b28662"/>
+<rect x="355" y="215" width="55" height="55" fill="#e7c89e"/>
+<rect x="410" y="215" width="55" height="55" fill="#b28662"/>
+<rect x="465" y="215" width="55" height="55" fill="#e7c89e"/>
+<rect x="520" y="215" width="55" height="55" fill="#b28662"/>
+<text x="120" y="247.5" text-anchor="middle" font-size="13">8</text>
+<text x="547.5" y="674" text-anchor="middle" font-size="13">h</text>
+<line x1="105" y1="185" x2="105" y2="132" class="extension" />
+<line x1="605" y1="185" x2="605" y2="132" class="extension" />
+<line x1="105" y1="132" x2="605" y2="132" class="dimension" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="355" y="126" class="dim" text-anchor="middle">500</text>
+<line x1="135" y1="215" x2="135" y2="169" class="extension" />
+<line x1="575" y1="215" x2="575" y2="169" class="extension" />
+<line x1="135" y1="169" x2="575" y2="169" class="dimension" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="355" y="163" class="dim" text-anchor="middle">440</text>
+<line x1="105" y1="185" x2="52" y2="185" class="extension" />
+<line x1="105" y1="685" x2="52" y2="685" class="extension" />
+<line x1="52" y1="185" x2="52" y2="685" class="dimension" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="46" y="435" class="dim" text-anchor="middle" transform="rotate(-90 46 435)">500</text>
+<line x1="135" y1="215" x2="84" y2="215" class="extension" />
+<line x1="135" y1="655" x2="84" y2="655" class="extension" />
+<line x1="84" y1="215" x2="84" y2="655" class="dimension" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="78" y="435" class="dim" text-anchor="middle" transform="rotate(-90 78 435)">440</text>
+<line x1="105" y1="685" x2="105" y2="710" class="extension" />
+<line x1="135" y1="685" x2="135" y2="710" class="extension" />
+<line x1="105" y1="710" x2="135" y2="710" class="dimension" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="120" y="704" class="dim" text-anchor="middle">30</text>
+<line x1="135" y1="685" x2="135" y2="710" class="extension" />
+<line x1="190" y1="685" x2="190" y2="710" class="extension" />
+<line x1="135" y1="710" x2="190" y2="710" class="dimension" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="162.5" y="704" class="dim" text-anchor="middle">55</text>
+<line x1="105" y1="717" x2="105" y2="754" class="extension" />
+<line x1="735" y1="717" x2="735" y2="754" class="extension" />
+<line x1="105" y1="754" x2="735" y2="754" class="dimension" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="420" y="748" class="dim" text-anchor="middle">630 · ingombro complessivo</text>
+<rect x="615" y="185" width="120" height="200" rx="3" fill="#dbeef2" stroke="#476882" stroke-width="2"/>
+<circle cx="635" cy="365" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="368" class="slot">C0</text>
+<circle cx="675" cy="365" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="368" class="slot">C1</text>
+<circle cx="715" cy="365" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="368" class="slot">C2</text>
+<circle cx="635" cy="325" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="328" class="slot">C3</text>
+<circle cx="675" cy="325" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="328" class="slot">C4</text>
+<circle cx="715" cy="325" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="328" class="slot">C5</text>
+<circle cx="635" cy="285" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="288" class="slot">C6</text>
+<circle cx="675" cy="285" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="288" class="slot">C7</text>
+<circle cx="715" cy="285" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="288" class="slot">C8</text>
+<circle cx="635" cy="245" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="248" class="slot">C9</text>
+<circle cx="675" cy="245" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="248" class="slot">C10</text>
+<circle cx="715" cy="245" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="248" class="slot">C11</text>
+<circle cx="635" cy="205" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="208" class="slot">C12</text>
+<circle cx="675" cy="205" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="208" class="slot">C13</text>
+<circle cx="715" cy="205" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="208" class="slot">C14</text>
+<line x1="735" y1="285" x2="773" y2="285" class="extension" />
+<text x="782" y="267" class="strong">Deposito bianchi</text><text x="782" y="292" class="note">120 × 200 · 3 × 5 sedi</text><text x="782" y="315" class="note">Passo centri 40 mm</text>
+<rect x="615" y="485" width="120" height="200" rx="3" fill="#9cb9ce" stroke="#476882" stroke-width="2"/>
+<circle cx="635" cy="505" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="508" class="slot">C15</text>
+<circle cx="675" cy="505" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="508" class="slot">C16</text>
+<circle cx="715" cy="505" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="508" class="slot">C17</text>
+<circle cx="635" cy="545" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="548" class="slot">C18</text>
+<circle cx="675" cy="545" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="548" class="slot">C19</text>
+<circle cx="715" cy="545" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="548" class="slot">C20</text>
+<circle cx="635" cy="585" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="588" class="slot">C21</text>
+<circle cx="675" cy="585" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="588" class="slot">C22</text>
+<circle cx="715" cy="585" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="588" class="slot">C23</text>
+<circle cx="635" cy="625" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="628" class="slot">C24</text>
+<circle cx="675" cy="625" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="628" class="slot">C25</text>
+<circle cx="715" cy="625" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="628" class="slot">C26</text>
+<circle cx="635" cy="665" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="635" y="668" class="slot">C27</text>
+<circle cx="675" cy="665" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="675" y="668" class="slot">C28</text>
+<circle cx="715" cy="665" r="14" fill="#f0f7fa" stroke="#68879e"/><text x="715" y="668" class="slot">C29</text>
+<line x1="735" y1="585" x2="773" y2="585" class="extension" />
+<text x="782" y="567" class="strong">Deposito neri</text><text x="782" y="592" class="note">120 × 200 · 3 × 5 sedi</text><text x="782" y="615" class="note">Passo centri 40 mm</text>
+<rect x="612.478" y="394.2" width="98.522" height="81.6" rx="7" fill="#bdcbd8" stroke="#415c72" stroke-width="2"/>
+<line x1="655" y1="435" x2="593" y2="435" class="dimension" marker-end="url(#arrow)"/>
+<circle cx="655" cy="435" r="5" fill="#275b91"/>
+<line x1="605" y1="435" x2="605" y2="413" class="extension" />
+<line x1="655" y1="435" x2="655" y2="413" class="extension" />
+<line x1="605" y1="413" x2="655" y2="413" class="dimension" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="630" y="407" class="dim" text-anchor="middle">50</text>
+<line x1="711" y1="435" x2="773" y2="435" class="extension" />
+<text x="782" y="415" class="strong">RoArm-M3-S</text><text x="782" y="440" class="note">Base 98,52 × 81,60 mm</text><text x="782" y="462" class="note">Asse a metà lato, orientato a 180°</text><text x="54" y="788" class="note">Ingombro statico 630 × 500 mm. Piano di appoggio comune, senza rialzo nel candidato selezionato.</text></svg>

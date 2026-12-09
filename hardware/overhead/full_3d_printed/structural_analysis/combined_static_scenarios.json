@@ -1,0 +1,416 @@
+[
+  {
+    "height": 575.0,
+    "section": 76.0,
+    "wall": 7.0,
+    "base_module_mass_g": 16919.7,
+    "beam_span_mm": 608.0,
+    "beam_mass_kg": 1.4545700000000001,
+    "uniform_self_weight_n_mm": 0.023461281069901318,
+    "hypothetical_modulus_mpa": 1000.0,
+    "vertical_load_cases": [
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.05581471662023611,
+          0.055814716620238715,
+          0.055814716620241955
+        ]
+      },
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.20944556963961553,
+          0.20944556963939845,
+          0.20944556963975683
+        ]
+      },
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          1.5921232468139992,
+          1.5921232468172615,
+          1.592123246909254
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.08467663431003444,
+          0.08467663431003906,
+          0.0846766343100409
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.31527260116887884,
+          0.31527260116854866,
+          0.31527260116907796
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          2.3906363028984297,
+          2.3906363029033293,
+          2.390636303041455
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.11353855199983277,
+          0.11353855199983824,
+          0.11353855199984314
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.42109963269814377,
+          0.4210996326977077,
+          0.42109963269843453
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          3.1891493589828603,
+          3.1891493589893933,
+          3.189149359173656
+        ]
+      }
+    ]
+  },
+  {
+    "height": 575.0,
+    "section": 76.0,
+    "wall": 7.0,
+    "base_module_mass_g": 16025.7,
+    "beam_span_mm": 608.0,
+    "beam_mass_kg": 1.4545700000000001,
+    "uniform_self_weight_n_mm": 0.023461281069901318,
+    "hypothetical_modulus_mpa": 1000.0,
+    "vertical_load_cases": [
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.05581471662023611,
+          0.055814716620238715,
+          0.055814716620241955
+        ]
+      },
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.20944556963961553,
+          0.20944556963939845,
+          0.20944556963975683
+        ]
+      },
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          1.5921232468139992,
+          1.5921232468172615,
+          1.592123246909254
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.08467663431003444,
+          0.08467663431003906,
+          0.0846766343100409
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.31527260116887884,
+          0.31527260116854866,
+          0.31527260116907796
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          2.3906363028984297,
+          2.3906363029033293,
+          2.390636303041455
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.11353855199983277,
+          0.11353855199983824,
+          0.11353855199984314
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.42109963269814377,
+          0.4210996326977077,
+          0.42109963269843453
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          3.1891493589828603,
+          3.1891493589893933,
+          3.189149359173656
+        ]
+      }
+    ]
+  },
+  {
+    "height": 567.5,
+    "section": 94.0,
+    "wall": 3.5,
+    "base_module_mass_g": 15018.4,
+    "beam_span_mm": 572.0,
+    "beam_mass_kg": 1.1928800000000002,
+    "uniform_self_weight_n_mm": 0.020451322818181822,
+    "hypothetical_modulus_mpa": 1000.0,
+    "vertical_load_cases": [
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.03794761010179218,
+          0.03794761010179591,
+          0.037947610101775886
+        ]
+      },
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.1420670743168054,
+          0.14206707431675902,
+          0.14206707431656118
+        ]
+      },
+      {
+        "arm_force_multiple": 1.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          1.079142252252712,
+          1.0791422522532175,
+          1.0791422522297245
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.05943738552082868,
+          0.0594373855208343,
+          0.05943738552080647
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.22086291751991952,
+          0.22086291751984477,
+          0.2208629175195385
+        ]
+      },
+      {
+        "arm_force_multiple": 2.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          1.6736927055129702,
+          1.6736927055137543,
+          1.6736927054773254
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.08092716093986518,
+          0.08092716093987325,
+          0.08092716093983571
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          0.2996587607230351,
+          0.29965876072293673,
+          0.29965876072245307
+        ]
+      },
+      {
+        "arm_force_multiple": 3.0,
+        "spring_over_ei_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "combined_deflection_mm": [
+          2.2682431587732284,
+          2.26824315877429,
+          2.2682431587249323
+        ]
+      }
+    ]
+  }
+]

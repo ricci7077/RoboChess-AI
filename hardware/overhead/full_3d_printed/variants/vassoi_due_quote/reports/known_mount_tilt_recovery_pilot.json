@@ -1,0 +1,1088 @@
+{
+  "profile_sha256": "839a6bf8a8bb20361645bec82ffd6b1fcb11ab555b0cf4b8c37e52346f6b23cf",
+  "replays_sha256": "7a4fb1c4e25d6b241849ed922877a6d0253e63b87e8f1f03df07708e9ce3ffa5",
+  "alternatives": 5,
+  "pilot": true,
+  "source_sha256": {
+    "check_printed_tilt_recovery.py": "8ca063bcd1c9b86d50575dfaa06bae18a296342f1dba64f90f924871205ebb5d",
+    "check_printed_mount_error.py": "e29b5292712096c09ec0427376364323da2c916f654ff3fa0796dab427427e16",
+    "check_printed_tilt_routes.py": "63d002ff57d468900700e00e347a2b16fe92294cd0df70b1603876b09b705515",
+    "check_printed_yaw_routes.py": "3d15389aaf004067f020411aec7905b478a36914192476605aa7940ec35c16aa"
+  },
+  "tried": 32,
+  "recovered": 16,
+  "cases": [
+    {
+      "key": "d4-b2-queen-01",
+      "route": "d4-b2-queen",
+      "scene": "crowded_board",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          222.5,
+          31.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "b2",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 247
+      },
+      "used_alternative": false
+    },
+    {
+      "key": "d4-b2-queen-03",
+      "route": "d4-b2-queen",
+      "scene": "crowded_board",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          223.43291989645724,
+          31.952817559785558
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su b2: Nessun assetto articolare continuo e libero per (112.5, 112.5, 32.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "d4-b2-king-01",
+      "route": "d4-b2-king",
+      "scene": "crowded_board",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.49999999999997,
+          222.49999999999997,
+          57.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "b2",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 1453
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "d4-b2-king-03",
+      "route": "d4-b2-king",
+      "scene": "crowded_board",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.49999999999997,
+          223.38754135894385,
+          57.95277795953103
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su b2: Nessun assetto articolare continuo e libero per (112.5, 112.5, 58.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "d4-g7-queen-01",
+      "route": "d4-g7-queen",
+      "scene": "crowded_board",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          222.5,
+          31.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "g7",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 306
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "d4-g7-queen-03",
+      "route": "d4-g7-queen",
+      "scene": "crowded_board",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          223.43291989645724,
+          31.952817559785558
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Trasferimento sopra g7: Nessun assetto articolare continuo e libero per (247.25, 247.25, 250.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "d4-g7-king-01",
+      "route": "d4-g7-king",
+      "scene": "crowded_board",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.49999999999997,
+          222.49999999999997,
+          57.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "g7",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 2632
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "d4-g7-king-03",
+      "route": "d4-g7-king",
+      "scene": "crowded_board",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.49999999999997,
+          223.38754135894385,
+          57.95277795953103
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Trasferimento sopra g7: Nessun assetto articolare continuo e libero per (247.25, 247.25, 250.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "h8-b2-queen-01",
+      "route": "h8-b2-queen",
+      "scene": "crowded_board",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da h8",
+        "tcp_mm": [
+          442.5,
+          442.5,
+          31.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "b2",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 387
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "h8-b2-queen-03",
+      "route": "h8-b2-queen",
+      "scene": "crowded_board",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su b2",
+        "tcp_mm": [
+          112.50000000000003,
+          113.43308743599559,
+          31.760831439536673
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Trasferimento sopra b2: Nessun assetto articolare continuo e libero per (180.19230769230768, 180.19230769230768, 250.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "h8-b2-king-01",
+      "route": "h8-b2-king",
+      "scene": "crowded_board",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da h8",
+        "tcp_mm": [
+          442.5,
+          442.5,
+          57.50000000000006
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "b2",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 2280
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "h8-b2-king-03",
+      "route": "h8-b2-king",
+      "scene": "crowded_board",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su b2",
+        "tcp_mm": [
+          112.49999999999997,
+          113.3877088984822,
+          57.76079183928215
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Trasferimento sopra b2: Nessun assetto articolare continuo e libero per (180.19230769230768, 180.19230769230768, 250.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "h8-g7-queen-01",
+      "route": "h8-g7-queen",
+      "scene": "crowded_board",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da h8",
+        "tcp_mm": [
+          442.5,
+          442.5,
+          31.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "g7",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 266
+      },
+      "used_alternative": false
+    },
+    {
+      "key": "h8-g7-queen-04",
+      "route": "h8-g7-queen",
+      "scene": "crowded_board",
+      "axes": [
+        0.1,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da h8",
+        "tcp_mm": [
+          442.5,
+          443.43258481738053,
+          31.8367898002831
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 32.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "h8-g7-king-01",
+      "route": "h8-g7-king",
+      "scene": "crowded_board",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da h8",
+        "tcp_mm": [
+          442.5,
+          442.5,
+          57.50000000000006
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "h8",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "g7",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 2637
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "h8-g7-king-04",
+      "route": "h8-g7-king",
+      "scene": "crowded_board",
+      "axes": [
+        0.1,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da h8",
+        "tcp_mm": [
+          442.5,
+          443.3872062798672,
+          57.83675020002863
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su g7: Nessun assetto articolare continuo e libero per (387.5, 387.5, 58.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "d4-C10-queen-01",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          222.5,
+          31.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "C10",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 241
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "d4-C10-queen-03",
+      "route": "d4-C10-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          223.43291989645724,
+          31.952817559785558
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su C10: Nessun assetto articolare continuo e libero per (-98.0, 172.0, 117.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "C10-d4-queen-01",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da C10",
+        "tcp_mm": [
+          -98.0,
+          171.99999999999994,
+          116.50000000000011
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "C10",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 5211
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "C10-d4-queen-03",
+      "route": "C10-d4-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da C10",
+        "tcp_mm": [
+          -98.0,
+          172.7846439012348,
+          116.86454901493721
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su C10: Nessun assetto articolare continuo e libero per (-98.0, 172.0, 139.16666666666669). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "d4-C14-queen-01",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          222.5,
+          31.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "C14",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 329
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "d4-C14-queen-03",
+      "route": "d4-C14-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          223.43291989645724,
+          31.952817559785558
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Trasferimento sopra C14: Nessun assetto articolare continuo e libero per (134.08620689655174, 251.60344827586206, 250.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "C14-d4-queen-01",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da C14",
+        "tcp_mm": [
+          -98.0,
+          328.00000000000006,
+          116.50000000000011
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "C14",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 5874
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "C14-d4-queen-03",
+      "route": "C14-d4-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su d4",
+        "tcp_mm": [
+          222.49999999999997,
+          223.4329198964572,
+          31.952817559785558
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Trasferimento sopra C14: Nessun assetto articolare continuo e libero per (11.371428571428567, 256.34285714285716, 250.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "d4-C25-queen-01",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          222.5,
+          31.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "C25",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 258
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "d4-C25-queen-03",
+      "route": "d4-C25-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          223.43291989645724,
+          31.952817559785558
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su C25: Nessun assetto articolare continuo e libero per (598.0, 172.0, 117.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "C25-d4-queen-01",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da C25",
+        "tcp_mm": [
+          598.0,
+          172.0,
+          116.50000000000011
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "C25",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4181
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "C25-d4-queen-03",
+      "route": "C25-d4-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da C25",
+        "tcp_mm": [
+          598.0,
+          172.78464390123486,
+          116.86454901493721
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su C25: Nessun assetto articolare continuo e libero per (598.0, 172.0, 139.16666666666669). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "d4-C29-queen-01",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          222.5,
+          31.5
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "d4",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "C29",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 287
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "d4-C29-queen-03",
+      "route": "d4-C29-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Risalita da d4",
+        "tcp_mm": [
+          222.5,
+          223.43291989645724,
+          31.952817559785558
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Trasferimento sopra C29: Nessun assetto articolare continuo e libero per (256.6363636363636, 232.0909090909091, 250.0). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    },
+    {
+      "key": "C29-d4-queen-01",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.0,
+        0,
+        -0.5
+      ],
+      "prior_collision": {
+        "phase": "Risalita da C29",
+        "tcp_mm": [
+          598.0,
+          328.0,
+          116.50000000000011
+        ],
+        "scene": "before_update"
+      },
+      "recovered": true,
+      "verification": {
+        "tilt_deg": 0.0,
+        "axis_azimuth_deg": 0,
+        "height_error_mm": -0.5,
+        "contacts": [
+          {
+            "site": "C29",
+            "action": "pick",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          },
+          {
+            "site": "d4",
+            "action": "place",
+            "error_mm": 0.0,
+            "in_position": true,
+            "grip_angle_deg": 0.0,
+            "angle_in_tolerance": true
+          }
+        ],
+        "conditional_collision": null,
+        "pose_samples_checked": 4130
+      },
+      "used_alternative": true
+    },
+    {
+      "key": "C29-d4-queen-03",
+      "route": "C29-d4-queen",
+      "scene": "full_deposit",
+      "axes": [
+        0.1,
+        0,
+        0.0
+      ],
+      "prior_collision": {
+        "phase": "Discesa su d4",
+        "tcp_mm": [
+          222.49999999999997,
+          223.4329198964572,
+          31.952817559785558
+        ],
+        "scene": "before_update"
+      },
+      "recovered": false,
+      "cause": "Discesa su C29: Nessun assetto articolare continuo e libero per (598.0, 328.0, 139.16666666666669). Ricerca terminata dopo 10 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito."
+    }
+  ]
+}

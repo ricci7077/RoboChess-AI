@@ -1,0 +1,1071 @@
+{
+  "status": "SPERIMENTALE - NON APPROVATO PER CARICHI SOSPESI",
+  "architecture": [
+    {
+      "architecture": "Portale",
+      "posts": 2,
+      "modules": 9,
+      "splices": 6,
+      "nodes": 2,
+      "diagonal_modules": 0
+    },
+    {
+      "architecture": "Quattro montanti",
+      "posts": 4,
+      "modules": 25,
+      "splices": 14,
+      "nodes": 6,
+      "diagonal_modules": 0
+    },
+    {
+      "architecture": "Reticolare",
+      "posts": 4,
+      "modules": 25,
+      "splices": 14,
+      "nodes": 6,
+      "diagonal_modules": 16
+    }
+  ],
+  "dimensions_mm": [
+    768.0,
+    728.0,
+    684.5
+  ],
+  "section_i_mm4": 1732094.5833333333,
+  "thin_shell_j_mm4": 2594261.6875,
+  "assumed_flat_panel_mm": 29.0,
+  "panel_slenderness": 8.285714285714286,
+  "locking_hole_wall_mm": 7.0,
+  "static_force_n": 9.546773775,
+  "ideal_solid_span_mm": 572.0,
+  "ideal_beam_sensitivity": [
+    {
+      "hypothetical_e_mpa": 500,
+      "deflection_mm": 0.042979550838071805
+    },
+    {
+      "hypothetical_e_mpa": 1000,
+      "deflection_mm": 0.021489775419035902
+    },
+    {
+      "hypothetical_e_mpa": 2000,
+      "deflection_mm": 0.010744887709517951
+    }
+  ],
+  "beam_fem": {
+    "modulus_mpa_assumed": 1000.0,
+    "supports": "simple",
+    "only_load": "static arm mass, midpoint",
+    "ideal_analytic_mm": 0.021489775419035902,
+    "cases": [
+      {
+        "spring_relative_to_ei_over_l": null,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.021489775419036496,
+          0.02148977541903858,
+          0.021489775419028013
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 10.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.027220382197445537,
+          0.02722038219744829,
+          0.027220382197425244
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 1.0,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.078795843203115,
+          0.078795843203089,
+          0.07879584320296738
+        ]
+      },
+      {
+        "spring_relative_to_ei_over_l": 0.1,
+        "elements": [
+          6,
+          12,
+          24
+        ],
+        "midspan_mm": [
+          0.5945504532602582,
+          0.5945504532605367,
+          0.5945504532475991
+        ]
+      }
+    ]
+  },
+  "mount_adapter": "geometry and inverted rating unverified",
+  "spaceframe": {
+    "height_mm": 567.5,
+    "material_scenario": "E=1000 MPa, nu=.35, homogeneous shell",
+    "diagonals": "Solid rectangular weak-axis screen, reduced laps and eccentric anchors not modeled",
+    "modal_scenario": {
+      "nominal_robot_kg": 0.9735,
+      "material_density_kg_m3": 1070.0,
+      "scope": "Undamped; beam mass lumped at nodes and centered mount mass; rotational inertia, compliant joints and motor excitation omitted"
+    },
+    "unit_moment_scenario": "1 N m about each global axis in isolation at the central mount; no force or self-weight",
+    "fixed_feet": true,
+    "rigid_joints": true,
+    "loads": "9.5468 N vertical, 3 N hypothetical lateral and shell self-weight",
+    "architectures": [
+      {
+        "architecture": "Portale",
+        "samples": [
+          {
+            "elements": 6,
+            "rigid_nodes": 7,
+            "total_member_mm": 1931.0,
+            "mount_delta_mm": [
+              -5.755578139981469e-19,
+              0.08189552661930567,
+              -0.03122441941088185
+            ],
+            "mount_rotation_rad": [
+              -0.00017322505963997958,
+              -6.269197501551445e-21,
+              -1.0058992088479499e-19
+            ],
+            "support_force_n": [
+              -8.881784197001252e-16,
+              -3.0000000000000107,
+              35.219015040643505
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -35.2190150406435
+            ],
+            "support_moment_about_mount_nmm": [
+              -4.066080805387173e-12,
+              -1.00243924901258e-12,
+              -5.041620306587383e-12
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              4.547473508864641e-13,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  20.41755884371618,
+                  33.79234091330517,
+                  48.408233562878266,
+                  92.33607429397917
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  3.1156146124442545e-15,
+                  1.0
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  20.195443950242684,
+                  33.45202444482623,
+                  48.408233562878294,
+                  90.82332867150407
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  7.579925737381963e-15,
+                  1.0
+                ]
+              }
+            ]
+          },
+          {
+            "elements": 12,
+            "rigid_nodes": 13,
+            "total_member_mm": 1931.0,
+            "mount_delta_mm": [
+              4.3706939789362005e-17,
+              0.08189552661930467,
+              -0.032184344667857745
+            ],
+            "mount_rotation_rad": [
+              -0.00017322505963997774,
+              7.516393088540838e-20,
+              3.0701261230953663e-18
+            ],
+            "support_force_n": [
+              -1.4272190372698908e-14,
+              -2.999999999999922,
+              35.219015040643484
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -35.2190150406435
+            ],
+            "support_moment_about_mount_nmm": [
+              -1.91597848697711e-11,
+              3.738787057727677e-12,
+              9.817924251365184e-12
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              2.2737367544323206e-13,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  20.688290062697654,
+                  34.04768439967076,
+                  53.00227439391621,
+                  92.8043473825897
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  1.2852632979855966e-13,
+                  1.0
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  20.456532190354682,
+                  33.69988565256779,
+                  53.00227439391327,
+                  91.2756317962697
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  1.738127731678953e-13,
+                  1.0
+                ]
+              }
+            ]
+          },
+          {
+            "elements": 24,
+            "rigid_nodes": 25,
+            "total_member_mm": 1931.0,
+            "mount_delta_mm": [
+              2.8504889202805417e-16,
+              0.08189552661927375,
+              -0.03242432598210181
+            ],
+            "mount_rotation_rad": [
+              -0.00017322505963990924,
+              -7.457267959172546e-19,
+              4.612211113461405e-17
+            ],
+            "support_force_n": [
+              -8.10264226845729e-14,
+              -2.999999999999119,
+              35.21901504064311
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -35.2190150406435
+            ],
+            "support_moment_about_mount_nmm": [
+              1.595346077465365e-10,
+              6.45196078001886e-11,
+              2.5121681612934335e-10
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              -1.1368683772161603e-13,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  20.755529100724875,
+                  34.10700761087582,
+                  54.3016130603205,
+                  92.73819280143037
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  2.8842479591730685e-13,
+                  1.0
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  20.52135177781909,
+                  33.75746707824504,
+                  54.3016130602813,
+                  91.21346281405147
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  4.814243509918112e-13,
+                  1.0
+                ]
+              }
+            ]
+          }
+        ],
+        "unit_moments": [
+          {
+            "elements": 24,
+            "rigid_nodes": 25,
+            "total_member_mm": 1931.0,
+            "mount_delta_mm": [
+              0.0,
+              -0.05774168654663859,
+              -0.0
+            ],
+            "mount_rotation_rad": [
+              0.00035586870456083634,
+              -0.0,
+              -3.382504428550377e-17
+            ],
+            "support_force_n": [
+              0.0,
+              9.023892744153272e-13,
+              0.0
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              -999.9999999998279,
+              0.0,
+              6.946707776826085e-11
+            ],
+            "loaded_moment_about_mount_nmm": [
+              1000.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "elements": 24,
+            "rigid_nodes": 25,
+            "total_member_mm": 1931.0,
+            "mount_delta_mm": [
+              -0.003666204050682468,
+              0.0,
+              3.7403919047579995e-17
+            ],
+            "mount_rotation_rad": [
+              -0.0,
+              3.3418769353179665e-05,
+              0.0
+            ],
+            "support_force_n": [
+              2.3834034518040416e-14,
+              0.0,
+              3.333939047486459e-14
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              0.0,
+              -1000.0000000000089,
+              0.0
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              1000.0,
+              0.0
+            ]
+          },
+          {
+            "elements": 24,
+            "rigid_nodes": 25,
+            "total_member_mm": 1931.0,
+            "mount_delta_mm": [
+              0.0,
+              1.176140308276713e-14,
+              -0.0
+            ],
+            "mount_rotation_rad": [
+              -2.7482478599698812e-17,
+              -0.0,
+              0.00013855825335773838
+            ],
+            "support_force_n": [
+              0.0,
+              5.975125920134115e-13,
+              0.0
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              -5.4764179830585794e-11,
+              0.0,
+              -999.9999999997217
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              0.0,
+              1000.0
+            ]
+          }
+        ]
+      },
+      {
+        "architecture": "Quattro montanti",
+        "samples": [
+          {
+            "elements": 22,
+            "rigid_nodes": 21,
+            "total_member_mm": 5780.0,
+            "mount_delta_mm": [
+              -1.6795322775867396e-16,
+              0.017205879885321282,
+              -0.062375595551860515
+            ],
+            "mount_rotation_rad": [
+              5.034255158030602e-06,
+              -3.971396232257894e-19,
+              -1.4625737977408158e-18
+            ],
+            "support_force_n": [
+              -3.827858351297219e-16,
+              -2.9999999999999782,
+              86.39061301653004
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -86.39061301653
+            ],
+            "support_moment_about_mount_nmm": [
+              5.477840403500522e-12,
+              9.037649707020152e-12,
+              -1.615115884826795e-11
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              6.821210263296962e-13,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  29.286225527690004,
+                  29.364350654428716,
+                  41.27180292486435,
+                  72.00375540855852
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  9.56712779703802e-14,
+                  1.0
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  29.164337154740952,
+                  29.243815771681664,
+                  41.27180292486423,
+                  70.91428341327568
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  9.893694536425403e-14,
+                  1.0
+                ]
+              }
+            ]
+          },
+          {
+            "elements": 44,
+            "rigid_nodes": 43,
+            "total_member_mm": 5780.0,
+            "mount_delta_mm": [
+              5.05662934085716e-16,
+              0.01720587988532361,
+              -0.06452992642157343
+            ],
+            "mount_rotation_rad": [
+              5.0342551580296466e-06,
+              3.177650703293183e-18,
+              9.781924302755202e-19
+            ],
+            "support_force_n": [
+              -1.671040099523688e-14,
+              -3.0000000000001052,
+              86.39061301652976
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -86.39061301652997
+            ],
+            "support_moment_about_mount_nmm": [
+              1.0621814539035768e-10,
+              2.2393996040108394e-10,
+              1.9941569871176545e-11
+            ],
+            "loaded_moment_about_mount_nmm": [
+              -6.536993168992922e-13,
+              -7.958078640513122e-13,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  29.437136261114006,
+                  29.50895232144765,
+                  42.71504882461129,
+                  71.499917470281
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  2.2627838727511146e-13,
+                  1.0
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  29.313323476338038,
+                  29.38652296848388,
+                  42.715048824616204,
+                  70.43925535651361
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  4.499614688948054e-13,
+                  1.0
+                ]
+              }
+            ]
+          },
+          {
+            "elements": 88,
+            "rigid_nodes": 87,
+            "total_member_mm": 5780.0,
+            "mount_delta_mm": [
+              -2.2721827372541745e-16,
+              0.01720587988532083,
+              -0.06506850913898309
+            ],
+            "mount_rotation_rad": [
+              5.034255158044344e-06,
+              4.533103655587778e-18,
+              4.498672921676733e-18
+            ],
+            "support_force_n": [
+              -2.305394078258758e-13,
+              -3.0000000000006235,
+              86.39061301652626
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -86.39061301653022
+            ],
+            "support_moment_about_mount_nmm": [
+              4.90017137977361e-10,
+              2.864876585364164e-09,
+              2.0152129334463057e-10
+            ],
+            "loaded_moment_about_mount_nmm": [
+              -8.526512829121202e-14,
+              2.8421709430404007e-13,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  29.470577830971116,
+                  29.541978284716556,
+                  43.08459533134839,
+                  71.32400723428587
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  8.428307709251641e-12,
+                  1.0
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  29.346330306979837,
+                  29.419114809226716,
+                  43.084595331459695,
+                  70.27181094553248
+                ],
+                "mount_to_max_displacement": [
+                  1.0,
+                  1.0,
+                  2.6418656478104225e-12,
+                  1.0
+                ]
+              }
+            ]
+          }
+        ],
+        "unit_moments": [
+          {
+            "elements": 88,
+            "rigid_nodes": 87,
+            "total_member_mm": 5780.0,
+            "mount_delta_mm": [
+              4.972419809802286e-17,
+              0.0016780850526764604,
+              -2.654423727191179e-16
+            ],
+            "mount_rotation_rad": [
+              0.00018925544017594614,
+              -1.5730495220095765e-19,
+              3.884257248066208e-20
+            ],
+            "support_force_n": [
+              -8.317749384650348e-27,
+              -2.05613304160579e-13,
+              -5.760320771097152e-14
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              -999.9999999999674,
+              -3.2592856780024896e-11,
+              6.532731295436035e-12
+            ],
+            "loaded_moment_about_mount_nmm": [
+              1000.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "elements": 88,
+            "rigid_nodes": 87,
+            "total_member_mm": 5780.0,
+            "mount_delta_mm": [
+              -2.241631377119664e-05,
+              1.2498827215995931e-16,
+              1.275703672793307e-17
+            ],
+            "mount_rotation_rad": [
+              7.837851012136084e-20,
+              3.8657147669337905e-05,
+              -1.0187128094718113e-19
+            ],
+            "support_force_n": [
+              1.1668155220371986e-14,
+              -1.1732175219236017e-14,
+              -5.4755153747397865e-14
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              6.601529363730268e-11,
+              -999.9999999998277,
+              6.3069504608475086e-12
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              1000.0,
+              0.0
+            ]
+          },
+          {
+            "elements": 88,
+            "rigid_nodes": 87,
+            "total_member_mm": 5780.0,
+            "mount_delta_mm": [
+              -2.7645581341946326e-15,
+              -1.644866208660288e-15,
+              5.812141171400418e-19
+            ],
+            "mount_rotation_rad": [
+              -6.233762712767215e-19,
+              4.356735763334e-19,
+              5.548634025463661e-05
+            ],
+            "support_force_n": [
+              -7.912893329155675e-13,
+              1.3716382283948742e-13,
+              4.9679075314096763e-14
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              -5.966094012997754e-12,
+              9.068798968808789e-12,
+              -1000.0000000004002
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              0.0,
+              1000.0
+            ]
+          }
+        ]
+      },
+      {
+        "architecture": "Reticolare",
+        "samples": [
+          {
+            "elements": 46,
+            "rigid_nodes": 41,
+            "total_member_mm": 8804.371850216472,
+            "mount_delta_mm": [
+              -0.00031519395840728546,
+              0.007128996556780985,
+              -0.06275033655149266
+            ],
+            "mount_rotation_rad": [
+              -2.9298619597321083e-07,
+              8.458117605577019e-07,
+              2.0595354883759993e-07
+            ],
+            "support_force_n": [
+              3.096622350901024e-14,
+              -2.999999999999956,
+              100.60793026292284
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -100.607930262923
+            ],
+            "support_moment_about_mount_nmm": [
+              -1.4525594594326507e-11,
+              -2.4468813219634573e-11,
+              -5.7217558815936265e-11
+            ],
+            "loaded_moment_about_mount_nmm": [
+              -9.094947017729282e-13,
+              -1.1368683772161603e-12,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  23.165891299463095,
+                  23.1977933865977,
+                  23.2492482151996,
+                  23.25139571184569
+                ],
+                "mount_to_max_displacement": [
+                  0.005636401200932581,
+                  0.0010949146247140737,
+                  0.002459140635764374,
+                  0.00045248950503748474
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  23.16580938132607,
+                  23.19779029011266,
+                  23.249238619238806,
+                  23.25139538708361
+                ],
+                "mount_to_max_displacement": [
+                  0.005661284635302834,
+                  0.0010990477653425085,
+                  0.002468611550220311,
+                  0.0004540621410635308
+                ]
+              }
+            ]
+          },
+          {
+            "elements": 92,
+            "rigid_nodes": 87,
+            "total_member_mm": 8804.371850216472,
+            "mount_delta_mm": [
+              -0.0009572681765117095,
+              0.0069000079980171694,
+              -0.06490745273191778
+            ],
+            "mount_rotation_rad": [
+              -5.044555787435175e-07,
+              8.709077853929011e-07,
+              2.0642194471336554e-07
+            ],
+            "support_force_n": [
+              5.142255978668464e-13,
+              -3.000000000001828,
+              100.60793026292164
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -100.60793026292302
+            ],
+            "support_moment_about_mount_nmm": [
+              1.5569819869151735e-10,
+              1.4767639615640782e-10,
+              2.3117287191497596e-10
+            ],
+            "loaded_moment_about_mount_nmm": [
+              -5.684341886080801e-13,
+              -7.958078640513122e-13,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  26.28210516955792,
+                  26.357222674345895,
+                  26.432926058752813,
+                  26.43943979250148
+                ],
+                "mount_to_max_displacement": [
+                  0.008990419665653742,
+                  0.0014928645360268503,
+                  0.0042792160304399056,
+                  0.0006472418915466048
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  26.281819770045292,
+                  26.357214743580485,
+                  26.43288395815101,
+                  26.43943882801732
+                ],
+                "mount_to_max_displacement": [
+                  0.009046353529112292,
+                  0.001500701450671536,
+                  0.004302555880897209,
+                  0.0006500652898110014
+                ]
+              }
+            ]
+          },
+          {
+            "elements": 184,
+            "rigid_nodes": 179,
+            "total_member_mm": 8804.371850216472,
+            "mount_delta_mm": [
+              -0.0011177867310489603,
+              0.006842760858366298,
+              -0.06544673177707039
+            ],
+            "mount_rotation_rad": [
+              -5.573229243813651e-07,
+              8.771817914929085e-07,
+              2.06539043664339e-07
+            ],
+            "support_force_n": [
+              1.2705175453375794e-11,
+              -2.99999999999841,
+              100.6079302629274
+            ],
+            "loaded_force_n": [
+              0.0,
+              3.0,
+              -100.60793026292318
+            ],
+            "support_moment_about_mount_nmm": [
+              7.570699622760912e-11,
+              1.390292900661609e-09,
+              3.59300205646923e-09
+            ],
+            "loaded_moment_about_mount_nmm": [
+              -9.805489753489383e-13,
+              2.9558577807620168e-12,
+              0.0
+            ],
+            "modal": [
+              {
+                "hypothetical_payload_kg": 0.0,
+                "frequencies_hz": [
+                  26.361387578696764,
+                  26.4383767983804,
+                  26.513693986985103,
+                  26.520428148743797
+                ],
+                "mount_to_max_displacement": [
+                  0.0091178049640805,
+                  0.0015051907226015246,
+                  0.004356643830392592,
+                  0.0006526544893191609
+                ]
+              },
+              {
+                "hypothetical_payload_kg": 0.05,
+                "frequencies_hz": [
+                  26.36109266031724,
+                  26.438368696063293,
+                  26.51365002745971,
+                  26.520427160803628
+                ],
+                "mount_to_max_displacement": [
+                  0.009174982802102036,
+                  0.0015131593259525376,
+                  0.004380632337515695,
+                  0.00065550955039634
+                ]
+              }
+            ]
+          }
+        ],
+        "unit_moments": [
+          {
+            "elements": 184,
+            "rigid_nodes": 179,
+            "total_member_mm": 8804.371850216472,
+            "mount_delta_mm": [
+              7.332546602490608e-06,
+              0.0006942101376025183,
+              5.218960945581427e-05
+            ],
+            "mount_rotation_rad": [
+              0.00018886914898883403,
+              -7.800143737037152e-09,
+              7.298333949818673e-08
+            ],
+            "support_force_n": [
+              -2.9865873839231456e-13,
+              1.6995549932674603e-12,
+              -1.4901664971422868e-13
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              -999.9999999998696,
+              3.3798214165498463e-11,
+              9.480507119979877e-11
+            ],
+            "loaded_moment_about_mount_nmm": [
+              1000.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "elements": 184,
+            "rigid_nodes": 179,
+            "total_member_mm": 8804.371850216472,
+            "mount_delta_mm": [
+              0.0001507746867179768,
+              -3.426608014166946e-07,
+              -3.7932731052205694e-06
+            ],
+            "mount_rotation_rad": [
+              -7.80014374016805e-09,
+              3.8564629206141954e-05,
+              -8.405868300157756e-07
+            ],
+            "support_force_n": [
+              6.43378742209294e-13,
+              8.752980978909974e-14,
+              -5.581689624389874e-14
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              1.2076452798924844e-10,
+              -999.9999999999195,
+              -4.5270027531046485e-10
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              1000.0,
+              0.0
+            ]
+          },
+          {
+            "elements": 184,
+            "rigid_nodes": 179,
+            "total_member_mm": 8804.371850216472,
+            "mount_delta_mm": [
+              3.327946103454872e-05,
+              -8.875470792200911e-06,
+              -5.261806462917453e-07
+            ],
+            "mount_rotation_rad": [
+              7.298333950091288e-08,
+              -8.4058683000915e-07,
+              4.352427132663541e-05
+            ],
+            "support_force_n": [
+              -2.198375196346778e-12,
+              -1.2329439552649646e-11,
+              3.4149766348079424e-14
+            ],
+            "loaded_force_n": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "support_moment_about_mount_nmm": [
+              -1.3468578160310413e-09,
+              1.9491889524818326e-10,
+              -1000.0000000010376
+            ],
+            "loaded_moment_about_mount_nmm": [
+              0.0,
+              0.0,
+              1000.0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

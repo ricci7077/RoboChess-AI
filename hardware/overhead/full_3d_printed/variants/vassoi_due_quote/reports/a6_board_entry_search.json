@@ -1,0 +1,415 @@
+{
+  "source": "a6",
+  "destination": "h1",
+  "grip": "default synthetic",
+  "scenario": "stepped trays, crowded board; inverse-kinematic start above source",
+  "baseline_git": "f1292ed",
+  "baseline_budget_s_per_piece": 55,
+  "candidate_budget_s_per_piece": 75,
+  "baseline": [
+    {
+      "piece": "pawn",
+      "source": "a6",
+      "target": "h1",
+      "complete": false,
+      "cancelled": true,
+      "cause": "Pianificazione annullata.",
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "complete": false,
+          "cause": "Pianificazione annullata.",
+          "seconds": 45.108
+        }
+      ],
+      "seconds": 55.031
+    },
+    {
+      "piece": "knight",
+      "source": "a6",
+      "target": "h1",
+      "complete": false,
+      "cancelled": true,
+      "cause": "Pianificazione annullata.",
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "complete": false,
+          "cause": "Pianificazione annullata.",
+          "seconds": 45.808
+        }
+      ],
+      "seconds": 55.039
+    },
+    {
+      "piece": "bishop",
+      "source": "a6",
+      "target": "h1",
+      "complete": true,
+      "steps": 1933,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            164.9999999999999
+          ],
+          "complete": true,
+          "steps": 667,
+          "seconds": 4.585
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            164.9999999999999
+          ],
+          "finish_xyz": [
+            442.5,
+            57.5,
+            165.0
+          ],
+          "complete": true,
+          "steps": 1260,
+          "seconds": 10.966
+        }
+      ],
+      "seconds": 33.733
+    },
+    {
+      "piece": "rook",
+      "source": "a6",
+      "target": "h1",
+      "complete": false,
+      "cancelled": true,
+      "cause": "Pianificazione annullata.",
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "complete": false,
+          "cause": "Pianificazione annullata.",
+          "seconds": 45.455
+        }
+      ],
+      "seconds": 55.081
+    },
+    {
+      "piece": "queen",
+      "source": "a6",
+      "target": "h1",
+      "complete": true,
+      "steps": 1737,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.5,
+            332.5,
+            165.00000000000006
+          ],
+          "complete": true,
+          "steps": 713,
+          "seconds": 4.51
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            57.5,
+            332.5,
+            165.00000000000006
+          ],
+          "finish_xyz": [
+            442.4999999999999,
+            57.500000000000085,
+            165.0
+          ],
+          "complete": true,
+          "steps": 1018,
+          "seconds": 11.607
+        }
+      ],
+      "seconds": 34.574
+    },
+    {
+      "piece": "king",
+      "source": "a6",
+      "target": "h1",
+      "complete": false,
+      "cancelled": false,
+      "cause": "Discesa su a6: Nessun assetto articolare continuo e libero per (57.5, 332.5, 56.470588235294116). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito.",
+      "bridge_attempts": [],
+      "seconds": 3.28
+    }
+  ],
+  "candidate": [
+    {
+      "piece": "pawn",
+      "source": "a6",
+      "target": "h1",
+      "complete": true,
+      "steps": 1190,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "complete": true,
+          "steps": 645,
+          "seconds": 5.22
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "finish_xyz": [
+            442.5,
+            57.5,
+            164.99999999999994
+          ],
+          "complete": true,
+          "steps": 539,
+          "seconds": 3.778
+        }
+      ],
+      "seconds": 24.69
+    },
+    {
+      "piece": "knight",
+      "source": "a6",
+      "target": "h1",
+      "complete": true,
+      "steps": 1870,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "complete": true,
+          "steps": 645,
+          "seconds": 5.028
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "finish_xyz": [
+            442.50000000000006,
+            57.499999999999915,
+            165.0
+          ],
+          "complete": true,
+          "steps": 1219,
+          "seconds": 10.493
+        }
+      ],
+      "seconds": 33.412
+    },
+    {
+      "piece": "bishop",
+      "source": "a6",
+      "target": "h1",
+      "complete": true,
+      "steps": 1910,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            164.9999999999999
+          ],
+          "complete": true,
+          "steps": 644,
+          "seconds": 5.014
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            164.9999999999999
+          ],
+          "finish_xyz": [
+            442.5,
+            57.5,
+            165.0
+          ],
+          "complete": true,
+          "steps": 1260,
+          "seconds": 11.401
+        }
+      ],
+      "seconds": 34.438
+    },
+    {
+      "piece": "rook",
+      "source": "a6",
+      "target": "h1",
+      "complete": true,
+      "steps": 1870,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "complete": true,
+          "steps": 645,
+          "seconds": 5.05
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            57.49999999999994,
+            332.50000000000006,
+            165.00000000000006
+          ],
+          "finish_xyz": [
+            442.50000000000006,
+            57.499999999999915,
+            165.0
+          ],
+          "complete": true,
+          "steps": 1219,
+          "seconds": 11.106
+        }
+      ],
+      "seconds": 34.553
+    },
+    {
+      "piece": "queen",
+      "source": "a6",
+      "target": "h1",
+      "complete": true,
+      "steps": 1674,
+      "used_alternative": true,
+      "bridge_attempts": [
+        {
+          "label": "Raccordo verso la colonna di presa",
+          "start_xyz": [
+            57.499999999999915,
+            332.50000000000006,
+            240.0000000000001
+          ],
+          "finish_xyz": [
+            57.5,
+            332.5,
+            165.00000000000006
+          ],
+          "complete": true,
+          "steps": 650,
+          "seconds": 6.008
+        },
+        {
+          "label": "Trasferimento articolare sulla scacchiera",
+          "start_xyz": [
+            57.5,
+            332.5,
+            165.00000000000006
+          ],
+          "finish_xyz": [
+            442.4999999999999,
+            57.500000000000085,
+            165.0
+          ],
+          "complete": true,
+          "steps": 1018,
+          "seconds": 13.095
+        }
+      ],
+      "seconds": 38.009
+    },
+    {
+      "piece": "king",
+      "source": "a6",
+      "target": "h1",
+      "complete": false,
+      "cancelled": false,
+      "cause": "Discesa su a6: Nessun assetto articolare continuo e libero per (57.5, 332.5, 56.470588235294116). Ricerca terminata dopo 3 alternative. Ultimo impedimento: Colonne del trasferimento non raccordate. La scena non offre due colonne libere alla quota di transito.",
+      "bridge_attempts": [],
+      "seconds": 2.574
+    }
+  ]
+}

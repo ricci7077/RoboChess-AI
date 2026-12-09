@@ -1,0 +1,17 @@
+{
+  "transfer": [
+    "d4",
+    "C10"
+  ],
+  "yaw_deg": -0.25,
+  "phase": "Discesa su C10",
+  "tcp_mm": [
+    -98.33702541502572,
+    173.51917413487445,
+    128.99999999999994
+  ],
+  "clear_without_other_pieces": true,
+  "individually_conflicting_sites": [
+    "C11"
+  ]
+}

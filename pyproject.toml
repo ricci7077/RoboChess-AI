@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robochess-ai"
-version = "0.4.2.dev3"
+version = "0.4.7.post1"
 description = "Postazione desktop per gli scacchi robotizzati"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -17,9 +17,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+cad = ["cadquery>=2.8,<2.9"]
 dev = ["pytest>=8,<10", "build>=1.2"]
 vision = ["onnxruntime>=1.22,<2"]
 vision-mobile = ["ai-edge-litert>=2.4.1,<3"]
+voice = ["vosk==0.3.45", "sounddevice==0.5.6"]
 
 [project.gui-scripts]
 robochess = "robochess.gui:main"
@@ -27,15 +29,43 @@ robochess = "robochess.gui:main"
 [tool.setuptools.packages.find]
 include = ["robochess*"]
 
+[tool.setuptools.package-data]
+"robochess" = ["assets/*.svg", "assets/*.ico"]
+"robochess.robotics" = ["data/hybrid_p01.json.gz"]
+
 [tool.setuptools.data-files]
 "share/robochess-ai" = ["HARDWARE_COMPATIBILITY.md", "TEST_REPORT.md", "USER_GUIDE.md", "CAMERA_REQUIREMENTS.md",
                        "PURCHASE_RECOMMENDATION.md", "VISION_TEST_REPORT.md", "VISION_ARCHITECTURE.md", "DATASET.md",
                        "LIVE_CAMERA_SETUP.md", "PHYSICAL_CHESS_MODE.md", "KNOWN_LIMITATIONS.md",
                        "AI_VISION_ARCHITECTURE.md", "AI_MODEL_COMPARISON.md", "AI_VISION_TEST_REPORT.md",
-                       "MODEL_SOURCES.md", "PERFORMANCE_BENCHMARK.md", "PERFORMANCE_PROFILES.md"]
+                       "MODEL_SOURCES.md", "PERFORMANCE_BENCHMARK.md", "PERFORMANCE_PROFILES.md",
+                       "ROBOTICS_RELIABILITY_REPORT.md", "MOTION_PLANNING_REPORT.md"]
 "share/robochess-ai/reports" = ["reports/robochess-030.json.gz", "reports/robochess-040.json.gz",
-                               "reports/robochess-041.json"]
+                               "reports/robochess-041.json", "reports/v42-01-reconstructed.json",
+                               "reports/robotics-043-campaign.json.gz", "reports/robotics-043-layout-probes.json.gz",
+                               "reports/overhead-043-survey.json.gz", "reports/overhead-043-campaign.json.gz"]
+"share/robochess-ai/docs/desktop" = ["docs/desktop/*.md"]
+"share/robochess-ai/docs/overhead" = ["docs/overhead/*.md"]
+"share/robochess-ai/docs/common" = ["docs/common/*.md"]
+"share/robochess-ai/docs/ui" = ["docs/ui/*.md"]
+"share/robochess-ai/docs/ui/screenshots" = ["docs/ui/screenshots/*.png"]
+"share/robochess-ai/hardware/desktop/lateral_500" = ["hardware/desktop/lateral_500/*.md",
+                                                     "hardware/desktop/lateral_500/*.svg",
+                                                     "hardware/desktop/lateral_500/*.json"]
+"share/robochess-ai/hardware/overhead/hybrid" = ["hardware/overhead/hybrid/*.md"]
+"share/robochess-ai/hardware/overhead/hybrid/disegni" = ["hardware/overhead/hybrid/disegni/*"]
+"share/robochess-ai/hardware/overhead/hybrid/step" = ["hardware/overhead/hybrid/step/*.step"]
+"share/robochess-ai/hardware/overhead/hybrid/stl" = ["hardware/overhead/hybrid/stl/*.stl"]
+"share/robochess-ai/hardware/overhead/hybrid/reports" = ["hardware/overhead/hybrid/reports/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+  "core: funzioni condivise",
+  "vision: acquisizione e riconoscimento",
+  "desktop: geometria e simulatore appoggiato",
+  "overhead: geometria e simulatore sospeso",
+  "integration: interfacce e configurazioni",
+  "robotics_common: protocollo condiviso",
+]

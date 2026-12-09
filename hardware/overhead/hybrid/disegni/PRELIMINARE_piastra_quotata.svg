@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="670" viewBox="0 0 1280 670" role="img">
+<title>Piastra metallica M01</title>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#145978"/></marker></defs>
+<rect width="1280" height="670" fill="#fff"/>
+<g font-family="Arial">
+<text x="40" y="35" fill="#145978" font-size="13" text-anchor="start" font-weight="bold">ROBOCHESS AI  /  OVERHEAD HYBRID  /  P01</text>
+<text x="40" y="75" fill="#172a3a" font-size="30" text-anchor="start" font-weight="bold">Piastra metallica M01</text>
+<text x="41" y="101" fill="#516572" font-size="15" text-anchor="start" font-weight="normal">Studio della lamiera grezza · fissaggio del robot rappresentato come riferimento geometrico</text>
+<path d="M 40.00 120.00 L 1240.00 120.00" fill="none" stroke="#b0c1cc" />
+<text x="65" y="155" fill="#172a3a" font-size="19" text-anchor="start" font-weight="bold">01  Vista dal basso · origine C</text>
+<rect x="136" y="161" width="400" height="380" fill="#e1e9ed" stroke="#172a3a" />
+<path d="M 136.00 351.00 L 566.00 351.00" fill="none" stroke="#145978" stroke-dasharray="6 3"/>
+<path d="M 336.00 569.00 L 336.00 133.00" fill="none" stroke="#145978" stroke-dasharray="6 3"/>
+<circle cx="186" cy="471" r="9" fill="white" stroke="#172a3a" />
+<circle cx="186" cy="231" r="9" fill="white" stroke="#172a3a" />
+<circle cx="486" cy="471" r="9" fill="white" stroke="#172a3a" />
+<circle cx="486" cy="231" r="9" fill="white" stroke="#172a3a" />
+<rect x="244" y="269.4" width="184" height="163.2" fill="none" stroke="#172a3a" stroke-dasharray="5 4"/>
+<circle cx="302" cy="385" r="3.2" fill="none" stroke="#172a3a" stroke-dasharray="2 1"/>
+<path d="M 294.00 385.00 L 310.00 385.00" fill="none" stroke="#844e35" />
+<circle cx="302" cy="317" r="3.2" fill="none" stroke="#172a3a" stroke-dasharray="2 1"/>
+<path d="M 294.00 317.00 L 310.00 317.00" fill="none" stroke="#844e35" />
+<circle cx="370" cy="385" r="3.2" fill="none" stroke="#172a3a" stroke-dasharray="2 1"/>
+<path d="M 362.00 385.00 L 378.00 385.00" fill="none" stroke="#844e35" />
+<circle cx="370" cy="317" r="3.2" fill="none" stroke="#172a3a" stroke-dasharray="2 1"/>
+<path d="M 362.00 317.00 L 378.00 317.00" fill="none" stroke="#844e35" />
+<path d="M 136.00 572.00 L 136.00 585.00" fill="none" stroke="#145978" />
+<path d="M 536.00 572.00 L 536.00 585.00" fill="none" stroke="#145978" />
+<path d="M 136.00 580.00 L 536.00 580.00" fill="none" stroke="#145978" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="336" y="573" fill="#145978" font-size="13" text-anchor="middle" font-weight="normal">200</text>
+<path d="M 90.00 161.00 L 100.00 161.00" fill="none" stroke="#145978" />
+<path d="M 90.00 541.00 L 100.00 541.00" fill="none" stroke="#145978" />
+<path d="M 95.00 161.00 L 95.00 541.00" fill="none" stroke="#145978" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="103" y="355" fill="#145978" font-size="13" text-anchor="start" font-weight="normal">190</text>
+<text x="352" y="338" fill="#145978" font-size="15" text-anchor="start" font-weight="bold">C</text>
+<text x="690" y="157" fill="#172a3a" font-size="19" text-anchor="start" font-weight="bold">02  Quote dal centro C</text>
+<text x="690" y="198" fill="#172a3a" font-size="17" text-anchor="start" font-weight="normal">Taglio proposto · 4 × Ø9</text>
+<text x="690" y="231" fill="#172a3a" font-size="17" text-anchor="start" font-weight="normal">Interassi della foratura centrata 150 × 120</text>
+<text x="690" y="264" fill="#844e35" font-size="17" text-anchor="start" font-weight="normal">Riferimento STEP da banco · 4 × Ø3.2 a X,Y ±17</text>
+<text x="690" y="297" fill="#172a3a" font-size="16" text-anchor="start" font-weight="normal">Involucro della base sul riferimento STEP 92 × 81.6</text>
+<text x="690" y="338" fill="#172a3a" font-size="16" text-anchor="start" font-weight="normal">Acciaio S235JR candidato · sbavare tutti i bordi</text>
+<text x="690" y="372" fill="#172a3a" font-size="16" text-anchor="start" font-weight="normal">Il DXF contiene contorno e soli quattro fori telaio.</text>
+<text x="690" y="405" fill="#172a3a" font-size="16" text-anchor="start" font-weight="normal">La foratura del robot resta subordinata a misura e verifica.</text>
+<rect x="690" y="479" width="335" height="16" fill="#bccdd7" stroke="#172a3a" />
+<path d="M 1048.00 479.00 L 1058.00 479.00" fill="none" stroke="#145978" />
+<path d="M 1048.00 495.00 L 1058.00 495.00" fill="none" stroke="#145978" />
+<path d="M 1053.00 479.00 L 1053.00 495.00" fill="none" stroke="#145978" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="1061" y="491" fill="#145978" font-size="13" text-anchor="start" font-weight="normal">8</text>
+<path d="M 40.00 623.00 L 1240.00 623.00" fill="none" stroke="#b0c1cc" />
+<text x="40" y="645" fill="#145978" font-size="13" text-anchor="start" font-weight="bold">PRELIMINARE   •   QUOTE IN mm   •   ELABORATO PER REVISIONE</text>
+</g></svg>

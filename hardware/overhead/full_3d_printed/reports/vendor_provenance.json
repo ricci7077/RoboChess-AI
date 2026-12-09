@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "base_link.stl": "55cbfcc2cfb995ab11d8a6ce7c2132283721b9c69cd05b4c7b9d6404e9d8fded",
+    "RoArm-M3_2Dsize.zip": "edd125e39f43d8d8722b7207668c176e75aca866735829be19c98ddd1dba99d0",
+    "RoArm-M3_STEP.zip": "33ef3ee4b2186fde8b62a6f3ce2a2d5f538e81c64f669239b5d3dccfca63cd5a",
+    "roarm_m3.xacro": "b6333849d0e377008eee0a87a5b8cdcf44f7a73edf3d7600e95506a023a234b6"
+  },
+  "ros_revision": "40dbd84b553695212fab713e8465f817ba95454d",
+  "step_solids_parsed": 766,
+  "selected_base_plate_bbox_mm": [
+    92.0,
+    81.6,
+    3.0
+  ],
+  "official_cad_included": false
+}

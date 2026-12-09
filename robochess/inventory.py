@@ -103,7 +103,13 @@ class PhysicalInventory:
         if len(available) > len(slots):
             raise InventoryError("Posti di deposito insufficienti per configurare il FEN con 32 pezzi.")
         records = [PhysicalPiece(identity,site,PieceState.BOARD) for identity,site in placed.items()]
-        records += [PhysicalPiece(identity,site,PieceState.STORED) for identity,site in zip(sorted(available),slots)]
+        for identity in sorted(available):
+            permitted = profile.deposit_sites_for_color(ORIGINALS[identity].color)
+            site = next((slot for slot in slots if slot in permitted), None)
+            if site is None:
+                raise InventoryError("Posti insufficienti nel deposito del colore corrispondente.")
+            slots.remove(site)
+            records.append(PhysicalPiece(identity,site,PieceState.STORED))
         result = cls(tuple(sorted(records,key=lambda item:item.identity)))
         result.verify(board,profile)
         return result
@@ -127,7 +133,7 @@ class PhysicalInventory:
     def verify(self, board: chess.Board, profile: MotionProfile) -> None:
         if self.board_view != board.piece_map() or self.held or any(
             record.state is PieceState.UNCERTAIN or
-            record.site not in chess.SQUARE_NAMES and record.site not in profile.deposit_sites
+            record.site not in chess.SQUARE_NAMES and record.site not in profile.deposit_sites_for_color(record.piece.color)
             for record in self.records
         ):
             raise InventoryError("La scena dell'inventario non coincide con la partita o il profilo dei depositi.")
@@ -201,7 +207,8 @@ def move_candidates(board: chess.Board, move: chess.Move, stock: PhysicalInvento
         src,dst,state = operations[index]
         if dst is None:
             origin = profile.site_xyz(src)
-            free = (site for site in profile.deposit_sites if ledger.at(site) is None)
+            free = (site for site in profile.deposit_sites_for_color(ledger.at(src).piece.color)
+                    if ledger.at(site) is None)
             targets = sorted(free,key=lambda site:(dist(profile.site_xyz(site),profile.arm_origin)
                                                    + .25*dist(profile.site_xyz(site),origin),int(site[1:])))
             if not targets:

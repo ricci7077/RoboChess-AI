@@ -1,0 +1,40 @@
+# RoboChess AI 0.4.7.post1 · UI & UX Edition
+
+Avvia **Avvia RoboChess.cmd** oppure esegui `.\.venv\Scripts\python -m robochess` dalla radice del progetto. Le nuove installazioni si aprono sulla **Dashboard**. In **Impostazioni → Generale** puoi scegliere la pagina di avvio. Le installazioni precedenti mantengono la scelta salvata.
+
+| Gruppo | Funzioni |
+|---|---|
+| Home | Dashboard con accessi rapidi, stato effettivo della postazione e partite recenti della sessione quando disponibili |
+| Gioca | Partita locale contro Stockfish, Lichess e consultazione pubblica di Chess.com |
+| Impara | Allenatore AI e revisione delle partite nello stesso pannello |
+| Robotica | Simulatore 3D, Visione AI, Teach & Playback, calibrazione, inventario, hardware e diagnostica |
+| Sistema | Assistente vocale, impostazioni, manuale e informazioni |
+
+Il pulsante con tre linee comprime o espande il menu. Quando la finestra si restringe, il menu passa alle sole icone. I comandi conservano un nome accessibile e una descrizione. **Arresta robot** ed **Esc** invocano l’arresto software del banco. **Arresta partita** nella vista fisica e **Abbandona** nella vista Lichess agiscono sulla partita.
+
+## Partita locale e online
+
+- In **Partita locale**, usa due clic, trascina un pezzo oppure digita SAN/UCI. **Nuova partita**, **Apri…**, **Salva…** e **Ruota** sono sopra la scacchiera. Il menu **Azioni partita** contiene PGN, patta e accesso all’allenatore. Per giocare sul solo schermo, scegli **Impostazioni → Generale → Partita solo digitale** prima di una nuova partita.
+- In **Gioca online**, seleziona Lichess, collega l’account nella scheda **Collegamento** e passa ad **Abbinamento** per tempo, colore, tipo o sfida. La scheda **Storico partite** carica le partite concluse. **Chess.com** offre profili e storico pubblici. Il gioco diretto è in attesa dell’autorizzazione Connected Board.
+- Durante la partita Lichess, le due schede giocatore seguono l’orientamento della scacchiera. Il riquadro a destra mostra turno, ultima mossa confermata, eventuale tempo della prima mossa, mosse e comandi di partita. La riconnessione allo stream è automatica. Se serve collegare nuovamente l’account, il pulsante sopra la scacchiera riapre il collegamento.
+- Premi **F11** o il pulsante con i quattro angoli per entrare e uscire da **Concentrazione**. La modalità comprime il menu e riduce i pannelli accessori. Giocatori, cronometri, turno, azioni e Fair Play restano visibili. Nella partita online digitale l’inserimento da tastiera resta disponibile mentre l’elenco mosse è nascosto.
+
+## Aspetto e preferenze
+
+In **Impostazioni → Aspetto** trovi **Scuro · Ardesia** (predefinito), **Scuro · Verde**, **Chiaro** e **Alto contrasto**. In **Impostazioni → Scacchiera** puoi scegliere **Legno**, **Classico**, **Blu moderno**, **Verde** e **Alto contrasto**, mostrare le coordinate e l’ultima mossa, e regolare la dimensione utile dal 70% al 100%. Le preferenze di aspetto vengono salvate automaticamente in `.local/settings.json`. Le schede **Webcam e visione**, **Motore** e **Altre sezioni** raccolgono le impostazioni collegate e i rimandi ai pannelli dedicati.
+
+La partita locale assistita apre **Posizione confermata** in Visione AI. **Scacchiera riconosciuta** mostra la lettura ottica. Puoi regolare il divisore o chiudere l’anteprima. In Lichess, la scheda **Webcam** conserva proposta, conferma manuale, ripetizione dell’acquisizione e passaggio esplicito al digitale. L’anteprima si apre in una finestra ridimensionabile. [Partita fisica locale](../../PHYSICAL_CHESS_MODE.md) · [Lichess e webcam](../common/ONLINE_MULTIPLAYER.md)
+
+In **Simulatore 3D**, il selettore sopra la scena presenta Desktop originale, Desktop Laterale 50 cm, Overhead Full 3D Printed e Overhead Hybrid. Espandi le sezioni della colonna destra per articolazioni, pinza, XYZ, visualizzazione, ripristino e ciclo ottico. In **Diagnostica**, espandi **Controlli tecnici della visione** per le opzioni avanzate.
+
+## Schermate acquisite
+
+Le immagini provengono da finestre Qt native di Windows. Le mosse, gli account di prova e i fotogrammi mostrati sono sintetici.
+
+- [Dashboard](screenshots/01-dashboard.png) · [Partita locale](screenshots/02-partita-locale.png) · [Lobby Lichess](screenshots/03-lobby-lichess.png) · [Partita Lichess simulata](screenshots/04-partita-online.png)
+- [Partita fisica locale](screenshots/05-partita-fisica.png) · [Allenatore AI](screenshots/06-allenatore.png) · [Simulatore 3D](screenshots/07-simulatore.png) · [Visione AI](screenshots/08-visione.png)
+- [Impostazioni](screenshots/09-impostazioni.png) · [Concentrazione](screenshots/10-concentrazione.png) · [Tema chiaro](screenshots/11-tema-chiaro.png) · [Tema ad alto contrasto](screenshots/12-tema-alto-contrasto.png)
+- [Hardware](screenshots/13-hardware.png) · [Inventario](screenshots/14-inventario.png) · [Assistente vocale](screenshots/15-assistente-vocale.png) · [Teach & Playback](screenshots/16-teach-playback.png) · [Calibrazione guidata](screenshots/17-calibrazione-guidata.png) · [Diagnostica robot](screenshots/18-diagnostica-robot.png)
+- [Diagnostica dell’applicazione](screenshots/19-diagnostica.png)
+
+[Sistema grafico](DESIGN_SYSTEM.md) · [Rapporto delle verifiche](../../TEST_REPORT.md)

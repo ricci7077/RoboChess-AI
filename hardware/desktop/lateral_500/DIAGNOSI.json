@@ -1,0 +1,1249 @@
+{
+  "historical": [
+    {
+      "source": "h2",
+      "destination": "h3",
+      "phase": "Presa in h2",
+      "constraints": [],
+      "status": "blocked"
+    },
+    {
+      "source": "h7",
+      "destination": "h6",
+      "phase": "Presa in h7",
+      "constraints": [],
+      "status": "blocked"
+    },
+    {
+      "source": "d4",
+      "destination": "e5",
+      "phase": "Presa in d4",
+      "constraints": [],
+      "status": "blocked"
+    },
+    {
+      "source": "c5",
+      "destination": "d5",
+      "phase": "Discesa su c5",
+      "constraints": [
+        "collisione nella posa",
+        "continuità articolare"
+      ],
+      "status": "blocked"
+    },
+    {
+      "source": "a1",
+      "destination": "c3",
+      "phase": "Discesa su a1",
+      "constraints": [
+        "continuità articolare"
+      ],
+      "status": "blocked"
+    },
+    {
+      "source": "e5",
+      "destination": "a8",
+      "phase": "Presa in e5",
+      "constraints": [],
+      "status": "blocked"
+    },
+    {
+      "source": "h6",
+      "destination": "C1",
+      "phase": "Presa in h6",
+      "constraints": [],
+      "status": "blocked"
+    },
+    {
+      "source": "C1",
+      "destination": "g6",
+      "phase": "Presa in C1",
+      "constraints": [],
+      "status": "blocked"
+    },
+    {
+      "source": "g3",
+      "destination": "C16",
+      "phase": "Presa in g3",
+      "constraints": [],
+      "status": "blocked"
+    },
+    {
+      "source": "C16",
+      "destination": "g3",
+      "phase": "Presa in C16",
+      "constraints": [],
+      "status": "blocked"
+    },
+    {
+      "source": "f6",
+      "destination": "h5",
+      "phase": "Discesa su f6",
+      "constraints": [
+        "collisione nella posa",
+        "continuità articolare"
+      ],
+      "status": "blocked"
+    },
+    {
+      "source": "h4",
+      "destination": "C29",
+      "phase": "Presa in h4",
+      "constraints": [],
+      "status": "blocked"
+    }
+  ],
+  "limit_seconds_per_attempt": 12,
+  "prima": [
+    {
+      "source": "h2",
+      "destination": "h3",
+      "piece": "P",
+      "neighbors": {
+        "g2": "P",
+        "g3": "p"
+      },
+      "status": "blocked",
+      "failure": {
+        "phase": "Presa in h2",
+        "at_mm": [
+          442.5,
+          112.5,
+          19.0
+        ],
+        "constraints": [],
+        "message": "Presa in h2: Collisione con la scena aggiornata.",
+        "pose": {
+          "tcp_mm": [
+            442.49999999999994,
+            112.49999999999997,
+            18.999999999999943
+          ],
+          "joints_deg": [
+            51.9810574068298,
+            30.48206629766408,
+            112.55308367089242,
+            51.96485003144349,
+            0.0,
+            64.45775195221762
+          ],
+          "tilt_deg": 14.999999999999982,
+          "joint_margins_deg": [
+            128.0189425931702,
+            59.51793370233592,
+            56.469465892700434,
+            38.03514996855651,
+            180.0,
+            21.48591731740587
+          ],
+          "singularity_index": 0.9644063443752144
+        },
+        "piece_site_mm": [
+          442.5,
+          112.5,
+          0.0
+        ],
+        "before_carry_collision": [],
+        "removed_from_inventory": true,
+        "held": {
+          "tool_axis": [
+            0.15941233520067807,
+            0.2038994985124955,
+            -0.9659258262890684
+          ],
+          "bottom_center_mm": [
+            445.52883436881285,
+            116.37409047173739,
+            0.6474093005076433
+          ],
+          "crown_center_mm": [
+            439.1523409607857,
+            108.21811053123757,
+            39.28444235207038
+          ],
+          "rim_z_mm": -2.1996001956200812,
+          "support_z_mm": 0.0,
+          "rim_penetration_mm": 2.1996001956200812,
+          "projected_piece_gap_including_margin_mm": {
+            "g2": 26.829517691677957,
+            "g3": 52.33824566988321
+          }
+        }
+      }
+    },
+    {
+      "source": "c5",
+      "destination": "d5",
+      "piece": "K",
+      "neighbors": {
+        "b6": "p",
+        "e6": "p"
+      },
+      "status": "blocked",
+      "failure": {
+        "phase": "Discesa su c5",
+        "at_mm": [
+          167.5,
+          277.5,
+          46.111111111111114
+        ],
+        "constraints": [
+          "collisione nella posa",
+          "continuità articolare"
+        ],
+        "message": "Discesa su c5: Nessun assetto articolare continuo e libero per (167.5, 277.5, 46.111111111111114).",
+        "previous": {
+          "tcp_mm": [
+            167.50000000000006,
+            277.50000000000006,
+            57.222222222222186
+          ],
+          "joints_deg": [
+            -4.112228844718451,
+            53.01104834179429,
+            36.82325500712343,
+            74.28606702145267,
+            0.0,
+            0.0
+          ],
+          "tilt_deg": 15.879629629629616,
+          "joint_margins_deg": [
+            175.88777115528154,
+            36.98895165820571,
+            94.11903452020574,
+            15.713932978547332,
+            180.0,
+            0.0
+          ],
+          "singularity_index": 0.493986487909438
+        },
+        "pitch_window_deg": 16.111111111111114,
+        "ik_options": 42,
+        "nearest": {
+          "tcp_mm": [
+            167.4999999999999,
+            277.50000000000006,
+            46.11111111111096
+          ],
+          "joints_deg": [
+            -4.112228844718451,
+            54.646834840859334,
+            36.996543190263694,
+            73.58810345035846,
+            0.0,
+            0.0
+          ],
+          "tilt_deg": 14.768518518518517,
+          "joint_margins_deg": [
+            175.88777115528154,
+            35.353165159140666,
+            94.29232270334602,
+            16.41189654964154,
+            180.0,
+            0.0
+          ],
+          "singularity_index": 0.49661389128755257
+        },
+        "joint_delta_deg": [
+          0.0,
+          1.635786499065037,
+          0.17328818314027053,
+          -0.6979635710942091,
+          0.0,
+          0.0
+        ],
+        "jump_norm_rad": 0.031187131156416175,
+        "maximum_jump_rad": 0.55,
+        "nearest_pose_collisions": [
+          "link 5 / pezzo c5"
+        ]
+      }
+    },
+    {
+      "source": "e5",
+      "destination": "a8",
+      "piece": "q",
+      "neighbors": {
+        "b8": "n",
+        "a7": "p"
+      },
+      "status": "blocked",
+      "failure": {
+        "phase": "Presa in e5",
+        "at_mm": [
+          277.5,
+          277.5,
+          32.0
+        ],
+        "constraints": [],
+        "message": "Presa in e5: Collisione con la scena aggiornata.",
+        "pose": {
+          "tcp_mm": [
+            277.4999999999999,
+            277.5,
+            32.00000000000003
+          ],
+          "joints_deg": [
+            -5.762632886598444,
+            44.647587634569966,
+            68.6716054929886,
+            77.51414020577477,
+            0.0,
+            42.97183463481174
+          ],
+          "tilt_deg": 10.833333333333337,
+          "joint_margins_deg": [
+            174.23736711340155,
+            45.352412365430034,
+            100.35094407060427,
+            12.48585979422524,
+            180.0,
+            42.97183463481174
+          ],
+          "singularity_index": 0.8784111459378717
+        },
+        "piece_site_mm": [
+          277.5,
+          277.5,
+          0.0
+        ],
+        "before_carry_collision": [],
+        "removed_from_inventory": true,
+        "held": {
+          "tool_axis": [
+            0.18700291712264241,
+            -0.018871854021550998,
+            -0.9821780704706308
+          ],
+          "bottom_center_mm": [
+            283.48409334792444,
+            276.89610067131036,
+            0.5703017449398438
+          ],
+          "crown_center_mm": [
+            271.51590665207533,
+            278.10389932868964,
+            63.42969825506022
+          ],
+          "rim_z_mm": -2.061036816661716,
+          "support_z_mm": 0.0,
+          "rim_penetration_mm": 2.061036816661716,
+          "projected_piece_gap_including_margin_mm": {
+            "a7": 212.35456130932337,
+            "b8": 198.71846555167588
+          }
+        }
+      }
+    },
+    {
+      "source": "C1",
+      "destination": "g6",
+      "piece": "B",
+      "neighbors": {
+        "C0": "P",
+        "C2": "N"
+      },
+      "status": "blocked",
+      "failure": {
+        "phase": "Presa in C1",
+        "at_mm": [
+          570.0,
+          320.0,
+          18.0
+        ],
+        "constraints": [],
+        "message": "Presa in C1: Collisione con la scena aggiornata.",
+        "pose": {
+          "tcp_mm": [
+            570.0,
+            320.00000000000006,
+            17.99999999999993
+          ],
+          "joints_deg": [
+            -105.94539590092285,
+            18.811985496675355,
+            150.65534280421235,
+            25.532671699112296,
+            0.0,
+            50.13380707394703
+          ],
+          "tilt_deg": 15.000000000000009,
+          "joint_margins_deg": [
+            74.05460409907715,
+            71.18801450332464,
+            18.367206759380505,
+            64.4673283008877,
+            180.0,
+            35.80986219567645
+          ],
+          "singularity_index": 0.5957339553875677
+        },
+        "piece_site_mm": [
+          570.0,
+          320.0,
+          -9.0
+        ],
+        "before_carry_collision": [],
+        "removed_from_inventory": true,
+        "held": {
+          "tool_axis": [
+            -0.07110305999188672,
+            -0.248860709971604,
+            -0.9659258262890683
+          ],
+          "bottom_center_mm": [
+            568.0802173802191,
+            313.2807608307667,
+            -8.079997309804916
+          ],
+          "crown_center_mm": [
+            571.9908856797729,
+            326.96809987920494,
+            45.04592313609384
+          ],
+          "rim_z_mm": -11.444644896137685,
+          "support_z_mm": -9.0,
+          "rim_penetration_mm": 2.444644896137685,
+          "projected_piece_gap_including_margin_mm": {
+            "C0": 11.668477222902112,
+            "C2": 9.642556687344985
+          }
+        }
+      }
+    }
+  ],
+  "dopo": [
+    {
+      "source": "h2",
+      "destination": "h3",
+      "piece": "P",
+      "neighbors": {
+        "g2": "P",
+        "g3": "p"
+      },
+      "status": "verified",
+      "samples": 67,
+      "pick": {
+        "tcp_mm": [
+          442.5,
+          112.5,
+          19.000000000000057
+        ],
+        "joints_deg": [
+          51.9810574068298,
+          22.143044859072575,
+          127.7014818519002,
+          30.155473289027228,
+          0.0,
+          64.45775195221762
+        ],
+        "tilt_deg": 0.0,
+        "joint_margins_deg": [
+          128.0189425931702,
+          67.85695514092743,
+          41.32106771169266,
+          59.84452671097277,
+          180.0,
+          21.48591731740587
+        ],
+        "singularity_index": 0.8617959386203288
+      },
+      "first_lift": {
+        "tcp_mm": [
+          442.5,
+          112.5,
+          30.600000000000094
+        ],
+        "joints_deg": [
+          51.9810574068298,
+          18.59443002836294,
+          127.42557488605296,
+          32.31332841891743,
+          0.0,
+          64.45775195221762
+        ],
+        "tilt_deg": 1.6666666666666732,
+        "joint_margins_deg": [
+          128.0189425931702,
+          71.40556997163706,
+          41.596974677539905,
+          57.68667158108257,
+          180.0,
+          21.48591731740587
+        ],
+        "singularity_index": 0.8642286165803217
+      },
+      "at_pick": {
+        "tool_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "bottom_center_mm": [
+          442.5,
+          112.5,
+          5.684341886080802e-14
+        ],
+        "crown_center_mm": [
+          442.5,
+          112.5,
+          40.00000000000006
+        ],
+        "rim_z_mm": 5.684341886080802e-14,
+        "support_z_mm": 0.0,
+        "rim_penetration_mm": 0.0,
+        "projected_piece_gap_including_margin_mm": {
+          "g2": 30.0,
+          "g3": 52.78174593052023
+        }
+      },
+      "first_lift_held": {
+        "tool_axis": [
+          -0.01791391716037652,
+          -0.022913149856295778,
+          -0.9995769500822006
+        ],
+        "bottom_center_mm": [
+          442.15963557395287,
+          112.06465015273038,
+          11.608037948438284
+        ],
+        "crown_center_mm": [
+          442.87619226036793,
+          112.98117614698221,
+          51.59111595172631
+        ],
+        "rim_z_mm": 11.288106042264058,
+        "support_z_mm": 0.0,
+        "rim_penetration_mm": 0.0,
+        "projected_piece_gap_including_margin_mm": {
+          "g2": 29.661369270874033,
+          "g3": 52.7098759719356
+        }
+      }
+    },
+    {
+      "source": "c5",
+      "destination": "d5",
+      "piece": "K",
+      "neighbors": {
+        "b6": "p",
+        "e6": "p"
+      },
+      "status": "blocked",
+      "failure": {
+        "phase": "Discesa su c5",
+        "at_mm": [
+          167.5,
+          277.5,
+          46.111111111111114
+        ],
+        "constraints": [
+          "collisione nella posa",
+          "continuità articolare"
+        ],
+        "message": "Discesa su c5: Nessun assetto articolare continuo e libero per (167.5, 277.5, 46.111111111111114).",
+        "previous": {
+          "tcp_mm": [
+            167.50000000000006,
+            277.50000000000006,
+            57.222222222222186
+          ],
+          "joints_deg": [
+            -4.112228844718451,
+            53.01104834179429,
+            36.82325500712343,
+            74.28606702145267,
+            0.0,
+            0.0
+          ],
+          "tilt_deg": 15.879629629629616,
+          "joint_margins_deg": [
+            175.88777115528154,
+            36.98895165820571,
+            94.11903452020574,
+            15.713932978547332,
+            180.0,
+            0.0
+          ],
+          "singularity_index": 0.493986487909438
+        },
+        "pitch_window_deg": 16.111111111111114,
+        "ik_options": 42,
+        "nearest": {
+          "tcp_mm": [
+            167.4999999999999,
+            277.50000000000006,
+            46.11111111111096
+          ],
+          "joints_deg": [
+            -4.112228844718451,
+            54.646834840859334,
+            36.996543190263694,
+            73.58810345035846,
+            0.0,
+            0.0
+          ],
+          "tilt_deg": 14.768518518518517,
+          "joint_margins_deg": [
+            175.88777115528154,
+            35.353165159140666,
+            94.29232270334602,
+            16.41189654964154,
+            180.0,
+            0.0
+          ],
+          "singularity_index": 0.49661389128755257,
+          "link_5_vs_king": {
+            "near_tip_end_mm": [
+              180.70683279337624,
+              276.5504891455743,
+              96.33771453464664
+            ],
+            "link_radius_mm": 12.0,
+            "vertical_margin_below_crown_mm": -10.662285465353364,
+            "endpoint_horizontal_gap_mm": -13.75907845749133,
+            "candidate_clear_with_king": false,
+            "candidate_clear_without_king": true
+          }
+        },
+        "joint_delta_deg": [
+          0.0,
+          1.635786499065037,
+          0.17328818314027053,
+          -0.6979635710942091,
+          0.0,
+          0.0
+        ],
+        "jump_norm_rad": 0.031187131156416175,
+        "maximum_jump_rad": 0.55,
+        "nearest_pose_collisions": [
+          "link 5 / pezzo c5"
+        ]
+      }
+    },
+    {
+      "source": "e5",
+      "destination": "a8",
+      "piece": "q",
+      "neighbors": {
+        "b8": "n",
+        "a7": "p"
+      },
+      "status": "blocked",
+      "failure": {
+        "phase": "Discesa su a8",
+        "at_mm": [
+          57.5,
+          442.5,
+          100.66666666666666
+        ],
+        "constraints": [
+          "continuità articolare"
+        ],
+        "message": "Discesa su a8: Nessun assetto articolare continuo e libero per (57.5, 442.5, 100.66666666666666).",
+        "previous": {
+          "tcp_mm": [
+            57.49999999999994,
+            442.49999999999994,
+            112.11111111111109
+          ],
+          "joints_deg": [
+            -21.34868667335782,
+            62.43039170752551,
+            42.702863793645044,
+            -7.244366612281681,
+            0.0,
+            42.97183463481174
+          ],
+          "tilt_deg": 82.11111111111113,
+          "joint_margins_deg": [
+            158.6513133266422,
+            27.569608292474488,
+            99.99864330672737,
+            82.75563338771832,
+            180.0,
+            42.97183463481174
+          ],
+          "singularity_index": 0.5804549700399534
+        },
+        "pitch_window_deg": 70.66666666666666,
+        "ik_options": 10,
+        "nearest": {
+          "tcp_mm": [
+            57.50000000000006,
+            442.4999999999999,
+            100.66666666666679
+          ],
+          "joints_deg": [
+            -21.34868667335782,
+            66.96167105208153,
+            22.717591301783866,
+            19.654070979467956,
+            0.0,
+            42.97183463481174
+          ],
+          "tilt_deg": 70.66666666666664,
+          "joint_margins_deg": [
+            158.6513133266422,
+            23.03832894791847,
+            80.01337081486619,
+            70.34592902053204,
+            180.0,
+            42.97183463481174
+          ],
+          "singularity_index": 0.26719257356736503,
+          "clear_with_load": true
+        },
+        "joint_delta_deg": [
+          0.0,
+          4.53127934455602,
+          -19.985272491861178,
+          26.898437591749637,
+          0.0,
+          0.0
+        ],
+        "jump_norm_rad": 0.590187042494821,
+        "maximum_jump_rad": 0.55,
+        "nearest_pose_collisions": []
+      }
+    },
+    {
+      "source": "C1",
+      "destination": "g6",
+      "piece": "B",
+      "neighbors": {
+        "C0": "P",
+        "C2": "N"
+      },
+      "taught_tcp_mm": [
+        510.00000000000006,
+        319.99999999999994,
+        135.0
+      ],
+      "teach_empty_preview": "Anteprima verificata · 1 posa.",
+      "status": "blocked",
+      "failure": {
+        "phase": "Discesa su C1",
+        "at_mm": [
+          570.0,
+          320.0,
+          18.0
+        ],
+        "constraints": [
+          "continuità articolare",
+          "ingombro del pezzo al contatto"
+        ],
+        "message": "Discesa su C1: Nessun assetto articolare continuo e libero per (570.0, 320.0, 18.0).",
+        "previous": {
+          "tcp_mm": [
+            570.0,
+            320.00000000000006,
+            29.70000000000006
+          ],
+          "joints_deg": [
+            -105.94539590092285,
+            14.365346394142927,
+            148.1775213006071,
+            32.45713230524997,
+            0.0,
+            0.0
+          ],
+          "tilt_deg": 15.000000000000009,
+          "joint_margins_deg": [
+            74.05460409907715,
+            75.63465360585707,
+            20.84502826298575,
+            57.54286769475003,
+            180.0,
+            0.0
+          ],
+          "singularity_index": 0.6299006536136905
+        },
+        "pitch_window_deg": 14.999999999999998,
+        "ik_options": 61,
+        "nearest": {
+          "tcp_mm": [
+            570.0,
+            320.00000000000006,
+            17.99999999999993
+          ],
+          "joints_deg": [
+            -105.94539590092285,
+            18.811985496675355,
+            150.65534280421235,
+            25.532671699112296,
+            0.0,
+            0.0
+          ],
+          "tilt_deg": 15.000000000000009,
+          "joint_margins_deg": [
+            74.05460409907715,
+            71.18801450332464,
+            18.367206759380505,
+            64.4673283008877,
+            180.0,
+            0.0
+          ],
+          "singularity_index": 0.5957339553875677
+        },
+        "joint_delta_deg": [
+          0.0,
+          4.446639102532427,
+          2.4778215036052456,
+          -6.924460606137673,
+          0.0,
+          0.0
+        ],
+        "jump_norm_rad": 0.1499971675618842,
+        "maximum_jump_rad": 0.55,
+        "nearest_pose_collisions": [],
+        "loaded_endpoint_options": 1,
+        "loaded_endpoint_minimum_jump_rad": 0.5616100293948246
+      }
+    }
+  ],
+  "far_column_probes": [
+    {
+      "site": "a4",
+      "piece": "p",
+      "target_mm": [
+        57.5,
+        222.5,
+        19.0
+      ],
+      "distance_mm": 493.2671689865442,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 434.6041802942881,
+      "extension_excess_mm": 58.662988692256135,
+      "ik_with_joint_limits": 0,
+      "ik_without_contact_tilt_limit": 23,
+      "vertical_ik": 0,
+      "open_collision_free": 0,
+      "singularity_index_best": null
+    },
+    {
+      "site": "a4",
+      "piece": "k",
+      "target_mm": [
+        57.5,
+        222.5,
+        35.0
+      ],
+      "distance_mm": 493.2671689865442,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 431.1287849603549,
+      "extension_excess_mm": 62.13838402618933,
+      "ik_with_joint_limits": 0,
+      "ik_without_contact_tilt_limit": 25,
+      "vertical_ik": 0,
+      "open_collision_free": 0,
+      "singularity_index_best": null
+    },
+    {
+      "site": "a8",
+      "piece": "p",
+      "target_mm": [
+        57.5,
+        442.5,
+        19.0
+      ],
+      "distance_mm": 528.7839823595265,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 434.6041802942881,
+      "extension_excess_mm": 94.17980206523839,
+      "ik_with_joint_limits": 0,
+      "ik_without_contact_tilt_limit": 9,
+      "vertical_ik": 0,
+      "open_collision_free": 0,
+      "singularity_index_best": null
+    },
+    {
+      "site": "a8",
+      "piece": "k",
+      "target_mm": [
+        57.5,
+        442.5,
+        35.0
+      ],
+      "distance_mm": 528.7839823595265,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 431.1287849603549,
+      "extension_excess_mm": 97.65519739917158,
+      "ik_with_joint_limits": 0,
+      "ik_without_contact_tilt_limit": 14,
+      "vertical_ik": 0,
+      "open_collision_free": 0,
+      "singularity_index_best": null
+    },
+    {
+      "site": "b4",
+      "piece": "p",
+      "target_mm": [
+        112.5,
+        222.5,
+        19.0
+      ],
+      "distance_mm": 438.3634336940069,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 434.6041802942881,
+      "extension_excess_mm": 3.7592533997188298,
+      "ik_with_joint_limits": 0,
+      "ik_without_contact_tilt_limit": 20,
+      "vertical_ik": 0,
+      "open_collision_free": 0,
+      "singularity_index_best": null
+    },
+    {
+      "site": "b4",
+      "piece": "k",
+      "target_mm": [
+        112.5,
+        222.5,
+        35.0
+      ],
+      "distance_mm": 438.3634336940069,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 431.1287849603549,
+      "extension_excess_mm": 7.234648733652023,
+      "ik_with_joint_limits": 0,
+      "ik_without_contact_tilt_limit": 20,
+      "vertical_ik": 0,
+      "open_collision_free": 0,
+      "singularity_index_best": null
+    },
+    {
+      "site": "c4",
+      "piece": "p",
+      "target_mm": [
+        167.5,
+        222.5,
+        19.0
+      ],
+      "distance_mm": 383.4872879249063,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 434.6041802942881,
+      "extension_excess_mm": -51.11689236938179,
+      "ik_with_joint_limits": 53,
+      "ik_without_contact_tilt_limit": 20,
+      "vertical_ik": 1,
+      "open_collision_free": 53,
+      "singularity_index_best": 0.8769055815318335
+    },
+    {
+      "site": "c4",
+      "piece": "k",
+      "target_mm": [
+        167.5,
+        222.5,
+        35.0
+      ],
+      "distance_mm": 383.4872879249063,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 431.1287849603549,
+      "extension_excess_mm": -47.641497035448594,
+      "ik_with_joint_limits": 46,
+      "ik_without_contact_tilt_limit": 19,
+      "vertical_ik": 0,
+      "open_collision_free": 0,
+      "singularity_index_best": 0.8551560595607721
+    },
+    {
+      "site": "c5",
+      "piece": "p",
+      "target_mm": [
+        167.5,
+        277.5,
+        19.0
+      ],
+      "distance_mm": 383.4872879249063,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 434.6041802942881,
+      "extension_excess_mm": -51.11689236938179,
+      "ik_with_joint_limits": 53,
+      "ik_without_contact_tilt_limit": 20,
+      "vertical_ik": 1,
+      "open_collision_free": 53,
+      "singularity_index_best": 0.8769055815318335
+    },
+    {
+      "site": "c5",
+      "piece": "k",
+      "target_mm": [
+        167.5,
+        277.5,
+        35.0
+      ],
+      "distance_mm": 383.4872879249063,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 431.1287849603549,
+      "extension_excess_mm": -47.641497035448594,
+      "ik_with_joint_limits": 46,
+      "ik_without_contact_tilt_limit": 19,
+      "vertical_ik": 0,
+      "open_collision_free": 0,
+      "singularity_index_best": 0.8551560595607721
+    },
+    {
+      "site": "d4",
+      "piece": "p",
+      "target_mm": [
+        222.5,
+        222.5,
+        19.0
+      ],
+      "distance_mm": 328.6525520971958,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 434.6041802942881,
+      "extension_excess_mm": -105.9516281970923,
+      "ik_with_joint_limits": 79,
+      "ik_without_contact_tilt_limit": 18,
+      "vertical_ik": 1,
+      "open_collision_free": 79,
+      "singularity_index_best": 0.9637492428745947
+    },
+    {
+      "site": "d4",
+      "piece": "k",
+      "target_mm": [
+        222.5,
+        222.5,
+        35.0
+      ],
+      "distance_mm": 328.6525520971958,
+      "any_height_horizontal_ceiling_mm": 441.68616712503075,
+      "extension_ceiling_at_height_mm": 431.1287849603549,
+      "extension_excess_mm": -102.47623286315911,
+      "ik_with_joint_limits": 73,
+      "ik_without_contact_tilt_limit": 19,
+      "vertical_ik": 2,
+      "open_collision_free": 0,
+      "singularity_index_best": 0.9513369982584675
+    }
+  ],
+  "riser_9mm_static_only": {
+    "sites": [
+      "a4",
+      "a8",
+      "b4",
+      "c4",
+      "c5",
+      "d4",
+      "C1",
+      "C16"
+    ],
+    "nominal": [
+      {
+        "site": "a4",
+        "surface_mm": [
+          57.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "a8",
+        "surface_mm": [
+          57.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b4",
+        "surface_mm": [
+          112.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c4",
+        "surface_mm": [
+          167.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "c5",
+        "surface_mm": [
+          167.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d4",
+        "surface_mm": [
+          222.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "C1",
+        "surface_mm": [
+          570.0,
+          320.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C16",
+        "surface_mm": [
+          570.0,
+          180.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "Q": "ok"
+        }
+      }
+    ],
+    "riser": [
+      {
+        "site": "a4",
+        "surface_mm": [
+          57.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "a8",
+        "surface_mm": [
+          57.5,
+          442.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "b4",
+        "surface_mm": [
+          112.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "cinematica senza soluzione entro il limite di inclinazione",
+          "K": "cinematica senza soluzione entro il limite di inclinazione"
+        }
+      },
+      {
+        "site": "c4",
+        "surface_mm": [
+          167.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "c5",
+        "surface_mm": [
+          167.5,
+          277.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "K": "ingombro in posa di presa/rilascio"
+        }
+      },
+      {
+        "site": "d4",
+        "surface_mm": [
+          222.5,
+          222.5,
+          0.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ok",
+          "K": "ok"
+        }
+      },
+      {
+        "site": "C1",
+        "surface_mm": [
+          570.0,
+          320.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ingombro in posa di presa/rilascio",
+          "Q": "ok"
+        }
+      },
+      {
+        "site": "C16",
+        "surface_mm": [
+          570.0,
+          180.0,
+          -9.0
+        ],
+        "cruise": "ok",
+        "contact": {
+          "P": "ingombro in posa di presa/rilascio",
+          "Q": "ok"
+        }
+      }
+    ]
+  },
+  "baseline_commit": "2d8b141"
+}
