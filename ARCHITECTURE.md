@@ -35,3 +35,36 @@ Da 0.2.0 `ArmGeometry` è un parametro immutabile del profilo. `ArticulatedRun` 
 ### Visione e autonomia da 0.4.0
 
 `virtual_camera` produce pixel dalle mesh, `vision` calibra e riconosce l'occupazione, `optics` misura qualità, tempo, tipo e vassoi. `AutonomousGame` coordina acquisizioni e proposte. `Session` registra il turno solo dopo validazione di inventario, percorso e riscontro ottico. Visione AI usa una coda a un fotogramma per le fonti continue. [Dettaglio e transizioni](VISION_ARCHITECTURE.md)
+
+## Mappa dei moduli
+
+Moduli di `robochess/` non descritti sopra. Le funzioni fisiche restano in simulazione finché non c'è un verbale di collaudo supervisionato.
+
+| Modulo | Ruolo |
+|---|---|
+| `desktop_state` | Orologio di partita e preferenze locali della postazione. |
+| `design`, `views`, `viewport` | Palette e navigazione condivise, vista della scacchiera, vista 3D in millimetri. |
+| `fair_play` | Blocco condiviso da tutti gli ingressi di assistenza. [Fair Play](docs/common/ONLINE_FAIR_PLAY.md) |
+| `online`, `online_controller`, `online_providers`, `online_http`, `online_credentials`, `online_qt`, `online_web` | Stato, coordinamento Qt, client Lichess e Chess.com, trasporto HTTPS asincrono, credenziali nel Gestore credenziali di Windows, scheda Online e vista web su loopback. |
+| `online_physical` | Conferma ottica per giocare su Lichess con scacchiera fisica e webcam. [Guida](docs/common/ONLINE_MULTIPLAYER.md) |
+| `autonomy` | `AutonomousGame`: turno da immagini, preflight e verifica prima del commit. |
+| `guided_calibration`, `guided_calibration_views` | Calibrazione guidata del banco virtuale, indipendente dalle pose insegnate. [Guida](docs/common/GUIDED_CALIBRATION.md) |
+| `robot_diagnostics`, `robot_diagnostics_views` | Diagnostica del RoArm in sola lettura e simulazione locale di guasti. [Guida](docs/common/ROBOT_DIAGNOSTICS.md) |
+| `teach`, `teach_qt`, `teach_web`, `bench` | Profili insegnati e riproduzione controllata sul banco virtuale. [Guida](docs/common/TEACH_PLAYBACK.md) |
+| `coach`, `coach_explain`, `coach_qt` | Allenatore locale e descrizioni in italiano. [Guida](docs/common/SMART_CHESS_ASSISTANT.md) |
+| `voice`, `voice_qt`, `voice_recognition`, `voice_windows` | Comandi ammessi, interfaccia, riconoscimento push-to-talk con Vosk e voci Windows. [Guida](docs/common/ITALIAN_VOICE_ASSISTANT.md) |
+| `neural_vision`, `vision_panel`, `hardware_panel`, `engine`, `kinematics` | Inferenza ONNX locale, pannelli Qt di visione e hardware, adattatore UCI e catena cinematica del RoArm-M3-S. |
+| `robotics/` | Profili e percorsi Hybrid, laterale e Overhead, con la struttura stampata in 3D e il recupero di quota. [Architettura condivisa](docs/common/SHARED_ARCHITECTURE.md) |
+
+## Comandi in scripts
+
+Tutti i comandi lavorano offline, senza dispositivi. I risultati vanno in `.local/` o nei percorsi indicati dal singolo comando. Controllare le opzioni con `--help`.
+
+| Gruppo | Script |
+|---|---|
+| Verifiche di gioco e visione | `verify_game`, `verify_autonomy`, `verify_live_chess`, `verify_photo_games`, `verify_recorded_vision`, `verify_recorded_gui`, `verify_hybrid_vision`, `vision_samples`, `vision_campaign`, `camera_analysis`, `benchmark_default_profile`, `compare_neural_vision`, `prepare_chessred_evaluation`, `train_square_vision` |
+| Robotica e compatibilità | `verify_robotics`, `hardware_survey`, `robotics_full_survey`, `robotics_layout_probe`, `overhead_survey`, `overhead_layout_probe`, `check_hybrid_transfers`, `export_hybrid_scene`, `check_lateral_500`, `diagnose_lateral_500`, `draw_lateral_500` |
+| Overhead stampato | `printed_overhead`, `package_printed`, `check_printed_*` (esportazioni, errori di montaggio, imbardata, inclinazione, rotte composte, piatti), `printed_cad_weight`, `printed_net_sections`, `printed_sleeve_elastic`, `printed_joint_coupon`, `printed_joint_measurements`, `printed_camera_coupon`, `printed_plate_layout`, `printed_plate_stl`, `printed_plate_3mf`, `printed_slicing_trace`, `compare_printed_frames` |
+| Installazione e distribuzione | `stockfish.ps1`, `portable_windows.ps1` e `portable_windows.py`, `build_windows_portable`, `development_portability`, `development_python.ps1`, `portability_archive`, `capture_desktop_ui` |
+
+Gli script `printed_*` e `check_printed_*` producono evidenze simulate o geometriche. Non provano la resistenza o la stampa reale del telaio. [Overhead stampato](docs/overhead/OVERHEAD_FULL_3D_PRINTED_DESIGN.md)

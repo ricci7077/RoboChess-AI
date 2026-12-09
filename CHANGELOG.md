@@ -2,7 +2,7 @@
 
 ## Registro di progetto
 
-- Nuovo [registro operativo](docs/registro/README.md) con lavori da fare, problemi aperti (BUG-001, BUG-002, BUG-003) e voci chiuse. Collegato da README, TASKS, PROGRESS e dai documenti di consegna.
+- Nuovo [registro operativo](docs/registro/README.md) con lavori da fare, problemi aperti (BUG-001, BUG-002, BUG-003) e voci chiuse. Collegato da README, TASKS, PROGRESS e dai documenti di consegna. Documentati nell'[architettura](ARCHITECTURE.md) la mappa dei moduli e i comandi in `scripts/`; nel README variabili d'ambiente e `development_portability`.
 
 ## Portabilità dello sviluppo · 0.4.7.post1
 

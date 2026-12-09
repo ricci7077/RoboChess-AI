@@ -36,7 +36,7 @@ Il lavoro meccanico è sospeso. Overhead Hybrid resta il riferimento virtuale pe
 
 ## Identità della baseline
 
-RoboChess AI **0.4.3.dev1** è una postazione scacchistica locale per Windows. Offre partita digitale con Stockfish, assistenza via webcam per la scacchiera fisica e simulazione del RoArm-M3-S. La copia Hybrid è il punto di partenza della prossima fase. Lo sviluppo precedente proviene da `codex/printed-overhead`, commit `d949de484d4650de6281d5e855bc42fe7ed3b23c`. La migrazione conserva il tag `baseline-overhead-local-2026-12-07`. Il tag `baseline-pre-hybrid` indica il commit del presente passaggio sul ramo `codex/hybrid`, prima di ogni sviluppo Hybrid.
+La baseline storica descritta qui è **0.4.3.dev1**; la versione corrente è 0.4.7.post1 (vedi [pyproject.toml](pyproject.toml)). RoboChess AI è una postazione scacchistica locale per Windows. Offre partita digitale con Stockfish, assistenza via webcam per la scacchiera fisica e simulazione del RoArm-M3-S. La copia Hybrid è il punto di partenza della prossima fase. Lo sviluppo precedente proviene da `codex/printed-overhead`, commit `d949de484d4650de6281d5e855bc42fe7ed3b23c`. La migrazione conserva il tag `baseline-overhead-local-2026-12-07`. Il tag `baseline-pre-hybrid` indica il commit del presente passaggio sul ramo `codex/hybrid`, prima di ogni sviluppo Hybrid.
 
 La migrazione ibrida proviene dal checkout Overhead 0.4.2. La versione effettiva è quella di [pyproject.toml](pyproject.toml).
 
