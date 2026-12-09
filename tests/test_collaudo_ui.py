@@ -15,7 +15,7 @@ import chess
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-from PySide6.QtCore import QObject, QTimer, Qt
+from PySide6.QtCore import QEvent, QObject, QTimer, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QInputDialog, QMessageBox, QWidget
 
@@ -513,9 +513,14 @@ def test_close_is_clean_in_busy_states(tmp_path, monkeypatch):
 def test_repeated_dialogs_do_not_leak_objects_threads_or_timers(desk):
     window, _ = desk
 
+    def settle():
+        # Il ciclo principale dell'applicazione esegue i deleteLater; processEvents fuori da exec() no.
+        QApplication.processEvents()
+        QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
     def census():
         gc.collect()
-        QApplication.processEvents()
+        settle()
         objects = len(window.findChildren(QObject))
         return objects, threading.active_count(), len(window.findChildren(QTimer)), \
             len(QApplication.topLevelWidgets())
@@ -530,7 +535,7 @@ def test_repeated_dialogs_do_not_leak_objects_threads_or_timers(desk):
         window.action(window.calibrate)
         window.optics.run(window.optics.configure_source)
         window.optics.run(window.optics.configure_virtual)
-        QApplication.processEvents()
+        settle()
 
     for _ in range(3):  # riscaldamento: le finestre tecniche si creano una sola volta
         round_trip()

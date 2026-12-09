@@ -393,3 +393,4 @@ def show_panel(window):
     timer.stop()
     if job is not None:
         job.cancel()
+    dialog.deleteLater()

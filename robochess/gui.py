@@ -583,6 +583,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(button("Rapporto delle verifiche", self.show_test_report))
         layout.addWidget(button("Chiudi", page.accept))
         page.exec()
+        page.deleteLater()
 
     def make_robot(self) -> QWidget:
         page = QWidget()
@@ -1180,19 +1181,23 @@ class MainWindow(QMainWindow):
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         form.addRow(buttons)
-        if not dialog.exec():
+        accepted = dialog.exec()
+        side_index, level, minutes = side.currentIndex(), difficulty.value(), clock.value()
+        mode, mode_index = confirmation.currentText(), confirmation.currentIndex()
+        dialog.deleteLater()
+        if not accepted:
             return
         ready = self.optics.ready_at
         if ready is None or monotonic() - ready > 2.:
             raise ValueError("La posizione è cambiata. Attendi che torni pronta e premi Gioca.")
-        self.skill.setValue(difficulty.value())
-        self.clock_minutes.setValue(clock.value())
-        self.game_mode.setCurrentIndex(side.currentIndex())
-        self.optics.assisted_confirmation = RecognitionMode(confirmation.currentText())
-        self.optics.live_mode.setCurrentIndex(confirmation.currentIndex())
+        self.skill.setValue(level)
+        self.clock_minutes.setValue(minutes)
+        self.game_mode.setCurrentIndex(side_index)
+        self.optics.assisted_confirmation = RecognitionMode(mode)
+        self.optics.live_mode.setCurrentIndex(mode_index)
         if self.preferences is not None:
             self.save_preferences(quiet=True)
-        self.begin_physical(chess.WHITE if side.currentIndex() == 0 else chess.BLACK)
+        self.begin_physical(chess.WHITE if side_index == 0 else chess.BLACK)
 
     def can_follow_start(self) -> bool:
         return (self.optics.online_observer is None and not fair_play.active
@@ -1991,6 +1996,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(preview,1)
         layout.addWidget(button("Chiudi",dialog.accept))
         dialog.exec()
+        dialog.deleteLater()
 
     def replace(self, new_session: Session, *, keep_clock: bool = False, keep_source: bool = False) -> None:
         if new_session.sim.profile != self.session.sim.profile:
@@ -2196,8 +2202,9 @@ class MainWindow(QMainWindow):
             accepted = dialog.exec()
         finally:
             self.calibrating_robot = False
+        points = [tuple(field.value() for field in row) for row in fields]
+        dialog.deleteLater()
         if accepted:
-            points = [tuple(field.value() for field in row) for row in fields]
             calibrated = profile.calibrated(*points)
             self.apply_profile(calibrated)
             self.notify("Calibrazione virtuale applicata. Esporta il profilo per conservarla.")
