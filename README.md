@@ -11,7 +11,7 @@ In **Visione AI** puoi calibrare una webcam e giocare su una scacchiera fisica. 
 
 Apri **Allenatore AI** per chiedere aiuti a tre livelli, analizzare fino a tre varianti e rivedere le mosse di una partita con Stockfish 19 ed esposizione in italiano. Funziona offline in partita digitale, con una posizione fisica confermata o su una posizione FEN. [Guida allo Smart Chess Assistant](docs/common/SMART_CHESS_ASSISTANT.md)
 
-Apri **Assistente vocale** per attivare annunci e spiegazioni con una voce italiana di Windows. Puoi aggiungere i comandi offline con Vosk e parlare tenendo premuto il pulsante. [Guida all’assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md)
+Apri **Assistente vocale** per attivare annunci e spiegazioni con la voce neurale italiana Piper o con una voce di Windows. Puoi aggiungere i comandi offline con Vosk e parlare tenendo premuto il pulsante. [Guida all’assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md)
 
 ## Configurazioni robotiche
 
@@ -110,6 +110,7 @@ In **Simulatore 3D** premi **Avvia ciclo virtuale**. Attendi la verifica inizial
 |---|---|
 | `ROBOCHESS_STOCKFISH` | Percorso del binario Stockfish, letto da `robochess/engine.py` prima della ricerca automatica. |
 | `ROBOCHESS_VOSK_IT` | Cartella alternativa del modello Vosk italiano per i comandi vocali. [Assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md) |
+| `ROBOCHESS_PIPER_DIR` | Cartella alternativa delle voci neurali Piper, predefinita `.local/voice/piper`. [Assistente vocale](docs/common/ITALIAN_VOICE_ASSISTANT.md#voce-neurale-piper) |
 | `QT_QPA_PLATFORM=offscreen` | Solo per i test in ambienti senza schermo, come Codex Cloud. |
 
 Altri comandi, tutti offline e senza dispositivi. Il resto di `scripts/` è elencato in [ARCHITECTURE.md](docs/progetto/ARCHITECTURE.md#comandi-in-scripts).

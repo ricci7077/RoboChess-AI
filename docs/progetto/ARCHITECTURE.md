@@ -51,8 +51,8 @@ Moduli di `robochess/` non descritti sopra. Le funzioni fisiche restano in simul
 | `guided_calibration`, `guided_calibration_views` | Calibrazione guidata del banco virtuale, indipendente dalle pose insegnate. [Guida](../common/GUIDED_CALIBRATION.md) |
 | `robot_diagnostics`, `robot_diagnostics_views` | Diagnostica del RoArm in sola lettura e simulazione locale di guasti. [Guida](../common/ROBOT_DIAGNOSTICS.md) |
 | `teach`, `teach_qt`, `teach_web`, `bench` | Profili insegnati e riproduzione controllata sul banco virtuale. [Guida](../common/TEACH_PLAYBACK.md) |
-| `coach`, `coach_explain`, `coach_qt` | Allenatore locale e descrizioni in italiano. [Guida](../common/SMART_CHESS_ASSISTANT.md) |
-| `voice`, `voice_qt`, `voice_recognition`, `voice_windows` | Comandi ammessi, interfaccia, riconoscimento push-to-talk con Vosk e voci Windows. [Guida](../common/ITALIAN_VOICE_ASSISTANT.md) |
+| `coach`, `coach_explain`, `coach_insight`, `coach_qt` | Allenatore locale, descrizioni in italiano, giudizi a parole, minacce e consigli dopo un errore. [Guida](../common/SMART_CHESS_ASSISTANT.md) |
+| `voice`, `voice_qt`, `voice_recognition`, `voice_piper`, `voice_windows` | Comandi ammessi, interfaccia, riconoscimento push-to-talk con Vosk, voce neurale Piper e voci Windows. [Guida](../common/ITALIAN_VOICE_ASSISTANT.md) |
 | `neural_vision`, `vision_panel`, `hardware_panel`, `engine`, `kinematics` | Inferenza ONNX locale, pannelli Qt di visione e hardware, adattatore UCI e catena cinematica del RoArm-M3-S. |
 | `robotics/` | Profili e percorsi Hybrid, laterale e Overhead, con la struttura stampata in 3D e il recupero di quota. [Architettura condivisa](../common/SHARED_ARCHITECTURE.md) |
 

@@ -6,7 +6,7 @@ L’anteprima RoboChess AI **0.4.4.dev0** analizza partite e posizioni in italia
 
 1. Avvia RoboChess. Per giocare sullo schermo, attiva **Partita solo digitale** in **Impostazioni** e premi **Nuova**.
 2. Apri la scheda **Allenatore** o usa il pulsante omonimo nella barra superiore. Spunta **Attiva allenatore**.
-3. Premi **Suggerimento** al livello 1 per un indizio generale. Ripeti al livello 2 per il pezzo e la casa di partenza. Al livello 3 vedrai la mossa in notazione italiana, le due case, il punteggio e gli elementi della posizione che la spiegano.
+3. Premi **Suggerimento** al livello 1 per un indizio generale, con le eventuali minacce dell’avversario. Ripeti al livello 2 per il pezzo e la casa di partenza. Al livello 3 vedrai la mossa in notazione italiana, le due case, il giudizio a parole, il punteggio e i motivi della mossa. [Consigli per l’allenamento](#consigli-per-lallenamento)
 4. Spunta **Evidenzia sulla scacchiera** per mostrare la partenza al livello 2 e la freccia con entrambe le case al livello 3. Con **Mostra continuazioni nel suggerimento completo** puoi aggiungere fino a tre varianti. **Analizza posizione** mostra direttamente le continuazioni disponibili.
 
 | Modalità | Come si usa |
@@ -45,6 +45,18 @@ L’allenatore confronta la prima variante prima della mossa con la valutazione 
 | Oltre 180 cp | Grave errore |
 
 Per una mossa diversa dalla prima scelta, un nuovo matto avversario è **Grave errore**. Se il matto avversario era rilevato in entrambe le ricerche, il giudizio è **Buona mossa**. Un matto favorevole conservato con distanza maggiore è **Buona mossa**. Un matto favorevole perso è **Errore**. Un matto favorevole ora rilevato con distanza uguale o minore, oppure un matto avversario che scompare entro i limiti della ricerca, dà **Ottima mossa**. Le soglie sono criteri interni e possono produrre giudizi diversi con limiti diversi.
+
+### Consigli per l’allenamento
+
+Oltre ai punteggi, l’allenatore traduce l’analisi in indicazioni pratiche.
+
+- **Giudizio a parole.** Ogni analisi si apre con una frase come «Leggero vantaggio del Bianco, circa mezzo pedone». Le fasce sono: fino a 30 cp posizione equilibrata, fino a 80 leggero vantaggio, fino a 200 vantaggio chiaro, fino a 500 vantaggio netto, oltre vantaggio decisivo. Il valore è arrotondato al mezzo pedone.
+- **Minacce.** Prima del suggerimento l’allenatore guarda cosa farebbe l’avversario se fosse il suo turno. Segnala una minaccia di scacco matto, un pezzo attaccato e non difeso o un pezzo attaccato da uno di valore minore. Un pezzo difeso e attaccato da uno di valore uguale o maggiore non viene segnalato.
+- **Posizione critica.** Se la seconda mossa vale almeno 150 cp meno della prima, l’indizio lo dice: c’è una sola mossa che mantiene la valutazione. In posizioni già compromesse serve un divario di 300 cp e il messaggio parla di limitare i danni. Se le prime tre mosse sono entro 30 cp, l’allenatore indica che ci sono diverse mosse di valore simile.
+- **Perché questa mossa.** Al livello 3 i motivi della mossa sono seguiti dall’esito della variante, per esempio «Nella variante il Bianco guadagna un pezzo leggero» o lo scacco matto. Se l’ultima semimossa della variante è una cattura, il materiale non viene contato, perché la ripresa potrebbe cadere oltre l’orizzonte della ricerca.
+- **Dopo un errore.** Per Imprecisione, Errore e Grave errore la revisione indica la mossa migliore con il suo primo motivo e la risposta più forte dell’avversario dopo la mossa giocata. Per Migliore e Ottima mossa conferma che la scelta è in linea con il motore. In **Allenamento** con **Valuta le mie mosse confermate** questi consigli compaiono subito dopo ogni tua mossa.
+
+I livelli restano progressivi. Il livello 1 mostra minacce, avviso di posizione critica e tema senza rivelare la mossa. Il livello 2 aggiunge il pezzo da muovere. Il livello 3 mostra la mossa completa.
 
 ### Spiegazioni
 
