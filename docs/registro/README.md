@@ -20,7 +20,7 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 | BUG-002 | CORE | Media | Da verificare | [Download Stockfish 19 interrotto su Windows](#bug-002--download-stockfish-19-interrotto). Riprovare su un'installazione pulita per distinguere una connessione interrotta da un problema di distribuzione. |
 | BUG-003 | CORE | Bassa | Confermato | [Violazione di accesso alla chiusura di Python su Windows](#bug-003--violazione-di-accesso-alla-chiusura). Indagare la causa nella chiusura di Qt nativo. |
 | BUG-013 | OVERHEAD | Bassa | Bloccato | [Piatti 3MF non identici byte per byte con zlib-ng](#bug-013--3mf-e-versione-di-zlib). Serve una decisione di progetto sul criterio di riproducibilità. |
-| BUG-014 | CORE | Bassa | Confermato | [Scenario «Timeout» dell'emulatore attende 300 ms nel thread grafico](#bug-014--attesa-dellemulatore-nel-thread-grafico). Simulare l'attesa senza bloccare l'interfaccia. |
+| BUG-014 | CORE | Bassa | Bloccato | [Scenario «Timeout» dell'emulatore attende 300 ms nel thread grafico](#bug-014--attesa-dellemulatore-nel-thread-grafico). La lettura diagnostica è sincrona anche per l'USB reale: renderla asincrona richiede una decisione di progetto e la verifica al banco. |
 
 ### BUG-001 · Timeout in Overhead Hybrid
 
@@ -119,6 +119,7 @@ I problemi BUG-004…BUG-014 provengono dal collaudo software del 9 dicembre 202
 - **Passi:** nella finestra Connessione e diagnostica scegliere l'emulatore con scenario «Timeout» e inviare un comando.
 - **Osservato:** l'emulatore attende 300 ms nel thread grafico (120 ms con «Risposta ritardata»), oltre il limite di 200 ms del collaudo.
 - **Atteso:** risposta simulata senza bloccare l'interfaccia.
+- **Bloccato da:** `RobotDiagnostics.read` è sincrona per l'emulatore e per `DiagnosticUsb` (timeout 0,5 s). Correggere solo l'emulatore lo renderebbe diverso dal percorso reale. Spostare la lettura in un thread di lavoro cambia il percorso USB, che si convalida solo con il banco autorizzato (M11-01).
 
 ## Come aggiornare il registro
 

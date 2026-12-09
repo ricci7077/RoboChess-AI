@@ -6,6 +6,9 @@ Per i problemi aperti e il loro stato consulta il [registro di progetto](docs/re
 
 - **Installazione di Stockfish (BUG-002).** In una prova su copia pulita il download eseguito da `scripts/stockfish.ps1` si è interrotto e il motore non è stato installato. Se accade, riesegui lo script o seleziona un eseguibile esistente in Impostazioni. La causa è da verificare.
 - **Chiusura dei test Qt su Windows (BUG-003).** Dopo le selezioni estese di pytest in Qt nativo, il processo può terminare con `0xC0000005` dopo il riepilogo, con test superati e `pytest.main` pari a 0.
+- **Annullamento delle mosse.** La partita locale non offre l'annullamento dell'ultima mossa; il collaudo software di dicembre 2026 lo registra come funzione assente, non come difetto.
+- **Piatti 3MF stampati (BUG-013).** Con Python per Windows che usa zlib-ng, gli archivi 3MF rigenerati hanno lo stesso contenuto ma byte compressi diversi; due test di riproducibilità falliscono. Il criterio è da decidere.
+- **Diagnostica robot (BUG-014).** Gli scenari «Risposta ritardata» e «Timeout» dell'emulatore fermano l'interfaccia per 120 e 300 ms, come farebbe la lettura USB reale con il suo timeout.
 - **Overhead Hybrid P01 (BUG-001).** In HYBRID-002 un trasferimento su otto non ha concluso entro il limite di 45 s. Il timeout è indeterminato e non prova che la traiettoria sia impossibile. [Integrazione](hardware/overhead/hybrid/INTEGRAZIONE.md)
 
 ## 0.4.3 · Banco simulato
