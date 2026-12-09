@@ -561,6 +561,9 @@ class VisionPanel(QWidget):
         calibration_layout.addWidget(self.classic_tools)
         self.preview.setMinimumHeight(160)
         self.preview.setMaximumHeight(270)
+        # With a vertical "Ignored" policy the height-for-width layout counted the preview as 0 px,
+        # squashing the buttons and covering the labels below it.
+        self.preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         calibration_layout.addWidget(self.preview)
         self.calibration_state = QLabel("Calibrazione · da eseguire")
         calibration_layout.addWidget(self.calibration_state)
