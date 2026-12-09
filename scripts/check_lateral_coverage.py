@@ -605,7 +605,8 @@ def run_move(profile: MotionProfile, case: dict, budget: float, robustness: bool
         ok = physical["status"] == "non disponibile" and digital.game.board.peek() == move
         return {**base, **physical, "status": "riuscito" if ok else "respinto",
                 "category": None if ok else "difetto-pianificatore", "digitale": "mossa registrata"}
-    session = Session(Game(board), profile, human_color=None)
+    # The session plays the move on its own board: the case keeps the position for the order check.
+    session = Session(Game(board.copy()), profile, human_color=None)
     record = {**base, **execute(session, move, budget, robustness)}
     if case.get("orders") and record.get("category") in GEOMETRIC:
         record["ordini"] = "non provati: casella fuori portata"

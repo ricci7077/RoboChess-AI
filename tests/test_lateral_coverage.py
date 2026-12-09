@@ -124,3 +124,15 @@ def test_robustness_replays_the_accepted_joints_in_perturbed_scenes():
     assert result["robusto"], result
     # A yaw error well beyond the declared 1 degree moves the gripper off the pawn.
     assert "disallineata" in _replay(perturbed(profile, yaw=6.), profile, run, 0.)
+
+
+def test_castling_cases_try_both_transfer_orders():
+    # The case board must survive the session: the order check needs the position before castling.
+    from scripts.check_lateral_coverage import run_move, variant_profile
+
+    case = dict(id="C/arrocco/e1g1", level="C", group="arrocco", fen="4k3/8/8/8/8/8/8/4K2R w K - 0 1",
+                move="e1g1", orders=True)
+    record = run_move(variant_profile("rialzo-vassoi:50"), case, 60., False)
+    assert record["status"] == "riuscito", record
+    assert set(record["ordini"]) == {"re prima", "torre prima"}
+    assert all(order["status"] == "riuscito" for order in record["ordini"].values())
