@@ -36,7 +36,7 @@ ORIGINAL_FAMILIES = re.compile(
 )
 EXTERNAL_DIRS = {"voice", "stockfish", "public-evaluation", "printed-vendor", "lib3mf-wheel",
                  "litert-wheels", "uv-cache", "pip-cache", "install-cache", "portability-downloads"}
-ENVIRONMENT_DIRS = {"runtimes", "runtime-deps", "training-deps", "vision-deps", "printed-cad",
+ENVIRONMENT_DIRS = {"runtimes", "runtime-deps", "training-deps", "vision-deps", "printed-cad", "printed-pdf",
                     "voice-verify-deps", "portable-build", "python", "install-temp", "litert-312", "litert-313",
                     "portability-python", "portability-install-temp"}
 PRUNE = {".git", ".venv", "__pycache__", "site-packages", "node_modules", ".pytest_cache"}

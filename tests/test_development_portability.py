@@ -34,6 +34,8 @@ def test_backup_deduplicates_content_and_preserves_distinct_history(tmp_path, mo
     (local / "stepped-possible-secret.json").write_bytes(b'{"password": "fixture-long-password"}')
     (local / "stockfish").mkdir()
     (local / "stockfish" / "download.exe").write_bytes(b"external")
+    (local / "printed-pdf" / "numpy").mkdir(parents=True)
+    (local / "printed-pdf" / "numpy" / "fixture.py").write_bytes(b"reinstallable")
     previous = tmp_path / "migration.zip"
     with ZipFile(previous, "w") as old:
         old.writestr(".local/stepped-one.json", b'{"case":false}')
