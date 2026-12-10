@@ -23,6 +23,8 @@ INTERPOLATION_INCREMENT = radians(5.)
 LAYERED_ROLL_INCREMENT = radians(15.)
 LAYERED_ROLL_STEPS = 6
 LAYERED_EDGE_RETRIES = 64
+# Support sets up to this size are prefiltered with plain Python comparisons instead of NumPy.
+SMALL_BOX_SET = 16
 JOINT_LABELS = ("Base", "Spalla", "Gomito", "Polso", "Rotazione pinza")
 # Inviluppo dei vertici di base_link.stl, Waveshare roarm_ws @ 40dbd84, mm.
 # L'origine della mesh coincide con il primo giunto, non con il piano del banco.
@@ -75,20 +77,36 @@ def _support_collision_checker(boxes: tuple[tuple[Point, Point], ...]):
     bottom = min((low[2] for low,_ in boxes),default=float("inf"))
     top = max((high[2] for _,high in boxes),default=-float("inf"))
 
+    few = len(boxes) <= SMALL_BOX_SET
+
     @cache
     def expanded(radius: float):
         return coordinates[:,0]-radius,coordinates[:,1]+radius
+
+    @cache
+    def expanded_boxes(radius: float):
+        # The same float64 bounds as expanded(), as Python floats for the short scalar loop.
+        low, high = expanded(radius)
+        return tuple(zip(map(tuple, low.tolist()), map(tuple, high.tolist()), boxes))
 
     def collides(start: Point, end: Point, padding: float | Point) -> bool:
         z_pad = padding[2] if isinstance(padding,tuple) else padding
         if min(start[2],end[2])>top+z_pad or max(start[2],end[2])<bottom-z_pad:
             return False
+        if few and not isinstance(padding,tuple):
+            # Same comparisons as the vectorised prefilter below; for a few boxes NumPy's
+            # per-call overhead dominates. Boundary contacts still use the exact test.
+            x1, y1, z1 = (max(a,b) for a,b in zip(start,end))
+            x0, y0, z0 = (min(a,b) for a,b in zip(start,end))
+            return any(x1>=low[0] and y1>=low[1] and z1>=low[2]
+                       and x0<=high[0] and y0<=high[1] and z0<=high[2]
+                       and _touches_box(start,end,*box,padding)
+                       for low,high,box in expanded_boxes(padding))
         # The carried piece's projected padding changes with pose. Cache only the fixed radii.
         low,high = ((coordinates[:,0]-padding,coordinates[:,1]+padding)
                     if isinstance(padding,tuple) else expanded(padding))
         # A disjoint axis rules out the segment. Boundary contacts still use the exact test.
-        candidates = np.flatnonzero(np.all(np.maximum(start,end)>=low,axis=1)
-                                     & np.all(np.minimum(start,end)<=high,axis=1))
+        candidates = ((np.maximum(start,end)>=low) & (np.minimum(start,end)<=high)).all(axis=1).nonzero()[0]
         return any(_touches_box(start,end,*boxes[index],padding) for index in candidates)
 
     return collides

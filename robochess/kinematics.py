@@ -114,9 +114,14 @@ class ArmModel:
             world(shoulder_height + up1 + up2 + up3 + up4, out1 + out2 + out3 + out4),
         )
         tip = np.asarray(origins[-1])
-        axis = np.asarray((c*sin(pitch), s*sin(pitch), cos(pitch)))
-        transverse = np.asarray((-s, c, 0.))
-        normal = transverse*cos(roll) + np.cross(axis, transverse)*sin(roll)
+        a0, a1, a2 = c*sin(pitch), s*sin(pitch), cos(pitch)
+        b0, b1, b2 = -s, c, 0.
+        axis = np.asarray((a0, a1, a2))
+        transverse = np.asarray((b0, b1, b2))
+        # np.cross(axis, transverse) with NumPy's own operation order (bit-identical), without the
+        # per-call overhead of the general routine: this runs for every sampled pose of the planner.
+        binormal = np.asarray((a1*b2 - a2*b1, a2*b0 - a0*b2, a0*b1 - a1*b0))
+        normal = transverse*cos(roll) + binormal*sin(roll)
         # Segmenti grafici delle ganasce, apertura sintetica.
         lo, hi = geometry.limits[5]
         fraction = (grip-lo)/(hi-lo)
