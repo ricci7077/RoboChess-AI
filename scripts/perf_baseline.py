@@ -17,6 +17,8 @@ tracemalloc in uno scenario separato, perché tracemalloc rallenta le allocazion
 from __future__ import annotations
 
 import argparse
+import ctypes
+from ctypes import wintypes
 import json
 import os
 import platform
@@ -269,9 +271,45 @@ def child_python_heap(tmp: Path) -> dict:
     return result
 
 
+def performance_cpus() -> list[int]:
+    """Logical processors of the fastest efficiency class (P-cores on hybrid Intel CPUs), Windows only.
+
+    On hybrid CPUs Windows may run a single-threaded benchmark on an efficiency core, roughly halving its
+    speed: repeated runs then mix two populations. Pinning every run to the same class keeps them comparable.
+    """
+    if sys.platform != "win32":
+        return []
+    kernel = ctypes.windll.kernel32
+    size = wintypes.ULONG(0)
+    kernel.GetSystemCpuSetInformation(None, 0, ctypes.byref(size), None, 0)
+    buffer = (ctypes.c_ubyte * size.value)()
+    if not kernel.GetSystemCpuSetInformation(buffer, size, ctypes.byref(size), None, 0):
+        return []
+    raw, offset, cpus = bytes(buffer), 0, []
+    while offset < size.value:
+        entry = int.from_bytes(raw[offset:offset + 4], "little")
+        # SYSTEM_CPU_SET_INFORMATION: Group (WORD) at 12, LogicalProcessorIndex at 14, EfficiencyClass at 18.
+        if int.from_bytes(raw[offset + 12:offset + 14], "little") == 0:
+            cpus.append((raw[offset + 18], raw[offset + 14]))
+        offset += entry
+    best = max((cls for cls, _ in cpus), default=0)
+    return sorted(cpu for cls, cpu in cpus if cls == best) if len({cls for cls, _ in cpus}) > 1 else []
+
+
+def pin_to(cpus: list[int]) -> None:
+    mask = sum(1 << cpu for cpu in cpus)
+    kernel = ctypes.windll.kernel32
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.SetProcessAffinityMask.argtypes = (wintypes.HANDLE, ctypes.c_size_t)
+    if not kernel.SetProcessAffinityMask(kernel.GetCurrentProcess(), mask):
+        raise OSError("SetProcessAffinityMask non riuscita")
+
+
 def child(name: str) -> None:
     from tempfile import TemporaryDirectory
 
+    if os.environ.get("ROBOCHESS_PERF_CPUS"):
+        pin_to([int(cpu) for cpu in os.environ["ROBOCHESS_PERF_CPUS"].split(",")])
     with TemporaryDirectory(prefix="perf-") as tmp:
         result = globals()["child_" + name](Path(tmp))
     print("RESULT " + json.dumps(result), flush=True)
@@ -279,9 +317,11 @@ def child(name: str) -> None:
 
 # --- Parent side ----------------------------------------------------------------------------------------------
 
-def run_child(name: str, platform_name: str) -> dict:
+def run_child(name: str, platform_name: str, cpus: list[int] | None = None) -> dict:
     env = dict(os.environ, QT_QPA_PLATFORM=platform_name, PYTHONIOENCODING="utf-8",
                ROBOCHESS_PIPER_DIR=str(ROOT / ".local" / "perf-no-piper"))
+    if cpus:
+        env["ROBOCHESS_PERF_CPUS"] = ",".join(map(str, cpus))
     start = time.perf_counter()
     process = subprocess.run([sys.executable, "-m", "scripts.perf_baseline", "--child", name], cwd=ROOT, env=env,
                              capture_output=True, text=True, encoding="utf-8", timeout=900)
@@ -329,15 +369,19 @@ def main() -> None:
     parser.add_argument("--scenarios", nargs="*", choices=SCENARIOS, default=list(SCENARIOS))
     parser.add_argument("--platform", default="windows", help="Piattaforma Qt per gli scenari con finestra.")
     parser.add_argument("--output", type=Path, default=ROOT / ".local" / "audit" / "perf.json")
+    parser.add_argument("--performance-cores", action="store_true",
+                        help="Esegue ogni scenario solo sui core più veloci (CPU ibride), per misure confrontabili.")
     args = parser.parse_args()
     if args.child:
         child(args.child)
         return
-    report = {"environment": environment(), "runs": args.runs, "scenarios": {}, "raw": {}}
+    cpus = performance_cpus() if args.performance_cores else []
+    report = {"environment": environment() | {"affinity": cpus or "nessuna"}, "runs": args.runs,
+              "scenarios": {}, "raw": {}}
     for name in args.scenarios:
         samples = []
         for index in range(args.runs):
-            samples.append(run_child(name, args.platform))
+            samples.append(run_child(name, args.platform, cpus))
             print(f"{name} {index + 1}/{args.runs}: {samples[-1]['process_wall_s']:.2f} s", flush=True)
         report["raw"][name] = samples
         report["scenarios"][name] = aggregate(samples)
