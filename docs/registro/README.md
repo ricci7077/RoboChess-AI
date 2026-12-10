@@ -124,6 +124,14 @@ I problemi BUG-004…BUG-014 provengono dal collaudo software del 9 dicembre 202
 - **Atteso:** risposta simulata senza bloccare l'interfaccia.
 - **Bloccato da:** `RobotDiagnostics.read` è sincrona per l'emulatore e per `DiagnosticUsb` (timeout 0,5 s). Correggere solo l'emulatore lo renderebbe diverso dal percorso reale. Spostare la lettura in un thread di lavoro cambia il percorso USB, che si convalida solo con il banco autorizzato (M11-01).
 
+### BUG-015 · Nuova partita bloccata dopo un rifiuto del pianificatore
+
+- **Contesto:** segnalazione dell'utilizzatore del 10 dicembre 2026 su `codex/anteprima-robot-integrata` (`44331f2`), Partita locale simulata.
+- **Passi:** con una configurazione che non trova la traiettoria per la risposta del motore (per esempio Desktop Laterale 50 cm, 1.e4 d5), oppure durante una ricerca lunga, premere **Nuova partita** o **Apri…**.
+- **Osservato:** la partita resta ferma e **Nuova partita** non fa nulla di visibile. `can_replace()` rifiutava la sostituzione con «Ripristina il simulatore prima di continuare» oppure «Attendi il calcolo in corso», mostrati solo nella barra di stato.
+- **Correzione:** con il solo banco virtuale, **Nuova partita** e **Apri…** chiedono conferma indicando cosa interrompono (verifica della traiettoria, calcolo di Stockfish, movimento simulato o arresto), annullano i calcoli e ripartono dalla posizione iniziale. La partita fisica assistita conserva il controllo rigoroso. Il pannello 3D indica come proseguire dopo un rifiuto e durante una verifica lunga.
+- **Evidenza:** `test_new_game_resets_after_an_unplannable_move`, `test_new_game_cancels_a_long_trajectory_search`, `test_new_game_can_be_declined_while_the_arm_is_blocked`. Durante la ricerca lunga di Overhead Printed l'interfaccia resta reattiva (pausa massima 79 ms) e la nuova partita la interrompe in 11 ms.
+
 ## Come aggiornare il registro
 
 1. Cerca una voce esistente prima di aggiungerne una. Riusa l'ID se proviene da [TASKS.md](../progetto/TASKS.md). Per le voci nuove usa il prossimo numero libero `TASK-NNN` o `BUG-NNN`, senza riutilizzare ID già assegnati.
@@ -137,6 +145,8 @@ Aggiorna lo stato operativo qui. [TASKS.md](../progetto/TASKS.md) conserva i cri
 
 | ID | Voce | Esito ed evidenza |
 |---|---|---|
+| BUG-015 | [Nuova partita bloccata dopo un rifiuto del pianificatore](#bug-015--nuova-partita-bloccata-dopo-un-rifiuto-del-pianificatore) (CORE) | Con il banco virtuale, Nuova partita e Apri… interrompono calcoli e arresti dopo una conferma. Tre test in `tests/test_robot_preview.py`; regressione 631 superati, 2 falliti (BUG-013). [Prove](../prove/TEST_REPORT.md#anteprima-3d-integrata--10-dicembre-2026) |
+| TASK-005 | Anteprima 3D integrata nella partita (CORE, quattro configurazioni) | Banco 3D nella Partita locale simulata, attivo per impostazione predefinita, con viste Classica, Digitale + Robot 3D e Robot 3D esteso salvate. Stessa sessione del Simulatore 3D, comandi di vista, pausa, arresto e replay virtuale. Scheda Lichess in sola lettura. Test `tests/test_robot_preview.py`, schermate 20–30 e controllo dell’impaginazione in Qt nativo. Regressione 628 superati, 2 falliti (BUG-013). [Prove](../prove/TEST_REPORT.md#anteprima-3d-integrata--10-dicembre-2026) |
 | TASK-003 | Allenatore più didattico e voce naturale (CORE) | Giudizi in pedoni, minacce, posizioni critiche, esito della variante, mossa migliore e risposta dell’avversario dopo un errore. Voce neurale Piper offline come scelta automatica, con ritorno a Windows. Regressione 609 superati, 2 falliti (BUG-013). [Prove](../prove/TEST_REPORT.md#allenatore-e-voce-naturale--9-dicembre-2026) |
 | TASK-001 | Riordino della radice del progetto (CORE) | 33 documenti spostati in `docs/` per argomento, 4 duplicati accorpati o rimossi, link, rapporti dell'interfaccia, pacchetto e ZIP Windows aggiornati. Test `tests/test_documentation_links.py`; regressione 572 superati, 2 falliti (BUG-013). [Prove](../prove/TEST_REPORT.md#riordino-della-documentazione--9-dicembre-2026) |
 | V42-01 | Arrocco lungo del Nero e8c8 con il profilo predefinito | Correzione verificata nella scena ricostruita in simulazione. [Rapporto di affidabilità](../robotica/ROBOTICS_RELIABILITY_REPORT.md) |

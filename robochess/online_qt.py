@@ -24,6 +24,7 @@ from .online_http import MAX_RESPONSE
 from .online_physical import PhysicalOnline, PhysicalOnlinePhase, observed_position
 from .online_providers import CHESS_COM_APPLICATION, TOKEN_PAGE
 from .optics import OpticalStability, OpticalState
+from .robot_preview import configuration_label, confirmed_scene
 from .views import BoardView
 from .vision_panel import ASSISTED_STABILITY, Preview
 
@@ -306,6 +307,8 @@ class OnlinePanel(QWidget):
         self.physical_voice_key = None
         self.announced_physical_move = None
         self.physical_setup_ready = False
+        self.bench_view = None
+        self._bench_key = None
         root = QVBoxLayout(self)
         header = QHBoxLayout()
         self.provider_label = _label("Piattaforma")
@@ -424,6 +427,8 @@ class OnlinePanel(QWidget):
         self.match_details.setObjectName("matchDetails")
         self.match_details.addTab(self._make_physical_controls(), "Webcam")
         self.match_details.addTab(self._make_moves(), "Mosse")
+        self.match_details.addTab(self._make_bench(), "Banco 3D")
+        self.match_details.currentChanged.connect(lambda _: self.sync_bench())
         layout.addWidget(self.match_details, 1)
 
         self.match_feedback = _label()
@@ -482,6 +487,64 @@ class OnlinePanel(QWidget):
         layout.addWidget(self.keyboard, alignment=Qt.AlignmentFlag.AlignTop)
         layout.addWidget(self.moves, 1)
         return panel
+
+    def _make_bench(self):
+        """Banco 3D in sola lettura: rappresenta solo le mosse confermate dal server."""
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(0, 6, 0, 0)
+        layout.setSpacing(5)
+        self.bench_configuration = _label()
+        self.bench_configuration.setObjectName("physicalTitle")
+        layout.addWidget(self.bench_configuration)
+        self.bench_area = QVBoxLayout()
+        self.bench_area.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(self.bench_area, 1)
+        self.bench_status = _label()
+        self.bench_status.setObjectName("muted")
+        layout.addWidget(self.bench_status)
+        notice = _label("Sola lettura · braccio fermo · nessuna analisi · robot reale disabilitato")
+        notice.setObjectName("muted")
+        notice.setToolTip("La partita digitale resta prioritaria. La scena mostra solo le mosse confermate da "
+                          "Lichess, senza suggerimenti, valutazioni o Stockfish. La replica con il braccio reale "
+                          "resta disabilitata fino al collaudo hardware supervisionato.")
+        layout.addWidget(notice)
+        # Below the minimum height the tab scrolls instead of overlapping the scene and its labels.
+        self.bench_tab = _scroll(content)
+        return self.bench_tab
+
+    def sync_bench(self):
+        """Aggiorna la scena solo quando la scheda è visibile e la posizione confermata cambia."""
+        if not (self.isVisible() and self.match_details.currentWidget() is self.bench_tab):
+            return
+        profile = self.window.session.sim.profile
+        game = self.controller.game if self.controller.game and self.controller.game.id == self.controller.selected_id else None
+        board = game.board if game else self._start_board
+        key = profile, board.board_fen()
+        if self._bench_key is not None and self._bench_key[0] is profile and self._bench_key[1] == key[1]:
+            return
+        self._bench_key = key
+        self.bench_configuration.setText(configuration_label(profile.configuration))
+        scene, problem = confirmed_scene(profile, board)
+        if self.bench_view is None and scene is not None:
+            from .viewport import BenchViewport
+
+            self.bench_view = BenchViewport(scene)
+            self.bench_view.setMinimumSize(200, 150)
+            self.bench_view.setAccessibleName("Banco 3D della partita online, posizione confermata")
+            self.bench_area.addWidget(self.bench_view, 1)
+        if self.bench_view is not None:
+            self.bench_view.setVisible(scene is not None)
+            if scene is not None:
+                self.bench_view.session = scene
+                self.bench_view.update()
+        moves = len(game.moves) if game else 0
+        self.bench_status.setText(problem or (f"Posizione confermata da Lichess · {moves} semimosse" if game
+                                               else "Posizione iniziale · nessuna partita in corso"))
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.sync_bench()
 
     def _make_account(self):
         page = QWidget()
@@ -747,7 +810,6 @@ class OnlinePanel(QWidget):
         physical_mode = self.uses_physical
         if self.match_details.isTabVisible(0) != physical_mode:
             self.match_details.setTabVisible(0, physical_mode)
-            self.match_details.tabBar().setVisible(physical_mode)
             self.match_details.setCurrentIndex(0 if physical_mode else 1)
         text = "Disattiva webcam" if active else "Attiva webcam"
         self.lobby_camera.setText(text)
@@ -1126,6 +1188,7 @@ class OnlinePanel(QWidget):
             self._set_match_feedback(c.move_issue or ("" if c.message in hidden else c.message))
         self._update_position_status()
         self.update_clocks()
+        self.sync_bench()
 
     def _fill_move_table(self, game):
         self.moves.clearContents()

@@ -1,5 +1,15 @@
 # Cronologia
 
+## Anteprima 3D del banco nella partita (TASK-005)
+
+- La **Partita locale** simulata mostra di nuovo il banco 3D accanto alla scacchiera, attivo per impostazione predefinita. Il selettore **Vista** offre **Classica**, **Digitale + Robot 3D** e **Robot 3D esteso**; la casella **Mostra anteprima del banco** passa tra Classica e anteprima. Vista e dimensioni dei pannelli sono salvate in `.local/settings.json`. [Guida](docs/ui/INTERFACCIA.md#anteprima-3d-del-banco)
+- L’anteprima usa la stessa sessione e lo stesso simulatore del **Simulatore 3D**, senza un secondo pianificatore. Mostra braccio, pinza, pezzi, depositi, struttura, traiettoria, fase e posizione dell’utensile, con prese, catture e ritorno. Gli errori di pianificazione restano in evidenza e la mossa non viene registrata.
+- Comandi del pannello: prospettiva, vista dall’alto, rotazione, zoom, ripristino della vista, pausa, arresto, **Ripeti ultimo** in replay virtuale, che non cambia la partita, espansione e apertura del Simulatore 3D. Il selettore delle quattro configurazioni è sincronizzato con Simulatore, Hardware e web locale ed è bloccato durante un movimento.
+- In **Impostazioni → Generale** la nuova opzione **Mostra l’anteprima 3D a ogni nuova partita simulata**. Nelle partite solo digitali l’anteprima non compare e non calcola nulla.
+- Partita Lichess: nuova scheda **Banco 3D**, in sola lettura, con le sole mosse confermate dal server, il braccio fermo, nessuna analisi e il robot reale disabilitato. Il blocco Fair Play è invariato.
+- **Nuova partita** e **Apri…** non restano più bloccati dopo un rifiuto del pianificatore o durante una ricerca lunga della traiettoria: chiedono conferma, interrompono il lavoro del banco virtuale e ripartono dalla posizione iniziale (BUG-015). La partita fisica assistita conserva il controllo precedente.
+- Nuovi `robochess/robot_preview.py`, `tests/test_robot_preview.py` (22 test) e `scripts/capture_robot_preview.py` per schermate e controllo dell’impaginazione in Qt nativo.
+
 ## Allenatore e voce naturale (TASK-003)
 
 - L’allenatore spiega l’analisi a parole: giudizio in pedoni («leggero vantaggio del Bianco, circa mezzo pedone»), minacce dell’avversario (matto, pezzi attaccati e non difesi), posizioni critiche con una sola mossa buona ed esito materiale della variante. Dopo un errore indica la mossa migliore, il motivo e la risposta più forte dell’avversario. [Consigli per l’allenamento](docs/common/SMART_CHESS_ASSISTANT.md#consigli-per-lallenamento)

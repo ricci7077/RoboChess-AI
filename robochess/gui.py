@@ -15,7 +15,7 @@ from threading import Event
 from time import monotonic
 
 import chess
-from PySide6.QtCore import QLibraryInfo, Qt, QTimer, QTranslator, QUrl
+from PySide6.QtCore import QEvent, QLibraryInfo, Qt, QTimer, QTranslator, QUrl
 from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QFont, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
@@ -53,6 +53,10 @@ from .robotics.lateral import lateral_profile
 from .robotics.overhead import camera_candidates, profile as overhead_profile
 from .robotics.web import RobotWebView
 from .robot_diagnostics import TITLE as DIAGNOSTICS_TITLE, RobotDiagnostics
+from .robot_preview import (
+    CLASSIC, EXPANDED, ROBOT, VIEW_HINTS, VIEW_MODES, CompactSplitter, MotionRecorder, ReplayScene,
+    RobotPreviewPanel,
+)
 from .teach import TITLE as TEACH_TITLE, TeachController
 from .views import BOARD_THEMES, BoardView
 from .viewport import BenchViewport
@@ -63,6 +67,10 @@ from .voice_qt import VoicePanel
 
 
 STYLE = stylesheet(DEFAULT_THEME)
+# Arrangements of the local game page; sizes are remembered for each one.
+EXPANDED_RAIL = "expanded_rail"
+PLAY_LAYOUTS = (CLASSIC, ROBOT, EXPANDED, EXPANDED_RAIL)
+EXPANDED_BOARD_WIDTH = 260
 PROMOTIONS = {"Donna": chess.QUEEN, "Torre": chess.ROOK, "Alfiere": chess.BISHOP, "Cavallo": chess.KNIGHT}
 
 
@@ -123,6 +131,15 @@ class MainWindow(QMainWindow):
         self.history_key = None
         self.nav_compact = False
         self.focus_mode = False
+        # Local game view: the preview reads the shared session and never plans on its own.
+        self.play_view = ROBOT
+        self.last_robot_view = ROBOT
+        self.applied_play_view = None
+        self.play_sizes: dict[str, list[int]] = {}
+        self.play_side_sizes: dict[str, list[int]] = {}
+        self.recorder = MotionRecorder()
+        self.replay: ReplayScene | None = None
+        self.replay_paused = False
         self.setWindowTitle(f"RoboChess AI {VERSION} · UI & UX Edition")
         self.setWindowIcon(QIcon(str(LOGO)))
         # Replacing the window style sheet on a theme change drops the font inherited from the window:
@@ -197,6 +214,16 @@ class MainWindow(QMainWindow):
         local_title.setObjectName("heading")
         play_header.addWidget(local_title)
         play_header.addStretch()
+        self.play_view_selector = QComboBox()
+        self.play_view_selector.setAccessibleName("Vista della partita")
+        self.play_view_selector.setToolTip("Affianca o nasconde l’anteprima 3D del banco robotico. "
+                                           "Il cambio di vista non modifica la partita.")
+        for index, (key, label) in enumerate(VIEW_MODES):
+            self.play_view_selector.addItem(label, key)
+            self.play_view_selector.setItemData(index, VIEW_HINTS[key], Qt.ItemDataRole.ToolTipRole)
+        self.play_view_selector.currentIndexChanged.connect(
+            lambda index: self.action(lambda: self.set_play_view(self.play_view_selector.itemData(index))))
+        play_header.addWidget(self.play_view_selector)
         play_header.addWidget(button("Nuova partita", lambda: self.action(self.new_game), "primary"))
         play_header.addWidget(button("Apri…", lambda: self.action(self.open_game)))
         play_header.addWidget(button("Salva…", lambda: self.action(self.save_game)))
@@ -204,6 +231,7 @@ class MainWindow(QMainWindow):
         layout_play.addLayout(play_header)
         play_split = QSplitter()
         play_split.setChildrenCollapsible(False)
+        self.play_split = play_split
         layout_play.addWidget(play_split)
         self.board = BoardView(self.session)
         self.board.allow_drag = True
@@ -218,13 +246,23 @@ class MainWindow(QMainWindow):
         table_layout.addWidget(self.board, 1)
         table_layout.addWidget(self.local_players[1])
         play_split.addWidget(table)
+        # In «Robot 3D esteso» the bench takes its own full-height column between board and rail.
+        self.play_stage = QWidget()
+        stage_layout = QVBoxLayout(self.play_stage)
+        stage_layout.setContentsMargins(0, 0, 0, 0)
+        play_split.addWidget(self.play_stage)
+        self.play_stage.hide()
         play_controls = QWidget()
         play_rail = scroll_area(play_controls)
         play_rail.setMinimumWidth(284)
+        self.play_rail = play_rail
         play_split.addWidget(play_rail)
         play_split.setStretchFactor(0, 4)
-        play_split.setStretchFactor(1, 2)
-        play_split.setSizes([720, 340])
+        play_split.setStretchFactor(1, 4)
+        play_split.setStretchFactor(2, 2)
+        play_split.setSizes([720, 0, 340])
+        play_split.splitterMoved.connect(lambda *_: self.remember_play_split())
+        play_split.installEventFilter(self)
         side = QVBoxLayout()
         play_controls.setLayout(side)
         self.turn = QLabel()
@@ -232,7 +270,13 @@ class MainWindow(QMainWindow):
         side.addWidget(self.turn)
         self.local_difficulty = QLabel()
         self.local_difficulty.setObjectName("muted")
-        side.addWidget(self.local_difficulty)
+        self.scene_toggle = QCheckBox("Mostra anteprima del banco")
+        self.scene_toggle.toggled.connect(lambda shown: self.action(lambda: self.toggle_play_scene(shown)))
+        level_row = QHBoxLayout()
+        level_row.addWidget(self.local_difficulty)
+        level_row.addStretch()
+        level_row.addWidget(self.scene_toggle)
+        side.addLayout(level_row)
         self.prompt = QLabel()
         self.prompt.setWordWrap(True)
         self.prompt.setObjectName("muted")
@@ -242,30 +286,45 @@ class MainWindow(QMainWindow):
         side.addWidget(self.captured_text)
         self.bench = BenchViewport(self.session)
         self.bench.setMinimumSize(240,160)
+        self.bench.setAccessibleName("Anteprima 3D del banco robotico nella partita")
         self.play_scene = QSplitter()
+        self.play_scene.setChildrenCollapsible(False)
         self.play_scene.addWidget(self.bench)
         self.play_camera = Preview()
         self.play_camera.setMinimumSize(120,105)
         self.play_camera.hide()
         self.play_scene.addWidget(self.play_camera)
-        self.scene_toggle = QCheckBox("Mostra anteprima del banco")
-        self.scene_toggle.toggled.connect(lambda _: self.update_play_scene())
-        side.addWidget(self.scene_toggle)
-        side.addWidget(self.play_scene, 1)
+        self.preview_configuration = self.make_robot_configuration_selector()
+        self.preview_configuration.setAccessibleName("Configurazione robotica dell’anteprima")
+        self.robot_preview = RobotPreviewPanel(
+            self.play_scene, self.bench, self.preview_configuration,
+            expand=lambda: self.action(self.toggle_preview_expanded),
+            open_simulator=lambda: self.tabs.setCurrentWidget(self.robot_page),
+            pause=lambda: self.action(self.toggle_preview_pause),
+            stop=self.stop_preview, replay=lambda: self.action(self.start_replay),
+            recover=lambda: self.action(self.recover))
+        self.coords = self.robot_preview.detail
         self.optical_status = QLabel()
         self.optical_status.setWordWrap(True)
         self.optical_status.hide()
         side.addWidget(self.optical_status)
-        self.coords = QLabel()
-        side.addWidget(self.coords)
         self.log = QTableWidget(0, 3)
         self.log.setHorizontalHeaderLabels(["Mossa", "Bianco", "Nero"])
         self.log.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.log.verticalHeader().hide()
         self.log.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.log.setShowGrid(False)
-        self.log.setMinimumHeight(85)
-        side.addWidget(self.log, 2)
+        self.log.setMinimumHeight(76)
+        self.log.setAccessibleName("Cronologia delle mosse")
+        # The rail scrolls only below the minimum of the 3D scene and of the move list.
+        self.play_side = CompactSplitter(Qt.Orientation.Vertical)
+        self.play_side.setChildrenCollapsible(False)
+        self.play_side.addWidget(self.robot_preview)
+        self.play_side.addWidget(self.log)
+        self.play_side.setStretchFactor(0, 3)
+        self.play_side.setStretchFactor(1, 2)
+        self.play_side.splitterMoved.connect(lambda *_: self.remember_play_split())
+        side.addWidget(self.play_side, 1)
         row = QHBoxLayout()
         self.uci = QLineEdit()
         self.uci.setPlaceholderText("Mossa, es. e2e4")
@@ -279,11 +338,16 @@ class MainWindow(QMainWindow):
         local_menu.addAction("Reclama patta", lambda: self.action(self.claim))
         self.coach_action = local_menu.addAction("Allenatore", self.open_coach)
         local_actions.setMenu(local_menu)
-        side.addWidget(local_actions)
+        self.reply_button = button("Risposta di Stockfish", lambda: self.action(self.request_reply), "primary")
+        commands = QHBoxLayout()
+        commands.addWidget(local_actions, 1)
+        commands.addWidget(self.reply_button, 1)
+        side.addLayout(commands)
         self.digital_continue = button("Continua solo in digitale",lambda:self.action(self.continue_digital))
         side.addWidget(self.digital_continue)
-        self.reply_button = button("Risposta di Stockfish", lambda: self.action(self.request_reply), "primary")
-        side.addWidget(self.reply_button)
+        self.view_save_timer = QTimer(self)
+        self.view_save_timer.setSingleShot(True)
+        self.view_save_timer.timeout.connect(lambda: self.action(lambda: self.save_preferences(quiet=True)))
         self.tabs.addTab(play, "Partita")
         self.robot_page = self.make_robot()
         self.tabs.addTab(self.robot_page, "Simulatore 3D")
@@ -395,6 +459,7 @@ class MainWindow(QMainWindow):
         self.timer.timeout.connect(self.on_tick)
         self.timer.start(25)
         self.load_preferences()
+        self.update_play_scene()
         self.focus_button.setVisible(self.tabs.currentWidget() in (self.play_page, self.online))
         self.connect_vision_preferences()
         self.optics.restore_profile()
@@ -457,6 +522,15 @@ class MainWindow(QMainWindow):
         if hasattr(self, "sidebar"):
             self.sync_sidebar()
 
+    def eventFilter(self, watched, event):
+        # Sidebar, Concentrazione and window size all change the room left to the board.
+        if watched is getattr(self, "play_split", None) and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
+            if event.type() == QEvent.Type.Show:
+                # Sizes changed while the page was hidden: fit the rail content now, not one frame later.
+                self.play_rail.setWidgetResizable(True)
+            QTimer.singleShot(0, self, self.fit_play_split)
+        return super().eventFilter(watched, event)
+
     def toggle_sidebar(self):
         self.nav_compact = not self.nav_compact
         self.sync_sidebar()
@@ -494,12 +568,282 @@ class MainWindow(QMainWindow):
         if self.board.selected == origin:
             self.action(lambda: self.select(target))
 
+    def effective_play_view(self) -> str:
+        """Le partite digitali e la scacchiera fisica non hanno un banco simulato da mostrare."""
+        return CLASSIC if self.session.digital else self.play_view
+
+    def set_play_view(self, mode: str) -> None:
+        if mode not in dict(VIEW_MODES):
+            raise ValueError("Vista della partita sconosciuta.")
+        if mode != CLASSIC and self.session.digital:
+            self.update_play_scene()
+            raise ValueError("L’anteprima del banco è disponibile nelle partite simulate. "
+                             "Disattiva «Partita solo digitale» e avvia una nuova partita.")
+        if mode == self.play_view:
+            self.update_play_scene()
+            return
+        self.play_view = mode
+        if mode != CLASSIC:
+            self.last_robot_view = mode
+        self.update_play_scene()
+        self.schedule_view_save()
+
+    def apply_auto_preview(self) -> None:
+        """Nelle partite simulate l'anteprima può aprirsi da sola; nelle digitali resta spenta."""
+        if self.auto_preview.isChecked() and not self.session.digital and self.play_view == CLASSIC:
+            self.play_view = self.last_robot_view
+            self.update_play_scene()
+
+    def view_preferences(self) -> dict:
+        return {"mode": self.play_view, "last_robot": self.last_robot_view, "auto": self.auto_preview.isChecked(),
+                "sizes": self.play_sizes, "side_sizes": self.play_side_sizes}
+
+    def restore_view_preferences(self, value) -> None:
+        """Preferenze grafiche: un valore non valido torna al predefinito senza bloccare l'avvio."""
+        if not isinstance(value, dict):
+            return
+        modes = dict(VIEW_MODES)
+        if value.get("mode") in modes:
+            self.play_view = value["mode"]
+        if value.get("last_robot") in (ROBOT, EXPANDED):
+            self.last_robot_view = value["last_robot"]
+        if type(value.get("auto")) is bool:
+            self.auto_preview.setChecked(value["auto"])
+        for target, key, length in ((self.play_sizes, "sizes", 3), (self.play_side_sizes, "side_sizes", 2)):
+            stored = value.get(key)
+            if isinstance(stored, dict):
+                target.update({layout: list(sizes) for layout, sizes in stored.items()
+                               if layout in PLAY_LAYOUTS and isinstance(sizes, list) and len(sizes) == length
+                               and all(type(size) is int and 0 <= size < 20000 for size in sizes)
+                               and sum(sizes) > 0})
+        self.applied_play_view = None
+        self.update_play_scene()
+
+    def toggle_play_scene(self, shown: bool) -> None:
+        self.set_play_view(self.last_robot_view if shown else CLASSIC)
+
+    def toggle_preview_expanded(self) -> None:
+        self.set_play_view(ROBOT if self.play_view == EXPANDED else EXPANDED)
+
+    def rail_minimum(self, *, with_preview: bool | None = None) -> int:
+        """Larghezza sotto la quale la colonna destra taglierebbe i propri controlli."""
+        if with_preview is None:
+            with_preview = self.robot_preview.parentWidget() is self.play_side and self.robot_preview.isVisible()
+        layout = self.play_rail.widget().layout()
+        widths = [layout.itemAt(index).minimumSize().width() for index in range(layout.count())
+                  if layout.itemAt(index).widget() is not self.play_side]
+        widths.append((self.play_side if with_preview else self.log).minimumSizeHint().width())
+        margins = layout.contentsMargins()
+        content = max(widths) + margins.left() + margins.right()
+        return max(284, content + self.play_rail.verticalScrollBar().sizeHint().width() + 2)
+
+    def play_layout(self) -> str:
+        """Disposizione effettiva: la vista estesa torna alla sola colonna se la pagina è stretta."""
+        mode = self.effective_play_view()
+        if mode == EXPANDED:
+            handles = 2 * self.play_split.handleWidth()
+            needed = (EXPANDED_BOARD_WIDTH + self.robot_preview.minimumSizeHint().width()
+                      + self.rail_minimum(with_preview=False) + handles)
+            if self.play_split.width() < needed:
+                return EXPANDED_RAIL
+        return mode
+
+    def arrange_play_view(self) -> None:
+        layout = self.play_layout()
+        if layout == self.applied_play_view:
+            return
+        self.applied_play_view = layout
+        columns = layout == EXPANDED
+        if columns:
+            self.play_stage.layout().addWidget(self.robot_preview)
+        elif self.robot_preview.parentWidget() is not self.play_side:
+            self.play_side.insertWidget(0, self.robot_preview)
+        self.play_stage.setVisible(columns)
+        self.robot_preview.setVisible(layout != CLASSIC)
+        defaults = {CLASSIC: [720, 0, 340], ROBOT: [56, 0, 44], EXPANDED: [30, 44, 26], EXPANDED_RAIL: [36, 0, 64]}
+        self.play_split.setSizes(self.play_sizes.get(layout) or defaults[layout])
+        if layout in (ROBOT, EXPANDED_RAIL):
+            self.play_side.setSizes(self.play_side_sizes.get(layout) or ([62, 38] if layout == ROBOT else [80, 20]))
+        QTimer.singleShot(0, self, self.fit_play_split)
+
+    def remember_play_split(self) -> None:
+        """Solo il trascinamento dei divisori registra dimensioni scelte dall'utente."""
+        layout = self.applied_play_view
+        if layout is None or not self.play_split.isVisible():
+            return
+        self.play_sizes[layout] = self.play_split.sizes()
+        if layout in (ROBOT, EXPANDED_RAIL):
+            self.play_side_sizes[layout] = self.play_side.sizes()
+        self.schedule_view_save()
+
+    def fit_play_split(self) -> None:
+        """Senza dimensioni scelte dall'utente, la colonna della scacchiera è larga quanto il suo lato."""
+        if not self.play_split.isVisible():
+            return
+        # The rail never gets narrower than its own controls, whatever the splitter position.
+        self.play_rail.setMinimumWidth(self.rail_minimum())
+        self.arrange_play_view()
+        layout = self.applied_play_view
+        sizes = self.play_split.sizes()
+        total = sum(sizes)
+        if layout in self.play_sizes:
+            # Sizes chosen by the user keep their proportions at any window size.
+            stored = self.play_sizes[layout]
+            target = [round(size * total / sum(stored)) for size in stored]
+            target[-1] += total - sum(target)
+            if any(abs(size - wanted) > 2 for size, wanted in zip(sizes, target)):
+                self.play_split.setSizes(target)
+            return
+        if layout == CLASSIC:
+            return
+        rail_minimum = self.play_rail.minimumWidth()
+        if layout == EXPANDED:
+            rail = max(rail_minimum, round(total * .26))
+            preview = self.robot_preview.minimumSizeHint().width()
+            table = max(EXPANDED_BOARD_WIDTH, min(round(total * .30), total - rail - preview))
+            target = [table, total - table - rail, rail]
+        else:
+            rail = max(rail_minimum, 340)
+            table = self.board.height() + 12 if layout == ROBOT else round(total * .36)
+            table = max(min(table, total - rail), min(300, total - rail))
+            target = [table, 0, total - table]
+        if any(abs(size - wanted) > 2 for size, wanted in zip(sizes, target)):
+            self.play_split.setSizes(target)
+
+    def schedule_view_save(self) -> None:
+        if self.preferences is not None:
+            self.view_save_timer.start(500)
+
     def update_play_scene(self):
         available = not self.session.digital
-        shown = available and self.scene_toggle.isChecked() and (not self.focus_mode or bool(self.autonomy))
-        self.scene_toggle.setVisible(available and not self.focus_mode)
-        self.play_scene.setVisible(shown)
-        self.coords.setVisible(shown)
+        mode = self.effective_play_view()
+        shown = mode != CLASSIC
+        if self.scene_toggle.isChecked() != shown:
+            previous = self.scene_toggle.blockSignals(True)
+            self.scene_toggle.setChecked(shown)
+            self.scene_toggle.blockSignals(previous)
+        self.scene_toggle.setEnabled(available)
+        self.scene_toggle.setVisible(not self.focus_mode)
+        self.scene_toggle.setToolTip(
+            "Mostra o nasconde la simulazione 3D del braccio accanto alla cronologia." if available else
+            "Disponibile nelle partite simulate: disattiva «Partita solo digitale» in Impostazioni → Generale "
+            "e avvia una nuova partita.")
+        selector = self.play_view_selector
+        previous = selector.blockSignals(True)
+        selector.setCurrentIndex(selector.findData(mode))
+        for index in range(selector.count()):
+            selector.model().item(index).setEnabled(available or selector.itemData(index) == CLASSIC)
+        selector.blockSignals(previous)
+        self.robot_preview.set_expanded(mode == EXPANDED)
+        self.arrange_play_view()
+        if not shown and self.replay is not None:
+            self.stop_replay("Replay virtuale chiuso con l’anteprima.")
+
+    def toggle_preview_pause(self) -> None:
+        if self.replay is not None:
+            self.replay_paused = not self.replay_paused
+            self.notify("Replay virtuale in pausa." if self.replay_paused else "Replay virtuale ripreso.")
+            return
+        if not (self.session.active or self.session.paused or self.autonomy):
+            raise ValueError("Nessun movimento simulato da mettere in pausa.")
+        self.toggle_pause()
+
+    def stop_preview(self) -> None:
+        if self.replay is not None:
+            self.stop_replay("Replay virtuale arrestato · la partita non è cambiata.")
+            self.refresh()
+            return
+        self.emergency_stop()
+
+    def start_replay(self) -> None:
+        recording = self.recorder.last
+        if recording is None:
+            raise ValueError("Nessun movimento simulato da ripetere in questa partita.")
+        if self.session.active or self.preflight is not None or self.session.pending is not None:
+            raise ValueError("Attendi la fine del movimento in corso prima del replay.")
+        if recording.profile is not self.session.sim.profile:
+            raise ValueError("Il movimento registrato appartiene a un’altra configurazione robotica.")
+        self.replay = ReplayScene(recording)
+        self.replay_paused = False
+        self.bench.session = self.replay
+        self.bench.set_planned(None)
+        self.bench.set_collision()
+        self.notify(f"Replay virtuale · {recording.label} · la partita non cambia.")
+
+    def stop_replay(self, message: str = "") -> None:
+        if self.replay is None:
+            return
+        self.replay = None
+        self.replay_paused = False
+        self.bench.session = self.session
+        self.bench.update()
+        if message:
+            self.notify(message)
+
+    def advance_replay(self) -> None:
+        if self.replay is None or self.replay_paused:
+            return
+        if self.session.active or self.preflight is not None:
+            self.stop_replay("Replay interrotto: il simulatore esegue un nuovo movimento.")
+        elif not self.replay.advance():
+            label = self.replay.recording.label
+            self.stop_replay(f"Replay virtuale concluso · {label} · la partita non è cambiata.")
+        if self.tabs.currentWidget() is self.play_page and self.robot_preview.isVisible():
+            self.refresh_robot_preview()
+            self.bench.update()
+
+    def refresh_robot_preview(self) -> None:
+        panel = self.robot_preview
+        session, sim = self.session, self.session.sim
+        busy = session.active or self.preflight is not None or self.future is not None
+        if self.replay is not None:
+            frame = self.replay.frame
+            outcome = "" if self.replay.recording.complete else " · movimento interrotto"
+            state = (f"Replay virtuale{' in pausa' if self.replay_paused else ''} · {self.replay.recording.label} · "
+                     f"{self.replay.progress}{outcome}\n{frame.phase or 'Posa registrata'} · la partita non cambia")
+            level = "warning"
+            pose = frame.pose.tcp
+            held = frame.held
+        else:
+            pose, held = sim.position, sim.held
+            if session.fault:
+                failure = session.robot_path_failure
+                state = "Movimento non eseguito · " + session.fault
+                if failure:
+                    state += "\n" + " · ".join(filter(None, (failure.get("fase"), ", ".join(failure.get("vincoli", ())))))
+                state += ("\nPer proseguire: «Continua solo in digitale», «Ripristina» per riprovare "
+                          "oppure «Nuova partita».")
+                level = "error"
+            elif self.preflight is not None:
+                state = (f"Verifica della traiettoria · {self.preflight[0].uci()}\n"
+                         "Puoi arrestarla o iniziare una «Nuova partita»")
+                level = "warning"
+            elif self.future is not None:
+                state, level = "Stockfish sceglie la mossa · braccio fermo", ""
+            elif session.active:
+                move = f"{session.pending.uci()} · " if session.pending is not None else ""
+                state = ("In pausa · " if session.paused else "In movimento · ") + move + sim.phase
+                level = "warning" if session.paused else "active"
+            elif session.paused:
+                state, level = "Simulazione in pausa · braccio fermo", "warning"
+            else:
+                state, level = "Braccio fermo · pronto per la prossima mossa", ""
+        panel.set_state(state, level)
+        margin = session.robot_path_margin if self.replay is None and not session.fault else None
+        panel.detail.setText("X %.1f   Y %.1f   Z %.1f mm   ·   %s" % (*pose, "Pinza in presa" if held else "Pinza libera"))
+        if margin:
+            joint, angle, phase = margin
+            panel.detail.setToolTip(f"Margine articolare minimo della traiettoria: {angle:.1f}° · {joint} · {phase}")
+        else:
+            panel.detail.setToolTip("Posizione dell’utensile e stato della pinza")
+        panel.set_paused(self.replay_paused if self.replay is not None else session.paused)
+        panel.pause_button.setEnabled(self.replay is not None or session.active or session.paused
+                                      or bool(self.autonomy))
+        panel.stop_button.setEnabled(self.replay is not None or busy)
+        panel.replay_button.setEnabled(self.recorder.last is not None and self.replay is None and not busy
+                                       and session.pending is None)
+        panel.recover_button.setVisible(bool(session.fault))
+        self.preview_configuration.setEnabled(not busy and self.replay is None)
 
     def make_dashboard(self) -> QWidget:
         page = QWidget()
@@ -826,6 +1170,11 @@ class MainWindow(QMainWindow):
         form.addRow("Modalità", self.game_mode)
         self.digital_mode = QCheckBox("Partita solo digitale, con tutte le promozioni legali")
         form.addRow(self.digital_mode)
+        self.auto_preview = QCheckBox("Mostra l’anteprima 3D a ogni nuova partita simulata")
+        self.auto_preview.setChecked(True)
+        self.auto_preview.setToolTip("Una nuova partita simulata riapre l’anteprima del banco anche se era nascosta. "
+                                     "Nelle partite solo digitali l’anteprima e i calcoli cinematici non si avviano.")
+        form.addRow(self.auto_preview)
         self.clock_minutes = QSpinBox()
         self.clock_minutes.setRange(0,180)
         self.clock_minutes.setSpecialValueText("Senza limite")
@@ -1590,7 +1939,9 @@ class MainWindow(QMainWindow):
                 self.notify(f"Esecuzione simulata · {move.uci()}{path}")
             if self.session.active and not self.session.paused:
                 tick = self.autonomy.tick if self.autonomy else self.session.tick
+                self.recorder.observe(self.session)
                 tick(.025 * (1, 4, 12)[self.speed.currentIndex()])
+                self.recorder.observe(self.session)
                 if not self.session.active:
                     self.notify("Movimento verificato.")
                     self.clock.timestamp = None
@@ -1604,6 +1955,10 @@ class MainWindow(QMainWindow):
                         self.request_reply()
         if self.future is not None or self.preflight is not None or self.session.active and not self.session.paused:
             self.action(advance)
+        if self.recorder.recording:
+            # Also closes a recording interrupted by an exception inside the simulator step.
+            self.recorder.observe(self.session)
+        self.advance_replay()
 
     def update_clock(self) -> None:
         game = self.session.game
@@ -1651,6 +2006,7 @@ class MainWindow(QMainWindow):
             self.preflight = None
 
     def emergency_stop(self):
+        self.stop_replay()
         if self.teach.robot is not None:
             self.teach.robot.stop()
         if self.physical:
@@ -1795,7 +2151,7 @@ class MainWindow(QMainWindow):
 
     def sync_robot_selector(self) -> None:
         profile = self.session.sim.profile
-        for selector in (self.robot_configuration, self.simulator_configuration):
+        for selector in (self.robot_configuration, self.simulator_configuration, self.preview_configuration):
             previous = selector.blockSignals(True)
             selector.setCurrentIndex(selector.findData(profile.configuration))
             selector.blockSignals(previous)
@@ -2021,6 +2377,8 @@ class MainWindow(QMainWindow):
         self.optics.observed = None
         if self.session.human_color != new_session.human_color:
             self.board.orientation = None
+        self.stop_replay()
+        self.recorder.reset()
         self.session = new_session
         self.voice_panel.reset_game(new_session.game)
         self.clock = clock
@@ -2047,19 +2405,53 @@ class MainWindow(QMainWindow):
             self.hardware.set_profile(new_session.sim.profile)
         self.history_key = None
         self.coach.sync()
+        self.update_play_scene()
+
+    def interrupted_by_replacement(self) -> list[str]:
+        """Lavori del banco virtuale che una nuova partita interrompe."""
+        work = []
+        if self.preflight is not None:
+            work.append(f"la verifica della traiettoria di {self.preflight[0].uci()}")
+        if self.future is not None:
+            work.append("il calcolo di Stockfish")
+        if self.visual_batch is not None or self.visual_frames:
+            work.append("la lettura ottica virtuale")
+        if self.session.active or self.session.pending is not None:
+            work.append("il movimento simulato del braccio")
+        if self.session.fault:
+            work.append("l’arresto del banco simulato")
+        return work
 
     def can_replace(self) -> bool:
-        self.unlocked()
-        if not self.session.game.board.move_stack:
+        """Conferma la sostituzione della partita. Con il solo banco virtuale, interrompe anche i calcoli e gli arresti."""
+        if self.physical is not None or self.autonomy is not None:
+            # Physical play keeps the strict rule: the real board must be settled first.
+            self.unlocked()
+            work = []
+        else:
+            work = self.interrupted_by_replacement()
+        if not work and not self.session.game.board.move_stack:
             return True
-        return QMessageBox.question(self, "Sostituire la partita?", "Sostituire la partita aperta? "
-                                    "Le mosse non salvate andranno perse.") == QMessageBox.StandardButton.Yes
+        text = "Sostituire la partita aperta? Le mosse non salvate andranno perse."
+        if work:
+            text = (f"Sostituire la partita aperta? Verrà interrotto {', '.join(work)}. "
+                    "Il banco simulato ripartirà dalla posizione iniziale e le mosse non salvate andranno perse.")
+        if QMessageBox.question(self, "Sostituire la partita?", text) != QMessageBox.StandardButton.Yes:
+            return False
+        if work:
+            # Only virtual work: cancelled searches end on their own and their results are discarded.
+            self.stop_replay()
+            self.cancel_work()
+            if self.session.active:
+                self.session.stop("Partita sostituita.")
+        return True
 
     def new_game(self):
         if self.can_replace():
             human = (chess.WHITE,chess.BLACK,None)[self.game_mode.currentIndex()]
             game = Game(settings={"human":human,"clock":self.clock_minutes.value()*60})
             self.replace(Session(game,self.session.sim.profile,human,digital=self.digital_mode.isChecked()))
+            self.apply_auto_preview()
             self.voice_panel.new_game()
             self.tabs.setCurrentWidget(self.play_page)
             self.notify("Nuova partita. Muove il Bianco.")
@@ -2067,7 +2459,8 @@ class MainWindow(QMainWindow):
                 self.request_reply()
 
     def open_game(self):
-        self.unlocked()
+        if self.physical is not None or self.autonomy is not None:
+            self.unlocked()
         path, _ = QFileDialog.getOpenFileName(self, "Apri partita", self.files_folder.text(), "Partita (*.json)")
         if path:
             game = Game.load(Path(path))
@@ -2221,7 +2614,10 @@ class MainWindow(QMainWindow):
         else:
             mode = "Digitale" if self.session.digital else "Simulazione · 32 pezzi"
         self.mode_label.setText(mode)
-        self.bench.setVisible(not self.session.digital)
+        if self.bench.isHidden() != self.session.digital:
+            self.bench.setVisible(not self.session.digital)
+            # The splitter around the scene sized itself while empty: recompute it before the next frame.
+            self.play_scene.refresh()
         self.board.setEnabled(not fair_play.active)
         self.update_play_scene()
         self.tabs.setTabEnabled(self.tabs.indexOf(self.robot_page),not self.session.digital)
@@ -2269,8 +2665,6 @@ class MainWindow(QMainWindow):
                                          self.preflight or game.finished or game.board.turn == self.session.human_color
                                          or self.physical and (self.physical.paused or
                                                                self.physical.phase is not PhysicalPhase.ENGINE)))
-        self.coords.setText("X %.1f   Y %.1f   Z %.1f mm   ·   %s" %
-                            (*sim.position, "Pinza in presa" if sim.held else "Pinza libera"))
         history_key = (id(game), len(game.board.move_stack))
         if history_key != self.history_key:
             self.history_key = history_key
@@ -2322,7 +2716,10 @@ class MainWindow(QMainWindow):
         if self.tabs.currentWidget() is self.play_page:
             self.update_local_players()
             self.board.update()
-            self.bench.update()
+            if self.robot_preview.isVisible():
+                # Hidden previews are not painted: the simulation keeps running without them.
+                self.refresh_robot_preview()
+                self.bench.update()
         if self.tabs.currentWidget() is self.calibration_page and self.calibration_key != sim.profile:
             self.calibration_key = sim.profile
             for row, square in enumerate(chess.SQUARES):
@@ -2334,6 +2731,8 @@ class MainWindow(QMainWindow):
             self.refresh_inventory()
         if self.tabs.currentWidget() is self.hardware:
             self.hardware.refresh_deposits()
+        if self.tabs.currentWidget() is self.online:
+            self.online.sync_bench()
 
     def refresh_inventory(self):
         sim = self.session.sim
@@ -2489,6 +2888,7 @@ class MainWindow(QMainWindow):
         self.setPalette(qt_palette(theme))
         self.setStyleSheet(stylesheet(theme))
         self.sidebar.update_icons(theme.text)
+        self.robot_preview.update_icons(theme.text)
         for control, symbol in ((self.menu_button, "menu"), (self.focus_button, "focus"),
                                 (self.settings_button, "settings")):
             control.setIcon(icon(symbol, theme.text))
@@ -2526,6 +2926,7 @@ class MainWindow(QMainWindow):
                                        "highlight_last": self.board_highlight.isChecked(),
                                        "scale": self.board_scale.value()},
                    "digital":self.digital_mode.isChecked(),
+                   "play_view":self.view_preferences(),
                    "launch":self.launch_page.currentIndex(),"files":self.files_folder.text(),
                    "camera_options":asdict(self.optics.options),"camera_index":self.optics.camera_index.value(),
                    "virtual_camera":asdict(self.optics.virtual_settings),
@@ -2572,6 +2973,7 @@ class MainWindow(QMainWindow):
                         checkbox.setChecked(board_appearance[key])
                 if type(board_appearance.get("scale")) is int:
                     self.board_scale.setValue(board_appearance["scale"])
+            self.restore_view_preferences(value.get("play_view"))
             self.launch_page.setCurrentIndex(value["launch"])
             self.files_folder.setText(value["files"])
             self.optics.options = CameraOptions(**value.get("camera_options",{}))
@@ -2640,7 +3042,7 @@ class MainWindow(QMainWindow):
                        self.optics.hybrid_confirmation.toggled, self.skill.valueChanged, self.clock_minutes.valueChanged,
                        self.game_mode.currentIndexChanged, self.appearance.currentIndexChanged,
                        self.board_theme.currentIndexChanged, self.board_scale.valueChanged,
-                       self.board_coordinates.toggled, self.board_highlight.toggled,
+                       self.board_coordinates.toggled, self.board_highlight.toggled, self.auto_preview.toggled,
                        self.launch_page.currentIndexChanged, self.optics.preferences_changed):
             signal.connect(lambda *_: self.action(lambda: self.save_preferences(quiet=True)))
 
@@ -2654,6 +3056,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.timer.stop()
+        self.view_save_timer.stop()
+        self.stop_replay()
         if self.online.timer.isActive():
             self.online.controller.safety_changed.disconnect(self.online_safety)
             self.online.shutdown()

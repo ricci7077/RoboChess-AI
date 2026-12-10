@@ -161,6 +161,12 @@ def stylesheet(theme: Theme) -> str:
     QMenu::item:disabled {{color:{t.muted};}}
     QToolTip {{background:{t.panel};color:{t.text};border:1px solid {t.border};}}
     QSplitter::handle {{background:{t.border};}}
+    QFrame#robotPreview {{background:{t.panel};border:1px solid {t.border};border-radius:8px;}}
+    QFrame#robotPreview QToolButton {{padding:4px 5px;}}
+    QLabel#previewTitle {{font-weight:700;}}
+    QLabel#previewState[level="active"] {{color:{t.good};}}
+    QLabel#previewState[level="warning"] {{color:{t.warning};}}
+    QLabel#previewState[level="error"] {{color:{t.text};background:{t.danger};border-radius:5px;padding:4px 6px;}}
     """
 
 
@@ -185,9 +191,9 @@ ICON_PATHS = {
 }
 
 
-def icon(name: str, color: str) -> QIcon:
+def icon(name: str, color: str, path: str | None = None) -> QIcon:
     svg = QByteArray(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-                     f'<path d="{ICON_PATHS[name]}" fill="none" stroke="{color}" stroke-width="1.7" '
+                     f'<path d="{path or ICON_PATHS[name]}" fill="none" stroke="{color}" stroke-width="1.7" '
                      'stroke-linecap="round" stroke-linejoin="round"/></svg>'.encode())
     renderer = QSvgRenderer(svg)
     pixmap = QPixmap(36, 36)
