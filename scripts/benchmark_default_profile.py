@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, deque
+from collections import Counter
 from dataclasses import replace
 from hashlib import sha256
 import json
@@ -19,7 +19,7 @@ from robochess.game import Game
 from robochess.geometry import MotionProfile
 from robochess.neural_vision import ChessQLiteClassifier, NeuralFreeOptics
 from robochess.optics import OpticalStability, OpticalState, StabilitySettings, guard_neural_changes
-from robochess.physical_game import PhysicalGame, PhysicalPhase
+from robochess.physical_game import PhysicalGame
 from robochess.vision import Calibration
 from scripts.verify_recorded_vision import score_events
 

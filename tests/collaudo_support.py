@@ -15,12 +15,12 @@ import threading
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QEvent, QObject, QProcess, QtMsgType, qInstallMessageHandler
+from PySide6.QtCore import QEvent, QProcess, QtMsgType, qInstallMessageHandler
 from PySide6.QtGui import QAction, QDesktopServices
 from PySide6.QtWidgets import (
-    QAbstractButton, QAbstractItemView, QAbstractSlider, QAbstractSpinBox, QApplication, QCheckBox,
+    QAbstractButton, QAbstractItemView, QAbstractSlider, QAbstractSpinBox, QApplication,
     QComboBox, QDialog, QFileDialog, QInputDialog, QLineEdit, QMenu, QMessageBox, QPlainTextEdit,
-    QPushButton, QRadioButton, QTabBar, QTabWidget, QTextEdit, QToolButton, QWidget,
+    QPushButton, QRadioButton, QTabBar, QTabWidget, QTextEdit, QWidget,
 )
 
 ROOT = Path(__file__).resolve().parents[1]

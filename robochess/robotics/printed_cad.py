@@ -14,7 +14,7 @@ from .printed_beam import beam_screen
 from .printed_braces import BRACE_OFFSET, BRACE_THICKNESS, BRACE_WIDTH, LAP_HALF, PIN_DIAMETER, PIN_HOLE, brace_layout
 from .printed_frame import (
     KEY_RETAINED, MATERIAL_DENSITY, PRINTERS, TRAY_PLATE_LENGTH, TRAY_PLATE_THICKNESS, TRAY_PLATE_WIDTH, TRAY_STAND_LENGTH,
-    TRAY_STAND_SPACING, TRAY_STAND_WIDTH, Frame, architecture_screen, bounds, foot_centers,
+    TRAY_STAND_SPACING, TRAY_STAND_WIDTH, architecture_screen, bounds, foot_centers,
     locking_sites, modules, node_directions, nodes, runs, splice_centers,
 )
 

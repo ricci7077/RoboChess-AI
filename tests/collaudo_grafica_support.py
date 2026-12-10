@@ -14,7 +14,7 @@ import numpy as np
 from PySide6.QtCore import QPoint, QRect
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import (
-    QAbstractButton, QAbstractScrollArea, QAbstractSpinBox, QCheckBox, QComboBox, QGroupBox, QLabel, QLineEdit,
+    QAbstractButton, QAbstractScrollArea, QAbstractSpinBox, QCheckBox, QComboBox, QLabel, QLineEdit,
     QPushButton, QRadioButton, QScrollArea, QScrollBar, QSplitterHandle, QStackedWidget, QStyle,
     QStyleOptionComboBox, QTabBar, QTabWidget, QWidget,
 )

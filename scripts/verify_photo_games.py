@@ -11,7 +11,6 @@ from time import perf_counter
 
 import chess
 import chess.pgn
-import cv2
 import numpy as np
 
 from robochess.autonomy import RecognitionMode
