@@ -11,7 +11,7 @@ import chess
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 
 from collaudo_support import build_window, dispose, guarded
 from robochess.fair_play import fair_play
@@ -42,6 +42,15 @@ def wait(condition, seconds=60.):
         QApplication.processEvents()
         sleep(.005)
     assert condition()
+
+
+def new_game_button(window):
+    return next(b for b in window.play_page.findChildren(QPushButton) if b.text() == "Nuova partita")
+
+
+def robochess_motion_error(text):
+    from robochess.geometry import MotionError
+    return MotionError(text)
 
 
 def engine_reply(monkeypatch, window, uci):
@@ -255,6 +264,62 @@ def test_unplannable_move_is_reported_and_never_committed(window, monkeypatch):
     assert panel.recover_button.isVisible() and not panel.replay_button.isEnabled()
     panel.recover_button.click()
     assert not window.session.fault and len(window.session.game.board.move_stack) == 1
+
+
+def test_new_game_resets_after_an_unplannable_move(window, monkeypatch):
+    """BUG-015: dopo un rifiuto del pianificatore, Nuova partita riparte senza dover prima ripristinare."""
+    window.action(lambda: window.switch_robot_configuration(LATERAL))
+    engine_reply(monkeypatch, window, "d7d5")
+    play_and_reply(window, "e2e4", 2)
+    assert window.session.fault
+    questions = []
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: questions.append(args[2]) or QMessageBox.StandardButton.Yes)
+    new_game_button(window).click()
+    assert questions and "interrott" in questions[0]
+    assert not window.session.fault and not window.session.game.board.move_stack
+    assert window.session.sim.profile.configuration == LATERAL
+    window.tabs.setCurrentWidget(window.play_page)
+    QApplication.processEvents()
+    assert window.robot_preview.state.text().startswith("Braccio fermo")
+    assert window.statusBar().currentMessage().startswith("Nuova partita")
+
+
+def test_new_game_cancels_a_long_trajectory_search(window, monkeypatch):
+    """BUG-015: una ricerca della traiettoria in corso non impedisce di iniziare una nuova partita."""
+    from threading import Event
+
+    started, finished = Event(), Event()
+
+    def slow(request, pose, cancelled=None):
+        started.set()
+        cancelled.wait(30)
+        finished.set()
+        raise robochess_motion_error("Pianificazione annullata.")
+
+    monkeypatch.setattr("robochess.gui.resolve_move", slow)
+    engine_reply(monkeypatch, window, "e7e5")
+    window.tabs.setCurrentWidget(window.play_page)
+    window.uci.setText("e2e4")
+    window.action(window.submit_text)
+    window.action(window.request_reply)
+    wait(lambda: started.is_set() and window.preflight is not None)
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    new_game_button(window).click()
+    assert finished.wait(5), "la ricerca annullata termina"
+    assert window.preflight is None and window.future is None and not window.session.fault
+    assert not window.session.game.board.move_stack
+    for _ in range(10):
+        QApplication.processEvents()
+    assert not window.session.game.board.move_stack and not window.session.fault, "il risultato annullato è ignorato"
+
+
+def test_new_game_can_be_declined_while_the_arm_is_blocked(window, monkeypatch):
+    window.action(lambda: window.switch_robot_configuration(LATERAL))
+    engine_reply(monkeypatch, window, "d7d5")
+    play_and_reply(window, "e2e4", 2)
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.No)
+    new_game_button(window).click()
+    assert window.session.fault and [m.uci() for m in window.session.game.board.move_stack] == ["e2e4"]
 
 
 def test_configuration_selectors_stay_synchronised_and_are_locked_during_motion(window, monkeypatch):

@@ -811,9 +811,13 @@ class MainWindow(QMainWindow):
                 state = "Movimento non eseguito · " + session.fault
                 if failure:
                     state += "\n" + " · ".join(filter(None, (failure.get("fase"), ", ".join(failure.get("vincoli", ())))))
+                state += ("\nPer proseguire: «Continua solo in digitale», «Ripristina» per riprovare "
+                          "oppure «Nuova partita».")
                 level = "error"
             elif self.preflight is not None:
-                state, level = f"Verifica della traiettoria · {self.preflight[0].uci()}", "warning"
+                state = (f"Verifica della traiettoria · {self.preflight[0].uci()}\n"
+                         "Puoi arrestarla o iniziare una «Nuova partita»")
+                level = "warning"
             elif self.future is not None:
                 state, level = "Stockfish sceglie la mossa · braccio fermo", ""
             elif session.active:
@@ -2403,12 +2407,44 @@ class MainWindow(QMainWindow):
         self.coach.sync()
         self.update_play_scene()
 
+    def interrupted_by_replacement(self) -> list[str]:
+        """Lavori del banco virtuale che una nuova partita interrompe."""
+        work = []
+        if self.preflight is not None:
+            work.append(f"la verifica della traiettoria di {self.preflight[0].uci()}")
+        if self.future is not None:
+            work.append("il calcolo di Stockfish")
+        if self.visual_batch is not None or self.visual_frames:
+            work.append("la lettura ottica virtuale")
+        if self.session.active or self.session.pending is not None:
+            work.append("il movimento simulato del braccio")
+        if self.session.fault:
+            work.append("l’arresto del banco simulato")
+        return work
+
     def can_replace(self) -> bool:
-        self.unlocked()
-        if not self.session.game.board.move_stack:
+        """Conferma la sostituzione della partita. Con il solo banco virtuale, interrompe anche i calcoli e gli arresti."""
+        if self.physical is not None or self.autonomy is not None:
+            # Physical play keeps the strict rule: the real board must be settled first.
+            self.unlocked()
+            work = []
+        else:
+            work = self.interrupted_by_replacement()
+        if not work and not self.session.game.board.move_stack:
             return True
-        return QMessageBox.question(self, "Sostituire la partita?", "Sostituire la partita aperta? "
-                                    "Le mosse non salvate andranno perse.") == QMessageBox.StandardButton.Yes
+        text = "Sostituire la partita aperta? Le mosse non salvate andranno perse."
+        if work:
+            text = (f"Sostituire la partita aperta? Verrà interrotto {', '.join(work)}. "
+                    "Il banco simulato ripartirà dalla posizione iniziale e le mosse non salvate andranno perse.")
+        if QMessageBox.question(self, "Sostituire la partita?", text) != QMessageBox.StandardButton.Yes:
+            return False
+        if work:
+            # Only virtual work: cancelled searches end on their own and their results are discarded.
+            self.stop_replay()
+            self.cancel_work()
+            if self.session.active:
+                self.session.stop("Partita sostituita.")
+        return True
 
     def new_game(self):
         if self.can_replace():
@@ -2423,7 +2459,8 @@ class MainWindow(QMainWindow):
                 self.request_reply()
 
     def open_game(self):
-        self.unlocked()
+        if self.physical is not None or self.autonomy is not None:
+            self.unlocked()
         path, _ = QFileDialog.getOpenFileName(self, "Apri partita", self.files_folder.text(), "Partita (*.json)")
         if path:
             game = Game.load(Path(path))

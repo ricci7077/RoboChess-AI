@@ -7,7 +7,8 @@
 - Comandi del pannello: prospettiva, vista dall’alto, rotazione, zoom, ripristino della vista, pausa, arresto, **Ripeti ultimo** in replay virtuale, che non cambia la partita, espansione e apertura del Simulatore 3D. Il selettore delle quattro configurazioni è sincronizzato con Simulatore, Hardware e web locale ed è bloccato durante un movimento.
 - In **Impostazioni → Generale** la nuova opzione **Mostra l’anteprima 3D a ogni nuova partita simulata**. Nelle partite solo digitali l’anteprima non compare e non calcola nulla.
 - Partita Lichess: nuova scheda **Banco 3D**, in sola lettura, con le sole mosse confermate dal server, il braccio fermo, nessuna analisi e il robot reale disabilitato. Il blocco Fair Play è invariato.
-- Nuovi `robochess/robot_preview.py`, `tests/test_robot_preview.py` (19 test) e `scripts/capture_robot_preview.py` per schermate e controllo dell’impaginazione in Qt nativo.
+- **Nuova partita** e **Apri…** non restano più bloccati dopo un rifiuto del pianificatore o durante una ricerca lunga della traiettoria: chiedono conferma, interrompono il lavoro del banco virtuale e ripartono dalla posizione iniziale (BUG-015). La partita fisica assistita conserva il controllo precedente.
+- Nuovi `robochess/robot_preview.py`, `tests/test_robot_preview.py` (22 test) e `scripts/capture_robot_preview.py` per schermate e controllo dell’impaginazione in Qt nativo.
 
 ## Allenatore e voce naturale (TASK-003)
 
