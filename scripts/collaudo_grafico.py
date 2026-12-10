@@ -88,9 +88,29 @@ def child(scale: str, output: Path, themes: bool, quick: bool):
                 label = f"minima-{window.width()}x{window.height()}"
             for name, page in pages():
                 shoot(name, page, label)
+            # Partita locale: the three views, Concentrazione and the compact menu with the 3D preview.
+            for mode in ("expanded", "classic"):
+                window.set_play_view(mode)
+                QApplication.processEvents()
+                shoot(f"partita-vista-{mode}", window.play_page, label)
+            window.set_play_view("robot")
+            window.tabs.setCurrentWidget(window.play_page)
+            window.toggle_focus_mode()
+            QApplication.processEvents()
+            shoot("partita-concentrazione", window.play_page, label)
+            window.toggle_focus_mode()
+            window.toggle_sidebar()
+            QApplication.processEvents()
+            shoot("partita-menu-compresso", window.play_page, label)
+            window.toggle_sidebar()
             open_game(window.online.controller, transport, "c2c4 e7e5 g1f3", black=True) \
                 if not window.online.controller.game else None
             shoot("online-partita", window.online, label)
+            window.tabs.setCurrentWidget(window.online)
+            window.online.match_details.setCurrentWidget(window.online.bench_tab)
+            QApplication.processEvents()
+            shoot("online-banco-3d", window.online, label)
+            window.online.match_details.setCurrentIndex(1)
 
         if themes:
             window.resize(1366, 768)
@@ -99,6 +119,9 @@ def child(scale: str, output: Path, themes: bool, quick: bool):
                 window.appearance.setCurrentText(theme)
                 for name, page in pages():
                     shoot(name, page, f"tema-{theme.replace(' · ', '-').replace(' ', '-')}")
+                window.set_play_view("expanded")
+                shoot("partita-vista-expanded", window.play_page, f"tema-{theme.replace(' · ', '-').replace(' ', '-')}")
+                window.set_play_view("robot")
             window.appearance.setCurrentIndex(0)
 
         def capture_dialog(dialog):

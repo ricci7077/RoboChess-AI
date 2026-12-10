@@ -524,6 +524,16 @@ class BenchViewport(QWidget):
         self._mesh_key = None
         self.update()
 
+    def rotate(self, degrees: float) -> None:
+        """Ruota soltanto la camera attorno al banco."""
+        self.camera.azimuth = (self.camera.azimuth + degrees) % 360
+        self.update()
+
+    def zoom_by(self, factor: float) -> None:
+        """Ingrandimento della camera entro gli stessi limiti della rotellina."""
+        self.camera.zoom = min(5., max(.3, self.camera.zoom * factor))
+        self.update()
+
     def set_option(self, name: str, enabled: bool) -> None:
         if name not in self.options:
             raise ValueError(f"Opzione 3D sconosciuta: {name}")

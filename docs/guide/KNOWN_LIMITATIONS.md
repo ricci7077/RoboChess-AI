@@ -2,6 +2,14 @@
 
 Per i problemi aperti e il loro stato consulta il [registro di progetto](../registro/README.md).
 
+## Anteprima 3D della partita
+
+- L’anteprima è disponibile nelle partite locali simulate. Nelle partite solo digitali e nella scacchiera fisica assistita non compare.
+- **Ripeti ultimo** ripete solo l’ultimo movimento completato della sessione. Oltre circa 2400 pose il replay ne conserva una ogni due o più.
+- Nella partita Lichess il banco mostra la posizione confermata con il braccio fermo. Non anima le mosse e la replica con il robot reale resta disabilitata fino al collaudo hardware.
+- Con Overhead Full 3D Printed, la cattura e4d5 dopo 1.e4 d5 è stata respinta in sviluppo dal pianificatore (deposito C18, circa 46 s di verifica). L’interfaccia mostra il rifiuto e non registra la mossa. Il caso non ha avviato nuove campagne.
+- A 125 e 150 % con finestre da 1280 × 720 o 1366 × 768, la colonna destra scorre in verticale e la scena resta alta 160 px. Scacchiera e comandi restano raggiungibili.
+
 ## 0.4.7 · Problemi aperti
 
 - **Installazione di Stockfish (BUG-002).** In una prova su copia pulita il download eseguito da `scripts/stockfish.ps1` si è interrotto e il motore non è stato installato. Se accade, riesegui lo script o seleziona un eseguibile esistente in Impostazioni. La causa è da verificare.

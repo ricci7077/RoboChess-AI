@@ -14,6 +14,16 @@ Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per il ripristino in una carte
 - **Ripristino.** Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per dipendenze fissate, SHA256 e dati originali. Tieni il manifesto del backup e la revisione Git insieme. Consulta le evidenze prima di valutare nuove campagne.
 - **Vincoli.** Sol diretto secondo la politica del progetto, al massimo un sottoagente se serve e Astra solo con autorizzazione esplicita. Usa risorse gratuite. La pubblicazione richiede autorizzazione. [Modelli e costi](MODEL_POLICY.md)
 
+## Anteprima 3D integrata · TASK-005
+
+Ramo locale `codex/anteprima-robot-integrata` da `9caf82b`, versione 0.4.7.post1, ambito CORE con verifica delle quattro configurazioni. Il file `CODEX_HANDOVER.md` è stato accorpato in questo documento (sezione [Ripresa dello sviluppo](#ripresa-dello-sviluppo)) e non esiste più.
+
+- **Causa del problema.** Dopo il redesign l’anteprima dipendeva da una casella non selezionata e non salvata. Spariva in Concentrazione e restava alta 160 px in una colonna a scorrimento che tagliava il braccio e spingeva fuori i comandi.
+- **Struttura.** `robochess/robot_preview.py` contiene pannello, modalità di vista, registrazione del movimento per il replay (`MotionRecorder`, `ReplayScene`) e scena online in sola lettura (`ConfirmedScene`). In `gui.py`, `play_split` ha tre colonne: scacchiera, colonna estesa e colonna destra. `fit_play_split` mantiene la scacchiera alla dimensione della vista classica e la colonna destra non sotto il minimo dei suoi controlli.
+- **Fonte unica.** `bench`, `large_bench` e la sessione sono lo stesso oggetto. La pianificazione resta nel preflight in background e il timer da 25 ms anima la sessione. Il replay sostituisce solo la scena disegnata. La scheda Lichess legge la scacchiera confermata dal controller online, senza pianificare.
+- **Preferenze.** La chiave `play_view` di `.local/settings.json` contiene vista, dimensioni per disposizione e opzione automatica. I valori non validi tornano ai predefiniti senza toccare le altre preferenze.
+- **Verifica.** `tests/test_robot_preview.py`; `scripts/capture_robot_preview.py` per schermate, `--window-states` e `--check-layout` in Qt nativo. [Prove](../prove/TEST_REPORT.md#anteprima-3d-integrata--10-dicembre-2026)
+
 ## UI & UX Edition · 0.4.7.post1
 
 La revisione continua da `c562429` sul ramo locale `codex/hybrid`. Il tag `baseline-ui-ux-0.4.7` identifica il riferimento prima del redesign. Il nuovo menu conserva i pannelli desktop e la transizione tra lobby e partita. Il flusso online mantiene Lichess come fonte autorevole e il blocco centrale Fair Play. Profili robotici, salvataggi e archivi rimangono compatibili con le versioni precedenti.

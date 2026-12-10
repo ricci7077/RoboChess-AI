@@ -1,5 +1,42 @@
 # Rapporto prove
 
+## Anteprima 3D integrata · 10 dicembre 2026
+
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8, PySide6 / Qt 6.12.1, pytest 9.2.0. Monitor 2560 × 1440 a 96 DPI. Stockfish, CadQuery, SciPy e Vosk assenti. Ramo `codex/anteprima-robot-integrata` da `9caf82b`. Ambito CORE (TASK-005), con verifica delle quattro configurazioni. Non cambiano cinematica, profili, CAD o pianificazione. Nessun robot, porta seriale o webcam usati.
+
+Il motore manca, quindi le prove sostituiscono soltanto la scelta della mossa di Stockfish. Traiettorie, prese, depositi e rifiuti sono pianificati ed eseguiti dal simulatore reale.
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione completa `.\.venv\Scripts\python -m pytest -q`, Qt offscreen | **628 superati, 2 falliti, 18 saltati** in 747 s, uscita 1, sul codice finale. Falliti: i due test 3MF di BUG-013, bloccato. I saltati coincidono con la baseline: 5 Stockfish, 10 CadQuery, 2 SciPy, 1 Vosk. Nessuna violazione di accesso alla chiusura |
+| `tests/test_robot_preview.py` | **19 superati**. Coprono: anteprima predefinita e casella; scena completa al primo fotogramma dopo una partita digitale; tre viste e scacchiera almeno al 97 % della vista classica, senza scorrimento a 1280 × 720, 1366 × 768 e 1920 × 1080; due clic, trascinamento e SAN con anteprima visibile; nessun calcolo nelle partite digitali; nessun disegno ad anteprima nascosta; animazione, pausa, arresto e replay senza modifiche alla partita; cattura e4d5 verso il deposito; rifiuto di d7d5 sul Laterale non registrato e recuperabile; selettori sincronizzati e bloccati in movimento; mossa e7e5 verificata sulle quattro configurazioni; preferenze salvate e valori non validi; Concentrazione e menu compresso; limite del registratore; scheda Lichess con le sole mosse confermate e Fair Play attivo |
+| Suite interessate: `test_gui`, `test_desktop_ux`, `test_viewport`, `test_robot_configuration`, `test_control_center`, `test_online`, `test_collaudo_ui`, `test_collaudo_grafica` e la nuova suite | 159 superati, 3 saltati (Stockfish) in 132 s |
+
+### Impaginazione in Qt nativo
+
+`scripts/capture_robot_preview.py --check-layout`, finestra Windows nativa con `QT_SCALE_FACTOR` 1, 1,25 e 1,5. Dimensioni 1280 × 720, 1366 × 768 e 1920 × 1080. Viste: Digitale + Robot 3D, esteso, Classica, Concentrazione e menu compresso. In tutte le 45 combinazioni ci sono **0 rilievi** dei controlli del collaudo grafico (sovrapposizioni, testo eliso, controlli compressi o fuori finestra) e nessuno scorrimento orizzontale.
+
+| Scala | Casella della scacchiera, Classica → anteprima | Altezza della scena (anteprima / esteso) | Scorrimento verticale della colonna |
+|---|---|---|---|
+| 100 % | 55,9 → 55,9 px a 1280 × 720; 100,9 → 100,9 px a 1920 × 1080 | 167–452 px / 461–821 px | no |
+| 125 % | 37,1 → 37,1 px a 1280 × 720; 73,1 → 73,1 px a 1920 × 1080 | 160–273 px / 160–601 px | sì a 1280 × 720 e 1366 × 768 |
+| 150 % | 25,1 → 25,1 px a 1280 × 720; 55,1 → 55,1 px a 1920 × 1080 | 160 px / 160–457 px | sì, tranne la vista estesa a 1920 × 1080 |
+
+La prima esecuzione ha trovato una colonna destra tagliata in orizzontale nelle viste Classica ed estesa e il nome della configurazione eliso. Correzioni: larghezza minima della colonna calcolata sui controlli, passaggio alla vista estesa in colonna quando tre colonne non entrano, selettore adattato al nome, margine articolare spostato nel suggerimento. Il controllo è conservato nello script.
+
+`--window-states`: finestra normale 1240 × 760 e massimizzata 2560 × 1369 su schermo 2560 × 1440, scacchiera quadrata e banco visibile in entrambe.
+
+`scripts/collaudo_grafico.py` offscreen, scale 1, 1,25 e 1,5, con le nuove viste partita, Concentrazione, menu compresso, banco Lichess e quattro temi: 141, 89 e 89 schermate e 10 finestre per scala, nessun avviso Qt, scacchiera senza differenze. L’unico rilievo è quello già accettato di Hardware alla larghezza minima. Le esecuzioni precedenti avevano trovato:
+
+- sovrapposizioni nella scheda Lichess **Banco 3D** alla dimensione minima e a 150 %, corrette con lo scorrimento della scheda e una nota più breve;
+- a 150 % e 1280 × 720, una scena schiacciata e una barra orizzontale nel primo fotogramma della Partita dopo una partita digitale. La scena, nascosta nelle partite digitali, tornava visibile dentro un divisore dimensionato a vuoto. Ora il divisore viene ricalcolato e l’area di scorrimento si adatta alla comparsa della pagina. Test `test_preview_is_complete_on_the_first_frame_after_a_digital_game`.
+
+### Schermate
+
+Undici schermate Qt native a 1366 × 768 in `docs/ui/screenshots/20-…` – `30-…`, acquisite in 35 s da `scripts/capture_robot_preview.py`, con partite e account sintetici. [Indice](../ui/INTERFACCIA.md#schermate-acquisite)
+
+**Non verificato.** Robot reale, webcam e Lichess reale: fuori ambito e non autorizzati. DPI di sistema Windows al 125 e 150 %: simulati con `QT_SCALE_FACTOR` sullo stesso monitor. Risposte reali di Stockfish: motore assente.
+
 ## Allenatore e voce naturale · 9 dicembre 2026
 
 **Ambiente.** Windows 11 Pro x64, Python 3.14.8, PySide6 / Qt 6.12.1, pytest 9.2.0, Qt offscreen. Piper 1.9.0 con onnxruntime 1.32.0 su CPU e voce `it_IT-paola-medium` in `.local/voice/piper`, SHA-256 verificato. Voci Windows OneCore: Cosimo ed Elsa. Stockfish, CadQuery, SciPy e Vosk assenti. Ramo `codex/coach-voce-naturale` da `917c3b1`. Ambito CORE (TASK-003): allenatore, voce e interfaccia. Nessuna modifica a robotica, visione o profili Desktop e Overhead. Nessun robot, porta seriale o webcam usati.
