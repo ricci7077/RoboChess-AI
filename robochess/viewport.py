@@ -9,7 +9,7 @@ import chess
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (
-    QBrush, QColor, QFont, QImage, QLinearGradient, QPainter, QPainterPath, QPen, QPolygonF,
+    QBrush, QColor, QFont, QImage, QLinearGradient, QPainter, QPainterPath, QPen,
 )
 from PySide6.QtWidgets import QWidget
 
@@ -488,7 +488,8 @@ def draw_meshes(painter: QPainter, projection: Projection, meshes: list[Mesh], s
         if color is not latest:
             painter.setBrush(color)
             latest = color
-        painter.drawConvexPolygon(QPolygonF([QPointF(x, y) for x, y in shape]))
+        # A plain point list draws the same pixels as a QPolygonF and skips a wrapper per face.
+        painter.drawConvexPolygon([QPointF(x, y) for x, y in shape])
 
 
 class BenchViewport(QWidget):
