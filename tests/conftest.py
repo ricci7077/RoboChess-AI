@@ -1,5 +1,16 @@
 """Raggruppamento della suite senza spostare i moduli storici."""
+import os
+from pathlib import Path
+import sys
+
 import pytest
+
+# Qt "offscreen" on Windows does not see the system fonts unless QT_QPA_FONTDIR points to them: it then
+# falls back to a font about twice as wide, and layout checks fail or pass depending on the shell (BUG-018).
+if sys.platform == "win32":
+    _fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+    if _fonts.is_dir():
+        os.environ.setdefault("QT_QPA_FONTDIR", str(_fonts))
 
 
 GROUPS = {
