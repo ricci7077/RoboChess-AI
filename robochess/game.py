@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from time import sleep
 
 import chess
 import chess.pgn
@@ -40,9 +41,24 @@ def write_json(path: Path, value: object) -> None:
             temporary.unlink(missing_ok=True)
             raise
     try:
-        os.replace(temporary, path)
+        _replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+# Windows may hold a just-written file open for a moment (antivirus, indexing): os.replace then
+# fails with "access denied". A short bounded retry keeps the save atomic; a lasting lock still raises.
+REPLACE_WAITS = (.01, .02, .05, .1, .2, .4, .6)
+
+
+def _replace(source: Path, target: Path) -> None:
+    for wait in REPLACE_WAITS:
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            sleep(wait)
+    os.replace(source, target)
 
 
 @dataclass
