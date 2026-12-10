@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 
 from .desktop_state import ChessClock, archived_color
 from .design import (
-    DEFAULT_THEME, LOGO, THEMES, VERSION, Disclosure, Sidebar, icon, make_scrollable, qt_palette, scroll_area, stylesheet,
+    DEFAULT_THEME, EDITION, LOGO, SHORT_EDITION, THEMES, VERSION, Disclosure, Sidebar, icon, make_scrollable, qt_palette, scroll_area, stylesheet,
 )
 from .autonomy import AutonomousGame, Phase, RecognitionMode
 from .coach_qt import CoachPanel, REVIEW
@@ -140,7 +140,7 @@ class MainWindow(QMainWindow):
         self.recorder = MotionRecorder()
         self.replay: ReplayScene | None = None
         self.replay_paused = False
-        self.setWindowTitle(f"RoboChess AI {VERSION} · UI & UX Edition")
+        self.setWindowTitle(f"RoboChess AI {VERSION} · {EDITION}")
         self.setWindowIcon(QIcon(str(LOGO)))
         # Replacing the window style sheet on a theme change drops the font inherited from the window:
         # the widgets fall back to the application font, which therefore has to be the same.
@@ -169,7 +169,8 @@ class MainWindow(QMainWindow):
         identity = QVBoxLayout()
         identity.setSpacing(0)
         identity.addWidget(brand)
-        subtitle = QLabel(f"{VERSION} · UI & UX Edition")
+        subtitle = QLabel(f"{VERSION} · {SHORT_EDITION}")
+        subtitle.setToolTip(f"RoboChess AI {VERSION} · {EDITION}")
         subtitle.setObjectName("version")
         identity.addWidget(subtitle)
         top.addLayout(identity)
@@ -918,7 +919,7 @@ class MainWindow(QMainWindow):
         title = QLabel("Guida e informazioni")
         title.setObjectName("pageTitle")
         layout.addWidget(title)
-        layout.addWidget(QLabel(f"RoboChess AI {VERSION} · UI & UX Edition"))
+        layout.addWidget(QLabel(f"RoboChess AI {VERSION} · {EDITION}"))
         layout.addWidget(button("Guida all’interfaccia", lambda: show_report(
             self, "docs/ui/INTERFACCIA.md", "Guida all’interfaccia")))
         layout.addWidget(button("Manuale utente", lambda: show_report(self, "docs/guide/USER_GUIDE.md", "Manuale utente")))
