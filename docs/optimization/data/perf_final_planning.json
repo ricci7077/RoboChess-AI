@@ -1,0 +1,168 @@
+{
+ "environment": {
+  "python": "3.14.8",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "pyside6": "6.12.1",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "python_chess": "1.11.2",
+  "git": "f667386",
+  "stockfish": "assente: mossa del motore sostituita da una sequenza fissa",
+  "neural_weights": "assenti in .local/model-evaluation: inferenza non misurata"
+ },
+ "runs": 3,
+ "scenarios": {
+  "planning": {
+   "cases": {
+    "DESKTOP e7e5": {
+     "seconds": {
+      "median": 0.3030641000950709,
+      "min": 0.3002422999124974,
+      "max": 0.32707480003591627,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.0008011999307200313,
+      "min": 0.0007878000615164638,
+      "max": 0.0008321999339386821,
+      "n": 3
+     }
+    },
+    "DESKTOP e4d5": {
+     "seconds": {
+      "median": 0.10246619989629835,
+      "min": 0.09713890007697046,
+      "max": 0.10470829997211695,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0008011999307200313,
+      "min": 0.0007878000615164638,
+      "max": 0.0008321999339386821,
+      "n": 3
+     }
+    },
+    "DESKTOP_LATERAL_500 e7e5": {
+     "seconds": {
+      "median": 0.04662290005944669,
+      "min": 0.0457264999859035,
+      "max": 0.04989849997218698,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0014974999940022826,
+      "min": 0.0014480999670922756,
+      "max": 0.001563300029374659,
+      "n": 3
+     }
+    },
+    "DESKTOP_LATERAL_500 e4d5": {
+     "seconds": {
+      "median": 1.6507163000060245,
+      "min": 1.643829800072126,
+      "max": 1.7341171000152826,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0014974999940022826,
+      "min": 0.0014480999670922756,
+      "max": 0.001563300029374659,
+      "n": 3
+     }
+    },
+    "OVERHEAD e7e5": {
+     "seconds": {
+      "median": 0.22198429994750768,
+      "min": 0.22182139998767525,
+      "max": 0.24091520009096712,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.0007483999943360686,
+      "min": 0.0007429999532178044,
+      "max": 0.0007916999747976661,
+      "n": 3
+     }
+    },
+    "OVERHEAD e4d5": {
+     "seconds": {
+      "median": 28.322330499999225,
+      "min": 24.81759690004401,
+      "max": 29.363664499949664,
+      "n": 3
+     },
+     "outcome": "rifiuto: Sequenza non eseguibile per e4d5. Discesa su C18: Nessun assetto articolare cont",
+     "profile_s": {
+      "median": 0.0007483999943360686,
+      "min": 0.0007429999532178044,
+      "max": 0.0007916999747976661,
+      "n": 3
+     }
+    },
+    "OVERHEAD_HYBRID e7e5": {
+     "seconds": {
+      "median": 1.291969500016421,
+      "min": 1.2025203999364749,
+      "max": 1.3178462999640033,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.033909999998286366,
+      "min": 0.0300628999248147,
+      "max": 0.04433740000240505,
+      "n": 3
+     }
+    },
+    "OVERHEAD_HYBRID e4d5": {
+     "seconds": {
+      "median": 15.93340730003547,
+      "min": 10.271765499957837,
+      "max": 16.255400600028224,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.033909999998286366,
+      "min": 0.0300628999248147,
+      "max": 0.04433740000240505,
+      "n": 3
+     }
+    }
+   },
+   "memory": {
+    "working_set_mib": {
+     "median": 76.0,
+     "min": 75.79296875,
+     "max": 76.37109375,
+     "n": 3
+    },
+    "private_mib": {
+     "median": 832.74609375,
+     "min": 832.3671875,
+     "max": 832.9765625,
+     "n": 3
+    },
+    "peak_working_set_mib": {
+     "median": 150.40234375,
+     "min": 150.12890625,
+     "max": 150.40625,
+     "n": 3
+    }
+   },
+   "process_wall_s": {
+    "median": 44.99611039995216,
+    "min": 43.72698959999252,
+    "max": 48.58923170005437,
+    "n": 3
+   }
+  }
+ }
+}

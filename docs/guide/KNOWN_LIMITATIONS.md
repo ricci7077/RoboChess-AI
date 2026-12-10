@@ -7,8 +7,14 @@ Per i problemi aperti e il loro stato consulta il [registro di progetto](../regi
 - L’anteprima è disponibile nelle partite locali simulate. Nelle partite solo digitali e nella scacchiera fisica assistita non compare.
 - **Ripeti ultimo** ripete solo l’ultimo movimento completato della sessione. Oltre circa 2400 pose il replay ne conserva una ogni due o più.
 - Nella partita Lichess il banco mostra la posizione confermata con il braccio fermo. Non anima le mosse e la replica con il robot reale resta disabilitata fino al collaudo hardware.
-- Con Overhead Full 3D Printed, la cattura e4d5 dopo 1.e4 d5 è stata respinta in sviluppo dal pianificatore (deposito C18, circa 46 s di verifica). L’interfaccia mostra il rifiuto e non registra la mossa. Il caso non ha avviato nuove campagne.
+- Con Overhead Full 3D Printed, la cattura e4d5 dopo 1.e4 d5 è respinta dal pianificatore (deposito C18). La verifica richiede circa 16 s sui core ad alte prestazioni (25 s prima della 0.4.7.post2) e fino al doppio se Windows la esegue su un core efficiente, con lo stesso esito. L’interfaccia mostra il rifiuto e non registra la mossa. Il caso non ha avviato nuove campagne.
 - A 125 e 150 % con finestre da 1280 × 720 o 1366 × 768, la colonna destra scorre in verticale e la scena resta alta 160 px. Scacchiera e comandi restano raggiungibili.
+
+## 0.4.7.post2 · Prestazioni e ambiente
+
+- Durante i movimenti Hybrid il banco 3D ridisegna a ogni fotogramma le circa 20 000 facce del telaio: l'animazione è meno fluida che nelle altre configurazioni.
+- La memoria privata impegnata dal processo (circa 0,9 GB) comprende circa 740 MiB riservati da NumPy/OpenBLAS per i thread di calcolo; la memoria effettivamente usata è circa 0,2 GB. Il rapporto strutturale Overhead può differire nelle ultime cifre tra PC con un numero diverso di core (BUG-017).
+- Avviare RoboChess dalla cartella del progetto o con **Avvia RoboChess.cmd**: preferenze, Stockfish, modelli e voci sono cercati in `.local/` rispetto alla cartella corrente.
 
 ## 0.4.7 · Problemi aperti
 

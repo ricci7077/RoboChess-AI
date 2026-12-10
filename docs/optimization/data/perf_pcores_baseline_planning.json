@@ -1,0 +1,186 @@
+{
+ "environment": {
+  "python": "3.14.8",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "pyside6": "6.12.1",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "python_chess": "1.11.2",
+  "git": "790f0c4",
+  "stockfish": "assente: mossa del motore sostituita da una sequenza fissa",
+  "neural_weights": "assenti in .local/model-evaluation: inferenza non misurata",
+  "affinity": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ]
+ },
+ "runs": 3,
+ "scenarios": {
+  "planning": {
+   "cases": {
+    "DESKTOP e7e5": {
+     "seconds": {
+      "median": 0.3610797000583261,
+      "min": 0.3511947999941185,
+      "max": 0.3711814000271261,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.0007842000341042876,
+      "min": 0.0007704000454396009,
+      "max": 0.0008076999802142382,
+      "n": 3
+     }
+    },
+    "DESKTOP e4d5": {
+     "seconds": {
+      "median": 0.11137379996944219,
+      "min": 0.10903180006425828,
+      "max": 0.11327840003650635,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0007842000341042876,
+      "min": 0.0007704000454396009,
+      "max": 0.0008076999802142382,
+      "n": 3
+     }
+    },
+    "DESKTOP_LATERAL_500 e7e5": {
+     "seconds": {
+      "median": 0.052349000005051494,
+      "min": 0.05196409998461604,
+      "max": 0.05363129999022931,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0014951999764889479,
+      "min": 0.0014574999222531915,
+      "max": 0.0015258999774232507,
+      "n": 3
+     }
+    },
+    "DESKTOP_LATERAL_500 e4d5": {
+     "seconds": {
+      "median": 1.8860587000381202,
+      "min": 1.8652009000070393,
+      "max": 1.9069285000441596,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0014951999764889479,
+      "min": 0.0014574999222531915,
+      "max": 0.0015258999774232507,
+      "n": 3
+     }
+    },
+    "OVERHEAD e7e5": {
+     "seconds": {
+      "median": 0.3784189000725746,
+      "min": 0.37151860003359616,
+      "max": 0.38033590000122786,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.0007576999487355351,
+      "min": 0.0007436000742018223,
+      "max": 0.0008967999601736665,
+      "n": 3
+     }
+    },
+    "OVERHEAD e4d5": {
+     "seconds": {
+      "median": 24.962135699926876,
+      "min": 24.845877300016582,
+      "max": 25.805914900032803,
+      "n": 3
+     },
+     "outcome": "rifiuto: Sequenza non eseguibile per e4d5. Discesa su C18: Nessun assetto articolare cont",
+     "profile_s": {
+      "median": 0.0007576999487355351,
+      "min": 0.0007436000742018223,
+      "max": 0.0008967999601736665,
+      "n": 3
+     }
+    },
+    "OVERHEAD_HYBRID e7e5": {
+     "seconds": {
+      "median": 0.9547435001004487,
+      "min": 0.9236895999638364,
+      "max": 0.9881861000321805,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.017273300094529986,
+      "min": 0.01529010001104325,
+      "max": 0.017510299920104444,
+      "n": 3
+     }
+    },
+    "OVERHEAD_HYBRID e4d5": {
+     "seconds": {
+      "median": 12.848171300021932,
+      "min": 12.54536280001048,
+      "max": 13.025762900011614,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.017273300094529986,
+      "min": 0.01529010001104325,
+      "max": 0.017510299920104444,
+      "n": 3
+     }
+    }
+   },
+   "memory": {
+    "working_set_mib": {
+     "median": 75.109375,
+     "min": 74.96484375,
+     "max": 76.0703125,
+     "n": 3
+    },
+    "private_mib": {
+     "median": 831.65234375,
+     "min": 831.1015625,
+     "max": 832.56640625,
+     "n": 3
+    },
+    "peak_working_set_mib": {
+     "median": 149.92578125,
+     "min": 149.1328125,
+     "max": 149.96484375,
+     "n": 3
+    }
+   },
+   "process_wall_s": {
+    "median": 42.17547180003021,
+    "min": 41.53104280005209,
+    "max": 42.85064970003441,
+    "n": 3
+   }
+  }
+ }
+}

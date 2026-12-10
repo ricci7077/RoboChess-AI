@@ -1,0 +1,46 @@
+# Passaggio di consegne per lo sviluppo
+
+Regole comuni a chiunque sviluppi RoboChess AI, persona o assistente (Claude Code, Codex o altri).
+Le istruzioni specifiche restano in [AGENTS.md](../../AGENTS.md) (Codex) e [CLAUDE.md](../../CLAUDE.md) (Claude);
+la storia delle versioni è in [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md).
+
+## Stato di partenza
+
+- Ultima revisione pubblicata: `0.4.7.post1` (UI & UX Edition), più l'anteprima 3D integrata (TASK-005).
+- Audit di qualità e prestazioni: ramo `codex/audit-qualita-prestazioni`, riferimento locale
+  `baseline-audit-0.4.7.post1`. [Avanzamento e rapporti](../optimization/WORK_PROGRESS.md)
+- Lavori e problemi aperti: [registro](../registro/README.md). Architettura: [ARCHITECTURE.md](ARCHITECTURE.md)
+  e [diagrammi](../architecture/README.md). Guida tecnica: [DEVELOPER_GUIDE.md](../guide/DEVELOPER_GUIDE.md).
+
+## Flusso di lavoro
+
+1. Controllare `git status --short --branch`; partire da `main` su un ramo `codex/<attività>`.
+2. Scegliere la voce dal registro rispettando le dipendenze; fissare piano e criterio di accettazione.
+3. Implementare con il codice esistente (nessuna riscrittura estetica), aggiungere test mirati,
+   eseguire le prove pertinenti e poi la regressione completa.
+4. Aggiornare registro, [TEST_REPORT.md](../prove/TEST_REPORT.md), [CHANGELOG.md](../../CHANGELOG.md) e i
+   rapporti toccati; commit locali piccoli e verificabili. Pubblicazione solo su autorizzazione.
+
+## Protezioni
+
+| Area | Regola |
+|---|---|
+| Robot reale | Nessun movimento, firmware o porta seriale durante lo sviluppo; validità fisica solo con verbale di collaudo supervisionato. |
+| Dispositivi | Webcam, microfono, seriale e account personali solo su azione dell'utilizzatore. |
+| Fair Play | `robochess/fair_play.py` blocca centralmente ogni assistenza nelle partite online; non si aggira. |
+| Risultati robotici | Rapporti, campagne, FEM, CAD, calibrazioni e traiettorie storiche non si sovrascrivono; le ottimizzazioni della pianificazione devono dare impronte identiche (`scripts/plan_fingerprint.py`). |
+| Visione | ChessQ Lite V6 predefinito, profilo Default come riferimento (`baseline-vision-default`), nessun addestramento. |
+| Dati | Dati personali, foto, video, diagnostica e configurazioni del PC in `.local/`; evidenze versionate solo sintetiche; segreti nel Gestore credenziali di Windows. |
+| Git | Nessun `reset --hard`, `clean` distruttivo, force push, cancellazione di rami o tag. |
+| Risorse | Nessuna API a pagamento, nessun acquisto di crediti, al massimo un sottoagente attivo. |
+
+## Ambiente
+
+- Windows: `.\.venv\Scripts\python -m pytest -q`; avvio `.\.venv\Scripts\python -m robochess` dalla radice
+  del progetto oppure `Avvia RoboChess.cmd`.
+- Avviare sempre dalla radice: preferenze, Stockfish, modelli e voci sono cercati in `.local/` rispetto
+  alla cartella corrente. Il `.venv` di questo PC contiene anche una copia installata (non modificabile)
+  del pacchetto, più vecchia del sorgente: avviando da un'altra cartella verrebbe eseguita quella.
+  [Debito tecnico](../optimization/TECHNICAL_DEBT.md)
+- Risorse scaricabili descritte in [RESOURCE_MANIFEST.json](../../RESOURCE_MANIFEST.json); backup e ripristino
+  nella [guida al ripristino](../guide/RESTORE_GUIDE.md).

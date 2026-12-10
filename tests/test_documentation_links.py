@@ -15,7 +15,7 @@ LINK = re.compile(r"!?\[[^\]\n]*\]\((<[^>\n]+>|[^)\s]+)(?:\s+\"[^\"\n]*\")?\)")
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.MULTILINE | re.DOTALL)
 CODE = re.compile(r"`[^`\n]+`")
 SKIPPED_PARTS = {"build", "dist", "node_modules"}
-ROOT_FILES = {"README.md", "AGENTS.md", "CHANGELOG.md"}
+ROOT_FILES = {"README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md"}
 
 
 def markdown_files() -> list[Path]:

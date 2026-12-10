@@ -2,6 +2,12 @@
 
 Per lo stato corrente e le nuove segnalazioni, usa il [registro di progetto](../registro/README.md). Qui restano le tappe e i criteri di accettazione per versione.
 
+## Code Quality & Performance Edition · 0.4.7.post2
+
+| Attività | Ambito | Accettazione |
+|---|---|---|
+| TASK-006 | ALL | Inventario e mappa dei moduli, misure di riferimento e finali negli stessi scenari, ottimizzazioni con risultati robotici identici, regressione completa, documentazione tecnica in `docs/architecture/` e `docs/optimization/` |
+
 ## Continuità del progetto · 0.4.7.post1
 
 | Attività | Ambito | Accettazione |

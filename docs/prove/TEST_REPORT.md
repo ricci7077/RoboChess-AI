@@ -1,5 +1,20 @@
 # Rapporto prove
 
+## Audit di qualità e prestazioni · 10 dicembre 2026
+
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8, PySide6 / Qt 6.12.1, pytest 9.2.0, i7-13700K. Stockfish, CadQuery, SciPy e Vosk assenti; pesi neurali assenti. Ramo `codex/audit-qualita-prestazioni` da `790f0c4` (tag locale `baseline-audit-0.4.7.post1`), ambito ALL (TASK-006). Nessun robot, porta seriale, webcam, microfono o account usati.
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione completa `.\.venv\Scripts\python -m pytest -q -rs`, Qt offscreen | **641 superati, 3 falliti, 18 saltati** in 635 s, prima della stesura del confronto prestazioni. Falliti: i due test 3MF di BUG-013 (bloccato) e il controllo dei link, per il rapporto di confronto non ancora scritto. Saltati: 5 Stockfish, 10 CadQuery, 2 SciPy, 1 Vosk, come nella baseline. Esito finale nella riga seguente |
+| Regressione completa finale, codice definitivo | **642 superati, 2 falliti, 18 saltati** in 318 s, uscita 1. Falliti: solo i due test 3MF di BUG-013. Saltati: 5 Stockfish, 10 CadQuery, 2 SciPy, 1 Vosk. Una regressione intermedia aveva rilevato il nome lungo dell'edizione troncato nell'intestazione a 744 × 440 (`test_collaudo_grafica`): l'intestazione usa ora il nome breve, il titolo della finestra quello completo |
+| Primo giro della regressione | 640 superati, 4 falliti: oltre a BUG-013, due test dell'anteprima falliti anche sul codice di riferimento per i font della piattaforma offscreen (BUG-018, corretto in `tests/conftest.py`) |
+| Nuovi test | `tests/test_atomic_write.py` (4, BUG-016, falliti sul codice di riferimento), `tests/test_planning_equivalence.py` (7: prefiltro delle collisioni contro l'implementazione 0.4.7.post1 su 3000 segmenti per 5 dimensioni, contatti al bordo, cinematica bit per bit con `np.cross`) |
+| Traiettorie | `scripts/plan_fingerprint.py`: impronte SHA-256 identiche al codice di riferimento per 8 casi sentinella (risposta e cattura in Desktop, Laterale, Overhead stampato, Hybrid), esiti e numero di pose compresi |
+| Banco 3D | Hash dei pixel identici al codice di riferimento per 4 configurazioni × 3 viste |
+| Qt nativo | `scripts/capture_robot_preview.py --check-layout`: 15 combinazioni di vista e finestra (1280 × 720, 1366 × 768, 1920 × 1080) senza rilievi; schermate locali in `.local/audit/screens` con titolo `0.4.7.post2 · Code Quality & Performance Edition` |
+| Prestazioni | Esecuzioni alternate sui core P: pianificazione −31 / −40 % (sospese), −4 / −13 % (appoggiate); disegno del banco −41 %; mosse simulate −26 / −28 %; salvataggi falliti da 1–2 su 100 a 0 su 500; avvio e memoria invariati. [Confronto](../optimization/PERFORMANCE_COMPARISON.md) |
+
 ## Anteprima 3D integrata · 10 dicembre 2026
 
 **Ambiente.** Windows 11 Pro x64, Python 3.14.8, PySide6 / Qt 6.12.1, pytest 9.2.0. Monitor 2560 × 1440 a 96 DPI. Stockfish, CadQuery, SciPy e Vosk assenti. Ramo `codex/anteprima-robot-integrata` da `9caf82b`. Ambito CORE (TASK-005), con verifica delle quattro configurazioni. Non cambiano cinematica, profili, CAD o pianificazione. Nessun robot, porta seriale o webcam usati.

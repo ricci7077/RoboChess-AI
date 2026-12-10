@@ -14,6 +14,15 @@ Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per il ripristino in una carte
 - **Ripristino.** Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per dipendenze fissate, SHA256 e dati originali. Tieni il manifesto del backup e la revisione Git insieme. Consulta le evidenze prima di valutare nuove campagne.
 - **Vincoli.** Sol diretto secondo la politica del progetto, al massimo un sottoagente se serve e Astra solo con autorizzazione esplicita. Usa risorse gratuite. La pubblicazione richiede autorizzazione. [Modelli e costi](MODEL_POLICY.md)
 
+## Code Quality & Performance Edition · 0.4.7.post2 · TASK-006
+
+Ramo `codex/audit-qualita-prestazioni` da `790f0c4` (tag locale `baseline-audit-0.4.7.post1`), ambito ALL, nessuna nuova funzione.
+
+- **Regole comuni.** [DEVELOPMENT_HANDOVER.md](DEVELOPMENT_HANDOVER.md) raccoglie le regole valide per qualsiasi assistente; [CLAUDE.md](../../CLAUDE.md) le riassume per Claude Code. AGENTS.md e MODEL_POLICY.md restano per Codex; i modelli GPT, Sol, Luna e Astra sono riferimenti storici.
+- **Modifiche.** Controllo collisioni e cinematica più rapidi con traiettorie identiche, disegno del banco 3D con pixel identici, scrittura atomica affidabile su Windows (BUG-016), font di sistema per le prove `offscreen` (BUG-018), importazioni inutilizzate rimosse. [Modifiche](../optimization/REFACTORING_REPORT.md)
+- **Strumenti.** `scripts/code_audit.py`, `scripts/perf_baseline.py`, `scripts/perf_report.py`, `scripts/plan_fingerprint.py`. [Guida per lo sviluppo](../guide/DEVELOPER_GUIDE.md)
+- **Da decidere.** Numero di thread BLAS e rapporti strutturali (BUG-017); reinstallazione modificabile del pacchetto nel `.venv`. [Debito tecnico](../optimization/TECHNICAL_DEBT.md)
+
 ## Anteprima 3D integrata · TASK-005
 
 Ramo locale `codex/anteprima-robot-integrata` da `9caf82b`, versione 0.4.7.post1, ambito CORE con verifica delle quattro configurazioni. Il file `CODEX_HANDOVER.md` è stato accorpato in questo documento (sezione [Ripresa dello sviluppo](#ripresa-dello-sviluppo)) e non esiste più.

@@ -1,0 +1,168 @@
+{
+ "environment": {
+  "python": "3.14.8",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "pyside6": "6.12.1",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "python_chess": "1.11.2",
+  "git": "790f0c4",
+  "stockfish": "assente: mossa del motore sostituita da una sequenza fissa",
+  "neural_weights": "assenti in .local/model-evaluation: inferenza non misurata"
+ },
+ "runs": 3,
+ "scenarios": {
+  "planning": {
+   "cases": {
+    "DESKTOP e7e5": {
+     "seconds": {
+      "median": 0.36623589997179806,
+      "min": 0.3573389999801293,
+      "max": 0.37523200002033263,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.0008001999231055379,
+      "min": 0.0007902999641373754,
+      "max": 0.0008059999672695994,
+      "n": 3
+     }
+    },
+    "DESKTOP e4d5": {
+     "seconds": {
+      "median": 0.11888199998065829,
+      "min": 0.10683910001534969,
+      "max": 0.1206366999540478,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0008001999231055379,
+      "min": 0.0007902999641373754,
+      "max": 0.0008059999672695994,
+      "n": 3
+     }
+    },
+    "DESKTOP_LATERAL_500 e7e5": {
+     "seconds": {
+      "median": 0.05382400006055832,
+      "min": 0.05313579994253814,
+      "max": 0.05536310002207756,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0015670000575482845,
+      "min": 0.0014550999039784074,
+      "max": 0.0015863999724388123,
+      "n": 3
+     }
+    },
+    "DESKTOP_LATERAL_500 e4d5": {
+     "seconds": {
+      "median": 1.9350326999556273,
+      "min": 1.8130807999987155,
+      "max": 1.965594399953261,
+      "n": 3
+     },
+     "outcome": "ok",
+     "profile_s": {
+      "median": 0.0015670000575482845,
+      "min": 0.0014550999039784074,
+      "max": 0.0015863999724388123,
+      "n": 3
+     }
+    },
+    "OVERHEAD e7e5": {
+     "seconds": {
+      "median": 0.6490037000039592,
+      "min": 0.3551363000879064,
+      "max": 0.7129675000905991,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.0007683000294491649,
+      "min": 0.0007239000406116247,
+      "max": 0.0007736999541521072,
+      "n": 3
+     }
+    },
+    "OVERHEAD e4d5": {
+     "seconds": {
+      "median": 56.55136849998962,
+      "min": 51.64392410009168,
+      "max": 57.348427499993704,
+      "n": 3
+     },
+     "outcome": "rifiuto: Sequenza non eseguibile per e4d5. Discesa su C18: Nessun assetto articolare cont",
+     "profile_s": {
+      "median": 0.0007683000294491649,
+      "min": 0.0007239000406116247,
+      "max": 0.0007736999541521072,
+      "n": 3
+     }
+    },
+    "OVERHEAD_HYBRID e7e5": {
+     "seconds": {
+      "median": 2.1643908999394625,
+      "min": 2.1565383999841288,
+      "max": 2.261025600018911,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.032696900074370205,
+      "min": 0.03158970002550632,
+      "max": 0.036402199999429286,
+      "n": 3
+     }
+    },
+    "OVERHEAD_HYBRID e4d5": {
+     "seconds": {
+      "median": 29.50897820002865,
+      "min": 28.89225269993767,
+      "max": 29.848467799951322,
+      "n": 3
+     },
+     "outcome": "ok alternativo",
+     "profile_s": {
+      "median": 0.032696900074370205,
+      "min": 0.03158970002550632,
+      "max": 0.036402199999429286,
+      "n": 3
+     }
+    }
+   },
+   "memory": {
+    "working_set_mib": {
+     "median": 75.3828125,
+     "min": 75.2265625,
+     "max": 75.54296875,
+     "n": 3
+    },
+    "private_mib": {
+     "median": 832.11328125,
+     "min": 831.9296875,
+     "max": 832.24609375,
+     "n": 3
+    },
+    "peak_working_set_mib": {
+     "median": 150.2890625,
+     "min": 150.046875,
+     "max": 150.65625,
+     "n": 3
+    }
+   },
+   "process_wall_s": {
+    "median": 91.25175150006544,
+    "min": 86.47837570006959,
+    "max": 93.19895560003351,
+    "n": 3
+   }
+  }
+ }
+}

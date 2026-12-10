@@ -1,0 +1,58 @@
+[
+  {
+    "case": "desktop-reply",
+    "outcome": "ok",
+    "poses": 86,
+    "sha256": "ac4d2c344eb2df7d10e753b2594ad38b1ee9e35435e0318375b65e01d835b9b3",
+    "seconds": 0.305
+  },
+  {
+    "case": "desktop-capture",
+    "outcome": "ok",
+    "poses": 174,
+    "sha256": "04a00934d03dd45f6c61d36bcbdb3b410a293d9e1e4646c08221298b231761e6",
+    "seconds": 0.101
+  },
+  {
+    "case": "lateral-reply",
+    "outcome": "ok",
+    "poses": 84,
+    "sha256": "acd9875ff2d1eee476c76aaf2a31a6b3341132d4638f7077574790cae4d929a5",
+    "seconds": 0.048
+  },
+  {
+    "case": "lateral-capture",
+    "outcome": "ok",
+    "poses": 189,
+    "sha256": "298235d200986566e47f756637849b51bac22c542efdc5219c6ee558e671ce13",
+    "seconds": 1.643
+  },
+  {
+    "case": "printed-reply",
+    "outcome": "ok",
+    "poses": 118,
+    "sha256": "f09b7db6c1eb0a62657a9f4fbe96f6bb49aacc33c1d7242302f79275869fa571",
+    "seconds": 0.221
+  },
+  {
+    "case": "printed-capture",
+    "outcome": "rifiuto",
+    "poses": 0,
+    "sha256": "62968096d960fb673035164303ed72497f88a9b9372b2da3d40df3535261c0e4",
+    "seconds": 29.204
+  },
+  {
+    "case": "hybrid-reply",
+    "outcome": "ok",
+    "poses": 150,
+    "sha256": "c2d2fc58848bb5331b004fc83ce50a75739d67ab6907843bf13ff0d6ceaa7e40",
+    "seconds": 1.287
+  },
+  {
+    "case": "hybrid-capture",
+    "outcome": "ok",
+    "poses": 3964,
+    "sha256": "630fcef74e35fdcf8054d20f65c602881927e0ae27b5d79018d176b6c4409cb6",
+    "seconds": 16.676
+  }
+]

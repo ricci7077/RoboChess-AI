@@ -1,5 +1,15 @@
 # Cronologia
 
+## Code Quality & Performance Edition · 0.4.7.post2 (TASK-006)
+
+- Nessuna nuova funzione. Audit completo del codice, delle prestazioni e della sicurezza sulla base `0.4.7.post1`. [Avanzamento e rapporti](docs/optimization/WORK_PROGRESS.md)
+- Ricerca delle traiettorie più rapida (−31 / −40 % per Overhead e Hybrid, −4 / −13 % per Desktop e Laterale) con risultati identici bit per bit: prefiltro delle collisioni con i supporti senza NumPy per pochi elementi e prodotto vettoriale della cinematica senza `np.cross`. Le impronte delle traiettorie coincidono in tutti i casi sentinella delle quattro configurazioni (`scripts/plan_fingerprint.py`). [Modifiche](docs/optimization/REFACTORING_REPORT.md)
+- Banco 3D disegnato più velocemente con pixel identici (−41 % per fotogramma, mosse simulate −26 / −28 %): le facce passano a `drawConvexPolygon` senza un `QPolygonF` ciascuna. [Confronto](docs/optimization/PERFORMANCE_COMPARISON.md)
+- I salvataggi JSON non falliscono più quando Windows tiene aperto per un istante il file appena scritto (BUG-016).
+- Rimosse le importazioni inutilizzate. Nuovi strumenti offline: `scripts/code_audit.py`, `scripts/perf_baseline.py`, `scripts/perf_report.py`, `scripts/plan_fingerprint.py`.
+- Nuovi documenti: [CLAUDE.md](CLAUDE.md), [DEVELOPMENT_HANDOVER](docs/progetto/DEVELOPMENT_HANDOVER.md), [guida per lo sviluppo](docs/guide/DEVELOPER_GUIDE.md), [diagrammi dell'architettura](docs/architecture/README.md) con [decisioni](docs/architecture/decisions/README.md), rapporti in `docs/optimization/`.
+- Segnalato BUG-017: il rapporto strutturale Overhead dipende dal numero di thread BLAS; la scelta resta all'utilizzatore.
+
 ## Anteprima 3D del banco nella partita (TASK-005)
 
 - La **Partita locale** simulata mostra di nuovo il banco 3D accanto alla scacchiera, attivo per impostazione predefinita. Il selettore **Vista** offre **Classica**, **Digitale + Robot 3D** e **Robot 3D esteso**; la casella **Mostra anteprima del banco** passa tra Classica e anteprima. Vista e dimensioni dei pannelli sono salvate in `.local/settings.json`. [Guida](docs/ui/INTERFACCIA.md#anteprima-3d-del-banco)

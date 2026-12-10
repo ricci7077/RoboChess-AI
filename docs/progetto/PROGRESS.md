@@ -2,6 +2,11 @@
 
 Per le attività da riprendere e i problemi aperti, consulta il [registro di progetto](../registro/README.md).
 
+## Code Quality & Performance Edition · 0.4.7.post2 · dicembre 2026
+
+- **ALL (TASK-006).** Audit di codice, prestazioni, sicurezza e documentazione senza nuove funzioni. Ricerca delle traiettorie e disegno 3D più rapidi con risultati identici, salvataggi affidabili su Windows (BUG-016), prove dell'impaginazione indipendenti dai font della sessione (BUG-018). Misure prima e dopo negli stessi scenari. [Avanzamento](../optimization/WORK_PROGRESS.md) · [Confronto](../optimization/PERFORMANCE_COMPARISON.md)
+- **Ripresa.** Decidere il numero di thread BLAS (BUG-017) e consultare il [debito tecnico](../optimization/TECHNICAL_DEBT.md).
+
 ## Copertura del Desktop Laterale 50 cm · dicembre 2026
 
 - **DESKTOP e CORE (TASK-002, DESKTOP-004E).** Campagna di copertura in simulazione, livelli A–E, passando dalla sessione come il programma. La presa del re passa a 60 mm, perché a 35 mm il corpo della pinza entrava nel re. Una ricerca a strati, solo per il Laterale, sostituisce il fascio quando questo non trova la sequenza. Le prese fuori portata sono respinte subito con la causa. Dopo le correzioni riescono tutte le mosse raggiungibili: 856/856 trasferimenti, 103/103 casi speciali e 1483/1483 mosse di partita, senza timeout. Prima erano 672/1004, 26/126 e 746/1807. Le altre mosse sono escluse per geometria. Il 100 % non è raggiungibile con nessun montaggio laterale provato: al massimo 38/64 caselle, con base e vassoi su un rialzo di 50 mm. Desktop e Overhead riproducono le campagne registrate. [Copertura](../../hardware/desktop/lateral_500/COPERTURA.md) · [Resoconto](../../reports/COPERTURA_LATERALE.md) · [Prove](../prove/TEST_REPORT.md)

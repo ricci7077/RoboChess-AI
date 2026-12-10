@@ -21,6 +21,7 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 | BUG-001 | OVERHEAD | Media | Confermato | [Timeout durante un trasferimento simulato di Overhead Hybrid](#bug-001--timeout-in-overhead-hybrid). Ripetere il caso e isolare la causa del timeout. |
 | BUG-002 | CORE | Media | Da verificare | [Download Stockfish 19 interrotto su Windows](#bug-002--download-stockfish-19-interrotto). Riprovare su un'installazione pulita per distinguere una connessione interrotta da un problema di distribuzione. |
 | BUG-003 | CORE | Bassa | Confermato | [Violazione di accesso alla chiusura di Python su Windows](#bug-003--violazione-di-accesso-alla-chiusura). Indagare la causa nella chiusura di Qt nativo. |
+| BUG-017 | OVERHEAD | Media | Da verificare | [Rapporto strutturale dipendente dal numero di thread BLAS](#bug-017--rapporto-strutturale-e-thread-blas). Serve una decisione sul numero di thread di NumPy/OpenBLAS: con un thread il rapporto è più rapido e riproducibile tra PC, ma cambiano cifre finali, segni dei modi ed elementi scelti tra membri simmetrici. |
 | BUG-013 | OVERHEAD | Bassa | Bloccato | [Piatti 3MF non identici byte per byte con zlib-ng](#bug-013--3mf-e-versione-di-zlib). Serve una decisione di progetto sul criterio di riproducibilità. |
 | BUG-014 | CORE | Bassa | Bloccato | [Scenario «Timeout» dell'emulatore attende 300 ms nel thread grafico](#bug-014--attesa-dellemulatore-nel-thread-grafico). La lettura diagnostica è sincrona anche per l'USB reale: renderla asincrona richiede una decisione di progetto e la verifica al banco. |
 
@@ -132,6 +133,27 @@ I problemi BUG-004…BUG-014 provengono dal collaudo software del 9 dicembre 202
 - **Correzione:** con il solo banco virtuale, **Nuova partita** e **Apri…** chiedono conferma indicando cosa interrompono (verifica della traiettoria, calcolo di Stockfish, movimento simulato o arresto), annullano i calcoli e ripartono dalla posizione iniziale. La partita fisica assistita conserva il controllo rigoroso. Il pannello 3D indica come proseguire dopo un rifiuto e durante una verifica lunga.
 - **Evidenza:** `test_new_game_resets_after_an_unplannable_move`, `test_new_game_cancels_a_long_trajectory_search`, `test_new_game_can_be_declined_while_the_arm_is_blocked`. Durante la ricerca lunga di Overhead Printed l'interfaccia resta reattiva (pausa massima 79 ms) e la nuova partita la interrompe in 11 ms.
 
+### BUG-016 · Salvataggio atomico interrotto da un blocco temporaneo di Windows
+
+- **Contesto:** audit del 10 dicembre 2026 su `codex/audit-qualita-prestazioni` (base `790f0c4`), Windows 11, Python 3.14.8.
+- **Passi:** salvare e rileggere ripetutamente lo stesso file JSON (partita, preferenze, profili) con `game.write_json`.
+- **Osservato:** `os.replace` falliva saltuariamente con `PermissionError [WinError 5]` mentre antivirus o indicizzazione tenevano aperto il file appena scritto: 2–3 casi su 300 salvataggi, 1 su 100 nella misura di riferimento. L'utente vedeva un salvataggio non riuscito.
+- **Correzione:** `_replace` ripete `os.replace` fino a sette volte con attese crescenti (1,38 s in totale). Il file precedente resta intatto finché la sostituzione non riesce; un blocco persistente solleva ancora l'errore e gli altri errori non vengono ripetuti.
+- **Evidenza:** `tests/test_atomic_write.py` (4 test, falliti prima della correzione), 0 errori su 300 salvataggi e letture alternati.
+
+### BUG-018 · Prove dell'impaginazione dipendenti dai font della sessione
+
+- **Contesto:** regressione dell'audit del 10 dicembre 2026 (TASK-006), Windows 11, Qt 6.12.1, piattaforma `offscreen` impostata dai supporti di prova.
+- **Osservato:** `test_preview_is_visible_by_default_and_the_checkbox_hides_it` e `test_view_mode_sizes_and_automatic_preview_are_saved` fallivano anche sul codice di riferimento `790f0c4` e su `4230f4a`, per cui il rapporto prove indicava 22 test superati. Senza `QT_QPA_FONTDIR` la piattaforma `offscreen` non trova i font di Windows e usa un ripiego largo circa il doppio: «Overhead · Hybrid Metal Frame» misura 377 px invece di 184 e la vista estesa ripiega sulla sola colonna. L'esito dipendeva dalle variabili della shell che avvia pytest.
+- **Correzione:** `tests/conftest.py` imposta `QT_QPA_FONTDIR` sulla cartella dei font di Windows, se non già definita. Il codice dell'applicazione non cambia; nella finestra nativa i font erano già corretti.
+- **Evidenza:** `tests/test_robot_preview.py` 22 superati senza variabili d'ambiente aggiuntive.
+
+### BUG-017 · Rapporto strutturale e thread BLAS
+
+- **Contesto:** audit del 10 dicembre 2026, `structural_report(Frame())` di Overhead stampato 3D, NumPy 2.5.5 con OpenBLAS, i7-13700K (24 thread logici).
+- **Osservato:** con il numero di thread predefinito il rapporto richiede 1,35–2,43 s e l'importazione di NumPy impegna circa 760 MiB di memoria privata; con `OPENBLAS_NUM_THREADS=1` servono 0,36–0,37 s e 20 MiB. I due rapporti non sono identici: 1842 valori su 4028 differiscono per arrotondamento, 7 per il segno di un autovettore e alcuni picchi cadono su membri simmetrici diversi. Ogni impostazione è ripetibile, ma il risultato predefinito dipende dal numero di core del PC.
+- **Prossimo passo:** decidere se fissare il numero di thread (per esempio a 1 all'avvio) e rigenerare i rapporti strutturali di riferimento con l'impostazione scelta. Finché la decisione manca, il comportamento resta invariato per non cambiare risultati robotici registrati.
+
 ## Come aggiornare il registro
 
 1. Cerca una voce esistente prima di aggiungerne una. Riusa l'ID se proviene da [TASKS.md](../progetto/TASKS.md). Per le voci nuove usa il prossimo numero libero `TASK-NNN` o `BUG-NNN`, senza riutilizzare ID già assegnati.
@@ -145,6 +167,9 @@ Aggiorna lo stato operativo qui. [TASKS.md](../progetto/TASKS.md) conserva i cri
 
 | ID | Voce | Esito ed evidenza |
 |---|---|---|
+| TASK-006 | Audit di qualità, prestazioni e documentazione tecnica (ALL), revisione 0.4.7.post2 | Nessuna nuova funzione. Pianificazione −31 / −40 % (Overhead, Hybrid) con traiettorie identiche, banco 3D −41 % con pixel identici, BUG-016 e BUG-018 corretti, BUG-017 aperto. Rapporti in `docs/optimization/`, architettura in `docs/architecture/`, `CLAUDE.md`. [Avanzamento](../optimization/WORK_PROGRESS.md) · [Confronto](../optimization/PERFORMANCE_COMPARISON.md) · [Prove](../prove/TEST_REPORT.md#audit-di-qualità-e-prestazioni--10-dicembre-2026) |
+| BUG-018 | [Prove dell'impaginazione dipendenti dai font della sessione](#bug-018--prove-dellimpaginazione-dipendenti-dai-font-della-sessione) (CORE) | `tests/conftest.py` fornisce i font di Windows alla piattaforma `offscreen`; i due test dell'anteprima passano senza variabili esterne. Nessun cambiamento nell'applicazione. |
+| BUG-016 | [Salvataggio atomico interrotto da un blocco temporaneo di Windows](#bug-016--salvataggio-atomico-interrotto-da-un-blocco-temporaneo-di-windows) (CORE) | Nuovo tentativo limitato di `os.replace` in `game.write_json`; il file precedente resta integro. `tests/test_atomic_write.py`, 0 errori su 300 cicli. [Avanzamento](../optimization/WORK_PROGRESS.md) |
 | BUG-015 | [Nuova partita bloccata dopo un rifiuto del pianificatore](#bug-015--nuova-partita-bloccata-dopo-un-rifiuto-del-pianificatore) (CORE) | Con il banco virtuale, Nuova partita e Apri… interrompono calcoli e arresti dopo una conferma. Tre test in `tests/test_robot_preview.py`; regressione 631 superati, 2 falliti (BUG-013). [Prove](../prove/TEST_REPORT.md#anteprima-3d-integrata--10-dicembre-2026) |
 | TASK-005 | Anteprima 3D integrata nella partita (CORE, quattro configurazioni) | Banco 3D nella Partita locale simulata, attivo per impostazione predefinita, con viste Classica, Digitale + Robot 3D e Robot 3D esteso salvate. Stessa sessione del Simulatore 3D, comandi di vista, pausa, arresto e replay virtuale. Scheda Lichess in sola lettura. Test `tests/test_robot_preview.py`, schermate 20–30 e controllo dell’impaginazione in Qt nativo. Regressione 628 superati, 2 falliti (BUG-013). [Prove](../prove/TEST_REPORT.md#anteprima-3d-integrata--10-dicembre-2026) |
 | TASK-003 | Allenatore più didattico e voce naturale (CORE) | Giudizi in pedoni, minacce, posizioni critiche, esito della variante, mossa migliore e risposta dell’avversario dopo un errore. Voce neurale Piper offline come scelta automatica, con ritorno a Windows. Regressione 609 superati, 2 falliti (BUG-013). [Prove](../prove/TEST_REPORT.md#allenatore-e-voce-naturale--9-dicembre-2026) |

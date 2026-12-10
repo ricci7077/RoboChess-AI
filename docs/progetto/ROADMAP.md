@@ -1,5 +1,9 @@
 # Milestone
 
+## Code Quality & Performance Edition · 0.4.7.post2
+
+- Audit di qualità e prestazioni senza nuove funzioni, base per la 0.4.8. [Rapporti](../optimization/WORK_PROGRESS.md)
+
 ## Continuità di sviluppo · 0.4.7.post1
 
 - Ripristino Windows x64 con tre script locali e dipendenze fissate. Archivio degli originali deduplicato e indice di ripresa delle campagne. [Guida](../guide/RESTORE_GUIDE.md) · [Indice](../common/CAMPAIGN_INDEX.md)

@@ -2,6 +2,8 @@
 
 I risultati descrivono campagne sintetiche e modelli strutturali ideali. La disponibilità degli archivi permette di consultare anche gli arresti, i timeout e i candidati scartati. La compatibilità con un banco reale è una verifica separata.
 
+L'audit 0.4.7.post2 (TASK-006) non ha rieseguito campagne né modificato risultati: le ottimizzazioni del pianificatore producono traiettorie identiche bit per bit sui casi sentinella ([impronte](../optimization/data/plan_fingerprint_baseline.json), [ADR 0001](../architecture/decisions/0001-ottimizzazioni-con-impronte-identiche.md)). I rapporti FEM dipendono dal numero di thread BLAS del PC che li ha prodotti (BUG-017).
+
 | Area | Dati e consultazione | Ripresa |
 |---|---|---|
 | Desktop originale | [Prove Desktop](../desktop/DESKTOP_TEST_REPORT.md), [dati di compatibilità](../../reports) e [riferimento e8c8](../robotica/ROBOTICS_RELIABILITY_REPORT.md) | Selezionare profilo Desktop e FEN della prova prima di interpretare i dati |

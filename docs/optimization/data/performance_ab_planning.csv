@@ -1,0 +1,10 @@
+gruppo,metrica,unità,prima,prima_intervallo,dopo,dopo_intervallo,variazione,esito
+Memoria,"Memoria privata, processo di pianificazione",MiB,831,831–832 (n=3),833,832–833 (n=3),+0 %,
+Pianificazione,Traiettoria DESKTOP e4d5,s,0.109,0.107–0.109 (n=3),0.104,0.0976–0.105 (n=3),-4 %,ok
+Pianificazione,Traiettoria DESKTOP e7e5,s,0.357,0.356–0.358 (n=3),0.305,0.298–0.316 (n=3),-15 %,ok alternativo
+Pianificazione,Traiettoria DESKTOP_LATERAL_500 e4d5,s,1.8,1.77–1.81 (n=3),1.61,1.61–1.7 (n=3),-10 %,ok
+Pianificazione,Traiettoria DESKTOP_LATERAL_500 e7e5,s,0.0503,0.0499–0.0507 (n=3),0.0478,0.0456–0.0516 (n=3),-5 %,ok
+Pianificazione,Traiettoria OVERHEAD e4d5,s,35.2,21–53.3 (n=3),28.9,13.7–30.4 (n=3),-18 %,rifiuto: Sequenza non eseguibile per e4d
+Pianificazione,Traiettoria OVERHEAD e7e5,s,0.347,0.346–0.353 (n=3),0.219,0.218–0.224 (n=3),-37 %,ok alternativo
+Pianificazione,Traiettoria OVERHEAD_HYBRID e4d5,s,25.9,10.9–28.1 (n=3),16.4,7.17–16.5 (n=3),-37 %,ok alternativo
+Pianificazione,Traiettoria OVERHEAD_HYBRID e7e5,s,0.819,0.805–2.25 (n=3),1.26,0.558–1.29 (n=3),+54 %,ok alternativo
