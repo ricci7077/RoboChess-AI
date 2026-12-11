@@ -28,7 +28,9 @@ Ramo `codex/modalita-elo` da `main` (`24295ce`, 0.4.9.dev0), ambito CORE e inter
   statistiche per livello e colore, senza stima del rating. [Difficoltà](../gioco/ENGINE_DIFFICULTY.md)
 - **Garanzie.** Pianificatore invariato (impronte `plan_fingerprint` identiche a `main` negli 8 casi); analisi
   0.4.9 e Fair Play integri. [Modalità](../gioco/GAME_MODE_SELECTION.md) · [Limiti](../gioco/ELO_LIMITATIONS.md)
-- **Prossimo passo.** Accettazione dell'utilizzatore; nessuna unione in `main` senza autorizzazione specifica.
+- **Stato.** Regressione completa in due parti: restano solo i due fallimenti noti di BUG-013. Pubblicato sul ramo e in
+  `main` (avanzamento rapido, su richiesta dell'utilizzatore).
+- **Prossimo passo.** Accettazione dell'utilizzatore, poi versione `0.4.9`. La 0.4.10 non è avviata.
 
 ## Advanced Game Analysis · 0.4.9.dev0 · TASK-008
 

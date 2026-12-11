@@ -805,7 +805,7 @@ class MainWindow(QMainWindow):
         self.scene_toggle.setVisible(not self.focus_mode)
         self.scene_toggle.setToolTip(
             "Mostra o nasconde la simulazione 3D del braccio accanto alla cronologia." if available else
-            "Disponibile nelle partite con robot: scegli «Con robot» in «Nuova partita».")
+            "Disponibile nelle partite simulate: scegli «Con robot» in «Nuova partita».")
         selector = self.play_view_selector
         previous = selector.blockSignals(True)
         selector.setCurrentIndex(selector.findData(mode))

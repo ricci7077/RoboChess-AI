@@ -206,9 +206,10 @@ def test_announces_only_new_confirmed_moves_and_repeat_uses_current_archive(desk
     voice.enabled.setChecked(True)
     voice.commands.setChecked(True)
     monkeypatch.setattr(voice, "say", lambda text, category: said.append((text, category)) if text else None)
-    window.digital_mode.setChecked(True)
     window.automatic.setChecked(False)
-    window.new_game()
+    # Partita senza robot dalla finestra «Nuova partita» (0.4.9.dev1), con le scelte predefinite.
+    from robochess.game_modes import GameConfig
+    window.new_game(GameConfig())
     assert said == [("Inizio partita. Muove il Bianco.", "moves")]
     board = window.session.game.board
     window.session.human_move(board.parse_san("e4"))
