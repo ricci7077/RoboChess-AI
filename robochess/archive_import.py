@@ -16,7 +16,7 @@ import chess.pgn
 
 from .archive_model import (
     GameRecord, RecordError, iso_utc, normalize_name, parse_time_control, pgn_date, pgn_datetime,
-    pgn_from_moves, platform_identity, read_pgn_games, replay, side_of, time_category,
+    SKIPPED, pgn_from_moves, platform_identity, read_pgn_games, replay, side_of, time_category,
 )
 from .game import Game, GameError
 from .online import FINISH_LABELS
@@ -138,12 +138,20 @@ def record_from_pgn_game(game: chess.pgn.Game, *, source: str = "pgn", source_re
     return _apply_identity(record, identity)
 
 
-def records_from_pgn_text(text: str, *, source_key: str, source: str = "pgn", identity: Identity | None = None):
-    """Restituisce `(record, problema)` per ogni partita. Le partite non valide hanno `record` None."""
-    for index, (game, problem) in enumerate(read_pgn_games(text)):
+def records_from_pgn_text(text: str, *, source_key: str, source: str = "pgn", identity: Identity | None = None,
+                          known: frozenset[int] = frozenset()):
+    """Restituisce `(record, problema)` per ogni partita. Le partite non valide hanno `record` None.
+
+    `known`: posizioni del file (stessa impronta) già archiviate, restituite come `SKIPPED` senza rileggerle.
+    """
+    skip = (lambda index: index in known) if known else None
+    for index, (game, problem) in enumerate(read_pgn_games(text, skip)):
         if problem:
             yield None, problem
             return
+        if game is SKIPPED:
+            yield SKIPPED, None
+            continue
         label = f"partita {index + 1}"
         try:
             yield record_from_pgn_game(game, source=source, source_ref=f"{source_key}#{index}", identity=identity), None

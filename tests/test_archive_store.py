@@ -48,7 +48,7 @@ def test_reopening_does_not_migrate_twice(tmp_path):
     ArchiveStore.open(path).close()
     connection = connect(path)
     assert migrate(connection) == []
-    assert connection.execute("SELECT count(*) FROM schema_migrations").fetchone()[0] == 1
+    assert connection.execute("SELECT count(*) FROM schema_migrations").fetchone()[0] == len(archive_db.MIGRATIONS)
     connection.close()
 
 
@@ -57,15 +57,16 @@ def test_new_migration_backs_up_existing_archive_first(tmp_path, monkeypatch):
     store = ArchiveStore.open(path)
     store.save(record())
     store.close()
-    extended = archive_db.MIGRATIONS + ((2, "Prova", ("CREATE TABLE prova (id INTEGER PRIMARY KEY)",)),)
+    following = archive_db.SCHEMA_VERSION + 1
+    extended = archive_db.MIGRATIONS + ((following, "Prova", ("CREATE TABLE prova (id INTEGER PRIMARY KEY)",)),)
     monkeypatch.setattr(archive_db, "MIGRATIONS", extended)
     connection = connect(path)
     copies = []
     applied = migrate(connection, migrations=extended,
                       before=lambda version: copies.append(archive_db.backup_to(
                           connection, tmp_path / f"pre-v{version}.sqlite3")))
-    assert applied == [2] and copies and archive_db.inspect_backup(copies[0])["games"] == 1
-    assert schema_version(connection) == 2
+    assert applied == [following] and copies and archive_db.inspect_backup(copies[0])["games"] == 1
+    assert schema_version(connection) == following
     connection.close()
 
 
@@ -82,11 +83,12 @@ def test_archive_from_a_newer_version_is_refused(tmp_path):
 def test_failed_migration_leaves_previous_schema(tmp_path):
     path = tmp_path / "archivio.sqlite3"
     ArchiveStore.open(path).close()
-    broken = archive_db.MIGRATIONS + ((2, "Errata", ("CREATE TABLE nuova (id INTEGER)", "SELECT * FROM assente")),)
+    following = archive_db.SCHEMA_VERSION + 1
+    broken = archive_db.MIGRATIONS + ((following, "Errata", ("CREATE TABLE nuova (id INTEGER)", "SELECT * FROM assente")),)
     connection = connect(path)
     with pytest.raises(sqlite3.OperationalError):
         migrate(connection, migrations=broken)
-    assert schema_version(connection) == 1
+    assert schema_version(connection) == archive_db.SCHEMA_VERSION
     assert not connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'nuova'").fetchone()
     connection.close()
 
@@ -360,3 +362,18 @@ def test_linking_an_account_assigns_only_unambiguous_existing_games(store):
         profile, "white", "loss", "sint_rivale")
     assert store.game(ambiguous.game_id)["profile_id"] is None
     assert store.assign_existing("lichess", "sint_me") == 0
+
+
+def test_archive_at_version_1_is_upgraded_to_the_statistics_index(tmp_path):
+    path = tmp_path / "archivio.sqlite3"
+    connection = connect(path)
+    migrate(connection, migrations=archive_db.MIGRATIONS[:1])
+    connection.close()
+    store = ArchiveStore.open(path)
+    try:
+        assert schema_version(store.connection) == archive_db.SCHEMA_VERSION >= 2
+        assert store.connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'games_statistics'").fetchone()
+        assert store.integrity() == []
+    finally:
+        store.close()

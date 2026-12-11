@@ -157,7 +157,8 @@ class ArchiveStatistics:
         where, params = self._where(selection)
         rows = self.connection.execute(
             f"SELECT r.platform, r.username_key, r.category, r.rating, r.rating_diff, r.recorded_at, g.id AS game_id "
-            f"FROM rating_history r JOIN games g ON g.id = r.game_id LEFT JOIN openings o ON o.id = g.opening_id "
+            # CROSS JOIN fissa l'ordine: scansione dell'indice delle partite, poi ricerca del rating per partita.
+            f"FROM games g CROSS JOIN rating_history r ON r.game_id = g.id LEFT JOIN openings o ON o.id = g.opening_id "
             f"{where} ORDER BY r.platform, r.username_key, r.category, r.recorded_at, g.id", params).fetchall()
         series: dict[tuple, list] = {}
         for row in rows:

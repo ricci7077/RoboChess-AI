@@ -16,7 +16,7 @@ from .archive_import import (
     MAX_PGN_FILE, Identity, file_digest, lichess_analysis, looks_like_saved_game, record_from_chess_com,
     record_from_lichess, record_from_saved_game, records_from_pgn_text,
 )
-from .archive_model import RecordError
+from .archive_model import SKIPPED, RecordError
 from .archive_store import ArchiveStore, ImportCounts
 from .fair_play import FAIR_PLAY_MESSAGE, fair_play
 from .online import OnlineError, username_part
@@ -68,10 +68,15 @@ def _import_file(store, path: Path, identity, import_id, cancel) -> ImportCounts
             return counts
         text = path.read_bytes().decode("utf-8-sig", errors="replace")
         key = file_digest(path)[:32]
+        # Stesso file già importato: le partite già archiviate non vengono rilette (contenuto identico).
+        known = store.known_source_indices("pgn", key)
         batch = []
-        for record, problem in records_from_pgn_text(text, source_key=key, identity=identity):
+        for record, problem in records_from_pgn_text(text, source_key=key, identity=identity, known=known):
             if cancel.is_set():
                 break
+            if record is SKIPPED:
+                counts.duplicates += 1
+                continue
             if problem:
                 counts.invalid += 1
                 counts.problems.append(f"{path.name}: {problem}")

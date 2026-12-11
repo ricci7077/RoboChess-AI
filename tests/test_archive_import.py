@@ -303,3 +303,28 @@ def test_fast_opening_keys_match_epd_classification():
                   if index % 7 == 0]
     games.append(("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2", ("g1f3", "b8c6")))
     assert [opening_book.classify(*game) for game in games] == [opening_book.classify_epd(*game) for game in games]
+
+
+def test_reimport_skips_known_entries_and_keeps_counts(tmp_path):
+    from threading import Event
+
+    from robochess.archive_store import ArchiveStore
+    from robochess.archive_sync import import_files
+
+    source = tmp_path / "multiple.pgn"
+    games = ['[White "Sintetico A"]\n[Black "Sintetico B"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0',
+             '[White "Sintetico C"]\n[Black "Sintetico D"]\n[Result "*"]\n\n1. e4 e4 *',
+             '[White "Sintetico E"]\n[Black "Sintetico F"]\n[Result "1/2-1/2"]\n\n1. d4 d5 {commento} 1/2-1/2']
+    source.write_text("\n\n".join(games) + "\n", encoding="utf-8")
+    store = ArchiveStore.open(tmp_path / "archivio.sqlite3")
+    try:
+        first = import_files(store, [source], None, Event())
+        assert (first.imported, first.invalid) == (2, 1)
+        again = import_files(store, [source], None, Event())
+        assert (again.imported, again.duplicates, again.invalid) == (0, 2, 1)
+        # Deleted entries come back; the others are still skipped.
+        store.delete([store.query()[0]["id"]])
+        third = import_files(store, [source], None, Event())
+        assert (third.imported, third.duplicates) == (1, 1) and store.count() == 2
+    finally:
+        store.close()

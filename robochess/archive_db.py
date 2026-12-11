@@ -179,6 +179,11 @@ MIGRATIONS: tuple[tuple[int, str, tuple[str, ...]], ...] = (
             value TEXT NOT NULL
         )""",
     )),
+    (2, "Indice di copertura per le statistiche", (
+        # Le statistiche leggono solo queste colonne: la scansione evita le righe con PGN e mosse.
+        """CREATE INDEX games_statistics ON games(profile_id, completion, user_outcome, user_color, sort_date,
+           platform, mode, time_category, opening_id, engine_skill, opponent_kind, ply_count)""",
+    )),
 )
 SCHEMA_VERSION = MIGRATIONS[-1][0]
 

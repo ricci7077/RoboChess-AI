@@ -704,6 +704,18 @@ class ArchiveStore:
         return [dict(row) for row in self.connection.execute(
             "SELECT * FROM imports ORDER BY id DESC LIMIT ?", (limit,))]
 
+    def known_source_indices(self, source: str, key: str) -> frozenset[int]:
+        """Posizioni di un file (identificato dall'impronta `key`) già presenti nell'archivio."""
+        rows = self.connection.execute(
+            "SELECT source_ref FROM games WHERE source = ? AND source_ref >= ? AND source_ref < ?",
+            (source, f"{key}#", f"{key}$"))
+        known = set()
+        for (reference,) in rows:
+            tail = reference.rsplit("#", 1)[-1]
+            if tail.isdigit():
+                known.add(int(tail))
+        return frozenset(known)
+
     def sync_state(self, platform: str, username: str) -> dict:
         row = self.connection.execute("SELECT * FROM sync_state WHERE platform = ? AND username_key = ?",
                                       (platform, username.casefold())).fetchone()

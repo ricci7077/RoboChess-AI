@@ -263,12 +263,25 @@ def board_after(record: GameRecord, ply: int | None = None) -> chess.Board:
     return replay(record.initial_fen, moves)
 
 
-def read_pgn_games(text: str):
-    """Itera le partite di un testo PGN (anche multiplo), senza interrompersi sugli errori."""
+SKIPPED = object()
+
+
+def read_pgn_games(text: str, skip=None):
+    """Itera le partite di un testo PGN (anche multiplo), senza interrompersi sugli errori.
+
+    `skip(indice)` vero: la partita viene saltata senza analizzarla e restituita come `SKIPPED`.
+    """
     stream = StringIO(text)
+    index = 0
     while True:
         offset = stream.tell()
         try:
+            if skip is not None and skip(index):
+                if not chess.pgn.skip_game(stream):
+                    return
+                yield SKIPPED, None
+                index += 1
+                continue
             game = chess.pgn.read_game(stream)
         except (ValueError, UnicodeDecodeError) as exc:
             yield None, f"PGN illeggibile vicino al carattere {offset}: {exc}"
@@ -276,3 +289,4 @@ def read_pgn_games(text: str):
         if game is None:
             return
         yield game, None
+        index += 1

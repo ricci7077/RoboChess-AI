@@ -141,12 +141,13 @@ def stylesheet(theme: Theme) -> str:
     QTabBar::tab:selected, QTabBar::tab:focus {{color:{t.text};border-bottom:2px solid {t.accent};}}
     QGroupBox {{border:1px solid {t.border};border-radius:8px;margin-top:12px;padding:10px 8px 8px;}}
     QGroupBox::title {{subcontrol-origin:margin;left:8px;color:{t.text};}}
-    QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTableWidget, QTextEdit, QListWidget,
+    QLineEdit, QSpinBox, QDoubleSpinBox, QDateTimeEdit, QComboBox, QTableView, QTextEdit, QListWidget,
     QPlainTextEdit, QComboBox QAbstractItemView {{
         background:{t.control};border:1px solid {t.border};border-radius:5px;padding:3px;
         selection-background-color:{t.selected};selection-color:{t.text};
     }}
-    QTableWidget {{alternate-background-color:{t.panel};gridline-color:{t.border};}}
+    QTableView {{alternate-background-color:{t.panel};gridline-color:{t.border};}}
+    QDateTimeEdit:disabled {{color:{t.muted};}}
     QHeaderView::section {{background:{t.panel};color:{t.text};border:0;padding:4px;}}
     QProgressBar {{background:{t.control};color:{t.text};border:1px solid {t.border};border-radius:5px;
                    min-height:18px;text-align:center;}}

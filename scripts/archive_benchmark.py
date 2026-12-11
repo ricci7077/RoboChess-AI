@@ -42,8 +42,11 @@ def working_set_mb() -> float | None:
 
     counters = Counters()
     counters.cb = ctypes.sizeof(counters)
-    process = ctypes.windll.kernel32.GetCurrentProcess()
-    if not ctypes.windll.psapi.GetProcessMemoryInfo(process, ctypes.byref(counters), counters.cb):
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(Counters), ctypes.c_ulong]
+    kernel.K32GetProcessMemoryInfo.restype = ctypes.c_int
+    if not kernel.K32GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
         return None
     return round(counters.PeakWorkingSetSize / 1048576, 1)
 
@@ -62,15 +65,29 @@ def measure(size: int, folder: Path, ui: bool) -> dict:
     records = synthetic_records(size, seed=48)
     source = folder / f"sintetiche-{size}.pgn"
     source.write_text("\n\n".join(record.pgn.strip() for record in records) + "\n", encoding="utf-8")
+    # Importazione da file PGN (senza link di piattaforma: tutte le partite risultano «Altro»).
+    imported = ArchiveStore.open(folder / f"importazione-{size}.sqlite3")
+    try:
+        profile = imported.create_profile("Sintetico Utente")
+        identity = Identity(profile, ("Sintetico Utente",))
+        start = perf_counter()
+        counts = import_files(imported, [source], identity, Event())
+        import_s = perf_counter() - start
+        start = perf_counter()
+        repeat = import_files(imported, [source], identity, Event())
+        reimport_s = perf_counter() - start
+    finally:
+        imported.close()
+    # Archivio con provenienze, modalità e rating realistici per ricerche, filtri e statistiche.
     store = ArchiveStore.open(folder / f"archivio-{size}.sqlite3")
     try:
         profile = store.create_profile("Sintetico Utente")
+        for platform in ("lichess", "chesscom"):
+            store.link_account(profile, platform, "sintetico_utente")
         start = perf_counter()
-        counts = import_files(store, [source], Identity(profile, ("Sintetico Utente",)), Event())
-        import_s = perf_counter() - start
-        start = perf_counter()
-        repeat = import_files(store, [source], Identity(profile, ("Sintetico Utente",)), Event())
-        reimport_s = perf_counter() - start
+        for first in range(0, size, 500):
+            store.save_many([record.with_changes(profile_id=profile) for record in records[first:first + 500]])
+        save_s = perf_counter() - start
         combined = ArchiveFilter(platforms=("lichess", "chesscom"), outcomes=("win", "draw"),
                                  categories=("blitz", "rapid"), date_from="2025-01-01", rating_min=1000)
         results = {
@@ -78,9 +95,11 @@ def measure(size: int, folder: Path, ui: bool) -> dict:
             "import": {"seconds": round(import_s, 3), "games_per_s": round(size / import_s, 1),
                        "summary": counts.summary()},
             "reimport": {"seconds": round(reimport_s, 3), "summary": repeat.summary()},
+            "save_many": {"seconds": round(save_s, 3), "games_per_s": round(size / save_s, 1)},
+            "filtered_games": store.count(combined),
             "first_page": timed(lambda: len(store.query(limit=PAGE_SIZE))),
             "count": timed(lambda: store.count()),
-            "search_text": timed(lambda: store.count(ArchiveFilter(text="Sintetico Avversario 3"))),
+            "search_text": timed(lambda: store.count(ArchiveFilter(text="Gamma"))),
             "filters_combined": timed(lambda: store.count(combined)),
             "filtered_page": timed(lambda: len(store.query(combined, sort="rating", limit=PAGE_SIZE))),
             "sort_opening": timed(lambda: len(store.query(sort="opening", limit=PAGE_SIZE))),
