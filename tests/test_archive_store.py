@@ -130,6 +130,12 @@ def test_same_moves_but_different_games_are_kept(store):
     assert store.count() == 3
 
 
+def test_different_platform_ids_are_never_merged(store):
+    store.save(record(platform="chesscom", source="chesscom", platform_game_id="live/1", mode="online"))
+    second = store.save(record(platform="chesscom", source="chesscom", platform_game_id="live/2", mode="online"))
+    assert second.status == "inserted" and store.count() == 2
+
+
 def test_same_file_entries_with_identical_data_are_distinct_but_reimport_is_not(store):
     first = [record(source_ref="file#0"), record(source_ref="file#1")]
     counts = store.save_many(first)

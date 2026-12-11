@@ -71,6 +71,19 @@ class LichessAPI:
         return self.http.send(f"/game/export/{game_id(identifier)}?moves=true&evals=false&opening=false",
                               done, token=token, permitted=permitted)
 
+    def export_games(self, user, done, record, *, since=None, until=None, maximum=None, newest_first=False):
+        """Esportazione pubblica delle partite concluse in NDJSON, senza token: solo partite pubbliche."""
+        params = dict(moves="true", pgnInJson="true", tags="true", clocks="false", evals="true",
+                      opening="true", finished="true", ongoing="false", sort="dateDesc" if newest_first else "dateAsc",
+                      perfType="ultraBullet,bullet,blitz,rapid,classical,correspondence")
+        for key, value in (("since", since), ("until", until), ("max", maximum)):
+            if value is not None:
+                if type(value) is not int or value < 1:
+                    raise OnlineError("Parametro di esportazione non valido.")
+                params[key] = str(value)
+        return self.http.send(f"/api/games/user/{username_part(user)}?{urlencode(params)}", done,
+                              accept=NDJSON_ACCEPT, record=record)
+
     def history(self, token, user, done, *, permitted):
         params = urlencode(dict(max=25, finished="true", ongoing="false", evals="false", opening="false"))
         return self.http.send(f"/api/games/user/{username_part(user)}?{params}", done, token=token,
@@ -167,6 +180,18 @@ class ChessComAPI:
             done(tuple(reversed(months)), error)
 
         self._json(base + "archives", result)
+
+    def month_games(self, username, month, done):
+        """Partite di un archivio mensile come fornite dalla PubAPI (per l'archivio locale)."""
+        if not re.fullmatch(r"\d{4}/(?:0[1-9]|1[0-2])", month):
+            raise OnlineError("Mese dell’archivio non valido.")
+
+        def result(data, error):
+            games = data.get("games") if data else None
+            done(games if isinstance(games, list) else [], error or ("" if games is not None or not data
+                                                                      else "Archivio Chess.com non valido."))
+
+        self._json(self._player(username) + f"/games/{month}", result)
 
     def history(self, username, month, done):
         if not re.fullmatch(r"\d{4}/(?:0[1-9]|1[0-2])", month):

@@ -437,6 +437,9 @@ class ArchiveStore:
         file_key = (record.source_ref or "").split("#", 1)[0]
         for row in query("SELECT * FROM games WHERE fingerprint = ? AND platform != 'local'",
                          (values["fingerprint"],)):
+            if record.platform_game_id and row["platform_game_id"] and (
+                    row["platform"], row["platform_game_id"]) != (record.platform, record.platform_game_id):
+                continue  # identificativi ufficiali diversi: partite distinte anche con dati identici
             if not file_key or (row["source_ref"] or "").split("#", 1)[0] != file_key:
                 return row
         return None

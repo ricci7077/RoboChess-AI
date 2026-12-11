@@ -26,6 +26,8 @@ class OnlineController(QObject):
     announcement = Signal(str, str)
     history_ready = Signal(object)
     move_event = Signal(str)
+    # Partita conclusa e verificata dal server: solo per il salvataggio passivo nell'archivio.
+    game_concluded = Signal(object)
 
     def __init__(self, api, safety_path=None, credentials=None, parent=None):
         super().__init__(parent)
@@ -645,6 +647,8 @@ class OnlineController(QObject):
                 self.selected_id = ""
             if known and self.game:
                 self.announcement.emit(f"Partita conclusa. {self.game.result}.", "online")
+            if known and self.game and self.game.id == identifier and self.game.finished:
+                self.game_concluded.emit(self.game)
         self._publish("Conclusione verificata da Lichess.")
 
     def play(self, move):

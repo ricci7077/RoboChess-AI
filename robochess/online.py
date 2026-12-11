@@ -96,6 +96,10 @@ class OnlineGame:
         self.color = colors[0]
         self.players = tuple(Player.from_record(player) for player in players)
         self.speed = record["speed"]
+        # Metadati passivi per l'archivio, come forniti dal server; nessun valore è dedotto.
+        self.rated = record.get("rated") if type(record.get("rated")) is bool else None
+        self.clock = record.get("clock") if isinstance(record.get("clock"), dict) else None
+        self.created_at = record.get("createdAt") if type(record.get("createdAt")) is int else None
         fen = record.get("initialFen")
         self.initial_fen = chess.STARTING_FEN if fen == "startpos" else fen
         if not isinstance(self.initial_fen, str):
