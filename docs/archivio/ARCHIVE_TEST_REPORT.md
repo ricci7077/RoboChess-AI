@@ -120,4 +120,6 @@ Controlli eseguiti prima del push del ramo `codex/archivio-partite-0.4.8` su
 - schermate solo con dati sintetici;
 - corrispondenza tra SHA locale e remoto verificata dopo il push.
 
-L'esito di ciascun controllo è riportato nel [registro](../registro/README.md) alla voce TASK-007.
+Esito dell'11 dicembre 2026: tutti i controlli superati. Il ramo, 5 commit sopra `main` (`b1d5241`), è stato
+pubblicato come nuovo ramo remoto con SHA locale e remoto coincidenti (`516a621`, poi questo aggiornamento del
+rapporto); `main` remoto invariato. Unione in `main` e versione `0.4.8` definitiva attendono l'accettazione.
