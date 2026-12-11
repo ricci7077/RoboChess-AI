@@ -65,6 +65,8 @@ from .robot_preview import (
     RobotPreviewPanel,
 )
 from .teach import TITLE as TEACH_TITLE, TeachController
+from .board_render import VIEW_2D, GraphicsSettings
+from .graphics_qt import GraphicsPanel, ViewToggle
 from .views import BOARD_THEMES, BoardView
 from .viewport import BenchViewport
 from .vision import AmbiguousMove, CameraOptions, colors
@@ -151,6 +153,7 @@ class MainWindow(QMainWindow):
         self.verify_engine = verify_engine
         self.clock = ChessClock.from_settings(self.session.game.settings)
         self.preferences = preferences
+        self.graphics = GraphicsSettings()
         self.events = deque(maxlen=250)
         self.engine_state = "Eseguibile da verificare"
         self.engine_caps = EngineCaps()
@@ -243,6 +246,10 @@ class MainWindow(QMainWindow):
         local_title.setObjectName("heading")
         play_header.addWidget(local_title)
         play_header.addStretch()
+        # 2D o 3D: cambia solo la visualizzazione della scacchiera (preferenza comune a tutte le scacchiere).
+        self.board_view_toggle = ViewToggle()
+        self.board_view_toggle.changed.connect(lambda mode: self.action(lambda: self.set_board_view(mode)))
+        play_header.addWidget(self.board_view_toggle)
         self.play_view_selector = QComboBox()
         self.play_view_selector.setAccessibleName("Vista della partita")
         self.play_view_selector.setToolTip("Affianca o nasconde l’anteprima 3D del banco robotico. "
@@ -270,6 +277,7 @@ class MainWindow(QMainWindow):
         self.board.allow_drag = True
         self.board.clicked.connect(lambda square: self.action(lambda: self.select(square)))
         self.board.dragged.connect(self.drag_local)
+        self.board.view_fallback.connect(self.board_view_unavailable)
         table = QWidget()
         table_layout = QVBoxLayout(table)
         table_layout.setContentsMargins(0, 0, 0, 0)
@@ -503,6 +511,8 @@ class MainWindow(QMainWindow):
         self.setup_navigation()
         self.change_style(self.appearance.currentIndex())
         self.change_board_appearance()
+        for board in self.all_boards():
+            board.apply_graphics(self.graphics)
         online.safety_changed.connect(self.online_safety)
         online.announcement.connect(self.online.announce_server)
         online.changed.connect(self.update_dashboard_if_visible)
@@ -676,6 +686,14 @@ class MainWindow(QMainWindow):
     def view_preferences(self) -> dict:
         return {"mode": self.play_view, "last_robot": self.last_robot_view, "auto": self.auto_preview.isChecked(),
                 "sizes": self.play_sizes, "side_sizes": self.play_side_sizes}
+
+    def restore_graphics(self, value) -> None:
+        """Preferenze grafiche salvate; valori mancanti o non validi restano ai predefiniti (2D)."""
+        self.graphics_panel.restore(GraphicsSettings.from_preferences(value))
+        self.graphics = self.graphics_panel.settings()
+        self.board_view_toggle.set_mode(self.graphics.view)
+        for board in self.all_boards():
+            board.apply_graphics(self.graphics)
 
     def restore_view_preferences(self, value) -> None:
         """Preferenze grafiche: un valore non valido torna al predefinito senza bloccare l'avvio."""
@@ -1309,6 +1327,10 @@ class MainWindow(QMainWindow):
                        self.board_coordinates.toggled, self.board_highlight.toggled):
             signal.connect(self.change_board_appearance)
         category("Scacchiera", board)
+
+        self.graphics_panel = GraphicsPanel()
+        self.graphics_panel.changed.connect(lambda: self.action(self.change_graphics))
+        category("Grafica e animazioni", self.graphics_panel)
 
         vision = QGroupBox("Visione e webcam")
         form = QFormLayout(vision)
@@ -3272,6 +3294,32 @@ class MainWindow(QMainWindow):
         self.archive.apply_theme(theme)
         self.analysis.apply_theme(theme)
 
+    def all_boards(self) -> tuple[BoardView, ...]:
+        """Tutte le scacchiere: gioco, online, Allenatore, banco fisico, archivio e analisi."""
+        boards = (self.board, self.online.board, self.coach.preview, self.physical_board, *self.archive.boards)
+        return tuple(dict.fromkeys(boards))
+
+    def change_graphics(self) -> None:
+        """Applica grafica e animazioni a tutte le scacchiere; la partita non cambia."""
+        self.graphics = self.graphics_panel.settings()
+        self.board_view_toggle.set_mode(self.graphics.view)
+        for board in self.all_boards():
+            board.apply_graphics(self.graphics)
+        if self.preferences is not None:
+            self.save_preferences(quiet=True)
+
+    def set_board_view(self, mode: str) -> None:
+        """Selettore 2D/3D: nessun effetto su posizione, cronologia, turno, orologi, motore o partita online."""
+        if mode == self.graphics.view:
+            return
+        self.graphics_panel.set_view(mode)   # emette changed → change_graphics
+
+    def board_view_unavailable(self, reason: str) -> None:
+        self.notify(reason, "Avviso")
+        self.graphics.view = VIEW_2D
+        self.graphics_panel.set_view(VIEW_2D)
+        self.board_view_toggle.set_mode(VIEW_2D)
+
     def change_board_appearance(self, *_):
         for board in (self.board, self.online.board, self.coach.preview, self.physical_board):
             board.board_theme = BOARD_THEMES[self.board_theme.currentText()]
@@ -3315,6 +3363,7 @@ class MainWindow(QMainWindow):
                                        "scale": self.board_scale.value()},
                    "digital":self.next_mode.currentData() != ROBOT,
                    "play_view":self.view_preferences(),
+                   "graphics":self.graphics.to_preferences(),
                    "launch":self.launch_page.currentIndex(),"files":self.files_folder.text(),
                    "camera_options":asdict(self.optics.options),"camera_index":self.optics.camera_index.value(),
                    "virtual_camera":asdict(self.optics.virtual_settings),
@@ -3370,6 +3419,7 @@ class MainWindow(QMainWindow):
                 if type(board_appearance.get("scale")) is int:
                     self.board_scale.setValue(board_appearance["scale"])
             self.restore_view_preferences(value.get("play_view"))
+            self.restore_graphics(value.get("graphics"))
             self.launch_page.setCurrentIndex(value["launch"])
             self.files_folder.setText(value["files"])
             self.optics.options = CameraOptions(**value.get("camera_options",{}))

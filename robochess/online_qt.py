@@ -28,6 +28,7 @@ from .robot_preview import configuration_label, confirmed_scene
 from .views import BoardView
 from .vision_panel import ASSISTED_STABILITY, Preview
 
+ONLINE_ANIMATION_CAP_MS = {"ultraBullet": 60, "bullet": 80, "blitz": 120}
 
 MATCH_GAP = 14
 PLAYER_RAIL_WIDTH = 320
@@ -1149,6 +1150,8 @@ class OnlinePanel(QWidget):
         if identifier != self._shown_game:
             self._shown_game = identifier
             self.board.orientation = game.color if game else chess.WHITE
+            # Partite veloci: animazioni più brevi. Invio delle mosse e orologi non le attendono mai.
+            self.board.animator.cap_ms = ONLINE_ANIMATION_CAP_MS.get(game.speed) if game else None
         board = game.board if game else self._start_board
         key = identifier, board.fen(), game.moves if game else ()
         if key != self._board_key or not c.can_move:

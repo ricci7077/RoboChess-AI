@@ -111,6 +111,11 @@ def stylesheet(theme: Theme) -> str:
     }}
     QPushButton:hover, QToolButton:hover, QMenu::item:selected {{background:{t.selected};}}
     QPushButton:pressed, QToolButton:pressed {{border-color:{t.accent};}}
+    QPushButton#segmentLeft {{border-top-right-radius:0;border-bottom-right-radius:0;}}
+    QPushButton#segmentRight {{border-top-left-radius:0;border-bottom-left-radius:0;border-left-width:0;}}
+    QPushButton#segmentLeft:checked, QPushButton#segmentRight:checked {{
+        background:{t.selected};border-color:{t.accent};font-weight:700;
+    }}
     QPushButton#primary, QPushButton#visionPlay {{
         background:{t.accent};color:{t.on_accent};font-weight:700;
     }}
