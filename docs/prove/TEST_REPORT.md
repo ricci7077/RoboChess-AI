@@ -7,7 +7,7 @@
 | Esecuzione | Esito |
 |---|---|
 | Regressione di partenza su `c64735d` | 716 superati, 2 falliti (BUG-013), 13 saltati in 780 s |
-| Regressione intermedia | 762 superati, 3 falliti, 13 saltati in 855 s: BUG-013 e il controllo dei link per il rapporto non ancora scritto |
+| Regressione finale `pytest -q -rs`, Qt offscreen | **764 superati, 2 falliti, 13 saltati** in 821 s. Falliti: solo i due 3MF di BUG-013. Saltati: 10 CadQuery, 2 SciPy, 1 Vosk, come nella base. Le regressioni intermedie avevano rilevato un controllo dei link (rapporto non ancora scritto) e una misura instabile dello strumento di collaudo grafico, che ha portato a correggere il riepilogo schiacciato di «Le mie partite» |
 | Nuovi test | 48: `test_analysis_metrics` 22, `test_analysis_store` 5, `test_analysis_service` 10 (uno con Stockfish 19 reale), `test_analysis_gui` 11; aggiornato `test_control_center` (17 pagine) |
 | Qt nativo | `scripts/capture_analysis.py --check-layout`: 8 viste × 4 temi × 3 risoluzioni × DPI 100 / 125 / 150 %, 288 combinazioni senza rilievi dopo le correzioni; archivio ricontrollato, 288 senza rilievi. Schermate sintetiche in `docs/ui/screenshots/analisi/` |
 | Benchmark | Stockfish reale su partite sintetiche: partita equilibrata di 80 semimosse in 11,8 s (Rapida), 64,9 s (Standard), 195,8 s (Approfondita); cache 0,10 s; annullamento 1 ms. [Benchmark](../analisi/ANALYSIS_BENCHMARK.md) |

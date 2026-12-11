@@ -20,11 +20,11 @@ Questo registro è aggiornato a ogni fase per permettere la ripresa del lavoro i
 | G | Servizio, coda, priorità della partita locale, Fair Play, Riprova la mossa (`analysis_service.py`) | Completata · commit `3d13215` |
 | H | Pagina Qt, barra e grafico, coda, Riprova, impostazioni, archivio, statistiche, voce, esportazioni | Completata · commit `aadbbf1` |
 | I | Vista web `/analisi`, versione `0.4.9.dev0`, gestione del motore che non risponde | Completata · commit `f1e58fe` |
-| J | Benchmark con Stockfish 19 reale su partite sintetiche | Vedi [benchmark](ANALYSIS_BENCHMARK.md) |
-| K | Verifica grafica in Qt nativo (3 risoluzioni × 3 DPI × 4 temi), schermate sintetiche | Vedi [prove](ANALYSIS_TEST_REPORT.md#interfaccia) |
-| L | Documentazione e registri | Vedi documenti |
-| M | Regressione completa | Vedi [prove](ANALYSIS_TEST_REPORT.md#regressione) |
-| N | Controlli di pubblicazione e push del ramo (senza unione in `main`) | Vedi [pubblicazione](ANALYSIS_TEST_REPORT.md#pubblicazione) |
+| J | Benchmark con Stockfish 19 reale su partite sintetiche | Completata · commit `fd6c3cf` · [benchmark](ANALYSIS_BENCHMARK.md) |
+| K | Verifica grafica in Qt nativo (3 risoluzioni × 3 DPI × 4 temi), schermate sintetiche | Completata · commit `d17d826` · [prove](ANALYSIS_TEST_REPORT.md#interfaccia) |
+| L | Documentazione e registri | Completata · commit `52f5678` |
+| M | Regressione completa: 764 superati, 2 falliti (BUG-013), 13 saltati | Completata · commit `48f50f9` · [prove](ANALYSIS_TEST_REPORT.md#regressione) |
+| N | Controlli di pubblicazione, push del ramo e, su richiesta dell'utilizzatore, avanzamento rapido di `main` | Vedi [pubblicazione](ANALYSIS_TEST_REPORT.md#pubblicazione) |
 
 ## Documenti
 

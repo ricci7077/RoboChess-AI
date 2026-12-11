@@ -29,6 +29,8 @@ sviluppo `0.4.9.dev0` fino all'accettazione dell'utilizzatore.
   e web bloccati durante le partite online contro persone.
 - **Strumenti.** `scripts/analysis_benchmark.py`, `scripts/capture_analysis.py`, `tests/analysis_support.py`.
   [Prove](../analisi/ANALYSIS_TEST_REPORT.md) · [Benchmark](../analisi/ANALYSIS_BENCHMARK.md) · [Avanzamento](../analisi/WORK_PROGRESS.md)
+- **Stato.** Regressione 764 superati, 2 falliti (BUG-013), 13 saltati. Pubblicato sul ramo e in `main` (avanzamento
+  rapido, su richiesta dell'utilizzatore).
 - **Prossimo passo.** Accettazione dell'utilizzatore, poi versione `0.4.9`. La 0.4.10 non è avviata.
 
 ## Game Archive & Player Statistics · 0.4.8.dev0 · TASK-007

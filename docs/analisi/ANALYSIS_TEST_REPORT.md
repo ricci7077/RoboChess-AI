@@ -26,7 +26,9 @@ Modificate: `test_control_center.py` (17 pagine invece di 16, nuova scheda «Ana
 | Esecuzione | Esito |
 |---|---|
 | Base `c64735d` | 716 superati, 2 falliti (BUG-013, 3MF), 13 saltati in 780 s |
-| Regressione intermedia sul ramo | **762 superati, 3 falliti, 13 saltati** in 855 s. Falliti: i due 3MF di BUG-013 e il controllo dei link per questo rapporto non ancora scritto. Saltati: 10 CadQuery, 2 SciPy, 1 Vosk, come nella base |
+| Regressione intermedia sul ramo | 762 superati, 3 falliti, 13 saltati in 855 s. Falliti: i due 3MF di BUG-013 e il controllo dei link per questo rapporto non ancora scritto |
+| Prima regressione finale | 763 superati, 3 falliti, 13 saltati in 772 s. Oltre a BUG-013, `test_pages_dialogs_and_board_render_without_layout_defects` (instabile, 1 volta su 3): lo strumento misurava la Dashboard mentre arrivava il riepilogo asincrono dell'archivio. Attendendo lo stato stabile è emerso un difetto reale (riepilogo di «Le mie partite» schiacciato a una riga a 1280×720), corretto; anche una prova di Riprova la mossa era instabile ed è stata resa deterministica |
+| **Regressione finale, codice definitivo** | **764 superati, 2 falliti, 13 saltati** in 821 s. Falliti: solo i due test 3MF di BUG-013, come nella base. Saltati: 10 CadQuery, 2 SciPy, 1 Vosk, come nella base. Le prove grafiche e dell'analisi sono state ripetute 6 volte di seguito senza errori |
 
 ## Interfaccia
 
@@ -88,4 +90,19 @@ pose, campagne e rapporti invariati; nessuna campagna rieseguita.
 
 ## Pubblicazione
 
-Vedi la sezione aggiunta al termine della pubblicazione del ramo.
+Pubblicazione autorizzata dall'utilizzatore sul repository `https://github.com/ricci7077/RoboChess-AI.git`:
+prima sul ramo `codex/analisi-partite-0.4.9`, poi, su sua richiesta esplicita, su `main` con avanzamento rapido
+(fast-forward) dal ramo, senza force push e senza cancellare rami o tag.
+
+Controlli prima del push:
+
+- remoto `origin` corretto, ramo `codex/analisi-partite-0.4.9`, `main` locale uguale a `origin/main` (`c64735d`),
+  quindi l'unione è un avanzamento rapido;
+- nessun file di `.local/` (archivio personale, demo, audit, Stockfish), nessun database, audio, token, password,
+  cookie o percorso personale nel diff; `.local/` resta ignorata da Git;
+- nessuna nuova dipendenza (cambia solo la versione in `pyproject.toml`), nessuna risorsa scaricabile copiata;
+- nessun modulo robotico o di visione modificato salvo la pagina web in sola lettura; risultati robotici intatti;
+- regressione finale come sopra; schermate solo sintetiche (circa 1,5 MB).
+
+L'identità fra commit locali e remoti è verificata dopo il push con `git ls-remote` e riportata nel resoconto
+finale.
