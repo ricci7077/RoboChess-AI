@@ -49,18 +49,20 @@ class ArchiveService:
             return future
         return self.executor.submit(self._run, fn, guarded, args, kwargs)
 
-    def start(self) -> Future:
-        def startup(store: ArchiveStore):
-            recovered = store.mark_stale_in_progress(self.session)
-            stopped = store.interrupted_imports()
-            backup = None
-            try:
-                backup = store.auto_backup(self.backups)
-            except (OSError, ArchiveError) as exc:
-                self.problem = f"Backup automatico non riuscito: {exc}"
-            return {"recovered": recovered, "imports": stopped, "backup": backup}
+    def startup(self, store: ArchiveStore) -> dict:
+        """Avvio: partite rimaste «in corso» e importazioni aperte da un'esecuzione precedente, backup automatico."""
+        recovered = store.mark_stale_in_progress(self.session)
+        stopped = store.interrupted_imports()
+        backup = problem = None
+        try:
+            backup = store.auto_backup(self.backups)
+        except (OSError, ArchiveError) as exc:
+            problem = f"Backup automatico non riuscito: {exc}"
+        return {"recovered": recovered, "imports": stopped, "backup": backup, "problem": problem,
+                "active_profile": store.active_profile_id(), "profiles": store.profiles()}
 
-        return self.submit(startup)
+    def start(self) -> Future:
+        return self.submit(self.startup)
 
     def close(self, timeout: float | None = 10) -> None:
         """Attende le scritture in coda, poi chiude la connessione nel suo thread."""

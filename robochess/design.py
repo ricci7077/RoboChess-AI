@@ -8,10 +8,10 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QButtonGroup, QFrame, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 
-VERSION = "0.4.7.post2"
-EDITION = "Code Quality & Performance Edition"
+VERSION = "0.4.8.dev0"
+EDITION = "Game Archive & Player Statistics"
 # The header has room for about as much text as "0.4.7.post1 · UI & UX Edition" at the minimum window size.
-SHORT_EDITION = "Quality Edition"
+SHORT_EDITION = "Archive Edition"
 LOGO = Path(__file__).with_name("assets") / "robochess.svg"
 
 
@@ -191,6 +191,10 @@ ICON_PATHS = {
     "settings": "M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4",
     "help": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-3 6a3 3 0 0 1 6 0c0 2-3 3-3 5m0 2v1",
     "focus": "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
+    "archive": "M3 4h18v4H3zM5 8v12h14V8M10 12h4",
+    "stats": "M4 20h16M7 16v-5m5 5V6m5 10v-8",
+    "profile": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 4-6 8-6s8 2 8 6",
+    "import": "M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3",
 }
 
 

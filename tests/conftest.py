@@ -18,7 +18,7 @@ GROUPS = {
     "desktop": {"alternative_paths", "autonomy", "bench", "kinematics", "motion",
                 "reachability", "robotics_reliability", "session", "viewport"},
     "overhead": {"overhead", "printed_overhead"},
-    "integration": {"control_center", "gui", "robot_configuration"},
+    "integration": {"archive_gui", "control_center", "gui", "robot_configuration"},
     "robotics_common": {"protocol"},
 }
 

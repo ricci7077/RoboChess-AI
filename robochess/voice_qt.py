@@ -22,6 +22,8 @@ from .voice_recognition import model_path
 from .voice_windows import windows_speech_command
 
 COACH_AUDIO = {"coach_request", "explanations"}
+# Riepiloghi dell'archivio (risultati, aperture, statistiche): bloccati come l'Allenatore durante il Fair Play.
+ARCHIVE_AUDIO = {"archive"}
 
 
 class VoicePanel(QWidget):
@@ -359,7 +361,7 @@ class VoicePanel(QWidget):
     def _allowed(self, category: str) -> bool:
         if not self.enabled.isChecked() or self.kind == "listen":
             return False
-        if fair_play.active and category in COACH_AUDIO | {"moves"}:
+        if fair_play.active and category in COACH_AUDIO | ARCHIVE_AUDIO | {"moves"}:
             return False
         check = {"moves": self.moves, "online": self.moves, "explanations": self.explanations,
                  "warnings": self.warnings}.get(category)
@@ -463,8 +465,9 @@ class VoicePanel(QWidget):
             self.say(coach_speech(job, result), category)
 
     def discard_coach_audio(self):
-        self.queue = deque((item for item in self.queue if item[0] not in COACH_AUDIO), maxlen=self.queue.maxlen)
-        if self.kind == "speak" and self.current and self.current[0] in COACH_AUDIO:
+        blocked = COACH_AUDIO | (ARCHIVE_AUDIO if fair_play.active else set())
+        self.queue = deque((item for item in self.queue if item[0] not in blocked), maxlen=self.queue.maxlen)
+        if self.kind == "speak" and self.current and self.current[0] in blocked:
             self.cancelled = True
             self.speech_status.setText("Analisi vocale precedente interrotta")
             self.process.kill()

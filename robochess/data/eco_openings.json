@@ -2,6 +2,7 @@
   "repository": "https://github.com/lichess-org/chess-openings",
   "commit": "48a8c0e733facfdc9a3723fe882e51ec28014074",
   "commit_date": "2026-11-20T22:34:56Z",
+  "retrieved_at": "2026-12-11",
   "license": "CC0-1.0 (pubblico dominio; vedi README del repository, sezione Copyright)",
   "files": {
     "a.tsv": "3282e4c9155289a29224f9a85fba0decb46efa35c2fa5e39662d2ac48fb0f793",

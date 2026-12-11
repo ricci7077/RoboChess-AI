@@ -343,3 +343,20 @@ def test_pgn_export_keeps_selection_order(store):
     text = store.pgn_export(list(reversed(ids)))
     assert text.count("[Event ") == 5
     assert text.index(store.game(ids[-1])["pgn"].strip()) < text.index(store.game(ids[0])["pgn"].strip())
+
+
+def test_linking_an_account_assigns_only_unambiguous_existing_games(store):
+    profile = store.create_profile("Sintetico")
+    other = store.create_profile("Altro")
+    store.link_account(other, "lichess", "sint_amico")
+    plain = store.save(record(platform="lichess", source="lichess", platform_game_id="aaaaaaaa", mode="online",
+                              white_name="Sint_Me", black_name="sint_rivale", result="0-1"))
+    ambiguous = store.save(record(platform="lichess", source="lichess", platform_game_id="bbbbbbbb", mode="online",
+                                  white_name="sint_amico", black_name="sint_me", result="0-1"))
+    store.link_account(profile, "lichess", "sint_me")
+    assert store.assign_existing("lichess", "SINT_ME") == 1
+    row = store.game(plain.game_id)
+    assert (row["profile_id"], row["user_color"], row["user_outcome"], row["opponent_name"]) == (
+        profile, "white", "loss", "sint_rivale")
+    assert store.game(ambiguous.game_id)["profile_id"] is None
+    assert store.assign_existing("lichess", "sint_me") == 0

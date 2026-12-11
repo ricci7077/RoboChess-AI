@@ -318,6 +318,33 @@ class ArchiveStore:
         self._accounts = None
         return cursor.lastrowid
 
+    def assign_existing(self, platform: str, username: str) -> int:
+        """Dopo il collegamento di un nome utente associa le partite già archiviate senza profilo, solo se il nome
+        compare da un solo lato e l'altro giocatore non è a sua volta un account collegato (nessuna ambiguità)."""
+        accounts = self._account_map()
+        key = username.strip().casefold()
+        profile = accounts.get((platform, key))
+        if profile is None:
+            return 0
+        others = sorted(name for (where, name), _ in accounts.items() if where == platform and name != key)
+        marks = ", ".join("?" * len(others)) or "NULL"
+        outcome = ("CASE WHEN completion != 'completed' THEN NULL WHEN result = '1/2-1/2' THEN 'draw' "
+                   "WHEN result = '1-0' THEN "
+                   "(CASE WHEN {color} = 'white' THEN 'win' ELSE 'loss' END) WHEN result = '0-1' THEN "
+                   "(CASE WHEN {color} = 'black' THEN 'win' ELSE 'loss' END) END")
+        changed = 0
+        with transaction(self.connection):
+            for color, mine, other in (("white", "white_name", "black_name"), ("black", "black_name", "white_name")):
+                cursor = self.connection.execute(
+                    f"UPDATE games SET profile_id = ?, user_color = ?, user_outcome = "
+                    f"{outcome.format(color=repr(color))}, opponent_name = {other}, "
+                    f"opponent_key = lower({other}), updated_at = ? "
+                    f"WHERE platform = ? AND profile_id IS NULL AND lower({mine}) = ? AND lower({other}) != ? "
+                    f"AND lower({other}) NOT IN ({marks}) AND (user_color IS NULL OR user_color = ?)",
+                    (profile, color, utc_now(), platform, key, key, *others, color))
+                changed += cursor.rowcount
+        return changed
+
     def unlink_account(self, account_id: int) -> None:
         self.connection.execute("DELETE FROM platform_accounts WHERE id = ?", (account_id,))
         self._accounts = None

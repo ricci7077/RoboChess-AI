@@ -29,6 +29,7 @@ from .desktop_state import ChessClock, archived_color
 from .design import (
     DEFAULT_THEME, EDITION, LOGO, SHORT_EDITION, THEMES, VERSION, Disclosure, Sidebar, icon, make_scrollable, qt_palette, scroll_area, stylesheet,
 )
+from .archive_qt import ArchiveController
 from .autonomy import AutonomousGame, Phase, RecognitionMode
 from .coach_qt import CoachPanel, REVIEW
 from .engine import BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, locate_engine, probe_engine
@@ -436,6 +437,18 @@ class MainWindow(QMainWindow):
         online = OnlineController(lichess, safety_path, system_credentials(), self)
         self.online = OnlinePanel(self, online, public)
         self.tabs.insertTab(self.tabs.indexOf(play) + 1, self.online, "Online")
+        # Archivio: le importazioni usano gli stessi client (una richiesta alla volta per host).
+        self.archive_apis = (lichess, public)
+        self.archive = ArchiveController(self, preferences.parent if preferences else None)
+        for page, title in zip(self.archive.pages, ("Le mie partite", "Statistiche", "Profili", "Importa")):
+            self.tabs.addTab(page, title)
+        self.dashboard_archive.addWidget(self.archive.dashboard_panel)
+        self.coach.result_ready.connect(self.archive.coach_result)
+        online.game_concluded.connect(self.archive.record_online)
+        self.archive_timer = QTimer(self)
+        self.archive_timer.setInterval(1000)
+        self.archive_timer.timeout.connect(self.archive.flush_local)
+        self.archive_timer.start()
         for technical in (self.hardware, self.calibration_page, self.diagnostics,
                           self.voice_panel, self.coach, self.optics):
             make_scrollable(technical)
@@ -478,6 +491,15 @@ class MainWindow(QMainWindow):
             ("Gioca", (
                 ("Partita locale", "board", "Gioca contro Stockfish o riprendi una partita", self.play_page, None),
                 ("Gioca online", "online", "Apri Lichess o lo storico pubblico Chess.com", self.online, None),
+            )),
+            ("Archivio", (
+                ("Le mie partite", "archive", "Elenco, filtri e riproduzione delle partite archiviate",
+                 self.archive.games_page, None),
+                ("Statistiche", "stats", "Risultati, aperture e andamento del rating", self.archive.stats_page, None),
+                ("Profili giocatori", "profile", "Profili locali e nomi utente collegati",
+                 self.archive.profiles_page, None),
+                ("Importa partite", "import", "PGN, salvataggi, Lichess, Chess.com e backup dell’archivio",
+                 self.archive.import_page, None),
             )),
             ("Impara", (
                 ("Allenatore AI", "coach", "Apri l’allenatore per le partite locali", self.coach, None),
@@ -543,6 +565,8 @@ class MainWindow(QMainWindow):
         self.focus_button.setVisible(playing)
         self.statusBar().setVisible(not self.focus_mode and self.tabs.currentWidget() is not self.online)
         self.refresh()
+        if hasattr(self, "archive"):
+            self.archive.page_shown(self.tabs.currentWidget())
 
     def toggle_focus_mode(self):
         if not self.focus_mode and self.tabs.currentWidget() not in (self.play_page, self.online):
@@ -880,6 +904,9 @@ class MainWindow(QMainWindow):
         self.last_game.setObjectName("metric")
         self.last_game.setWordWrap(True)
         layout.addWidget(self.last_game)
+        self.dashboard_archive = QVBoxLayout()
+        self.dashboard_archive.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(self.dashboard_archive)
         heading = QLabel("Stato della postazione")
         heading.setObjectName("heading")
         layout.addWidget(heading)
@@ -1883,6 +1910,8 @@ class MainWindow(QMainWindow):
     def on_tick(self):
         if self.teach.robot is not None:
             self.teach.robot.tick(.025)
+        if hasattr(self, "archive"):
+            self.archive.observe_local()
         self.poll_engine()
         self.poll_virtual()
         self.update_clock()
@@ -2240,6 +2269,7 @@ class MainWindow(QMainWindow):
             self.voice_panel.discard_coach_audio()
         else:
             self.schedule_probe()
+        self.archive.set_locked(locked)
         self.clock.timestamp = None
         self.coach.sync()
         self.refresh()
@@ -2356,6 +2386,9 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
 
     def replace(self, new_session: Session, *, keep_clock: bool = False, keep_source: bool = False) -> None:
+        if hasattr(self, "archive") and new_session.game is not self.session.game:
+            # La partita sostituita resta nell'archivio: conclusa oppure «interrotta» e recuperabile.
+            self.archive.close_local()
         if new_session.sim.profile != self.session.sim.profile:
             if self.teach.robot is not None:
                 self.teach.robot.stop()
@@ -2497,6 +2530,35 @@ class MainWindow(QMainWindow):
             if self.can_replace():
                 self.replace(loaded)
                 self.notify("Partita ripristinata.")
+
+    def resume_archived_game(self, archived: dict) -> None:
+        """Riprende nella Partita locale una partita RoboChess interrotta, conservandone l'identificativo."""
+        if archived["platform"] != "local" or archived["completion"] not in ("interrupted", "in_progress"):
+            raise ValueError("Si possono riprendere solo le partite locali interrotte.")
+        if archived["user_color"] is None:
+            human = None
+        else:
+            human = chess.WHITE if archived["user_color"] == "white" else chess.BLACK
+        board = chess.Board(archived["initial_fen"] or chess.STARTING_FEN)
+        for uci in archived["moves"]:
+            board.push(chess.Move.from_uci(uci))
+        settings = {"human": human, "archive_id": archived["uid"]}
+        if archived["time_initial_s"]:
+            settings["clock"] = archived["time_initial_s"]
+        digital = archived["mode"] != "simulation"
+        settings["digital"] = digital
+        game = Game(board=board, settings=settings)
+        if not self.can_replace():
+            return
+        try:
+            loaded = Session(game, self.session.sim.profile, human, digital=digital)
+        except InventoryError:
+            loaded = Session(game, self.session.sim.profile, human, digital=True)
+            digital = True
+        self.replace(loaded)
+        self.tabs.setCurrentWidget(self.play_page)
+        note = " in modalità digitale" if digital and archived["mode"] != "digital" else ""
+        self.notify(f"Partita archiviata ripresa{note} · {len(archived['moves'])} semimosse.")
 
     def continue_digital(self):
         if self.physical:
@@ -2898,6 +2960,7 @@ class MainWindow(QMainWindow):
         for board in (self.board, self.online.board, self.coach.preview, self.physical_board):
             board.coordinate_color = theme.text
             board.update()
+        self.archive.apply_theme(theme)
 
     def change_board_appearance(self, *_):
         for board in (self.board, self.online.board, self.coach.preview, self.physical_board):
@@ -2906,6 +2969,9 @@ class MainWindow(QMainWindow):
             board.highlight_last = self.board_highlight.isChecked()
             board.board_scale = self.board_scale.value()
             board.update()
+        self.archive.apply_board_appearance(BOARD_THEMES[self.board_theme.currentText()],
+                                            self.board_coordinates.isChecked(), self.board_highlight.isChecked(),
+                                            self.board_scale.value())
 
     def save_preferences(self, *, quiet: bool = False):
         if self.preferences is None:
@@ -3059,6 +3125,8 @@ class MainWindow(QMainWindow):
         self.timer.stop()
         self.view_save_timer.stop()
         self.stop_replay()
+        self.archive_timer.stop()
+        self.archive.shutdown()
         if self.online.timer.isActive():
             self.online.controller.safety_changed.disconnect(self.online_safety)
             self.online.shutdown()

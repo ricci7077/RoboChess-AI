@@ -44,10 +44,18 @@ def variation_of(name: str) -> str | None:
     return parts[1].strip() or None if len(parts) == 2 else None
 
 
+def position_key(board: chess.Board) -> tuple:
+    """Stessa equivalenza dell'EPD (pezzi, tratto, arrocchi, en passant legale) senza costruire testo."""
+    return (board.pawns, board.knights, board.bishops, board.rooks, board.queens, board.kings,
+            board.occupied_co[chess.WHITE], board.turn, board.clean_castling_rights(),
+            board.ep_square if board.ep_square is not None and board.has_legal_en_passant() else None)
+
+
 class OpeningBook:
     def __init__(self, entries: dict[str, Opening]):
         self.entries = entries
         self.max_ply = max((opening.ply for opening in entries.values()), default=0)
+        self.positions = {position_key(chess.Board(epd + " 0 1")): opening for epd, opening in entries.items()}
 
     @classmethod
     def load(cls, path: Path = DATASET) -> OpeningBook:
@@ -72,7 +80,8 @@ class OpeningBook:
         except ValueError:
             return None
         found = None
-        if opening := self.entries.get(board.epd()):
+        positions = self.positions
+        if opening := positions.get(position_key(board)):
             found = (opening, 0)
         limit = self.max_ply + 8
         for index, uci in enumerate(moves[:limit], start=1):
@@ -80,8 +89,24 @@ class OpeningBook:
                 board.push_uci(uci)
             except ValueError:
                 break
-            if opening := self.entries.get(board.epd()):
+            if opening := positions.get(position_key(board)):
                 found = (opening, index)
+        return found
+
+    def classify_epd(self, initial_fen: str | None, moves) -> tuple[Opening, int] | None:
+        """Versione di riferimento basata sull'EPD, usata dalle prove di equivalenza."""
+        try:
+            board = chess.Board(initial_fen or chess.STARTING_FEN)
+        except ValueError:
+            return None
+        found = (self.entries[board.epd()], 0) if board.epd() in self.entries else None
+        for index, uci in enumerate(moves[:self.max_ply + 8], start=1):
+            try:
+                board.push_uci(uci)
+            except ValueError:
+                break
+            if board.epd() in self.entries:
+                found = (self.entries[board.epd()], index)
         return found
 
 

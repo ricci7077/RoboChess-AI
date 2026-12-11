@@ -287,3 +287,19 @@ def test_folder_scan_only_reads_the_chosen_folder(tmp_path):
     found = {path.name for path in scan_folder(tmp_path / "scelta")}
     assert found == {"a.pgn", "b.json"}
     assert {path.name for path in scan_folder(tmp_path / "scelta", recursive=False)} == {"a.pgn"}
+
+
+def test_fast_opening_keys_match_epd_classification():
+    import gzip
+
+    from robochess.archive_openings import DATASET, book
+    from scripts.archive_synthetic import synthetic_records
+
+    opening_book = book()
+    games = [(record.initial_fen, record.moves_uci) for record in synthetic_records(60, seed=11)]
+    with gzip.open(DATASET, "rt", encoding="utf-8") as stream:
+        next(stream)
+        games += [(None, tuple(line.rstrip("\n").split("\t")[4].split())) for index, line in enumerate(stream)
+                  if index % 7 == 0]
+    games.append(("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2", ("g1f3", "b8c6")))
+    assert [opening_book.classify(*game) for game in games] == [opening_book.classify_epd(*game) for game in games]

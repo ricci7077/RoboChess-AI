@@ -69,7 +69,8 @@ def _int(value) -> int | None:
 
 
 def _apply_identity(record: GameRecord, identity: Identity | None) -> GameRecord:
-    if identity is None or identity.profile_id is None or record.profile_id is not None:
+    # I nomi indicati dall'utilizzatore fissano il colore anche senza profilo; mai se entrambi i lati corrispondono.
+    if identity is None or record.profile_id is not None or record.user_color is not None:
         return record
     names = {name.casefold() for name in identity.names if name.strip()}
     sides = [color for color, name in (("white", record.white_name), ("black", record.black_name))

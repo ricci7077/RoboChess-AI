@@ -146,7 +146,12 @@ def test_local_recorder_throttles_in_progress_saves():
     clock[0] = 6.5
     assert recorder.observe(game, factory) and saved[-1] == (4, None)
     assert not recorder.observe(game, factory)
-    assert recorder.close_game(game, factory) and saved[-1] == (4, "completed")
+    count = len(saved)
+    assert not recorder.close_game(game, factory) and len(saved) == count
+    open_game = Game(settings={"human": chess.WHITE})
+    open_game.commit(chess.Move.from_uci("e2e4"))
+    open_factory = lambda completion=None: (len(open_game.board.move_stack), completion)  # noqa: E731
+    assert recorder.close_game(open_game, open_factory) and saved[-1] == (1, "interrupted")
 
 
 def snapshot_for(game, completion=None, *, session="sessione", profile=None):

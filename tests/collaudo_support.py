@@ -18,7 +18,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QEvent, QProcess, QtMsgType, qInstallMessageHandler
 from PySide6.QtGui import QAction, QDesktopServices
 from PySide6.QtWidgets import (
-    QAbstractButton, QAbstractItemView, QAbstractSlider, QAbstractSpinBox, QApplication,
+    QAbstractButton, QAbstractItemView, QAbstractSlider, QAbstractSpinBox, QApplication, QDateTimeEdit,
     QComboBox, QDialog, QFileDialog, QInputDialog, QLineEdit, QMenu, QMessageBox, QPlainTextEdit,
     QPushButton, QRadioButton, QTabBar, QTabWidget, QTextEdit, QWidget,
 )
@@ -415,6 +415,12 @@ def activate(widget, element: Element) -> str:
             QApplication.processEvents()
         widget.setCurrentIndex(original)
         return f"{widget.count()} voci provate"
+    if isinstance(widget, QDateTimeEdit):
+        original = widget.dateTime()
+        widget.setDateTime(widget.minimumDateTime())
+        widget.setDateTime(widget.maximumDateTime())
+        widget.setDateTime(original)
+        return "intervallo di date"
     if isinstance(widget, QAbstractSpinBox):
         original = widget.value()
         widget.setValue(widget.minimum())
@@ -445,7 +451,7 @@ def activate(widget, element: Element) -> str:
         return f"{widget.count()} schede"
     if isinstance(widget, QAbstractItemView):
         model = widget.model()
-        if model is not None and model.rowCount() and model.columnCount():
+        if model is not None and model.index(0, 0).isValid():
             widget.setCurrentIndex(model.index(0, 0))
             widget.clicked.emit(model.index(0, 0))
             return f"{model.rowCount()} righe"

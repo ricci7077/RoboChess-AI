@@ -71,6 +71,11 @@ def classification(name: str, external_targets: set[str]) -> tuple[str, str]:
             or filename.startswith((".env", "online-recovery", "last-optics", "partita", "settings"))
             or suffix in {".pem", ".key", ".pfx", ".p12", ".pgn", ".mp4", ".avi", ".mov", ".wav", ".mkv"}):
         return "F", "riservato o acquisizione privata da valutare separatamente"
+    if family == "archive":
+        # Archivio partite 0.4.8: partite, profili e backup personali, mai inclusi in pacchetti condivisi.
+        return "F", "archivio personale delle partite e relativi backup"
+    if family in {"archive-dev", "archive-demo", "archive-bench"}:
+        return "E", "archivio sintetico di prova, rigenerabile"
     if (name.casefold() in external_targets or family in EXTERNAL_DIRS
             or filename.startswith(("voice-vosk-", "cpython-", "stockfish-")) or suffix == ".whl"):
         return "C", "sorgente esterna o cache di download"

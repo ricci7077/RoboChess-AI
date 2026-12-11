@@ -76,3 +76,9 @@ def test_manifest_digest_detects_payload_changes(tmp_path):
         payload.writestr("objects/" + digest, b"mutated")
     with pytest.raises(ValueError, match="SHA256 errato"):
         archive.verify_archive(target)
+
+
+def test_personal_game_archive_is_classified_as_reserved():
+    assert archive.classification(".local/archive/robochess-archive.sqlite3", set())[0] == "F"
+    assert archive.classification(".local/archive/backups/archivio-manuale-1.sqlite3", set())[0] == "F"
+    assert archive.classification(".local/archive-demo/demo.sqlite3", set())[0] == "E"

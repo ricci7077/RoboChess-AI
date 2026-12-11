@@ -102,7 +102,7 @@ def save_local(store: ArchiveStore, snapshot: LocalSnapshot) -> dict:
         stored = previous["moves"]
         if stored != snapshot.moves[:len(stored)] or (previous["initial_fen"] or chess.STARTING_FEN) != snapshot.initial_fen:
             uid = uuid.uuid4().hex
-        elif previous["completion"] == "completed" and snapshot.completion != "completed":
+        elif previous["completion"] == "completed" and (snapshot.completion != "completed" or stored == snapshot.moves):
             return {"uid": uid, "status": "unchanged", "game_id": existing}
     record = record_from_local(snapshot if uid == snapshot.uid else LocalSnapshot(**{**snapshot.__dict__, "uid": uid}))
     outcome = store.save(record)
@@ -147,8 +147,12 @@ class LocalRecorder:
         if not game.board.move_stack:
             return False
         self.pending = None
+        if game.finished:
+            saved = self.observe(game, snapshot_factory, force=False)
+            self.last_key = None
+            return saved
         self.last_key = None
-        self.submit(snapshot_factory("completed" if game.finished else "interrupted"))
+        self.submit(snapshot_factory("interrupted"))
         return True
 
 
