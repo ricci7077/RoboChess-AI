@@ -2,6 +2,25 @@
 
 Per i problemi aperti e il loro stato consulta il [registro di progetto](../registro/README.md).
 
+## Grafica e animazioni 0.4.9.dev2
+
+- **Esc** resta l'arresto software della finestra principale (sicurezza): dalla scacchiera la selezione si annulla
+  con Backspace, con il clic destro o premendo di nuovo Invio sulla casella selezionata.
+- Vista 3D realizzata con QPainter (Qt Quick 3D e i binding OpenGL non sono disponibili nell'ambiente): i pezzi sono
+  sprite per riga, le ombre sono macchie morbide e non proiezioni della sagoma. Inquadratura fissa per scelta.
+- Il primo disegno 3D genera sprite e texture (circa 110 ms, una volta per sessione). Durante il ridimensionamento
+  ogni cambio di scaglione di risoluzione li rigenera (fino a circa 90 ms, quattro volte fra 480 e 960 px); fra uno
+  scaglione e l'altro un passo costa circa 10 ms. In 2D un passo costa circa 8 ms (11 ms prima).
+  [Benchmark](../grafica/GRAPHICS_BENCHMARK.md)
+- Le risoluzioni 2560×1440 e 3840×2160 sono state verificate in offscreen (lo schermo del PC di prova è 1920×1080),
+  indicando `QT_QPA_FONTDIR=C:/Windows/Fonts`: senza, la piattaforma offscreen non trova caratteri e segnala testi
+  troncati inesistenti. La finestra massimizzata in offscreen a 150–200 % è più piccola della dimensione minima
+  dell'app e non è una configurazione reale.
+- Nessuna GIF: Qt non scrive GIF e non si è aggiunta una dipendenza; le animazioni sono documentate con sequenze di
+  fotogrammi reali in PNG.
+- Le icone 2D hanno una sola linea interna (sopra la base): con più dettagli le sagome di re e donna diventavano
+  troppo simili per la verifica a pixel a un pixel di scostamento.
+
 ## Modalità di gioco e difficoltà Elo 0.4.9.dev1
 
 - Gli Elo da 800 a 1200 (e ogni Elo personalizzato sotto 1320) sono **indicativi e sperimentali**: nessuna taratura

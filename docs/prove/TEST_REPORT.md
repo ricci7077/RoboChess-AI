@@ -1,5 +1,21 @@
 # Rapporto prove
 
+## Advanced Graphics & Animations · 0.4.9.dev2 · 11 dicembre 2026
+
+**Ambiente.** Come la 0.4.9.dev1; schermo 1920×1080 al 150 %. Ramo `codex/grafica-animazioni` da `4d89b94`
+(TASK-010). Nessun robot, porta seriale, webcam, microfono, account o archivio personale: preferenze temporanee e
+posizioni sintetiche.
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione completa | 912 test in tre parti, Qt offscreen: **897 superati**, 13 saltati (CadQuery 10, SciPy 2, Vosk 1), 2 falliti, cioè i due 3MF di BUG-013 già noti. Nessun fallimento dovuto a questo lavoro |
+| Nuovi test | 96: `test_board_animation` 35 (tipi di mossa, tempo reale, nessuna coda, sincronizzazione, Fair Play), `test_board3d` 61 (pezzi, telecamera fissa, 64 caselle, interazione, promozioni, palette, qualità, ripiego sul 2D, preferenze, nessuna robotica). Le prove a pixel della 2D (`test_collaudo_grafica`) sono invariate |
+| Qt nativo e offscreen | `scripts/capture_graphics.py --check-layout`: 10 scenari × 4 temi × 3 risoluzioni + finestra massimizzata, DPI 100 / 125 / 150 / 200 %: 496 combinazioni senza rilievi. 2560×1440 e 3840×2160 in offscreen (con i caratteri di Windows) a 100 / 150 / 200 %: 244 combinazioni senza rilievi; massimizzata offscreen a 150–200 % sotto la dimensione minima, non reale |
+| Robotica | Nessun modulo robotico modificato; `plan_fingerprint` sul codice definitivo identico al riferimento negli 8 casi |
+| Prestazioni | Ridisegno 2D da 2,6–11,6 a 0,5–1,6 ms, 3D 0,9–4,9 ms; animazioni 56–60 fotogrammi/s; nessun disegno a riposo; avvio invariato |
+
+[Prove della grafica](../grafica/GRAPHICS_TEST_REPORT.md) · [Benchmark](../grafica/GRAPHICS_BENCHMARK.md)
+
 ## Game Modes & Elo Difficulty · 0.4.9.dev1 · 11 dicembre 2026
 
 **Ambiente.** Come la 0.4.9.dev0: Windows 11 Pro x64, Python 3.14.8, SQLite 3.50.4, PySide6 / Qt 6.12.1,

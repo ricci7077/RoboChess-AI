@@ -1,5 +1,15 @@
 # Architettura
 
+## Scacchiera 2D e 3D da 0.4.9.dev2
+
+`BoardView` (`views.py`) legge un solo stato autorevole (partita della sessione, scena del banco simulato o posizione
+di analisi), pianifica le animazioni (`board_animation.py`) e costruisce un `BoardFrame` che consegna a una delle due
+visualizzazioni con la stessa interfaccia: `Renderer2D` (`board_render.py`) e `Renderer3D` (`board3d.py`, telecamera
+fissa, omografia del piano, sprite dei pezzi da `piece_models.py`). Evidenziazioni e frecce si disegnano sul piano
+con la stessa funzione in entrambe; la selezione passa da `renderer.square_at`. Nessuna regola duplicata e nessun
+import robotico nella vista 3D; Fair Play anche sulle frecce. Preferenze nella chiave `graphics`
+(`GraphicsSettings`, pannello `graphics_qt.py`). [Architettura del rendering](../grafica/RENDERING_ARCHITECTURE.md)
+
 ## Analisi completa da 0.4.9
 
 Un thread `robochess-analysis` (`AnalysisWorker`) con un processo Stockfish dedicato esegue una ricerca per volta,
@@ -61,7 +71,8 @@ Moduli di `robochess/` non descritti sopra. Le funzioni fisiche restano in simul
 | Modulo | Ruolo |
 |---|---|
 | `desktop_state` | Orologio di partita e preferenze locali della postazione. |
-| `design`, `views`, `viewport` | Palette e navigazione condivise, vista della scacchiera, vista 3D in millimetri. |
+| `design`, `views`, `viewport` | Palette e navigazione condivise, vista della scacchiera, vista 3D del banco in millimetri. |
+| `board_render`, `board3d`, `piece_models`, `board_animation`, `graphics_qt` | Scacchiera 2D e 3D prospettica, modelli dei pezzi, animazioni, controlli «Grafica e animazioni». [Grafica](../grafica/CHESSBOARD_GRAPHICS.md) |
 | `archive_db`, `archive_model`, `archive_store`, `archive_openings`, `archive_stats` | Database SQLite, migrazioni e backup; modello della partita archiviata; salvataggio, duplicati, filtri e profili; aperture ECO; statistiche. [Schema](../archivio/DATABASE_SCHEMA.md) |
 | `archive_import`, `archive_sync`, `archive_recorder`, `archive_service` | Conversione PGN, JSON, Lichess e Chess.com; lavori di importazione; salvataggio automatico; thread dell'archivio. [Importazione](../archivio/GAME_IMPORT.md) |
 | `archive_qt`, `archive_pages`, `archive_charts`, `archive_web` | Le mie partite, riproduzione, Statistiche, Profili, Importa e backup, grafici QPainter, pagina web `/archivio`. [Archivio](../archivio/GAME_ARCHIVE.md) |

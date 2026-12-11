@@ -5,7 +5,8 @@ modelli ChessQ, simulatore 3D del braccio RoArm-M3-S in quattro configurazioni, 
 0.4.8, archivio SQLite delle partite con statistiche ([archivio](docs/archivio/GAME_ARCHIVE.md)) e, dalla 0.4.9,
 analisi completa delle partite con Stockfish ([analisi](docs/analisi/ADVANCED_GAME_ANALYSIS.md)) e, dalla 0.4.9.dev1,
 modalità di gioco senza/con robot e livelli di Stockfish con Elo ([modalità](docs/gioco/GAME_MODE_SELECTION.md),
-[difficoltà](docs/gioco/ENGINE_DIFFICULTY.md)).
+[difficoltà](docs/gioco/ENGINE_DIFFICULTY.md)) e, dalla 0.4.9.dev2, scacchiera 2D/3D con animazioni dei pezzi
+([grafica](docs/grafica/CHESSBOARD_GRAPHICS.md)).
 Il robot reale resta disabilitato: il funzionamento ordinario è la simulazione locale.
 
 Le regole comuni a tutti gli assistenti sono in [AGENTS.md](AGENTS.md) e
@@ -72,6 +73,12 @@ dispositivi; Stockfish e pesi neurali mancanti producono test saltati, da riport
   collisioni, CAD, calibrazione, webcam o seriale; la difficoltà resta nella risposta della partita e non passa ad
   Allenatore e analisi; Elo fuori dall'intervallo dichiarato dal motore rifiutati, mai sostituiti; livelli sotto
   1320 dichiarati sperimentali. Prove con `tests/uci_double.py`, schermate con `scripts/capture_game_modes.py`.
+- Grafica (0.4.9.dev2): la vista 3D (`board3d.py`) non importa né invoca robotica, simulatore, visione o seriale e non
+  è il simulatore del banco; le animazioni rappresentano solo mosse confermate e non accodano né ritardano nulla; il
+  Fair Play nasconde frecce e caselle dell'Allenatore in 2D e 3D; i pezzi 2D mantengono i riempimenti `#F8F3DF` e
+  `#26322C` usati dalle prove a pixel; nessun modello o texture di terzi. Esc resta l'arresto software. Prove
+  `tests/test_board_animation.py`, `tests/test_board3d.py`; impaginazione con `scripts/capture_graphics.py` (in
+  offscreen `QT_QPA_FONTDIR=C:/Windows/Fonts`); misure con `scripts/graphics_benchmark.py`.
 - Dati personali, foto, video, diagnostica, profili del banco reale e configurazioni del PC restano in
   `.local/` (ignorata da Git). Le evidenze versionate in `reports/` sono sintetiche. Nessun segreto nel
   repository.

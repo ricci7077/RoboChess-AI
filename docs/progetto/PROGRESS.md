@@ -2,6 +2,14 @@
 
 Per le attività da riprendere e i problemi aperti, consulta il [registro di progetto](../registro/README.md).
 
+## Advanced Graphics & Animations · 0.4.9.dev2 · dicembre 2026
+
+- **CORE e interfaccia (TASK-010).** Scacchiera 2D migliorata e 3D prospettica a inquadratura fissa sulla stessa
+  partita, animazioni dei pezzi a tempo, selettore 2D/3D e impostazioni «Grafica e animazioni»; nessuna dipendenza
+  nuova e nessun calcolo robotico nella vista 3D. [Grafica](../grafica/CHESSBOARD_GRAPHICS.md) ·
+  [Prove](../grafica/GRAPHICS_TEST_REPORT.md)
+- **Ripresa.** Accettazione dell'utilizzatore; poi versione `0.4.9`.
+
 ## Code Quality & Performance Edition · 0.4.7.post2 · dicembre 2026
 
 - **ALL (TASK-006).** Audit di codice, prestazioni, sicurezza e documentazione senza nuove funzioni. Ricerca delle traiettorie e disegno 3D più rapidi con risultati identici, salvataggi affidabili su Windows (BUG-016), prove dell'impaginazione indipendenti dai font della sessione (BUG-018). Misure prima e dopo negli stessi scenari. [Avanzamento](../optimization/WORK_PROGRESS.md) · [Confronto](../optimization/PERFORMANCE_COMPARISON.md)

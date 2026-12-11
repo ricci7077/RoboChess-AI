@@ -1,5 +1,20 @@
 # Guida utente · RoboChess AI
 
+## Scacchiera 2D e 3D, animazioni · 0.4.9.dev2
+
+- **Attivare la vista 3D:** apri **Partita locale** e premi **3D** nell'intestazione, a destra del titolo «Partita locale»
+  (prima del menu della vista e di «Nuova partita»), oppure scegli **3D — Prospettica** in **Impostazioni → Grafica e
+  animazioni → Visualizzazione**.
+  **2D** torna alla vista classica. La scelta vale per tutte le scacchiere e resta salvata; la partita, gli orologi
+  e il livello non cambiano.
+- **Muovere:** clic sul pezzo e clic sulla destinazione, oppure trascina il pezzo. Da tastiera: clic o Tab sulla
+  scacchiera, frecce per il cursore, Invio per scegliere, Backspace per annullare. Esc resta l'arresto software.
+- **Animazioni:** in **Impostazioni → Grafica e animazioni** scegli la velocità (Disattivate, Rapide 100 ms,
+  Normali 200 ms, Fluide 350 ms, Personalizzate), la dissolvenza delle catture e il movimento ridotto; nella stessa
+  pagina mosse legali, scacco, frecce, ombre e qualità 3D (Bassa, Media, Alta).
+- Se il PC non riesce a disegnare la 3D, RoboChess torna alla 2D e lo segnala. [Grafica](../grafica/CHESSBOARD_GRAPHICS.md)
+  · [Impostazioni](../grafica/GRAPHICS_SETTINGS.md)
+
 ## Nuova partita, modalità e livelli · 0.4.9.dev1
 
 1. Apri **Partita locale** e premi **Nuova partita**.

@@ -1,5 +1,28 @@
 # Cronologia
 
+## Advanced Graphics & Animations · 0.4.9.dev2 (TASK-010)
+
+- Due visualizzazioni della stessa partita: **2D — Classica** (predefinita) e **3D — Prospettica**, con il
+  selettore **2D / 3D** nell'intestazione della partita locale e in **Impostazioni → Grafica e animazioni**. La
+  scelta vale per tutte le scacchiere (partita, online, Allenatore, archivio, analisi, banco fisico) e non modifica
+  partita, orologi, livello, motore o stato online. [Grafica](docs/grafica/CHESSBOARD_GRAPHICS.md)
+- **Vista 3D** con inquadratura fissa a 52°, frontale e simmetrica, adattata alla finestra; scacchiera con spessore,
+  cornice e coordinate, venatura procedurale, luce morbida e ombre; pezzi Staunton procedurali originali (nessun
+  modello di terzi); qualità Bassa/Media/Alta; selezione affidabile delle 64 caselle; ripiego automatico sul 2D.
+  Nessun elemento o calcolo robotico. [Vista 3D](docs/grafica/CHESSBOARD_3D.md)
+- **2D migliorata**: pezzi vettoriali originali nitidi a ogni DPI, pezzo trascinato che segue il puntatore,
+  evidenziazioni con forme (punti, triangoli di cattura, angolo dell'ultima mossa, alone dello scacco), frecce con
+  bordo, cursore da tastiera. Palette, dimensioni e coordinate invariate.
+- **Animazioni** a tempo (QVariantAnimation) per mossa, cattura, arrocco, en passant, promozione e cavallo, anche
+  all'indietro nell'analisi; velocità Disattivate/Rapide/Normali/Fluide/Personalizzate, movimento ridotto; solo
+  mosse confermate, nessuna coda; durata ridotta nelle partite online veloci.
+  [Animazioni](docs/grafica/PIECE_ANIMATIONS.md) · [Impostazioni](docs/grafica/GRAPHICS_SETTINGS.md)
+- Tastiera sulla scacchiera: frecce, Invio/Spazio, Backspace (Esc resta l'arresto software). Fair Play applicato
+  anche alle frecce di entrambe le visualizzazioni.
+- Nuovi script `scripts/graphics_benchmark.py` (prima/dopo) e `scripts/capture_graphics.py` (impaginazione e
+  schermate). [Architettura](docs/grafica/RENDERING_ARCHITECTURE.md) · [Benchmark](docs/grafica/GRAPHICS_BENCHMARK.md)
+  · [Prove](docs/grafica/GRAPHICS_TEST_REPORT.md)
+
 ## Game Modes & Elo Difficulty · 0.4.9.dev1 (TASK-009)
 
 - Nuova finestra **Nuova partita**: modalità **SENZA ROBOT** (scacchiera digitale o fisica assistita) e **CON

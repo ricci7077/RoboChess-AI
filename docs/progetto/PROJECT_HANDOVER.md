@@ -14,6 +14,23 @@ Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per il ripristino in una carte
 - **Ripristino.** Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per dipendenze fissate, SHA256 e dati originali. Tieni il manifesto del backup e la revisione Git insieme. Consulta le evidenze prima di valutare nuove campagne.
 - **Vincoli.** Sol diretto secondo la politica del progetto, al massimo un sottoagente se serve e Astra solo con autorizzazione esplicita. Usa risorse gratuite. La pubblicazione richiede autorizzazione. [Modelli e costi](MODEL_POLICY.md)
 
+## Advanced Graphics & Animations · 0.4.9.dev2 · TASK-010
+
+Ramo `codex/grafica-animazioni` da `main` (`4d89b94`, 0.4.9.dev1), ambito interfaccia. Revisione intermedia della
+0.4.9: la 0.4.10 non è avviata.
+
+- **Contenuto.** Scacchiera 2D classica migliorata (pezzi vettoriali originali, trascinamento che segue il
+  puntatore, evidenziazioni con forme, tastiera) e 3D prospettica con inquadratura fissa (52°, omografia esatta del
+  piano, pezzi Staunton procedurali, ombre, qualità Bassa/Media/Alta, selezione delle 64 caselle, ripiego sul 2D).
+  Animazioni a tempo per mossa, cattura, arrocco, en passant, promozione e cavallo; selettore 2D/3D e categoria
+  «Grafica e animazioni». [Grafica](../grafica/CHESSBOARD_GRAPHICS.md) · [Vista 3D](../grafica/CHESSBOARD_3D.md)
+- **Garanzie.** Un solo stato autorevole, nessuna regola duplicata; nessun import o calcolo robotico nella 3D;
+  impronte `plan_fingerprint` identiche; Fair Play anche sulle frecce di entrambe le viste; prove a pixel della 2D
+  invariate. [Architettura del rendering](../grafica/RENDERING_ARCHITECTURE.md)
+- **Stato.** Regressione 897/912 superate, 13 saltate, falliti solo i due 3MF di BUG-013; 496 combinazioni grafiche native e 244 offscreen senza rilievi.
+  [Prove](../grafica/GRAPHICS_TEST_REPORT.md) · [Benchmark](../grafica/GRAPHICS_BENCHMARK.md)
+- **Prossimo passo.** Accettazione dell'utilizzatore; nessuna unione in `main` senza autorizzazione.
+
 ## Game Modes & Elo Difficulty · 0.4.9.dev1 · TASK-009
 
 Ramo `codex/modalita-elo` da `main` (`24295ce`, 0.4.9.dev0), ambito CORE e interfaccia. Revisione intermedia della

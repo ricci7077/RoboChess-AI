@@ -1,5 +1,11 @@
 # Milestone
 
+## Advanced Graphics & Animations · 0.4.9.dev2 (revisione intermedia della 0.4.9)
+
+- Scacchiera 2D classica migliorata e 3D prospettica con inquadratura fissa sulla stessa partita, animazioni dei
+  pezzi a tempo, impostazioni «Grafica e animazioni». Nessuna dipendenza nuova; nessun calcolo robotico nella vista
+  3D. Non avvia la 0.4.10. [Grafica](../grafica/CHESSBOARD_GRAPHICS.md) · [Vista 3D](../grafica/CHESSBOARD_3D.md)
+
 ## Game Modes & Elo Difficulty · 0.4.9.dev1 (revisione intermedia della 0.4.9)
 
 - Finestra «Nuova partita» con le modalità senza robot (digitale, fisica assistita) e con robot (quattro

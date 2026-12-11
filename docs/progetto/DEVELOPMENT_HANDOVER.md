@@ -7,8 +7,10 @@ la storia delle versioni è in [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md).
 ## Stato di partenza
 
 - Ultima revisione pubblicata: `0.4.7.post1` (UI & UX Edition), più l'anteprima 3D integrata (TASK-005).
-- In sviluppo: `0.4.9.dev1` · Game Modes & Elo Difficulty (TASK-009), ramo `codex/modalita-elo` da `main`
-  (`24295ce`, 0.4.9.dev0). [Modalità](../gioco/GAME_MODE_SELECTION.md) · [Difficoltà](../gioco/ENGINE_DIFFICULTY.md)
+- In sviluppo: `0.4.9.dev2` · Advanced Graphics & Animations (TASK-010), ramo `codex/grafica-animazioni` da `main`
+  (`4d89b94`, 0.4.9.dev1). [Grafica](../grafica/CHESSBOARD_GRAPHICS.md) · [Architettura del rendering](../grafica/RENDERING_ARCHITECTURE.md)
+- Precedente: `0.4.9.dev1` · Game Modes & Elo Difficulty (TASK-009), unito in `main`.
+  [Modalità](../gioco/GAME_MODE_SELECTION.md) · [Difficoltà](../gioco/ENGINE_DIFFICULTY.md)
 - Precedente: `0.4.9.dev0` · Advanced Game Analysis (TASK-008), ramo `codex/analisi-partite-0.4.9`, basato su
   `0.4.8.dev0` · Game Archive & Player Statistics (TASK-007, ramo `codex/archivio-partite-0.4.8`).
   [Avanzamento 0.4.9](../analisi/WORK_PROGRESS.md) · [Avanzamento 0.4.8](../archivio/WORK_PROGRESS.md)
@@ -40,6 +42,7 @@ la storia delle versioni è in [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md).
 | Risorse | Nessuna API a pagamento, nessun acquisto di crediti, al massimo un sottoagente attivo. |
 | Archivio partite | Database personale in `.local/archive/`, mai versionato né pubblicato; prove, benchmark e schermate solo con dati sintetici (`scripts/archive_synthetic.py`). Nessun token nell'archivio. Le letture dell'archivio passano dal thread `robochess-archive` e dal Fair Play. |
 | Analisi completa | Processo Stockfish dedicato (`robochess-analysis`) che cede il motore alla partita locale; Fair Play su ricerche, risultati, voce, esportazioni e web `/analisi`; prove con il motore simulato e archivi temporanei. |
+| Grafica e animazioni | La vista 3D (`board3d.py`) e i moduli grafici non importano robotica, simulatore, visione o seriale (prova sugli import); le animazioni rappresentano solo mosse confermate e non attendono mai; il Fair Play si applica alle frecce in `BoardView.frame()` in entrambe le visualizzazioni; i pezzi 2D mantengono i riempimenti `#F8F3DF`/`#26322C` delle prove a pixel; nessuna risorsa grafica di terzi. Prove in `tests/test_board_animation.py` e `tests/test_board3d.py`, impaginazione con `scripts/capture_graphics.py` (in offscreen impostare `QT_QPA_FONTDIR=C:/Windows/Fonts`). |
 | Modalità e difficoltà | La modalità digitale non costruisce simulatore, cinematica, pianificatore o collisioni (`Session.robotics_ready`); la difficoltà della partita resta nel processo `best_move` e non raggiunge Allenatore e analisi; l'Elo è dell'avversario, mai dell'utilizzatore; un Elo non valido si rifiuta, non si sostituisce. Prove in `tests/test_game_modes.py` e `tests/test_difficulty.py` (motore UCI simulato `tests/uci_double.py`). |
 
 ## Ambiente
