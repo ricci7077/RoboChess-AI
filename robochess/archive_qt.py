@@ -58,6 +58,29 @@ def _label(text: str = "", name: str = "", wrap: bool = True) -> QLabel:
     return widget
 
 
+class FittedLabel(QLabel):
+    """Etichetta a capo che richiede l'altezza del proprio testo: in un'area scorrevole fa scorrere il riquadro
+    invece di essere schiacciata (il minimo predefinito di QLabel è una sola riga)."""
+
+    def __init__(self, text: str = "", name: str = ""):
+        super().__init__(text)
+        self.setObjectName(name)
+        self.setWordWrap(True)
+
+    def setText(self, text: str) -> None:
+        super().setText(text)
+        self._fit()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._fit()
+
+    def _fit(self) -> None:
+        height = self.heightForWidth(max(1, self.width()))
+        if height > 0 and height != self.minimumHeight():
+            self.setMinimumHeight(height)
+
+
 def _title(text: str) -> QLabel:
     return _label(text, "pageTitle", wrap=False)
 
@@ -652,7 +675,7 @@ class GamesPage(QWidget):
         self.preview = self.controller.make_board("Anteprima della posizione finale")
         self.preview.setMinimumSize(150, 150)
         layout.addWidget(self.preview, 1)
-        self.detail = _label("Seleziona una partita per vedere l’anteprima.", "muted")
+        self.detail = FittedLabel("Seleziona una partita per vedere l’anteprima.", "muted")
         self.detail.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         layout.addWidget(self.detail)
         actions = QGridLayout()

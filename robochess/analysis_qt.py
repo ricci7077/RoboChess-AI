@@ -965,8 +965,9 @@ class AnalysisPage(QWidget):
         self.nav_buttons["moment_back"].setEnabled(loaded and any(ply < self.ply for ply in moments))
         self.nav_buttons["moment_forward"].setEnabled(loaded and any(ply > self.ply for ply in moments))
         move = self.report.moves[self.ply - 1] if self.report is not None and self.ply > 0 else None
+        # Riprova usa i parametri dell'analisi salvata: si abilita quando l'esecuzione è stata ricaricata.
         self.retry_button.setEnabled(loaded and move is not None and move.label in ERRORS and self.retry is None
-                                     and self.report.positions[self.ply - 1] is not None)
+                                     and self.run is not None and self.report.positions[self.ply - 1] is not None)
         self.speak_move_button.setEnabled(loaded and move is not None and move.label != MISSING)
         self.coach_button.setEnabled(loaded)
         self.speak_summary_button.setEnabled(has_report)
@@ -1052,7 +1053,7 @@ class AnalysisPage(QWidget):
         return self.current_profile()
 
     def start_retry(self) -> None:
-        if self.report is None or self.ply == 0:
+        if self.report is None or self.ply == 0 or self.run is None:
             return
         try:
             fair_play.require_local()

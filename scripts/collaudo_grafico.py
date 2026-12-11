@@ -59,6 +59,12 @@ def child(scale: str, output: Path, themes: bool, quick: bool):
         def shoot(name, page, size_label):
             window.tabs.setCurrentWidget(page)
             QApplication.processEvents()
+            # Le letture dell'archivio arrivano in modo asincrono: si attende che il suo thread abbia finito e che
+            # i risultati e il ricalcolo dell'impaginazione siano stati elaborati, così si misura lo stato stabile.
+            window.archive.service.submit(lambda store: None).result(10)
+            for _ in range(8):
+                QApplication.sendPostedEvents()
+                QApplication.processEvents()
             picture = window.grab()
             path = folder / size_label / f"{name}.png"
             path.parent.mkdir(parents=True, exist_ok=True)

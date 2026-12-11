@@ -141,7 +141,8 @@ def test_retry_the_move_hides_the_solution_and_stores_attempts(desktop):
     window.archive.open_analysis(game_id, start=True)
     page = window.analysis.page
     assert analysed(app, window, game_id)
-    assert pump(app, lambda: page.report is not None and page.report.complete)
+    assert pump(app, lambda: page.report is not None and page.report.complete and page.run is not None
+                and page.run["status"] == "completed")
     error = next(move for move in page.report.moves if move.label in ERRORS)
     page.show_ply(error.ply)
     page.start_retry()
