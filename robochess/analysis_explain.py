@@ -171,6 +171,9 @@ def explain(report: GameReport, ply: int, boards: list[chess.Board]) -> Explanat
                     themes.append(("mate_threat", "reply"))
             if back_rank_mate(position, reply):
                 themes.append(("back_rank_mate", "reply"))
+            elif position.gives_check(reply[0]):
+                # Minaccia diretta verificabile: la risposta migliore attacca subito il re.
+                themes.append(("direct_threat", "reply"))
             for theme in move_themes(position, reply[0]):
                 themes.append((theme, "reply"))
     unique = tuple(dict.fromkeys(themes))

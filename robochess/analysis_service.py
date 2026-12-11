@@ -57,7 +57,6 @@ class RunState:
     run_id: int | None = None
     params_key: str = ""
     engine: str = ""
-    done: int = 0
     reused: int = 0
     current: int | None = None
     started: float = 0.
@@ -70,6 +69,10 @@ class RunState:
     def total(self) -> int:
         return len(self.positions)
 
+    @property
+    def done(self) -> int:
+        return sum(position is not None for position in self.positions)
+
     def eta(self) -> float | None:
         """Stima del tempo rimanente: solo dopo almeno cinque ricerche reali."""
         missing = sum(position is None for position in self.positions)
@@ -80,7 +83,7 @@ class RunState:
     def snapshot(self) -> dict:
         return {"token": self.token, "game_id": self.game_id, "profile": self.profile.key, "status": self.status,
                 "label": STATE_LABELS[self.status], "message": self.message, "title": self.title,
-                "done": sum(position is not None for position in self.positions), "total": self.total,
+                "done": self.done, "total": self.total,
                 "reused": self.reused, "current": self.current, "origin": self.origin, "engine": self.engine,
                 "elapsed": time.monotonic() - self.started if self.started else 0., "eta": self.eta(),
                 "run_id": self.run_id}

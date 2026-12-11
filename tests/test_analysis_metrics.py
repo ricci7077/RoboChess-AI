@@ -259,3 +259,16 @@ def test_tactical_themes_need_evidence():
     assert "discovered_check" in move_themes(discovered, chess.Move.from_uci("e4c5"))
     back = chess.Board("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1")
     assert back_rank_mate(back, (chess.Move.from_uci("a1a8"),))
+
+
+def test_direct_threat_is_reported_only_when_the_reply_gives_check():
+    game = GameInput(1, None, tuple("e2e4 f7f6 d2d4 g7g5".split()))
+    boards = game.boards()
+    positions = [ev(boards[0], ("e2e4", 30)), ev(boards[1], ("e7e5", -60)), ev(boards[2], ("d2d4", 90)),
+                 ev(boards[3], ("e7e6", -120)), ev(boards[4], ("d1h5", "M1"))]
+    report = assess_game(game, positions, boards)
+    explanation = explain(report, 4, boards)
+    assert ("direct_threat", "reply") in explanation.themes
+    assert "Minaccia diretta" in explanation.text()
+    quiet = explain(report, 2, boards)
+    assert all(name != "direct_threat" for name, _ in quiet.themes)
