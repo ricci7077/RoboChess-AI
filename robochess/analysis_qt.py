@@ -46,6 +46,7 @@ ARROW_PLAYED, ARROW_BEST, ARROW_REPLY = "#7B61FF", "#1E9E5A", "#E5484D"
 AUTO_MODES = (("off", "Disattivata"), ("local", "Solo partite locali"), ("online", "Solo partite online concluse"),
               ("all", "Tutte le partite concluse"))
 SETTING_AUTO, SETTING_PROFILE, SETTING_CUSTOM = "analysis_auto", "analysis_profile", "analysis_custom"
+EVENT_INTERVAL_MS = 300
 LOCKED_TEXT = (f"{FAIR_PLAY_MESSAGE}\n\nAnalisi, valutazioni, grafici, varianti e Riprova la mossa non sono "
                "disponibili durante una partita online. Il lavoro già salvato resta conservato.")
 IDLE_TEXT = "Apri una partita da «Le mie partite» e premi «Analizza partita completa»."
@@ -157,6 +158,7 @@ class AnalysisPage(QWidget):
         self.variation: dict | None = None
         self.retry: dict | None = None
         self.continuation_lines: list = []
+        self.profile_chosen = False
         self.autoplay = QTimer(self)
         self.autoplay.setInterval(1200)
         self.autoplay.timeout.connect(self.autoplay_step)
@@ -165,7 +167,11 @@ class AnalysisPage(QWidget):
         self.stack = QStackedWidget()
         outer.addWidget(self.stack)
         self.content = QWidget()
-        self.stack.addWidget(self.content)
+        # Con schermi piccoli o DPI elevati la pagina scorre in verticale invece di sovrapporre i controlli.
+        self.content_area = scroll_area(self.content)
+        self.content_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.content_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.stack.addWidget(self.content_area)
         self.locked = _label(LOCKED_TEXT, "metric")
         self.locked.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.stack.addWidget(self.locked)
@@ -191,7 +197,7 @@ class AnalysisPage(QWidget):
         self.side.setMinimumWidth(300)
         self.side.addTab(scroll_area(self._make_summary_tab()), "Riepilogo")
         self.side.addTab(scroll_area(self._make_move_tab()), "Mossa")
-        self.side.addTab(self._make_queue_tab(), "Coda")
+        self.side.addTab(scroll_area(self._make_queue_tab()), "Coda")
         for index in range(self.side.count()):
             widget = self.side.widget(index)
             if hasattr(widget, "setHorizontalScrollBarPolicy"):
@@ -428,6 +434,7 @@ class AnalysisPage(QWidget):
         layout.addWidget(self.queue_status)
         self.queue = QListWidget()
         self.queue.setAccessibleName("Coda delle analisi")
+        self.queue.setMinimumHeight(120)
         self.queue.itemDoubleClicked.connect(lambda item: self.open_queue_item(item))
         layout.addWidget(self.queue, 1)
         grid = QGridLayout()
@@ -496,6 +503,7 @@ class AnalysisPage(QWidget):
         self.title.setText("Analisi partita")
         self.players.setText(IDLE_TEXT)
         self.partial.setText("")
+        self.partial.setVisible(False)
         self.grade.setText("")
         self.provenance.setText("")
         self.side_notes.setText("")
@@ -583,6 +591,7 @@ class AnalysisPage(QWidget):
             self.on_event(state)
 
     def profile_changed(self, _index: int) -> None:
+        self.profile_chosen = True
         key = self.profile_key()
         self.controller.save_setting(SETTING_PROFILE, key)
         if key == "custom" and self.controller.custom is None:
@@ -792,6 +801,7 @@ class AnalysisPage(QWidget):
         self.partial.setText("" if report.complete else
                              f"Analisi parziale: {report.evaluated} posizioni su {len(report.positions)}. "
                              "I valori non sono definitivi.")
+        self.partial.setVisible(not report.complete)
         info = {"opening": (f"{game.get('opening_eco') or '—'} · {game['opening_name']}"
                             if game.get("opening_name") else "")}
         self.summary.setPlainText("\n".join(summary_lines(report, info, self.boards)))
@@ -1318,7 +1328,7 @@ class AnalysisPage(QWidget):
             self.restore_game = game
             self.stack.setCurrentWidget(self.locked)
         else:
-            self.stack.setCurrentWidget(self.content)
+            self.stack.setCurrentWidget(self.content_area)
             game = getattr(self, "restore_game", None)
             self.restore_game = None
             if game is not None:
@@ -1348,7 +1358,14 @@ class AnalysisController(QObject):
         self.worker = AnalysisWorker(self.service, lambda: self.executable, notify=self.bridge.event.emit,
                                      hold=self.local_busy.is_set)
         self.page = AnalysisPage(self)
-        self.bridge.event.connect(self.page.on_event)
+        # Gli eventi di avanzamento arrivano a ogni ricerca (anche ogni 15 ms con il profilo Rapida): la pagina li
+        # riceve aggregati al massimo ogni 300 ms; gli stati finali passano subito.
+        self.pending: dict[int, dict] = {}
+        self.event_timer = QTimer(self)
+        self.event_timer.setSingleShot(True)
+        self.event_timer.setInterval(EVENT_INTERVAL_MS)
+        self.event_timer.timeout.connect(self.flush_events)
+        self.bridge.event.connect(self.receive_event)
         self.bridge.retry_done.connect(self.page.retry_finished)
         self.queue_timer = QTimer(self)
         self.queue_timer.setSingleShot(True)
@@ -1382,11 +1399,36 @@ class AnalysisController(QObject):
             self.auto_mode = auto["mode"]
         if auto.get("profile") in PROFILES:
             self.auto_profile = auto["profile"]
-        index = self.page.profile.findData(data["profile"] if data["profile"] in PROFILE_LABELS else "standard")
-        self.page.profile.blockSignals(True)
-        self.page.profile.setCurrentIndex(max(0, index))
-        self.page.profile.blockSignals(False)
+        # La preferenza salvata non sostituisce una scelta fatta nel frattempo dall'utilizzatore.
+        if not self.page.profile_chosen:
+            index = self.page.profile.findData(data["profile"] if data["profile"] in PROFILE_LABELS else "standard")
+            self.page.profile.blockSignals(True)
+            self.page.profile.setCurrentIndex(max(0, index))
+            self.page.profile.blockSignals(False)
         self.sync_settings_widgets()
+
+    def receive_event(self, event: dict) -> None:
+        if fair_play.active:
+            self.pending.clear()
+            return
+        token = event.get("token")
+        if event.get("type") in ("progress", "report") and event.get("status") == "running":
+            previous = self.pending.get(token)
+            if previous is not None and "report" in previous and "report" not in event:
+                event = {**event, "type": "report", "report": previous["report"]}
+            self.pending[token] = event
+            if not self.event_timer.isActive():
+                self.event_timer.start()
+            return
+        self.pending.pop(token, None)
+        self.page.on_event(event)
+
+    def flush_events(self) -> None:
+        events, self.pending = list(self.pending.values()), {}
+        if fair_play.active:
+            return
+        for event in events:
+            self.page.on_event(event)
 
     def save_setting(self, key: str, value) -> None:
         self.client.call(lambda store: store.set_setting(key, value))
@@ -1517,6 +1559,8 @@ class AnalysisController(QObject):
         return self.service.submit(read, guarded=True)
 
     def shutdown(self) -> None:
+        self.event_timer.stop()
+        self.pending.clear()
         self.busy_timer.stop()
         self.queue_timer.stop()
         self.page.stop_autoplay()

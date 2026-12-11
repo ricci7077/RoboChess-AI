@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import chess.engine as uci
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen, QPolygonF
+from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from .analysis_metrics import BLUNDER, MISTAKE
@@ -134,8 +134,18 @@ class EvalGraph(QWidget):
         self.theme = theme
         self.update()
 
+    def _small_font(self) -> QFont:
+        small = QFont(self.font())
+        small.setPointSizeF(max(6.5, small.pointSizeF() - 1.5))
+        return small
+
+    def _label_width(self) -> float:
+        metrics = QFontMetricsF(self._small_font())
+        return max(metrics.horizontalAdvance(text) for text in ("Bianco", "Nero", "=")) + 4
+
     def _area(self) -> QRectF:
-        return QRectF(self.rect()).adjusted(34, 24, -10, -18)
+        # Margine sinistro calcolato sul testo delle etichette: nessun taglio con DPI o caratteri diversi.
+        return QRectF(self.rect()).adjusted(self._label_width() + 10, 24, -10, -18)
 
     def _x(self, index: int, area: QRectF) -> float:
         count = max(1, len(self.points) - 1)
@@ -187,13 +197,12 @@ class EvalGraph(QWidget):
             painter.drawText(area, Qt.AlignmentFlag.AlignCenter, "Nessuna analisi da mostrare.")
             painter.end()
             return
-        small = QFont(self.font())
-        small.setPointSizeF(max(6.5, small.pointSizeF() - 1.5))
-        painter.setFont(small)
+        painter.setFont(self._small_font())
         painter.setPen(QColor(theme.muted))
+        width = self._label_width()
         for value, text in ((1., "Bianco"), (.5, "="), (0., "Nero")):
             y = area.bottom() - area.height() * value
-            painter.drawText(QRectF(2, y - 8, 30, 16), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            painter.drawText(QRectF(4, y - 8, width, 16), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
                              text)
         middle = area.bottom() - area.height() * .5
         painter.setPen(QPen(QColor(theme.border), 1, Qt.PenStyle.DashLine))

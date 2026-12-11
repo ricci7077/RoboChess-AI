@@ -198,12 +198,15 @@ def check_layout(window, themes) -> int:
         window.appearance.setCurrentText(theme)
         for width, height in RESOLUTIONS:
             resize_client(window, width, height)
-            checks = views(window) + [("fair-play", lambda: locked(window, lambda: None))]
+            checks = views(window) + [("fair-play", None)]
             for name, action in checks:
-                action()
-                findings = [str(finding) for finding in layout_findings(window)]
+                if action is None:
+                    findings = locked(window, lambda: [str(finding) for finding in layout_findings(window)])
+                else:
+                    action()
+                    findings = [str(finding) for finding in layout_findings(window)]
                 print(f"DPI {scale} · {theme:14} · {width}×{height} · {name:12} · rilievi {len(findings)}"
-                      + "".join(f"\n    {finding}" for finding in findings[:8]), flush=True)
+                      + "".join(f"\n    {finding}" for finding in findings[:40]), flush=True)
                 failures += bool(findings)
             window.analysis.page.stop_retry()
             wait(lambda: window.analysis.page.report is not None, 30)

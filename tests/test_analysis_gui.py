@@ -238,7 +238,7 @@ def test_fair_play_hides_everything_and_suspends_the_queue(desktop):
         fair_play.set(owner, False)
         window.online_safety(False)
     engine.delay = 0
-    assert pump(app, lambda: page.stack.currentWidget() is page.content)
+    assert pump(app, lambda: page.stack.currentWidget() is page.content_area)
     assert analysed(app, window, other)
     assert pump(app, lambda: page.report is not None and page.game["id"] == game_id)
 
@@ -301,3 +301,28 @@ def test_local_web_analysis_is_read_only_and_respects_fair_play(desktop):
             assert code == 423 and "FAIR PLAY" in page and "Sintetico Bianco" not in page
         finally:
             fair_play.set(owner, False)
+
+
+def test_saved_profile_does_not_override_a_choice_made_at_startup(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    first = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False)
+    first.analysis.save_setting("analysis_profile", "deep")
+    assert pump(app, lambda: first.archive.service.submit(
+        lambda store: store.setting("analysis_profile")).result(5) == "deep")
+    first.close()
+    app.processEvents()
+    window = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False)
+    try:
+        page = window.analysis.page
+        page.profile.setCurrentIndex(page.profile.findData("quick"))
+        pump(app, timeout=1.)
+        assert page.profile_key() == "quick"
+    finally:
+        window.close()
+        app.processEvents()
+    restored = MainWindow(preferences=tmp_path / "settings.json", verify_engine=False)
+    try:
+        assert pump(app, lambda: restored.analysis.page.profile_key() == "quick", 3)
+    finally:
+        restored.close()
+        app.processEvents()

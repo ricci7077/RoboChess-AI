@@ -270,8 +270,8 @@ class FilterBar(QWidget):
                                              ("Fisica (webcam)", "physical,online_physical"),
                                              ("Simulazione robotica", "simulation"),
                                              ("Online", "online,online_physical"), ("Importata", "imported")])
-        self.analysed = self._combo("Analisi", [("Analizzate e non", ""), ("Analisi completa", "complete"),
-                                                ("Analisi parziale o in corso", "partial"), ("Analizzate", "yes"),
+        self.analysed = self._combo("Analisi", [("Analizzate e non", ""), ("Completa", "complete"),
+                                                ("Parziale", "partial"), ("Analizzate", "yes"),
                                                 ("Non analizzate", "no")])
         self.completion = self._combo("Stato", [("Tutti gli stati", ""), ("Concluse", "completed"),
                                                 ("Interrotte o in corso", "interrupted,in_progress"),
@@ -618,8 +618,8 @@ class GamesPage(QWidget):
         self.export_selected = _button("Esporta selezionate…", lambda: self.export(selected=True))
         self.export_filtered = _button("Esporta filtrate…", lambda: self.export(selected=False))
         self.delete_button = _button("Elimina…", self.delete_selected)
-        self.analyse_selected = _button("Analizza partite selezionate", self.analyse_many,
-                                        tip="Aggiunge le partite selezionate alla coda delle analisi")
+        self.analyse_selected = _button("Analizza selezionate", self.analyse_many,
+                                        tip="Analizza partite selezionate: le aggiunge alla coda delle analisi")
         for widget in (self.analyse_selected, self.export_selected, self.export_filtered, self.delete_button):
             bulk.addWidget(widget)
         bulk.addStretch()
@@ -650,7 +650,7 @@ class GamesPage(QWidget):
         layout = QVBoxLayout(detail)
         layout.setContentsMargins(0, 0, 0, 0)
         self.preview = self.controller.make_board("Anteprima della posizione finale")
-        self.preview.setMinimumSize(180, 180)
+        self.preview.setMinimumSize(150, 150)
         layout.addWidget(self.preview, 1)
         self.detail = _label("Seleziona una partita per vedere l’anteprima.", "muted")
         self.detail.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -669,10 +669,11 @@ class GamesPage(QWidget):
                                        tip="Apre il rapporto salvato, se presente, senza ricalcolare")
         self.delete_analysis_button = _button("Elimina analisi…", self.delete_analyses,
                                               tip="Elimina solo le analisi complete; la partita resta")
-        for index, widget in enumerate((self.analyse_button, self.analysis_button, self.replay_button,
-                                        self.coach_button, self.export_one, self.speak_button, self.resume_button,
+        actions.addWidget(self.analyse_button, 0, 0, 1, 2)
+        for index, widget in enumerate((self.analysis_button, self.replay_button, self.coach_button,
+                                        self.export_one, self.speak_button, self.resume_button,
                                         self.assign_button, self.delete_analysis_button)):
-            actions.addWidget(widget, index // 2, index % 2)
+            actions.addWidget(widget, 1 + index // 2, index % 2)
         layout.addLayout(actions)
         self.notes = QPlainTextEdit()
         self.notes.setPlaceholderText("Note personali sulla partita")
@@ -766,6 +767,11 @@ class GamesPage(QWidget):
         def read(store: ArchiveStore):
             game = store.game(identifier)
             game["analysis_entries"] = store.analyses(identifier)
+            from .analysis_store import latest_run
+
+            run = latest_run(store, identifier)
+            game["analysis_run"] = (f"{run['status']}|{run['profile']}|{run['done_positions']}|"
+                                    f"{run['total_positions']}") if run else None
             return game
 
         self.client.call(read, done=lambda game: self.show_game(game) if identifier in self.selected_ids() else None,
@@ -802,7 +808,10 @@ class GamesPage(QWidget):
             lines.append("Recuperata dopo una chiusura imprevista del programma.")
         entries = game.get("analysis_entries") or []
         engines = sorted({entry["engine"] for entry in entries})
-        lines.append(f"Analisi salvate: {len(entries)} posizioni" + (f" ({', '.join(engines)})" if engines else ""))
+        lines.append(f"Analisi completa: {analysis_text({'analysis_run': game.get('analysis_run')})}")
+        if entries:
+            lines.append(f"Posizioni analizzate dall’Allenatore: {len(entries)}"
+                         + (f" ({', '.join(engines)})" if engines else ""))
         return "\n".join(lines)
 
     def show_game(self, game: dict | None) -> None:
