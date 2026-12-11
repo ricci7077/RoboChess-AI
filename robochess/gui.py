@@ -277,7 +277,6 @@ class MainWindow(QMainWindow):
         self.board.allow_drag = True
         self.board.clicked.connect(lambda square: self.action(lambda: self.select(square)))
         self.board.dragged.connect(self.drag_local)
-        self.board.view_fallback.connect(self.board_view_unavailable)
         table = QWidget()
         table_layout = QVBoxLayout(table)
         table_layout.setContentsMargins(0, 0, 0, 0)
@@ -513,6 +512,7 @@ class MainWindow(QMainWindow):
         self.change_board_appearance()
         for board in self.all_boards():
             board.apply_graphics(self.graphics)
+            board.view_fallback.connect(self.board_view_unavailable)
         online.safety_changed.connect(self.online_safety)
         online.announcement.connect(self.online.announce_server)
         online.changed.connect(self.update_dashboard_if_visible)

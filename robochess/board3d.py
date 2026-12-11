@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import lru_cache
-from math import atan2, cos, degrees, hypot, radians, sin
+from math import atan2, ceil, cos, degrees, hypot, log2, radians, sin
 import random
 
 import chess
@@ -39,6 +39,12 @@ MARGIN = 8.
 SUPERSAMPLE = {"low": 2, "medium": 2, "high": 3}
 ELEVATION_STEP = {"low": 4, "medium": 2, "high": 1}
 TEXTURE_LIMITS = (40, 150)
+SCALE_STEPS = 4              # scaglioni di risoluzione per raddoppio: sprite e texture riusati fra dimensioni vicine
+
+
+def bucket(pixels: float) -> int:
+    """Risoluzione a scaglioni geometrici (sempre ≥ richiesta): ridimensionare la finestra non rigenera tutto."""
+    return max(8, int(round(2 ** (ceil(log2(max(pixels, 1.)) * SCALE_STEPS - 1e-9) / SCALE_STEPS))))
 
 # Materiali: avorio e ebano satinati; alto contrasto bianco e nero puri.
 MATERIALS = {
@@ -215,6 +221,7 @@ class Renderer3D:
         self._view = QTransform()
         self._static: QImage | None = None
         self._static_key = None
+        self._textures: dict[tuple, QImage] = {}
         self._hits: list[tuple[int, QRectF, Sprite]] = []   # pezzi disegnati, dal più vicino
 
     # Geometria --------------------------------------------------------------------------------------------
@@ -389,9 +396,14 @@ class Renderer3D:
         p.drawPolygon(front)
         # Piano della scacchiera con texture proiettata.
         near_width = float(np.hypot(*(top[1] - top[0]))) / (8 + 2 * b)
-        pixels = int(min(TEXTURE_LIMITS[1], max(TEXTURE_LIMITS[0], near_width * ratio *
-                                                 {"low": .9, "medium": 1.2, "high": 1.6}[frame.quality])))
-        texture = self._texture(frame, pixels)
+        pixels = int(min(TEXTURE_LIMITS[1], max(TEXTURE_LIMITS[0], bucket(near_width * ratio *
+                                                 {"low": .9, "medium": 1.2, "high": 1.6}[frame.quality]))))
+        texture_key = (pixels, frame.theme, frame.white_bottom, frame.coordinates)
+        texture = self._textures.get(texture_key)
+        if texture is None:
+            if len(self._textures) > 6:
+                self._textures.clear()
+            texture = self._textures[texture_key] = self._texture(frame, pixels)
         size = float(texture.width())
         source = QPolygonF([QPointF(0, size), QPointF(size, size), QPointF(size, 0), QPointF(0, 0)])
         mapping = QTransform()
@@ -468,9 +480,8 @@ class Renderer3D:
         return float(depth[0])
 
     def _pixels_per_unit(self, ratio: float) -> int:
-        # Pixel del dispositivo per casella alla profondità del centro; arrotondati per riusare gli sprite.
-        exact = self.camera.focal / self.camera.reference_depth * ratio
-        return max(8, int(round(exact / 2) * 2))
+        # Pixel del dispositivo per casella alla profondità del centro, a scaglioni: gli sprite si riducono appena.
+        return bucket(self.camera.focal / self.camera.reference_depth * ratio)
 
     def _draw_piece(self, p, piece, vx, vy, lift, opacity, pixels, ratio, frame) -> tuple[QRectF, Sprite]:
         step = {"low": 4, "medium": 2, "high": 1}[frame.quality]
