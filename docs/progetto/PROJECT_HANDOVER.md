@@ -14,6 +14,23 @@ Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per il ripristino in una carte
 - **Ripristino.** Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per dipendenze fissate, SHA256 e dati originali. Tieni il manifesto del backup e la revisione Git insieme. Consulta le evidenze prima di valutare nuove campagne.
 - **Vincoli.** Sol diretto secondo la politica del progetto, al massimo un sottoagente se serve e Astra solo con autorizzazione esplicita. Usa risorse gratuite. La pubblicazione richiede autorizzazione. [Modelli e costi](MODEL_POLICY.md)
 
+## Advanced Game Analysis · 0.4.9.dev0 · TASK-008
+
+Ramo `codex/analisi-partite-0.4.9` da `main` (`c64735d`, 0.4.8.dev0), ambito CORE e interfaccia. Versione di
+sviluppo `0.4.9.dev0` fino all'accettazione dell'utilizzatore.
+
+- **Contenuto.** Analisi completa delle partite archiviate con Stockfish 19 (profili Rapida, Standard,
+  Approfondita, Personalizzata), classificazione RC-MOVE-2 con le soglie dell'Allenatore, Precisione RoboChess
+  RCA-1, momenti decisivi, spiegazioni con temi tattici verificati, barra e grafico della valutazione, frecce,
+  Riprova la mossa, coda con pausa e ripresa, cache e ripresa dopo chiusura imprevista, analisi automatica
+  facoltativa, esportazioni PGN/HTML/CSV/JSON/PDF, voce e vista web `/analisi`. Migrazione dell'archivio allo
+  schema 3. [Analisi](../analisi/ADVANCED_GAME_ANALYSIS.md)
+- **Fair Play.** Pagina svuotata, coda sospesa, ricerca annullata, risultati tardivi scartati, voce, esportazioni
+  e web bloccati durante le partite online contro persone.
+- **Strumenti.** `scripts/analysis_benchmark.py`, `scripts/capture_analysis.py`, `tests/analysis_support.py`.
+  [Prove](../analisi/ANALYSIS_TEST_REPORT.md) · [Benchmark](../analisi/ANALYSIS_BENCHMARK.md) · [Avanzamento](../analisi/WORK_PROGRESS.md)
+- **Prossimo passo.** Accettazione dell'utilizzatore, poi versione `0.4.9`. La 0.4.10 non è avviata.
+
 ## Game Archive & Player Statistics · 0.4.8.dev0 · TASK-007
 
 Ramo `codex/archivio-partite-0.4.8` da `main` (`b1d5241`, 0.4.7.post2), ambito CORE e interfaccia. Versione di
@@ -29,8 +46,8 @@ sviluppo `0.4.8.dev0` fino all'accettazione dell'utilizzatore.
   `scripts/eco_dataset.py`. [Prove e misure](../archivio/ARCHIVE_TEST_REPORT.md) · [Avanzamento](../archivio/WORK_PROGRESS.md)
 - **Non verificato.** Importazioni reali da Lichess e Chess.com con account personali (provate solo con risposte
   simulate); partita Lichess reale archiviata a fine partita.
-- **Prossimo passo.** Accettazione dell'utilizzatore, poi versione `0.4.8`. La 0.4.9 (Advanced Game Analysis) non è
-  avviata.
+- **Prossimo passo.** Accettazione dell'utilizzatore, poi versione `0.4.8`. La 0.4.9 (Advanced Game Analysis) è
+  sviluppata sul ramo `codex/analisi-partite-0.4.9`.
 
 ## Code Quality & Performance Edition · 0.4.7.post2 · TASK-006
 

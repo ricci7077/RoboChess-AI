@@ -25,6 +25,7 @@ Avviare dalla radice del progetto: dati locali, Stockfish, modelli e voci sono c
 | Visione | `vision`, `optics`, `live_vision`, `neural_vision`, `virtual_camera` | ChessQ Lite V6 predefinito, profilo Default di riferimento. |
 | Interfaccia | `gui`, `views`, `viewport`, `robot_preview`, `*_qt`, `*_panel`, `design` | Solo il thread Qt modifica lo stato visibile. |
 | Servizi | `engine`, `online_*`, `coach_*`, `voice_*`, `fair_play`, `protocol` | Stockfish fuori dal thread Qt; Fair Play centrale. |
+| Analisi (0.4.9) | `analysis_model`, `analysis_engine`, `analysis_metrics`, `analysis_explain`, `analysis_store`, `analysis_service`, `analysis_qt`, `analysis_widgets`, `analysis_export`, `analysis_web` | Motore dedicato fuori dal thread Qt; metriche pure; persistenza nel thread dell'archivio; Fair Play. [Analisi](../analisi/ANALYSIS_ARCHITECTURE.md) |
 | Archivio (0.4.8) | `archive_db`, `archive_store`, `archive_model`, `archive_import`, `archive_openings`, `archive_stats`, `archive_service`, `archive_recorder`, `archive_sync`, `archive_qt`, `archive_pages`, `archive_charts`, `archive_web` | SQLite solo nel thread `robochess-archive`; letture con `guarded=True` per il Fair Play. [Archivio](../archivio/GAME_ARCHIVE.md) |
 
 ## Unità e riferimenti
@@ -62,6 +63,17 @@ vengono saltati con un motivo esplicito.
    ([ADR 0001](../architecture/decisions/0001-ottimizzazioni-con-impronte-identiche.md)).
 5. Confrontare con `python -m scripts.perf_report --before … --after … --markdown …` e annullare la modifica
    se il guadagno non è misurabile.
+
+## Analisi completa
+
+- Le prove usano `tests/analysis_support.py` (motore UCI simulato, partite sintetiche) e archivi temporanei; la
+  sola prova con Stockfish reale è saltata se il motore manca.
+- Un cambiamento di classificazione o precisione richiede una nuova versione (`CLASSIFICATION_VERSION`,
+  `ACCURACY_VERSION`) e l'aggiornamento di [MOVE_CLASSIFICATION](../analisi/MOVE_CLASSIFICATION.md) e
+  [ACCURACY_METRIC](../analisi/ACCURACY_METRIC.md); un cambiamento del formato dei dati grezzi aumenta
+  `ANALYSIS_FORMAT`.
+- `python -m scripts.analysis_benchmark` misura i profili con Stockfish reale;
+  `python -m scripts.capture_analysis --check-layout` (con `QT_SCALE_FACTOR` 1, 1.25, 1.5) verifica l'impaginazione.
 
 ## Archivio partite
 

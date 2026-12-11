@@ -26,6 +26,8 @@ Seguire la configurazione di [README.md](README.md). In Windows eseguire `.\.ven
 
 Per la 0.4.8 l'archivio partite personale resta in `.local/archive/`: non aprirlo, copiarlo o pubblicarlo durante lo sviluppo e usare per prove, misure e schermate solo i dati di `scripts/archive_synthetic.py`. Le letture dell'archivio passano dal thread dedicato e dal Fair Play. [Archivio](docs/archivio/GAME_ARCHIVE.md)
 
+Per la 0.4.9 l'analisi completa usa un processo Stockfish dedicato, mai nel thread Qt, che cede il motore alla partita locale; il Fair Play blocca ricerche, risultati, voce, esportazioni e la vista web `/analisi`. Le prove usano il motore simulato di `tests/analysis_support.py` e archivi temporanei; benchmark e schermate solo con dati sintetici. [Analisi completa](docs/analisi/ADVANCED_GAME_ANALYSIS.md)
+
 Prima di ogni commit condiviso esaminare le modifiche e i file in staging. Tenere in `.local/` dati di partita personali, foto, video, diagnostica, profili del banco reale e configurazioni specifiche del PC. Le evidenze versionate in `reports/` devono provenire da scenari sintetici. Conservare le credenziali nel portachiavi del sistema o nel gestore di segreti autorizzato.
 
 Per la 0.4.0 confrontare il codice con `v0.3.0`. Verificare con pixel, posizioni indipendenti e prove riproducibili. I risultati del simulatore e delle acquisizioni reali vanno riportati separatamente, compresi arresti e caselle incerte. La conferma della promozione resta esplicita. Aggiornare [VISION_TEST_REPORT.md](docs/visione/VISION_TEST_REPORT.md), [CAMERA_REQUIREMENTS.md](docs/visione/CAMERA_REQUIREMENTS.md) e il [rapporto d'acquisto](docs/robotica/HARDWARE_COMPATIBILITY.md) quando cambiano geometria o attendibilità misurata.

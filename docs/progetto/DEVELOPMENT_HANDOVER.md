@@ -7,8 +7,9 @@ la storia delle versioni è in [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md).
 ## Stato di partenza
 
 - Ultima revisione pubblicata: `0.4.7.post1` (UI & UX Edition), più l'anteprima 3D integrata (TASK-005).
-- In sviluppo: `0.4.8.dev0` · Game Archive & Player Statistics (TASK-007), ramo `codex/archivio-partite-0.4.8`.
-  [Avanzamento](../archivio/WORK_PROGRESS.md)
+- In sviluppo: `0.4.9.dev0` · Advanced Game Analysis (TASK-008), ramo `codex/analisi-partite-0.4.9`, basato su
+  `0.4.8.dev0` · Game Archive & Player Statistics (TASK-007, ramo `codex/archivio-partite-0.4.8`).
+  [Avanzamento 0.4.9](../analisi/WORK_PROGRESS.md) · [Avanzamento 0.4.8](../archivio/WORK_PROGRESS.md)
 - Audit di qualità e prestazioni: ramo `codex/audit-qualita-prestazioni`, riferimento locale
   `baseline-audit-0.4.7.post1`. [Avanzamento e rapporti](../optimization/WORK_PROGRESS.md)
 - Lavori e problemi aperti: [registro](../registro/README.md). Architettura: [ARCHITECTURE.md](ARCHITECTURE.md)
@@ -36,6 +37,7 @@ la storia delle versioni è in [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md).
 | Git | Nessun `reset --hard`, `clean` distruttivo, force push, cancellazione di rami o tag. |
 | Risorse | Nessuna API a pagamento, nessun acquisto di crediti, al massimo un sottoagente attivo. |
 | Archivio partite | Database personale in `.local/archive/`, mai versionato né pubblicato; prove, benchmark e schermate solo con dati sintetici (`scripts/archive_synthetic.py`). Nessun token nell'archivio. Le letture dell'archivio passano dal thread `robochess-archive` e dal Fair Play. |
+| Analisi completa | Processo Stockfish dedicato (`robochess-analysis`) che cede il motore alla partita locale; Fair Play su ricerche, risultati, voce, esportazioni e web `/analisi`; prove con il motore simulato e archivi temporanei. |
 
 ## Ambiente
 

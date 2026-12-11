@@ -14,7 +14,7 @@ L’anteprima RoboChess AI **0.4.4.dev0** analizza partite e posizioni in italia
 | Partita normale | Richiedi suggerimenti e analisi manualmente. **Spiega ultima mossa** valuta l’ultima semimossa confermata. |
 | Allenamento | Agli stessi comandi si aggiunge **Valuta le mie mosse confermate**. È facoltativo e mostra il giudizio quando il pannello è aperto, senza svelare in automatico una mossa consigliata. |
 | Analisi libera | Incolla una FEN di scacchi standard oppure premi **Copia posizione confermata**. L’analisi usa la propria scacchiera e conserva intatta la partita. Una FEN descrive la posizione e non contiene lo storico delle ripetizioni. |
-| Revisione partita | Premi **Apri…** per caricare una partita JSON già salvata, oppure rivedi quella corrente. Seleziona una semimossa e premi **Analizza mossa selezionata**. La lista conserva i giudizi già calcolati per la partita e i limiti correnti finché l’app è aperta. |
+| Revisione partita | Premi **Apri…** per caricare una partita JSON già salvata, oppure rivedi quella corrente. Seleziona una semimossa e premi **Analizza mossa selezionata**. La lista conserva i giudizi già calcolati per la partita e i limiti correnti finché l’app è aperta. Per analizzare **tutta** una partita archiviata, con precisione, grafico, momenti decisivi ed esportazioni, usa la pagina [Analisi partita](../analisi/ADVANCED_GAME_ANALYSIS.md) (0.4.9), che usa le stesse soglie di classificazione. |
 
 ### Scacchiera fisica
 

@@ -1,5 +1,13 @@
 # Architettura
 
+## Analisi completa da 0.4.9
+
+Un thread `robochess-analysis` (`AnalysisWorker`) con un processo Stockfish dedicato esegue una ricerca per volta,
+salva ogni posizione nell'archivio tramite `ArchiveService` e notifica la pagina con un segnale. La partita locale
+ha la precedenza: il controller interrompe la ricerca quando la finestra calcola una mossa o una pianificazione.
+Il Fair Play annulla la ricerca, sospende la coda e scarta i risultati tardivi. Metriche e spiegazioni sono funzioni
+pure ricalcolabili dai dati grezzi. [Architettura dell'analisi](../analisi/ANALYSIS_ARCHITECTURE.md)
+
 ## Archivio partite da 0.4.8
 
 L'archivio è un database SQLite locale gestito da un solo thread (`ArchiveService`, executor `robochess-archive`),
@@ -57,6 +65,8 @@ Moduli di `robochess/` non descritti sopra. Le funzioni fisiche restano in simul
 | `archive_db`, `archive_model`, `archive_store`, `archive_openings`, `archive_stats` | Database SQLite, migrazioni e backup; modello della partita archiviata; salvataggio, duplicati, filtri e profili; aperture ECO; statistiche. [Schema](../archivio/DATABASE_SCHEMA.md) |
 | `archive_import`, `archive_sync`, `archive_recorder`, `archive_service` | Conversione PGN, JSON, Lichess e Chess.com; lavori di importazione; salvataggio automatico; thread dell'archivio. [Importazione](../archivio/GAME_IMPORT.md) |
 | `archive_qt`, `archive_pages`, `archive_charts`, `archive_web` | Le mie partite, riproduzione, Statistiche, Profili, Importa e backup, grafici QPainter, pagina web `/archivio`. [Archivio](../archivio/GAME_ARCHIVE.md) |
+| `analysis_model`, `analysis_engine`, `analysis_metrics`, `analysis_explain`, `analysis_store`, `analysis_service` | Analisi completa: profili e chiavi, processo UCI dedicato, classificazione e precisione, spiegazioni, persistenza (schema 3), coda e Fair Play. [Architettura](../analisi/ANALYSIS_ARCHITECTURE.md) |
+| `analysis_qt`, `analysis_widgets`, `analysis_export`, `analysis_web` | Pagina Analisi partita, barra e grafico, esportazioni, pagina web `/analisi`. [Analisi](../analisi/ADVANCED_GAME_ANALYSIS.md) |
 | `fair_play` | Blocco condiviso da tutti gli ingressi di assistenza. [Fair Play](../common/ONLINE_FAIR_PLAY.md) |
 | `online`, `online_controller`, `online_providers`, `online_http`, `online_credentials`, `online_qt`, `online_web` | Stato, coordinamento Qt, client Lichess e Chess.com, trasporto HTTPS asincrono, credenziali nel Gestore credenziali di Windows, scheda Online e vista web su loopback. |
 | `online_physical` | Conferma ottica per giocare su Lichess con scacchiera fisica e webcam. [Guida](../common/ONLINE_MULTIPLAYER.md) |
@@ -78,6 +88,7 @@ Tutti i comandi lavorano offline, senza dispositivi. I risultati vanno in `.loca
 | Verifiche di gioco e visione | `verify_game`, `verify_autonomy`, `verify_live_chess`, `verify_photo_games`, `verify_recorded_vision`, `verify_recorded_gui`, `verify_hybrid_vision`, `vision_samples`, `vision_campaign`, `camera_analysis`, `benchmark_default_profile`, `compare_neural_vision`, `prepare_chessred_evaluation`, `train_square_vision` |
 | Robotica e compatibilità | `verify_robotics`, `hardware_survey`, `robotics_full_survey`, `robotics_layout_probe`, `overhead_survey`, `overhead_layout_probe`, `check_hybrid_transfers`, `export_hybrid_scene`, `check_lateral_500`, `diagnose_lateral_500`, `draw_lateral_500` |
 | Overhead stampato | `printed_overhead`, `package_printed`, `check_printed_*` (esportazioni, errori di montaggio, imbardata, inclinazione, rotte composte, piatti), `printed_cad_weight`, `printed_net_sections`, `printed_sleeve_elastic`, `printed_joint_coupon`, `printed_joint_measurements`, `printed_camera_coupon`, `printed_plate_layout`, `printed_plate_stl`, `printed_plate_3mf`, `printed_slicing_trace`, `compare_printed_frames` |
+| Analisi completa | `analysis_benchmark` (Stockfish reale su partite sintetiche), `capture_analysis` (impaginazione e schermate) |
 | Archivio partite | `archive_synthetic` (dati sintetici), `archive_benchmark` (100 / 1 000 / 10 000 partite), `capture_archive` (impaginazione e schermate), `eco_dataset` (dataset ECO) |
 | Installazione e distribuzione | `stockfish.ps1`, `portable_windows.ps1` e `portable_windows.py`, `build_windows_portable`, `development_portability`, `development_python.ps1`, `portability_archive`, `capture_desktop_ui` |
 

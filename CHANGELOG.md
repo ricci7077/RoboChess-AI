@@ -1,5 +1,31 @@
 # Cronologia
 
+## Advanced Game Analysis · 0.4.9.dev0 (TASK-008)
+
+- Nuova pagina **Analisi partita** (Impara → Analisi partita): analisi completa delle partite archiviate con
+  Stockfish 19, in locale. Profili Rapida (profondità 12, 0,25 s), Standard (16, 1 s), Approfondita (20, 3 s) e
+  Personalizzata (profondità, tempo, nodi, MultiPV, thread, Hash); per ogni posizione sono registrati profondità,
+  nodi, tempo e limite che ha fermato la ricerca. [Analisi completa](docs/analisi/ADVANCED_GAME_ANALYSIS.md)
+- Classificazione RC-MOVE-2 con le soglie dell'Allenatore, mosse forzate e situazioni dei matti separate;
+  **Precisione RoboChess** RCA-1 per colore e per l'utilizzatore, perdita media, copertura, fasi; momenti decisivi
+  raggruppati e navigabili. [Classificazione](docs/analisi/MOVE_CLASSIFICATION.md) · [Precisione](docs/analisi/ACCURACY_METRIC.md)
+- Spiegazioni in italiano con temi tattici solo se verificati (forchetta, inchiodatura, infilata, scacco di
+  scoperta, pezzo indifeso, matto sulla traversa, promozione, perdita di materiale, minacce).
+  [Spiegazioni](docs/analisi/TACTICAL_EXPLANATIONS.md)
+- Barra e grafico della valutazione dal punto di vista del Bianco, frecce con legenda, tre migliori
+  continuazioni con esploratore di varianti, navigazione per errori e momenti, riproduzione automatica.
+- **Riprova la mossa** in una sessione separata con soluzione nascosta e tentativi facoltativamente salvati.
+- Coda unica con pausa, ripresa, riordino e annullamento; un solo processo Stockfish dedicato che cede il motore
+  alla partita locale; salvataggio progressivo, riuso della cache e ripresa dopo una chiusura imprevista.
+- Archivio: colonna e filtro dello stato dell'analisi, «Analizza partita completa», «Apri analisi», «Analizza
+  partite selezionate», «Elimina analisi…»; statistiche di precisione separate per profilo e formula; analisi
+  automatica facoltativa delle partite concluse (disattivata per impostazione predefinita).
+- Migrazione dell'archivio allo **schema 3** con backup automatico preventivo. [Database](docs/analisi/ANALYSIS_DATABASE.md)
+- Esportazioni PGN annotato, HTML offline, CSV, JSON e PDF; voce «analysis»; vista web `/analisi` in sola lettura.
+- Fair Play: durante le partite online contro persone pagina svuotata, coda sospesa, ricerca annullata, risultati
+  tardivi scartati, voce, esportazioni e web bloccati.
+- Nuovi script `scripts/analysis_benchmark.py` e `scripts/capture_analysis.py`. [Prove](docs/analisi/ANALYSIS_TEST_REPORT.md) · [Benchmark](docs/analisi/ANALYSIS_BENCHMARK.md)
+
 ## Game Archive & Player Statistics · 0.4.8.dev0 (TASK-007)
 
 - Nuovo **archivio partite** SQLite locale in `.local/archive/` (schema versionato con migrazioni, WAL, indici,

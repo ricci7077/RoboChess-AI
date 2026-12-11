@@ -1,5 +1,11 @@
 # Milestone
 
+## Advanced Game Analysis · 0.4.9 (in sviluppo: 0.4.9.dev0)
+
+- Analisi completa delle partite archiviate con Stockfish 19: profili, classificazione, Precisione RoboChess,
+  momenti decisivi, spiegazioni tattiche verificate, grafico, Riprova la mossa, coda, cache, esportazioni, voce e
+  vista web. Fair Play integro. [Documentazione](../analisi/ADVANCED_GAME_ANALYSIS.md) · [Prove](../analisi/ANALYSIS_TEST_REPORT.md)
+
 ## Game Archive & Player Statistics · 0.4.8 (in sviluppo: 0.4.8.dev0)
 
 - Archivio SQLite locale di tutte le partite (locali, simulazione, fisiche, Lichess, Chess.com, PGN, vecchi
@@ -87,7 +93,8 @@
 | 0.9.0 | Reliability & Final Testing |
 | 1.0.0 | Stable Release |
 
-Le versioni successive alla 0.4.8 non sono avviate: ciascuna richiede una richiesta esplicita dell'utilizzatore.
+La 0.4.9 è in sviluppo su richiesta dell'utilizzatore; le versioni successive non sono avviate e ciascuna richiede
+una richiesta esplicita.
 La sequenza precedente (0.4.6 Game Archive, poi 0.5.0) è sostituita da questa.
 
 Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La prova V42-01 dell’arrocco lungo nero è riproducibile nel simulatore.

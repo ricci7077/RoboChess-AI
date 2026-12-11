@@ -19,6 +19,7 @@ Le migrazioni sono elencate in `MIGRATIONS` in [`robochess/archive_db.py`](../..
 |---|---|---|
 | 1 | 0.4.8 | Schema iniziale: profili, nomi utente collegati, aperture, importazioni, partite, rating, analisi, stato delle sincronizzazioni, impostazioni |
 | 2 | 0.4.8 | Indice di copertura `games_statistics` per le statistiche: con 10 000 partite il rapporto completo scende da circa 410 a circa 200 ms (vedi [prove](ARCHIVE_TEST_REPORT.md#prestazioni)) |
+| 3 | 0.4.9 | Analisi completa: `position_evals`, `analysis_runs`, `run_positions` (con trigger di pulizia), `analysis_plies`, `analysis_attempts`. Nessuna tabella esistente modificata. Prove `tests/test_analysis_store.py` (migrazione da schema 2 sintetico con backup, interruzione). [Dettagli](../analisi/ANALYSIS_DATABASE.md) |
 
 ## Aggiungere una migrazione
 

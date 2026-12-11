@@ -1,5 +1,20 @@
 # Rapporto prove
 
+## Advanced Game Analysis · 0.4.9.dev0 · 11 dicembre 2026
+
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8, SQLite 3.50.4, PySide6 / Qt 6.12.1, python-chess 1.11.2, pytest 9.2.0, 24 processori logici. Stockfish 19 in `.local/stockfish`; CadQuery, SciPy e Vosk assenti. Ramo `codex/analisi-partite-0.4.9` da `c64735d` (TASK-008). Nessun robot, porta seriale, webcam, microfono, account o archivio personale usati: archivi temporanei e partite sintetiche.
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione di partenza su `c64735d` | 716 superati, 2 falliti (BUG-013), 13 saltati in 780 s |
+| Regressione intermedia | 762 superati, 3 falliti, 13 saltati in 855 s: BUG-013 e il controllo dei link per il rapporto non ancora scritto |
+| Nuovi test | 48: `test_analysis_metrics` 22, `test_analysis_store` 5, `test_analysis_service` 10 (uno con Stockfish 19 reale), `test_analysis_gui` 11; aggiornato `test_control_center` (17 pagine) |
+| Qt nativo | `scripts/capture_analysis.py --check-layout`: 8 viste × 4 temi × 3 risoluzioni × DPI 100 / 125 / 150 %, 288 combinazioni senza rilievi dopo le correzioni; archivio ricontrollato, 288 senza rilievi. Schermate sintetiche in `docs/ui/screenshots/analisi/` |
+| Benchmark | Stockfish reale su partite sintetiche: partita equilibrata di 80 semimosse in 11,8 s (Rapida), 64,9 s (Standard), 195,8 s (Approfondita); cache 0,10 s; annullamento 1 ms. [Benchmark](../analisi/ANALYSIS_BENCHMARK.md) |
+| Robotica | Nessun modulo robotico modificato salvo il server web locale (pagina `/analisi` in sola lettura) |
+
+[Rapporto completo dell'analisi](../analisi/ANALYSIS_TEST_REPORT.md)
+
 ## Game Archive & Player Statistics · 0.4.8.dev0 · 11 dicembre 2026
 
 **Ambiente.** Windows 11 Pro x64, Python 3.14.8, SQLite 3.50.4, PySide6 / Qt 6.12.1, pytest 9.2.0, i7-13700K. Stockfish 19 in `.local/stockfish` (BUG-002 chiuso); CadQuery, SciPy e Vosk assenti. Ramo `codex/archivio-partite-0.4.8` da `b1d5241` (TASK-007). Nessun robot, porta seriale, webcam, microfono, account personale o database personale usati: solo dati sintetici e risposte HTTP simulate.

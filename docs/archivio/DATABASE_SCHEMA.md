@@ -1,6 +1,7 @@
 # Schema del database dell'archivio
 
-Database SQLite locale (modulo standard `sqlite3`, nessun server), versione dello schema **2**.
+Database SQLite locale (modulo standard `sqlite3`, nessun server), versione dello schema **3** (dalla 0.4.9; le tabelle dell'analisi completa sono descritte in
+[ANALYSIS_DATABASE.md](../analisi/ANALYSIS_DATABASE.md)).
 Percorso predefinito: `.local/archive/robochess-archive.sqlite3`, backup in `.local/archive/backups/`.
 La cartella `.local/` è esclusa da Git e classificata come riservata dal sistema di portabilità.
 
@@ -26,6 +27,8 @@ erDiagram
     imports ||--o{ games : "importata da"
     games ||--o| rating_history : "rating prima della partita"
     games ||--o{ analyses : "posizioni analizzate"
+    games ||--o{ analysis_runs : "analisi complete (schema 3)"
+    games ||--o{ analysis_attempts : "Riprova la mossa (schema 3)"
 ```
 
 ## Tabelle

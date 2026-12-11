@@ -2,6 +2,19 @@
 
 Per i problemi aperti e il loro stato consulta il [registro di progetto](../registro/README.md).
 
+## Analisi completa 0.4.9
+
+- Le valutazioni dipendono dai limiti della ricerca: profili o motori diversi danno valori diversi, perciò le
+  analisi sono conservate e confrontate solo a parità di parametri.
+- La Precisione RoboChess (RCA-1) è una metrica propria, non confrontabile con Chess.com o Lichess; non viene
+  calcolata sotto il 90 % di copertura.
+- I temi tattici sono quelli dimostrabili con regole esplicite; strategie e piani non sono commentati.
+- Una partita alla volta, con un solo processo Stockfish; con il profilo Approfondito una partita lunga richiede
+  diversi minuti ([benchmark](../analisi/ANALYSIS_BENCHMARK.md)).
+- Riprova la mossa promuove automaticamente a donna: una sottopromozione non si può proporre come tentativo.
+- La partita online viene analizzata automaticamente solo dopo la conclusione confermata dal server: senza
+  conferma (per esempio dopo una disconnessione) l'analisi resta da avviare a mano.
+
 ## Archivio partite 0.4.8
 
 - Le importazioni Lichess e Chess.com sono verificate con risposte simulate: non sono state provate con account
@@ -10,7 +23,7 @@ Per i problemi aperti e il loro stato consulta il [registro di progetto](../regi
 - Le partite giocate prima della 0.4.8 compaiono solo dopo l'importazione dei salvataggi JSON o PGN; i vecchi
   salvataggi non hanno la data della partita (la data del file resta solo come informazione).
 - Le analisi dell'Allenatore sono conservate solo se richieste su una partita aperta dall'archivio; l'analisi
-  automatica dell'intera partita è prevista per la 0.4.9.
+  dell'intera partita è disponibile dalla 0.4.9 nella pagina Analisi partita.
 - La ripresa di una partita interrotta in simulazione richiede che l'inventario del banco sia ricostruibile; in caso
   contrario la partita riprende in modalità digitale.
 

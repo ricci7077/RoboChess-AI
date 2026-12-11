@@ -2,7 +2,8 @@
 
 Postazione di scacchi robotizzati per Windows: partita locale e online, Stockfish UCI, visione con OpenCV e
 modelli ChessQ, simulatore 3D del braccio RoArm-M3-S in quattro configurazioni, banco fisico assistito e, dalla
-0.4.8, archivio SQLite delle partite con statistiche ([archivio](docs/archivio/GAME_ARCHIVE.md)).
+0.4.8, archivio SQLite delle partite con statistiche ([archivio](docs/archivio/GAME_ARCHIVE.md)) e, dalla 0.4.9,
+analisi completa delle partite con Stockfish ([analisi](docs/analisi/ADVANCED_GAME_ANALYSIS.md)).
 Il robot reale resta disabilitato: il funzionamento ordinario è la simulazione locale.
 
 Le regole comuni a tutti gli assistenti sono in [AGENTS.md](AGENTS.md) e
@@ -62,6 +63,9 @@ dispositivi; Stockfish e pesi neurali mancanti producono test saltati, da riport
 - Archivio partite: il database personale (`.local/archive/`) non si apre, non si copia e non si pubblica durante
   lo sviluppo; prove, benchmark e schermate usano solo `scripts/archive_synthetic.py`. Le letture passano dal
   thread `robochess-archive` e restano bloccate dal Fair Play; nessun token nell'archivio.
+- Analisi completa (0.4.9): un solo processo Stockfish dedicato nel thread `robochess-analysis`, che cede il motore
+  alla partita locale; ricerche, risultati, voce, esportazioni e vista web `/analisi` bloccati dal Fair Play.
+  Prove con il motore simulato di `tests/analysis_support.py`, misure con `scripts/analysis_benchmark.py`.
 - Dati personali, foto, video, diagnostica, profili del banco reale e configurazioni del PC restano in
   `.local/` (ignorata da Git). Le evidenze versionate in `reports/` sono sintetiche. Nessun segreto nel
   repository.
