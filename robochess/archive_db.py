@@ -269,6 +269,16 @@ MIGRATIONS: tuple[tuple[int, str, tuple[str, ...]], ...] = (
         )""",
         "CREATE INDEX analysis_attempts_game ON analysis_attempts(game_id, ply)",
     )),
+    (4, "Modalità di gioco e difficoltà Elo dell'avversario", (
+        # Colonne nuove e facoltative: le partite precedenti restano invariate, con valori NULL.
+        "ALTER TABLE games ADD COLUMN engine_level TEXT",
+        "ALTER TABLE games ADD COLUMN engine_elo INTEGER CHECK (engine_elo IS NULL OR engine_elo BETWEEN 100 AND 4000)",
+        """ALTER TABLE games ADD COLUMN engine_strength TEXT CHECK (engine_strength IS NULL OR engine_strength IN
+           ('native', 'experimental', 'unlimited', 'skill', 'variable'))""",
+        "ALTER TABLE games ADD COLUMN robot_configuration TEXT",
+        """CREATE INDEX games_engine_strength ON games(profile_id, engine_strength, engine_elo, engine_level,
+           completion, user_outcome, user_color)""",
+    )),
 )
 SCHEMA_VERSION = MIGRATIONS[-1][0]
 

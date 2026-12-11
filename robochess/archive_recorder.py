@@ -40,10 +40,15 @@ class LocalSnapshot:
     session: str
     profile_id: int | None
     profile_name: str | None
+    # 0.4.9: avversario (forza, ricerca, cambi di livello), incremento e configurazione robotica simulata.
+    engine: dict | None = None
+    increment_s: int = 0
+    robot_configuration: str | None = None
 
 
 def local_snapshot(game, *, human, mode, engine_skill, profile_id, profile_name, session,
-                   completion: str | None = None) -> LocalSnapshot:
+                   completion: str | None = None, engine: dict | None = None,
+                   robot_configuration: str | None = None) -> LocalSnapshot:
     """Istantanea della partita locale. Assegna alla partita un identificativo stabile salvato nelle impostazioni."""
     settings = game.settings
     uid = settings.get(ARCHIVE_ID)
@@ -52,13 +57,30 @@ def local_snapshot(game, *, human, mode, engine_skill, profile_id, profile_name,
     if not isinstance(settings.get(STARTED), str):
         settings[STARTED] = utc_now()
     clock = settings.get("clock")
+    increment = settings.get("increment", 0)
     finished = game.finished
     return LocalSnapshot(
         uid=uid, initial_fen=game.board.root().fen(), moves=tuple(move.uci() for move in game.board.move_stack),
         finished=finished, result=game.result if finished else "*", status=game.status, human=human, mode=mode,
         engine_skill=engine_skill, clock_s=clock if type(clock) is int else None, started_at=settings[STARTED],
         completion=completion or ("completed" if finished else "in_progress"), session=session,
-        profile_id=profile_id, profile_name=profile_name)
+        profile_id=profile_id, profile_name=profile_name, engine=engine,
+        increment_s=increment if type(increment) is int and clock else 0,
+        robot_configuration=robot_configuration if mode == "simulation" else None)
+
+
+def engine_columns(snapshot: LocalSnapshot) -> dict:
+    """Colonne dell'avversario. Una partita con più livelli non riceve un unico Elo."""
+    engine = snapshot.engine or {}
+    strength = engine.get("strength")
+    if engine.get("changes"):
+        return {"engine_level": "variable", "engine_elo": None, "engine_strength": "variable", "engine_skill": None}
+    if not isinstance(strength, dict):
+        return {"engine_skill": snapshot.engine_skill}
+    kind = strength.get("kind")
+    skill = strength.get("skill") if kind == "skill" else 20 if kind == "unlimited" else None
+    return {"engine_level": strength.get("level"), "engine_elo": strength.get("elo"), "engine_strength": kind,
+            "engine_skill": skill}
 
 
 def record_from_local(snapshot: LocalSnapshot) -> GameRecord:
@@ -70,11 +92,16 @@ def record_from_local(snapshot: LocalSnapshot) -> GameRecord:
     ended = utc_now() if snapshot.completion == "completed" else None
     headers = {"Event": "Partita RoboChess", "Site": "RoboChess AI", "Date": pgn_date(snapshot.started_at),
                "White": names["white"], "Black": names["black"], "Result": snapshot.result}
+    increment = snapshot.increment_s
     if snapshot.clock_s:
-        headers["TimeControl"] = f"{snapshot.clock_s}+0"
+        headers["TimeControl"] = f"{snapshot.clock_s}+{increment}"
     if snapshot.completion == "completed":
         headers["Termination"] = snapshot.status
     initial = None if snapshot.initial_fen == chess.STARTING_FEN else snapshot.initial_fen
+    extra = {"session": snapshot.session} if snapshot.completion == "in_progress" else {}
+    if snapshot.engine and color:
+        extra["engine"] = snapshot.engine
+    engine = engine_columns(snapshot) if color else {}
     return GameRecord(
         platform="local", source="autosave", mode=snapshot.mode, white_name=names["white"],
         black_name=names["black"], result=snapshot.result, completion=snapshot.completion, initial_fen=initial,
@@ -83,12 +110,14 @@ def record_from_local(snapshot: LocalSnapshot) -> GameRecord:
         opponent_kind="engine" if color else None,
         termination=snapshot.status if snapshot.completion == "completed" else (
             "Partita interrotta" if snapshot.completion == "interrupted" else None),
-        time_initial_s=snapshot.clock_s, time_increment_s=0 if snapshot.clock_s is not None else None,
-        time_control=f"{snapshot.clock_s}+0" if snapshot.clock_s else None,
-        time_category=time_category(snapshot.clock_s, 0) if snapshot.clock_s is not None else None,
-        started_at=snapshot.started_at, ended_at=ended, engine_name="Stockfish" if color else None,
-        engine_skill=snapshot.engine_skill if color else None,
-        extra={"session": snapshot.session} if snapshot.completion == "in_progress" else {},
+        time_initial_s=snapshot.clock_s, time_increment_s=increment if snapshot.clock_s is not None else None,
+        time_control=f"{snapshot.clock_s}+{increment}" if snapshot.clock_s else None,
+        time_category=time_category(snapshot.clock_s, increment) if snapshot.clock_s is not None else None,
+        started_at=snapshot.started_at, ended_at=ended,
+        engine_name=((snapshot.engine or {}).get("name") or "Stockfish") if color else None,
+        engine_skill=engine.get("engine_skill"), engine_level=engine.get("engine_level"),
+        engine_elo=engine.get("engine_elo"), engine_strength=engine.get("engine_strength"),
+        robot_configuration=snapshot.robot_configuration, extra=extra,
     )
 
 

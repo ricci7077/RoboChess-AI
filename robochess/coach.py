@@ -8,6 +8,7 @@ from pathlib import Path
 import chess
 import chess.engine as uci
 
+from .difficulty import full_strength_options
 from .fair_play import FairPlayError, fair_play
 
 from .coach_explain import MoveFacts, explain_move
@@ -196,6 +197,8 @@ class CoachAnalyzer:
                 if "stockfish" not in engine.id.get("name", "").lower():
                     raise EngineError("L’eseguibile UCI selezionato non si identifica come Stockfish.")
                 options = {"UCI_ShowWDL": True} if "UCI_ShowWDL" in engine.options else {}
+                # L'Allenatore usa sempre la forza piena, qualunque sia il livello dell'avversario.
+                options.update(full_strength_options(engine.options))
                 for index, (position, count) in enumerate(positions):
                     if results[index] is not None:
                         continue

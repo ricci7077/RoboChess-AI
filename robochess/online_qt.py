@@ -517,7 +517,7 @@ class OnlinePanel(QWidget):
         """Aggiorna la scena solo quando la scheda è visibile e la posizione confermata cambia."""
         if not (self.isVisible() and self.match_details.currentWidget() is self.bench_tab):
             return
-        profile = self.window.session.sim.profile
+        profile = self.window.session.profile
         game = self.controller.game if self.controller.game and self.controller.game.id == self.controller.selected_id else None
         board = game.board if game else self._start_board
         key = profile, board.board_fen()

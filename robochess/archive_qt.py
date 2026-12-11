@@ -24,6 +24,8 @@ from .archive_model import (
     replay,
 )
 from .archive_openings import SOURCE_LABELS, UNIDENTIFIED
+from .difficulty import archived_opponent_text
+from .robotics.hybrid import CONFIGURATIONS
 from .archive_recorder import ARCHIVE_ID, STARTED, LocalRecorder, local_snapshot, record_from_online, save_local
 from .archive_service import ArchiveClient, ArchiveService
 from .archive_stats import ArchiveStatistics, spoken_summary
@@ -823,8 +825,11 @@ class GamesPage(QWidget):
             f"Mosse: {move_count(game['ply_count'])} · stato: {COMPLETION_LABELS[game['completion']]}",
             f"Profilo: {game.get('profile_name') or 'non associato'}",
         ]
-        if game.get("engine_skill") is not None:
-            lines.append(f"Stockfish: abilità {game['engine_skill']}/20 (livello, non un rating)")
+        opponent = archived_opponent_text(game)
+        if opponent:
+            lines.append(opponent)
+        if game.get("robot_configuration"):
+            lines.append(f"Banco simulato: {dict(CONFIGURATIONS).get(game['robot_configuration'], game['robot_configuration'])}")
         if game.get("site_url"):
             lines.append(f"Originale: {game['site_url']}")
         if game.get("extra", {}).get("recovered_after_exit"):
@@ -1211,13 +1216,21 @@ class ArchiveController(QObject):
 
     def _factory(self, game, session):
         mode = self._local_mode()
-        skill = self.window.skill.value()
         profile, name = self.active_profile, self.active_profile_name
+        configuration = getattr(getattr(session, "profile", None), "configuration", None)
 
         def factory(completion=None):
-            return local_snapshot(game, human=session.human_color, mode=mode, engine_skill=skill,
+            settings = game.settings
+            engine = None
+            if isinstance(settings.get("opponent"), dict):
+                engine = {"name": settings.get("engine_name") or "Stockfish", "strength": settings["opponent"],
+                          "search": settings.get("engine_search") or {},
+                          "changes": list(settings.get("difficulty_changes") or [])}
+                if settings.get("mode_changes"):
+                    engine["mode_changes"] = list(settings["mode_changes"])
+            return local_snapshot(game, human=session.human_color, mode=mode, engine_skill=None,
                                   profile_id=profile, profile_name=name, session=self.service.session,
-                                  completion=completion)
+                                  completion=completion, engine=engine, robot_configuration=configuration)
 
         return factory
 

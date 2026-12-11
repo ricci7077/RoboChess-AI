@@ -11,7 +11,7 @@ import chess
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
+from PySide6.QtWidgets import QDialog, QApplication, QMessageBox, QPushButton
 
 from collaudo_support import build_window, dispose, guarded
 from robochess.fair_play import fair_play
@@ -46,6 +46,14 @@ def wait(condition, seconds=60.):
 
 def new_game_button(window):
     return next(b for b in window.play_page.findChildren(QPushButton) if b.text() == "Nuova partita")
+
+
+def start_new_game(window, monkeypatch):
+    """«Nuova partita» apre la finestra di configurazione: qui la si conferma con le scelte proposte."""
+    from robochess.new_game_qt import NewGameDialog
+
+    monkeypatch.setattr(NewGameDialog, "exec", lambda dialog: QDialog.DialogCode.Accepted)
+    new_game_button(window).click()
 
 
 def robochess_motion_error(text):
@@ -274,7 +282,7 @@ def test_new_game_resets_after_an_unplannable_move(window, monkeypatch):
     assert window.session.fault
     questions = []
     monkeypatch.setattr(QMessageBox, "question", lambda *args: questions.append(args[2]) or QMessageBox.StandardButton.Yes)
-    new_game_button(window).click()
+    start_new_game(window, monkeypatch)
     assert questions and "interrott" in questions[0]
     assert not window.session.fault and not window.session.game.board.move_stack
     assert window.session.sim.profile.configuration == LATERAL
@@ -304,7 +312,7 @@ def test_new_game_cancels_a_long_trajectory_search(window, monkeypatch):
     window.action(window.request_reply)
     wait(lambda: started.is_set() and window.preflight is not None)
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
-    new_game_button(window).click()
+    start_new_game(window, monkeypatch)
     assert finished.wait(5), "la ricerca annullata termina"
     assert window.preflight is None and window.future is None and not window.session.fault
     assert not window.session.game.board.move_stack
@@ -318,7 +326,7 @@ def test_new_game_can_be_declined_while_the_arm_is_blocked(window, monkeypatch):
     engine_reply(monkeypatch, window, "d7d5")
     play_and_reply(window, "e2e4", 2)
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.No)
-    new_game_button(window).click()
+    start_new_game(window, monkeypatch)
     assert window.session.fault and [m.uci() for m in window.session.game.board.move_stack] == ["e2e4"]
 
 
@@ -398,7 +406,7 @@ def test_invalid_view_preferences_fall_back_without_losing_other_settings(tmp_pa
     preferences = tmp_path / "settings.json"
     with guarded():
         first, _ = build_window(tmp_path)
-        first.skill.setValue(9)
+        first.difficulty.set_choice("expert", 1500)
         dispose(first)
         data = json.loads(preferences.read_text(encoding="utf-8"))
         data["play_view"] = {"mode": "galleggiante", "auto": "sì", "sizes": {"robot": [1, "x"], "altro": [1, 2, 3]}}
@@ -406,7 +414,7 @@ def test_invalid_view_preferences_fall_back_without_losing_other_settings(tmp_pa
         second, _ = build_window(tmp_path)
         try:
             assert second.play_view == ROBOT and second.auto_preview.isChecked() and second.play_sizes == {}
-            assert second.skill.value() == 9
+            assert second.difficulty.level_key() == "expert"
             assert not list(tmp_path.glob("settings.illeggibile-*.json"))
         finally:
             dispose(second)

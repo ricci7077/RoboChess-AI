@@ -8,6 +8,7 @@ import pytest
 from robochess import analysis_store as persistence
 from robochess.analysis_metrics import assess_game
 from robochess.analysis_model import PROFILES, EngineIdentity, GameInput, PositionEval, game_hash, params_key
+from robochess import archive_store
 from robochess.archive_db import MIGRATIONS, SCHEMA_VERSION, connect, integrity_check, migrate, schema_version
 from robochess.archive_store import ArchiveStore
 
@@ -21,7 +22,10 @@ def schema_two(path, *, games=3):
     connection = connect(path)
     migrate(connection, migrations=MIGRATIONS[:2])
     store = ArchiveStore(connection, path)
-    ids = [store.save(record(SCHOLAR, uid=f"v2-{index}")).game_id for index in range(games)]
+    # Le colonne della migrazione 4 non esistono ancora nello schema 2.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(archive_store, "GAME_COLUMNS", archive_store.GAME_COLUMNS[:-4])
+        ids = [store.save(record(SCHOLAR, uid=f"v2-{index}")).game_id for index in range(games)]
     store.save_analysis(ids[0], 2, chess.Board().fen(), "Stockfish 19", {"action": "review", "depth": 16},
                         depth=16, score_cp=30, best_move="e2e4", pv="e2e4 e7e5", explanation="Ottima mossa")
     profile = store.create_profile("Sintetico")
@@ -34,7 +38,7 @@ def test_schema_two_archive_is_migrated_with_backup_and_data_intact(tmp_path):
     path = tmp_path / "archivio.sqlite3"
     ids = schema_two(path)
     store = ArchiveStore.open(path, backups=tmp_path / "backups")
-    assert SCHEMA_VERSION == 3 and schema_version(store.connection) == 3
+    assert schema_version(store.connection) == SCHEMA_VERSION >= 3
     backups = list((tmp_path / "backups").glob("archivio-pre-migrazione-v2-*.sqlite3"))
     assert len(backups) == 1
     old = sqlite3.connect(backups[0])
@@ -44,7 +48,8 @@ def test_schema_two_archive_is_migrated_with_backup_and_data_intact(tmp_path):
     assert store.count() == 3 and [row["id"] for row in store.query()] == sorted(ids, reverse=True)
     assert store.analyses(ids[0])[0]["explanation"] == "Ottima mossa"
     assert store.profiles()[0]["name"] == "Sintetico" and store.active_profile_id() is not None
-    assert {row[0] for row in store.connection.execute("SELECT version FROM schema_migrations")} == {1, 2, 3}
+    assert {row[0] for row in store.connection.execute("SELECT version FROM schema_migrations")} == set(
+        range(1, SCHEMA_VERSION + 1))
     assert integrity_check(store.connection) == []
     store.close()
 
@@ -61,7 +66,7 @@ def test_interrupted_migration_keeps_schema_two_and_can_be_repeated(tmp_path):
     assert "analysis_runs" not in tables and "position_evals" not in tables
     connection.close()
     store = ArchiveStore.open(path, backups=tmp_path / "backups")
-    assert schema_version(store.connection) == 3 and store.count() == 3
+    assert schema_version(store.connection) == SCHEMA_VERSION and store.count() == 3
     store.close()
 
 

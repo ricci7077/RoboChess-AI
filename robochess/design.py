@@ -131,6 +131,11 @@ def stylesheet(theme: Theme) -> str:
     QPushButton#quickAction {{text-align:left;padding:10px;font-weight:600;}}
     QPushButton#quickAction[featured="true"] {{background:{t.selected};border-color:{t.accent};padding:13px 10px;}}
     QPushButton#quickAction[featured="true"]:hover {{border-color:{t.text};}}
+    QPushButton#modeChoice {{text-align:left;padding:10px 12px;font-weight:600;}}
+    QPushButton#colorChoice {{padding:7px 10px;font-weight:600;}}
+    QPushButton#modeChoice:checked, QPushButton#colorChoice:checked {{
+        background:{t.selected};border:2px solid {t.accent};
+    }}
     QPushButton:focus, QPushButton#navigation:focus, QPushButton#stop:focus, QToolButton:focus,
     QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{
         border:1px solid {t.accent};

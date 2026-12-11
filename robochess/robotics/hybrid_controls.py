@@ -118,14 +118,14 @@ def show_panel(window):
                                    QHBoxLayout, QLabel, QPushButton, QVBoxLayout)
     from ..hardware_panel import show_report
 
-    active = values(window.session.sim.profile, window.hybrid_display)
+    active = values(window.session.profile, window.hybrid_display)
     dialog = QDialog(window)
     dialog.setWindowTitle("Overhead Hybrid · Telaio metallico")
     layout = QVBoxLayout(dialog)
     warning = QLabel(EXPERIMENTAL)
     warning.setWordWrap(True)
     layout.addWidget(warning)
-    sight = QLabel(camera_status(window.session.sim.profile, window.session.arm_pose))
+    sight = QLabel(camera_status(window.session.profile, window.session.arm_pose))
     sight.setWordWrap(True)
     layout.addWidget(sight)
     form = QFormLayout()

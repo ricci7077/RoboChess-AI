@@ -95,7 +95,10 @@ def test_local_game_is_saved_listed_replayed_and_resumed(desktop):
     assert pump(app, lambda: page.current is not None)
     row = page.current
     assert row["completion"] == "in_progress" and row["moves"] == ("e2e4", "e7e5", "g1f3")
-    assert row["engine_skill"] == window.skill.value()
+    # La partita iniziale non aveva un avversario fissato: riceve il livello scelto, con il suo Elo obiettivo.
+    strength = window.difficulty.strength()
+    assert (row["engine_level"], row["engine_elo"], row["engine_strength"]) == (
+        strength.level, strength.elo, strength.kind)
     page.replay_current()
     replay = page.replay
     assert page.stack.currentWidget() is replay and replay.ply == 3

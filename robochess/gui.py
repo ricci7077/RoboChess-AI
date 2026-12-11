@@ -33,7 +33,11 @@ from .analysis_qt import AnalysisController
 from .archive_qt import ArchiveController
 from .autonomy import AutonomousGame, Phase, RecognitionMode
 from .coach_qt import CoachPanel
-from .engine import BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, locate_engine, probe_engine
+from .difficulty import DifficultyError, EngineCaps, Strength, search_settings
+from .engine import (BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, engine_capabilities,
+                     locate_engine, probe_engine)
+from .game_modes import DIGITAL, MODE_STATUS, MODE_TITLES, PHYSICAL, ROBOT, WHITE, GameConfig, human_color
+from .new_game_qt import DifficultySelector, NewGameDialog, strength_from
 from .fair_play import FAIR_PLAY_MESSAGE, fair_play
 from .game import Game, write_json
 from .geometry import Point
@@ -91,11 +95,30 @@ def number(value: float = 0, low: float = -3000, high: float = 3000) -> QDoubleS
     return field
 
 
+def startup_digital(preferences: Path | None) -> bool:
+    """Scena iniziale: una nuova installazione parte senza robot; altrimenti vale l'ultima modalità scelta.
+    Senza file di preferenze esplicito (prove, strumenti) resta la scena simulata storica."""
+    if preferences is None:
+        return False
+    try:
+        value = json.loads(Path(preferences).read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        return True
+    except (OSError, ValueError):
+        return False
+    if not isinstance(value, dict):
+        return False
+    config, _ = GameConfig.from_preferences(value)
+    return config.mode != ROBOT
+
+
 class MainWindow(QMainWindow):
     def __init__(self, session: Session | None = None, preferences: Path | None = None, *,
-                 verify_engine: bool = True, online_api=None, chess_com_api=None) -> None:
+                 verify_engine: bool = True, online_api=None, chess_com_api=None,
+                 startup_from_preferences: bool = False) -> None:
         super().__init__()
-        self.session = session or Session()
+        # All'avvio dell'applicazione la scena iniziale segue l'ultima modalità (nuova installazione: senza robot).
+        self.session = session or Session(digital=startup_from_preferences and startup_digital(preferences))
         self.robot_diagnostics = RobotDiagnostics(lambda: self.bind_teach().arm_pose)
         self.teach = TeachController((preferences.parent if preferences else Path(".local")) / "teach",
                                      emulated_feedback=lambda: self.robot_diagnostics.read(emulated_only=True))
@@ -106,7 +129,7 @@ class MainWindow(QMainWindow):
         self.guided_dialog = None
         self.robot_profiles = {"DESKTOP": MotionProfile(), LATERAL: lateral_profile(),
                                PRINTED: overhead_profile(), HYBRID: nominal_profile()}
-        self.robot_profiles[self.session.sim.profile.configuration] = self.session.sim.profile
+        self.robot_profiles[self.session.profile.configuration] = self.session.profile
         self.hybrid_display = DEFAULT_DISPLAY
         self.robot_web = None
         self.calibrating_robot = False
@@ -129,6 +152,8 @@ class MainWindow(QMainWindow):
         self.preferences = preferences
         self.events = deque(maxlen=250)
         self.engine_state = "Eseguibile da verificare"
+        self.engine_caps = EngineCaps()
+        self.engine_name = "Stockfish"
         self.engine_path = locate_engine()
         self.history_key = None
         self.nav_compact = False
@@ -227,7 +252,11 @@ class MainWindow(QMainWindow):
         self.play_view_selector.currentIndexChanged.connect(
             lambda index: self.action(lambda: self.set_play_view(self.play_view_selector.itemData(index))))
         play_header.addWidget(self.play_view_selector)
-        play_header.addWidget(button("Nuova partita", lambda: self.action(self.new_game), "primary"))
+        self.new_game_button = button("Nuova partita", lambda: self.action(self.open_new_game), "primary")
+        self.new_game_button.setToolTip("Scegli senza robot o con robot, livello dell’avversario con Elo, colore, "
+                                        "tempo e Allenatore, poi inizia la partita.")
+        self.new_game_dialog = None
+        play_header.addWidget(self.new_game_button)
         play_header.addWidget(button("Apri…", lambda: self.action(self.open_game)))
         play_header.addWidget(button("Salva…", lambda: self.action(self.save_game)))
         play_header.addWidget(button("Ruota", self.rotate_local_board))
@@ -270,14 +299,21 @@ class MainWindow(QMainWindow):
         play_controls.setLayout(side)
         self.turn = QLabel()
         self.turn.setObjectName("heading")
-        side.addWidget(self.turn)
+        self.level_button = button("Livello…", lambda: self.action(self.change_difficulty))
+        self.level_button.setToolTip("Il livello si sceglie di norma in «Nuova partita». Cambiarlo durante la "
+                                     "partita la registra come «difficoltà variabile».")
+        turn_row = QHBoxLayout()
+        turn_row.addWidget(self.turn, 1)
+        turn_row.addWidget(self.level_button)
+        side.addLayout(turn_row)
         self.local_difficulty = QLabel()
         self.local_difficulty.setObjectName("muted")
+        self.local_difficulty.setWordWrap(True)
+        self.local_difficulty.setAccessibleName("Avversario e modalità della partita")
         self.scene_toggle = QCheckBox("Mostra anteprima del banco")
         self.scene_toggle.toggled.connect(lambda shown: self.action(lambda: self.toggle_play_scene(shown)))
         level_row = QHBoxLayout()
-        level_row.addWidget(self.local_difficulty)
-        level_row.addStretch()
+        level_row.addWidget(self.local_difficulty, 1)
         level_row.addWidget(self.scene_toggle)
         side.addLayout(level_row)
         self.prompt = QLabel()
@@ -346,7 +382,10 @@ class MainWindow(QMainWindow):
         commands.addWidget(local_actions, 1)
         commands.addWidget(self.reply_button, 1)
         side.addLayout(commands)
-        self.digital_continue = button("Continua solo in digitale",lambda:self.action(self.continue_digital))
+        self.digital_continue = button("Continua senza robot",lambda:self.action(self.continue_digital))
+        self.digital_continue.setToolTip("Prosegue la partita sulla sola scacchiera digitale, con le mosse "
+                                         "confermate, la cronologia e i cronometri. Nessuna mossa simulata incompleta "
+                                         "viene trasferita.")
         side.addWidget(self.digital_continue)
         self.view_save_timer = QTimer(self)
         self.view_save_timer.setSingleShot(True)
@@ -390,8 +429,8 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.optics, "Visione AI")
         self.calibration_page = self.make_calibration()
         self.tabs.addTab(self.calibration_page, "Calibrazione")
-        self.hardware = HardwarePanel(self.session.sim.profile,self.apply_profile,self.preview_path,
-                                      lambda:self.session.sim.inventory)
+        self.hardware = HardwarePanel(self.session.profile,self.apply_profile,self.preview_path,
+                                      lambda:self.session.sim.inventory if self.session.robotics_ready else {})
         self.tabs.addTab(self.hardware, "Hardware")
         configuration_row = QHBoxLayout()
         configuration_row.addWidget(QLabel("Configurazione robotica"))
@@ -404,7 +443,7 @@ class MainWindow(QMainWindow):
         self.printed_button = button("Overhead — Struttura 100% stampata in 3D",
                                      lambda: self.action(self.show_printed_frame))
         self.hardware.layout().insertWidget(1,self.printed_button)
-        self.printed_button.setVisible(self.session.sim.profile.configuration == PRINTED)
+        self.printed_button.setVisible(self.session.profile.configuration == PRINTED)
         self.hybrid_button = button("Overhead Hybrid — Configurazione e documenti",
                                     lambda: self.action(self.show_hybrid_frame))
         self.hardware.layout().insertWidget(2, self.hybrid_button)
@@ -417,8 +456,8 @@ class MainWindow(QMainWindow):
         guided_button = QPushButton(GUIDED_TITLE)
         guided_button.clicked.connect(self.open_guided_calibration)
         self.hardware.layout().insertWidget(5, guided_button)
-        self.hybrid_button.setVisible(self.session.sim.profile.configuration == HYBRID)
-        self.hardware.preset.setEnabled(self.session.sim.profile.configuration == "DESKTOP")
+        self.hybrid_button.setVisible(self.session.profile.configuration == HYBRID)
+        self.hardware.preset.setEnabled(self.session.profile.configuration == "DESKTOP")
         self.inventory_page = self.make_inventory()
         self.tabs.addTab(self.inventory_page,"Inventario")
         self.diagnostics = self.make_diagnostics()
@@ -480,7 +519,10 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.on_tick)
         self.timer.start(25)
+        # Senza una modalità salvata, la prossima partita propone quella della scena mostrata.
+        self.next_mode.setCurrentIndex(self.next_mode.findData(DIGITAL if self.session.digital else ROBOT))
         self.load_preferences()
+        self.assign_opponent(self.session.game)
         self.update_play_scene()
         self.focus_button.setVisible(self.tabs.currentWidget() in (self.play_page, self.online))
         self.connect_vision_preferences()
@@ -797,7 +839,7 @@ class MainWindow(QMainWindow):
             raise ValueError("Nessun movimento simulato da ripetere in questa partita.")
         if self.session.active or self.preflight is not None or self.session.pending is not None:
             raise ValueError("Attendi la fine del movimento in corso prima del replay.")
-        if recording.profile is not self.session.sim.profile:
+        if recording.profile is not self.session.profile:
             raise ValueError("Il movimento registrato appartiene a un’altra configurazione robotica.")
         self.replay = ReplayScene(recording)
         self.replay_paused = False
@@ -1010,7 +1052,7 @@ class MainWindow(QMainWindow):
         joint_controls = QVBoxLayout(joints)
         form = QFormLayout()
         for label, (lo, hi), angle in zip(("Base","Spalla","Gomito","Polso","Rotazione","Pinza"),
-                                        self.session.sim.profile.arm.limits,self.session.arm_pose.joints):
+                                        self.session.profile.arm.limits,self.session.arm_pose.joints):
             row = QHBoxLayout()
             slider = QSlider(Qt.Orientation.Horizontal)
             slider.setRange(round(degrees(lo)*10),round(degrees(hi)*10))
@@ -1185,30 +1227,26 @@ class MainWindow(QMainWindow):
         form.addRow(button("Seleziona eseguibile…", self.choose_engine))
         self.search_time = number(.25, .01, 30)
         self.search_time.setSuffix(" s")
-        form.addRow("Tempo per risposta", self.search_time)
+        form.addRow("Tempo di calcolo per mossa", self.search_time)
         self.automatic = QCheckBox("Risposta automatica di Stockfish")
         self.automatic.setChecked(True)
         form.addRow(self.automatic)
-        self.skill = QSpinBox()
-        self.skill.setRange(0,20)
-        self.skill.setValue(20)
-        presets = QComboBox()
-        levels = {0: "Principiante", 5: "Giocatore occasionale", 10: "Intermedio", 15: "Avanzato", 20: "Esperto"}
-        presets.addItem("Personalizzata")
-        for value, label in levels.items():
-            presets.addItem(label, value)
-        presets.setCurrentIndex(presets.findData(self.skill.value()))
-        presets.activated.connect(lambda index: self.skill.setValue(presets.itemData(index)) if index else None)
-        self.skill.valueChanged.connect(lambda value: presets.setCurrentIndex(max(0, presets.findData(value))))
-        form.addRow("Livello avversario", presets)
-        form.addRow("Abilità (0–20)", self.skill)
         match = QGroupBox("Prossima partita")
         form = QFormLayout(match)
+        self.next_mode = QComboBox()
+        self.next_mode.setAccessibleName("Modalità della prossima partita")
+        for key in (DIGITAL, PHYSICAL, ROBOT):
+            self.next_mode.addItem(MODE_TITLES[key], key)
+        form.addRow("Modalità di gioco", self.next_mode)
+        # La difficoltà della partita non riguarda Allenatore e analisi completa, che usano la forza piena.
+        self.difficulty = DifficultySelector(self.engine_caps)
+        form.addRow("Avversario", self.difficulty)
         self.game_mode = QComboBox()
-        self.game_mode.addItems(["Giocatore · Bianco", "Giocatore · Nero", "Computer contro computer"])
-        form.addRow("Modalità", self.game_mode)
-        self.digital_mode = QCheckBox("Partita solo digitale, con tutte le promozioni legali")
-        form.addRow(self.digital_mode)
+        self.game_mode.addItems(["Giocatore · Bianco", "Giocatore · Nero", "Computer contro computer",
+                                 "Giocatore · colore casuale"])
+        form.addRow("Colore", self.game_mode)
+        self.next_coach = QCheckBox("Attiva l’Allenatore AI all’inizio della partita")
+        form.addRow(self.next_coach)
         self.auto_preview = QCheckBox("Mostra l’anteprima 3D a ogni nuova partita simulata")
         self.auto_preview.setChecked(True)
         self.auto_preview.setToolTip("Una nuova partita simulata riapre l’anteprima del banco anche se era nascosta. "
@@ -1218,7 +1256,15 @@ class MainWindow(QMainWindow):
         self.clock_minutes.setRange(0,180)
         self.clock_minutes.setSpecialValueText("Senza limite")
         self.clock_minutes.setSuffix(" min")
-        form.addRow("Tempo per giocatore", self.clock_minutes)
+        self.clock_increment = QSpinBox()
+        self.clock_increment.setRange(0, 60)
+        self.clock_increment.setPrefix("+ ")
+        self.clock_increment.setSuffix(" s")
+        self.clock_increment.setAccessibleName("Incremento per mossa")
+        clock_row = QHBoxLayout()
+        clock_row.addWidget(self.clock_minutes)
+        clock_row.addWidget(self.clock_increment)
+        form.addRow("Tempo di gioco per giocatore", clock_row)
         form.addRow(button("Avvia nuova partita",lambda:self.action(self.new_game)))
         prefs = QGroupBox("Preferenze locali")
         form = QFormLayout(prefs)
@@ -1315,7 +1361,16 @@ class MainWindow(QMainWindow):
         if not path or fair_play.active:
             return
         cancellation = SearchCancellation()
-        self.engine_probe = (path,self.executor.submit(probe_engine,path,cancellation),cancellation)
+
+        def probe():
+            name = probe_engine(path, cancellation)
+            try:
+                caps = engine_capabilities(path, cancellation)
+            except EngineError:
+                caps = None
+            return name, caps
+
+        self.engine_probe = (path,self.executor.submit(probe),cancellation)
 
     def poll_engine(self):
         if self.engine_probe is None or not self.engine_probe[1].done():
@@ -1324,7 +1379,12 @@ class MainWindow(QMainWindow):
         if path != self.engine_field.text().strip():
             return
         try:
-            self.engine_state = job.result()+" · UCI verificato"
+            name, caps = job.result()
+            self.engine_name = name or "Stockfish"
+            self.engine_state = name+" · UCI verificato"
+            if caps is not None:
+                self.engine_caps = caps
+                self.difficulty.set_caps(caps)
             self.notify(self.engine_state)
         except EngineError as exc:
             self.engine_state = str(exc)
@@ -1403,7 +1463,7 @@ class MainWindow(QMainWindow):
         if not self.engine_field.text().strip():
             raise EngineError("Seleziona Stockfish prima di avviare il ciclo virtuale.")
         settings = self.optics.virtual_settings
-        profile = self.session.sim.profile
+        profile = self.session.profile
         if profile.configuration == PRINTED:
             camera = camera_candidates(profile)[0]
             center = tuple((a+b)/2 for a,b in zip(profile.square_xyz(chess.A1), profile.square_xyz(chess.H8)))
@@ -1516,7 +1576,7 @@ class MainWindow(QMainWindow):
         if self.autonomy is None:
             raise ValueError("Avvia la telecamera virtuale per osservare i vassoi.")
         self.session.verify(self.session.game.board.piece_map())
-        self.session.sim.stock.verify(self.session.game.board,self.session.sim.profile)
+        self.session.sim.stock.verify(self.session.game.board,self.session.profile)
         self.optics.status.setText("Inventario verificato dalla camera virtuale · 32 originali.")
 
     def use_observation(self, sample: dict[int, bool]) -> None:
@@ -1550,9 +1610,8 @@ class MainWindow(QMainWindow):
         side = QComboBox()
         side.addItems(("Bianco", "Nero"))
         side.setCurrentIndex(1 if self.game_mode.currentIndex() == 1 else 0)
-        difficulty = QSpinBox()
-        difficulty.setRange(0, 20)
-        difficulty.setValue(self.skill.value())
+        difficulty = DifficultySelector(self.engine_caps)
+        difficulty.set_choice(self.difficulty.level_key(), self.difficulty.custom_elo(), self.difficulty.legacy_skill)
         clock = QSpinBox()
         clock.setRange(0, 180)
         clock.setSpecialValueText("Senza limite")
@@ -1561,7 +1620,7 @@ class MainWindow(QMainWindow):
         confirmation = QComboBox()
         confirmation.addItems([mode.value for mode in RecognitionMode])
         confirmation.setCurrentText(self.optics.assisted_confirmation.value)
-        for label, field in (("Colore", side), ("Difficoltà Stockfish", difficulty),
+        for label, field in (("Colore", side), ("Avversario", difficulty),
                              ("Tempo per giocatore", clock), ("Conferma delle mosse", confirmation)):
             form.addRow(label, field)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -1570,7 +1629,8 @@ class MainWindow(QMainWindow):
         buttons.rejected.connect(dialog.reject)
         form.addRow(buttons)
         accepted = dialog.exec()
-        side_index, level, minutes = side.currentIndex(), difficulty.value(), clock.value()
+        side_index, minutes = side.currentIndex(), clock.value()
+        level = (difficulty.level_key(), difficulty.custom_elo(), difficulty.legacy_skill)
         mode, mode_index = confirmation.currentText(), confirmation.currentIndex()
         dialog.deleteLater()
         if not accepted:
@@ -1578,8 +1638,9 @@ class MainWindow(QMainWindow):
         ready = self.optics.ready_at
         if ready is None or monotonic() - ready > 2.:
             raise ValueError("La posizione è cambiata. Attendi che torni pronta e premi Gioca.")
-        self.skill.setValue(level)
+        self.difficulty.set_choice(*level)
         self.clock_minutes.setValue(minutes)
+        self.clock_increment.setValue(0)
         self.game_mode.setCurrentIndex(side_index)
         self.optics.assisted_confirmation = RecognitionMode(mode)
         self.optics.live_mode.setCurrentIndex(mode_index)
@@ -1603,8 +1664,14 @@ class MainWindow(QMainWindow):
             raise ValueError("Arresta la webcam della partita online prima di avviare una sessione fisica locale.")
         if not mirror:
             fair_play.require_local()
-        profile = self.session.sim.profile
-        game = Game(settings={"human":human,"clock":0 if mirror else self.clock_minutes.value()*60})
+        profile = self.session.profile
+        settings = {"human":human,"clock":0 if mirror else self.clock_minutes.value()*60}
+        if mirror:
+            settings["opponent"] = None  # entrambi i colori sulla scacchiera: nessun avversario Stockfish
+        else:
+            settings.update(self.opponent_settings(), increment=self.clock_increment.value() if settings["clock"] else 0,
+                            game_mode=PHYSICAL)
+        game = Game(settings=settings)
         physical = PhysicalGame(game,human,profile,mirror=mirror)
         self.replace(Session(game,profile,human,digital=True),keep_source=True)
         self.voice_panel.new_game(deferred=True)
@@ -1914,8 +1981,9 @@ class MainWindow(QMainWindow):
             raise EngineError("Seleziona Stockfish nelle impostazioni.")
         self.coach.cancel()
         self.engine_cancellation = SearchCancellation()
+        strength = self.game_strength()
         self.future = self.executor.submit(best_move, game.board.copy(), path, self.search_time.value(),
-                                           self.skill.value(),self.engine_cancellation)
+                                           strength,self.engine_cancellation)
         self.notify("Stockfish sta calcolando la risposta.")
 
     def on_tick(self):
@@ -2123,8 +2191,10 @@ class MainWindow(QMainWindow):
         self.notify("Posizionamento manuale in corso.")
 
     def copy_joints(self):
+        if not self.session.robotics_ready:
+            return
         for field, slider, value, (lo,hi) in zip(self.joints,self.joint_sliders,self.session.arm_pose.joints,
-                                                self.session.sim.profile.arm.limits):
+                                                self.session.profile.arm.limits):
             field.blockSignals(True)
             slider.blockSignals(True)
             field.setRange(degrees(lo),degrees(hi))
@@ -2137,13 +2207,13 @@ class MainWindow(QMainWindow):
     def jog_joints(self):
         self.manual_unlock()
         target = tuple(min(hi,max(lo,radians(field.value()))) for field,(lo,hi) in
-                       zip(self.joints,self.session.sim.profile.arm.limits))
+                       zip(self.joints,self.session.profile.arm.limits))
         self.session.manual_joints(target)
         self.notify("Movimento articolare verificato.")
 
     def move_gripper(self, closing: bool):
         self.manual_unlock()
-        angle = self.session.sim.profile.arm.limits[5][int(closing)]
+        angle = self.session.profile.arm.limits[5][int(closing)]
         self.session.manual_joints((*self.session.arm_pose.joints[:5],angle))
 
     def home(self):
@@ -2182,7 +2252,7 @@ class MainWindow(QMainWindow):
         selector.setAccessibleName("Configurazione robotica")
         for key, label in CONFIGURATIONS:
             selector.addItem(label, key)
-        selector.setCurrentIndex(selector.findData(self.session.sim.profile.configuration))
+        selector.setCurrentIndex(selector.findData(self.session.profile.configuration))
         selector.currentIndexChanged.connect(lambda index: self.choose_robot_configuration(selector.itemData(index)))
         return selector
 
@@ -2191,7 +2261,7 @@ class MainWindow(QMainWindow):
         self.sync_robot_selector()
 
     def sync_robot_selector(self) -> None:
-        profile = self.session.sim.profile
+        profile = self.session.profile
         for selector in (self.robot_configuration, self.simulator_configuration, self.preview_configuration):
             previous = selector.blockSignals(True)
             selector.setCurrentIndex(selector.findData(profile.configuration))
@@ -2213,7 +2283,7 @@ class MainWindow(QMainWindow):
             raise ValueError("Arresta la sessione robotica e termina la calibrazione prima del cambio.")
 
     def switch_robot_configuration(self, configuration: str, *, persist: bool = True) -> None:
-        active = self.session.sim.profile
+        active = self.session.profile
         configuration = configuration_id(configuration)
         if configuration not in self.robot_profiles:
             raise ValueError("Configurazione robotica sconosciuta o mancante.")
@@ -2234,7 +2304,7 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def bind_teach(self):
-        return self.teach.bind(self.session.sim.profile)
+        return self.teach.bind(self.session.profile)
 
     def open_teach(self):
         from .teach_qt import TeachDialog
@@ -2322,7 +2392,7 @@ class MainWindow(QMainWindow):
                 raise ValueError("Termina la partita nel desktop prima del cambio di configurazione.")
             self.switch_robot_configuration(fields.get("configuration", ""))
             self.bind_teach()
-            return f"Configurazione attiva · {self.session.sim.profile.configuration}."
+            return f"Configurazione attiva · {self.session.profile.configuration}."
         return self.guided.dispatch(action, fields)
 
     def open_guided_calibration(self):
@@ -2356,7 +2426,7 @@ class MainWindow(QMainWindow):
 
     def apply_hybrid_controls(self, submitted, *, reset=False):
         self.require_idle_robot_configuration()
-        active = self.session.sim.profile
+        active = self.session.profile
         profile, display = edited_profile(active, self.hybrid_display, submitted, reset=reset)
         if profile != active:
             self.apply_profile(profile)
@@ -2368,13 +2438,13 @@ class MainWindow(QMainWindow):
 
     def show_robot_comparison(self) -> None:
         report = ("hardware/desktop/lateral_500/FATTIBILITA.md"
-                  if self.session.sim.profile.configuration == LATERAL
+                  if self.session.profile.configuration == LATERAL
                   else "docs/common/ROBOT_CONFIGURATION_COMPARISON.md")
         show_report(self, report, "Confronto configurazioni robotiche")
 
     def apply_profile(self, profile: MotionProfile):
         self.unlocked()
-        if profile.configuration != self.session.sim.profile.configuration:
+        if profile.configuration != self.session.profile.configuration:
             raise ValueError("Usa il selettore prima di applicare un profilo di un’altra configurazione.")
         if profile.hybrid_frame is not None or profile.configuration == LATERAL:
             self.require_idle_robot_configuration()
@@ -2401,7 +2471,7 @@ class MainWindow(QMainWindow):
         if hasattr(self, "archive") and new_session.game is not self.session.game:
             # La partita sostituita resta nell'archivio: conclusa oppure «interrotta» e recuperabile.
             self.archive.close_local()
-        if new_session.sim.profile != self.session.sim.profile:
+        if new_session.profile != self.session.profile:
             if self.teach.robot is not None:
                 self.teach.robot.stop()
             self.robot_diagnostics.invalidate_virtual_sample()
@@ -2426,6 +2496,7 @@ class MainWindow(QMainWindow):
         self.stop_replay()
         self.recorder.reset()
         self.session = new_session
+        self.assign_opponent(new_session.game)
         self.voice_panel.reset_game(new_session.game)
         self.clock = clock
         self.clock.timestamp = None
@@ -2434,21 +2505,23 @@ class MainWindow(QMainWindow):
             widget.session = new_session
         self.bench.set_planned(None)
         self.bench.set_collision()
-        for field, value in zip(self.xyz, new_session.sim.position):
-            field.setValue(value)
-        for slider,field,(lo,hi) in zip(self.joint_sliders,self.joints,new_session.sim.profile.arm.limits):
+        # In digitale i comandi del braccio non mostrano una scena: posizione e giunti restano quelli precedenti.
+        if new_session.robotics_ready:
+            for field, value in zip(self.xyz, new_session.sim.position):
+                field.setValue(value)
+        for slider,field,(lo,hi) in zip(self.joint_sliders,self.joints,new_session.profile.arm.limits):
             slider.setRange(round(degrees(lo)*10),round(degrees(hi)*10))
             field.setRange(degrees(lo),degrees(hi))
         self.large_bench.set_planned(None)
         self.large_bench.set_collision()
         self.copy_joints()
-        self.hardware.active = new_session.sim.profile
-        self.robot_profiles[new_session.sim.profile.configuration] = new_session.sim.profile
+        self.hardware.active = new_session.profile
+        self.robot_profiles[new_session.profile.configuration] = new_session.profile
         self.sync_robot_selector()
-        if new_session.sim.profile.configuration != "DESKTOP":
+        if new_session.profile.configuration != "DESKTOP":
             self.hardware.preset.setCurrentIndex(0)
         if self.hardware.preset.currentIndex() == 0:
-            self.hardware.set_profile(new_session.sim.profile)
+            self.hardware.set_profile(new_session.profile)
         self.history_key = None
         self.coach.sync()
         self.update_play_scene()
@@ -2492,17 +2565,200 @@ class MainWindow(QMainWindow):
                 self.session.stop("Partita sostituita.")
         return True
 
-    def new_game(self):
-        if self.can_replace():
-            human = (chess.WHITE,chess.BLACK,None)[self.game_mode.currentIndex()]
-            game = Game(settings={"human":human,"clock":self.clock_minutes.value()*60})
-            self.replace(Session(game,self.session.sim.profile,human,digital=self.digital_mode.isChecked()))
-            self.apply_auto_preview()
-            self.voice_panel.new_game()
-            self.tabs.setCurrentWidget(self.play_page)
-            self.notify("Nuova partita. Muove il Bianco.")
-            if human != chess.WHITE and self.automatic.isChecked():
-                self.request_reply()
+    def open_new_game(self):
+        """Finestra «Nuova partita»: modalità, avversario con Elo, colore, tempo e Allenatore."""
+        fair_play.require_local()
+        dialog = NewGameDialog(self.next_config(), self.engine_caps, self, engine_name=self.engine_name)
+        self.new_game_dialog = dialog
+        try:
+            if not dialog.exec():
+                return
+            config = dialog.config()
+        finally:
+            self.new_game_dialog = None
+            dialog.deleteLater()
+        self.apply_next_config(config)
+        if self.preferences is not None:
+            self.save_preferences(quiet=True)
+        self.new_game(config)
+
+    def next_config(self) -> GameConfig:
+        """Configurazione della prossima partita secondo le Impostazioni (ultima scelta memorizzata)."""
+        color = {0: "white", 1: "black", 3: "random"}.get(self.game_mode.currentIndex(), WHITE)
+        return GameConfig(mode=self.next_mode.currentData(), configuration=self.session.profile.configuration,
+                          level=self.difficulty.level_key() or "intermediate", custom_elo=self.difficulty.custom_elo(),
+                          legacy_skill=self.difficulty.legacy_skill, color=color,
+                          minutes=self.clock_minutes.value(),
+                          increment=self.clock_increment.value() if self.clock_minutes.value() else 0,
+                          coach=self.next_coach.isChecked())
+
+    def apply_next_config(self, config: GameConfig) -> None:
+        self.next_mode.setCurrentIndex(max(0, self.next_mode.findData(config.mode)))
+        self.difficulty.set_choice(config.level, config.custom_elo, config.legacy_skill)
+        self.game_mode.setCurrentIndex({"white": 0, "black": 1, "random": 3}[config.color])
+        self.clock_minutes.setValue(config.minutes)
+        self.clock_increment.setValue(config.increment)
+        self.next_coach.setChecked(config.coach)
+
+    def opponent_settings(self, strength: Strength | None = None) -> dict:
+        """Avversario fissato all'inizio della partita: forza, parametri di ricerca e versione del motore."""
+        strength = strength or self.difficulty.strength()
+        return {"opponent": strength.to_settings(), "engine_search": search_settings(strength),
+                "engine_name": self.engine_name, "difficulty_changes": []}
+
+    def assign_opponent(self, game: Game) -> None:
+        """Una partita nuova senza avversario fissato riceve il livello scelto, prima della prima mossa."""
+        if "opponent" in game.settings or game.board.move_stack:
+            return
+        try:
+            game.settings.update(self.opponent_settings())
+        except DifficultyError:
+            pass
+
+    def game_strength(self) -> Strength:
+        """Forza della partita in corso. Le partite precedenti alla 0.4.9 ricevono il livello scelto ora."""
+        settings = self.session.game.settings
+        try:
+            strength = Strength.from_settings(settings.get("opponent"))
+        except DifficultyError:
+            strength = None
+        if strength is None:
+            strength = self.difficulty.strength()
+            settings.update(self.opponent_settings(strength))
+        return strength
+
+    def opponent_text(self) -> str:
+        """Avversario, livello con Elo, modalità e colore della partita in corso."""
+        settings = self.session.game.settings
+        try:
+            strength = Strength.from_settings(settings.get("opponent"))
+        except DifficultyError:
+            strength = None
+        name = settings.get("engine_name") or self.engine_name
+        if strength is None:
+            try:
+                level = f"{self.difficulty.strength().label} · dalla prossima risposta"
+            except DifficultyError as exc:
+                level = str(exc)
+        else:
+            level = strength.label
+        if settings.get("difficulty_changes"):
+            level += " · difficoltà variabile"
+        if self.physical:
+            mode = MODE_STATUS[PHYSICAL]
+        elif self.session.digital:
+            mode = MODE_STATUS[DIGITAL]
+        else:
+            mode = f"{MODE_STATUS[ROBOT]} · {dict(CONFIGURATIONS)[self.session.profile.configuration]}"
+        human = self.session.human_color
+        side = "Computer contro computer" if human is None else f"Giochi con il {'Bianco' if human else 'Nero'}"
+        # Testo breve nella colonna (la modalità è anche nella barra superiore); dettagli nel suggerimento.
+        self.local_difficulty.setToolTip(f"{name}\n{level}\n{mode}\n{side}")
+        return f"{name} · {level}"
+
+    def change_difficulty(self):
+        """Cambia il livello durante la partita, con conferma; la partita risulta a difficoltà variabile."""
+        fair_play.require_local()
+        game = self.session.game
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Livello dell'avversario")
+        layout = QVBoxLayout(dialog)
+        selector = DifficultySelector(self.engine_caps)
+        current = self.game_strength()
+        if current.kind == "skill":
+            selector.set_choice("legacy", self.difficulty.custom_elo(), current.skill)
+        else:
+            selector.set_choice(current.level, current.elo or self.difficulty.custom_elo())
+        layout.addWidget(selector)
+        note = QLabel("Il nuovo livello vale dalla prossima risposta di Stockfish; una ricerca già avviata non "
+                      "cambia. Una partita con più livelli è registrata come «difficoltà variabile», senza un "
+                      "unico Elo." if game.board.move_stack and not game.finished else
+                      "Il livello vale per questa partita e per le successive.")
+        note.setWordWrap(True)
+        note.setObjectName("muted")
+        layout.addWidget(note)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Applica")
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        accepted = dialog.exec()
+        choice = (selector.level_key(), selector.custom_elo(), selector.legacy_skill)
+        try:
+            strength = selector.strength() if accepted else None
+        finally:
+            dialog.deleteLater()
+        if strength is None or strength == current:
+            return
+        self.apply_difficulty_change(strength, choice)
+
+    def apply_difficulty_change(self, strength: Strength, choice: tuple, *, confirm: bool = True) -> None:
+        game = self.session.game
+        settings = game.settings
+        current = self.game_strength()
+        playing = bool(game.board.move_stack) and not game.finished
+        if playing and confirm and QMessageBox.question(
+                self, "Cambiare livello?", f"Passare da «{current.short}» a «{strength.short}» durante la partita? "
+                "La partita sarà registrata con difficoltà variabile.") != QMessageBox.StandardButton.Yes:
+            return
+        if playing:
+            settings.setdefault("difficulty_changes", []).append(
+                {"ply": len(game.board.move_stack), "from": current.to_settings(), "to": strength.to_settings()})
+        settings["opponent"] = strength.to_settings()
+        settings["engine_search"] = search_settings(strength)
+        self.difficulty.set_choice(*choice)
+        if self.preferences is not None:
+            self.save_preferences(quiet=True)
+        self.notify(f"Avversario · {strength.short}" + (" · dalla prossima risposta" if playing else ""))
+        self.refresh()
+
+    def new_game(self, config: GameConfig | None = None):
+        observe = config is None and self.game_mode.currentIndex() == 2
+        config = config or self.next_config()
+        strength = strength_from(config, self.engine_caps)
+        if config.mode == PHYSICAL:
+            self.start_physical_mode(config)
+            return
+        profile = self.session.profile
+        if config.mode == ROBOT and config.configuration != profile.configuration:
+            if config.configuration not in self.robot_profiles:
+                raise ValueError("Configurazione robotica sconosciuta o mancante.")
+            self.require_robot_tools_idle()
+            profile = self.robot_profiles[config.configuration]
+        if not self.can_replace():
+            return
+        human = None if observe else human_color(config.color)
+        settings = {"human": human, "clock": config.minutes * 60,
+                    "increment": config.increment if config.minutes else 0, "game_mode": config.mode,
+                    **self.opponent_settings(strength)}
+        self.replace(Session(Game(settings=settings), profile, human, digital=config.mode == DIGITAL))
+        self.coach.active.setChecked(config.coach)
+        self.apply_auto_preview()
+        self.voice_panel.new_game()
+        self.tabs.setCurrentWidget(self.play_page)
+        side = "" if human is None else f" · giochi con il {'Bianco' if human else 'Nero'}"
+        self.notify(f"Nuova partita · {MODE_STATUS[config.mode]} · {self.engine_name} {strength.short}{side}.")
+        if human != chess.WHITE and self.automatic.isChecked():
+            self.request_reply()
+
+    def start_physical_mode(self, config: GameConfig) -> None:
+        """Scacchiera fisica assistita: parte subito se la webcam ha già confermato la posizione iniziale,
+        altrimenti porta in Visione AI. La webcam non viene mai accesa automaticamente."""
+        if self.optics.assisted_camera and self.optics.ready_at is not None and not self.physical:
+            if not self.can_replace():
+                return
+            self.begin_physical(human_color(config.color))
+            self.coach.active.setChecked(config.coach)
+            return
+        self.tabs.setCurrentWidget(self.optics)
+        self.notify("Scacchiera fisica: avvia la webcam in Visione AI e disponi i 32 pezzi nella posizione "
+                    "iniziale. Le scelte di avversario, colore e tempo sono memorizzate.")
+
+    def require_robot_tools_idle(self) -> None:
+        if self.teach.robot is not None and self.teach.robot.busy:
+            raise ValueError("Arresta Teach & Playback prima di cambiare configurazione.")
+        if self.calibrating_robot or self.hardware.future is not None:
+            raise ValueError("Termina la calibrazione o l’analisi hardware prima di cambiare configurazione.")
 
     def open_game(self):
         if self.physical is not None or self.autonomy is not None:
@@ -2511,7 +2767,7 @@ class MainWindow(QMainWindow):
         if path:
             game = Game.load(Path(path))
             archived_configuration = configuration_id((game.physical_profile or {}).get("configuration", "DESKTOP"))
-            if archived_configuration != self.session.sim.profile.configuration and (game.physical_profile is not None or not game.settings.get("digital")):
+            if archived_configuration != self.session.profile.configuration and (game.physical_profile is not None or not game.settings.get("digital")):
                 raise ValueError(f"L’archivio appartiene a {archived_configuration}. Seleziona tale configurazione prima di aprirlo.")
             if game.settings.get("physical_assisted") is True:
                 human = archived_color(game.settings)
@@ -2533,12 +2789,12 @@ class MainWindow(QMainWindow):
                     self.notify("Partita fisica ripristinata. Mostra la posizione confermata alla webcam.")
                 return
             try:
-                profile = None if game.physical_profile is not None else self.session.sim.profile
+                profile = None if game.physical_profile is not None else self.session.profile
                 loaded = Session(game,profile,archived_color(game.settings))
             except InventoryError as exc:
                 if QMessageBox.question(self,"Apri in digitale?",str(exc)) != QMessageBox.StandardButton.Yes:
                     return
-                loaded = Session(game,self.session.sim.profile,archived_color(game.settings),digital=True)
+                loaded = Session(game,self.session.profile,archived_color(game.settings),digital=True)
             if self.can_replace():
                 self.replace(loaded)
                 self.notify("Partita ripristinata.")
@@ -2563,9 +2819,9 @@ class MainWindow(QMainWindow):
         if not self.can_replace():
             return
         try:
-            loaded = Session(game, self.session.sim.profile, human, digital=digital)
+            loaded = Session(game, self.session.profile, human, digital=digital)
         except InventoryError:
-            loaded = Session(game, self.session.sim.profile, human, digital=True)
+            loaded = Session(game, self.session.profile, human, digital=True)
             digital = True
         self.replace(loaded)
         self.tabs.setCurrentWidget(self.play_page)
@@ -2589,23 +2845,41 @@ class MainWindow(QMainWindow):
             self.tabs.setCurrentWidget(self.play_page)
             self.notify("Partita digitale · cronologia conservata.")
             return
-        if self.session.digital or self.session.active or self.preflight or self.future:
-            raise ValueError("Attendi la fine del calcolo o arresta la simulazione.")
+        if self.session.digital:
+            raise ValueError("La partita è già senza robot.")
+        if self.autonomy:
+            raise ValueError("Arresta il ciclo ottico virtuale prima di passare alla partita senza robot.")
         game = self.session.game
-        move = self.session.failed_robot_move
-        message = "Conservare la partita e proseguire con le regole complete in digitale?"
-        if move is not None and move in game.board.legal_moves and not game.finished:
+        busy = (self.session.active or self.session.pending is not None or self.preflight is not None
+                or self.future is not None)
+        # Solo dopo un arresto la mossa già calcolata e mostrata può essere giocata, su conferma esplicita.
+        move = self.session.failed_robot_move if self.session.fault else None
+        message = "Passare alla partita senza robot conservando le mosse confermate, la cronologia e i cronometri?"
+        if move is not None and move in game.board.legal_moves and not game.finished and not busy:
             message += f" Verrà giocata la mossa Stockfish {move.uci()} già calcolata."
         else:
             move = None
-        if QMessageBox.question(self,"Continua in digitale?",
+        if busy:
+            message += (" Il calcolo o il movimento simulato in corso viene arrestato e non sarà registrato: "
+                        "Stockfish ricalcolerà la risposta dalla posizione confermata.")
+        if QMessageBox.question(self,"Passare alla partita senza robot?",
                                 message) != QMessageBox.StandardButton.Yes:
             return
-        digital = Session(game,self.session.sim.profile,self.session.human_color,digital=True)
+        self.cancel_work()
+        if self.session.active or self.session.pending is not None:
+            self.session.stop("Passaggio alla partita senza robot.")
+        game.settings["game_mode"] = DIGITAL
+        game.settings.setdefault("mode_changes", []).append(
+            {"ply": len(game.board.move_stack), "from": ROBOT, "to": DIGITAL})
+        digital = Session(game,self.session.profile,self.session.human_color,digital=True)
         if move is not None:
             digital.start_robot(move)
         self.replace(digital,keep_clock=True)
-        self.notify(f"Partita digitale · Stockfish ha giocato {move.uci()}." if move else "Partita digitale.")
+        self.notify(f"Partita senza robot · Stockfish ha giocato {move.uci()}." if move else
+                    "Partita senza robot · cronologia conservata.")
+        if (move is None and not game.finished and game.board.turn != self.session.human_color
+                and self.automatic.isChecked()):
+            self.request_reply()
 
     def save_game(self):
         interrupted = self.session.robot_interruption() is not None
@@ -2633,7 +2907,7 @@ class MainWindow(QMainWindow):
     def export_profile(self):
         path, _ = QFileDialog.getSaveFileName(self, "Esporta profilo", "banco.json", "Profilo (*.json)")
         if path:
-            self.session.sim.profile.save(Path(path))
+            self.session.profile.save(Path(path))
 
     def import_profile(self):
         self.unlocked()
@@ -2644,7 +2918,7 @@ class MainWindow(QMainWindow):
 
     def calibrate(self):
         self.unlocked()
-        profile = self.session.sim.profile
+        profile = self.session.profile
         dialog = QDialog(self)
         dialog.setWindowTitle("Calibrazione virtuale · centri in mm")
         grid = QGridLayout(dialog)
@@ -2678,7 +2952,9 @@ class MainWindow(QMainWindow):
             self.notify("Calibrazione virtuale applicata. Esporta il profilo per conservarla.")
 
     def refresh(self):
-        sim, game = self.session.sim, self.session.game
+        # In digitale il simulatore non esiste: nessun accesso che lo crei.
+        sim = self.session.sim if self.session.robotics_ready else None
+        game = self.session.game
         self.voice_panel.sync_game()
         if fair_play.active:
             mode = FAIR_PLAY_MESSAGE
@@ -2687,7 +2963,8 @@ class MainWindow(QMainWindow):
         elif self.physical:
             mode = "Scacchiera fisica · webcam"
         else:
-            mode = "Digitale" if self.session.digital else "Simulazione · 32 pezzi"
+            mode = ("Senza robot · Digitale" if self.session.digital else
+                    "Con robot · Simulazione · 32 pezzi")
         self.mode_label.setText(mode)
         if self.bench.isHidden() != self.session.digital:
             self.bench.setVisible(not self.session.digital)
@@ -2701,10 +2978,14 @@ class MainWindow(QMainWindow):
         self.dashboard_actions[3].setEnabled(not fair_play.active)
         self.dashboard_actions[4].setEnabled(not fair_play.active)
         self.coach_action.setEnabled(not fair_play.active)
-        self.digital_continue.setVisible(not self.session.digital and bool(self.session.fault))
+        self.digital_continue.setVisible(not self.session.digital and not self.autonomy and (
+            bool(self.session.fault) or bool(game.board.move_stack) and not game.finished))
         self.turn.setText("Arresto attivo" if self.session.fault else game.status)
-        self.local_difficulty.setText(f"Stockfish · abilità {self.skill.value()}/20")
-        self.local_difficulty.setVisible(not fair_play.active and not (self.physical and self.physical.mirror))
+        self.local_difficulty.setText(self.opponent_text())
+        shown = not fair_play.active and not (self.physical and self.physical.mirror)
+        self.local_difficulty.setVisible(shown)
+        self.level_button.setVisible(shown)
+        self.level_button.setEnabled(not game.finished)
         if self.physical:
             message = self.physical_message or self.physical.phase.value
         elif self.session.fault:
@@ -2780,7 +3061,7 @@ class MainWindow(QMainWindow):
         self.step_button.setEnabled(self.session.active and not self.session.fault)
         self.refresh_optical_status()
         self.physical_sync_controls()
-        if self.tabs.currentWidget() is self.robot_page:
+        if self.tabs.currentWidget() is self.robot_page and sim is not None:
             pose = self.session.arm_pose
             angles = "  ·  ".join(f"{degrees(value):.1f}°" for value in pose.joints[:5])
             self.robot_telemetry.setText(
@@ -2795,10 +3076,11 @@ class MainWindow(QMainWindow):
                 # Hidden previews are not painted: the simulation keeps running without them.
                 self.refresh_robot_preview()
                 self.bench.update()
-        if self.tabs.currentWidget() is self.calibration_page and self.calibration_key != sim.profile:
-            self.calibration_key = sim.profile
+        profile = self.session.profile
+        if self.tabs.currentWidget() is self.calibration_page and self.calibration_key != profile:
+            self.calibration_key = profile
             for row, square in enumerate(chess.SQUARES):
-                for col,value in enumerate((chess.square_name(square), *(f"{v:.2f}" for v in sim.profile.square_xyz(square)))):
+                for col,value in enumerate((chess.square_name(square), *(f"{v:.2f}" for v in profile.square_xyz(square)))):
                     self.calibration_table.setItem(row,col,QTableWidgetItem(value))
         if self.tabs.currentWidget() in (self.dashboard,self.diagnostics):
             self.refresh_status()
@@ -2810,6 +3092,14 @@ class MainWindow(QMainWindow):
             self.online.sync_bench()
 
     def refresh_inventory(self):
+        profile = self.session.profile
+        if self.session.digital and self.physical is None:
+            key = (None, profile, True, self.session.fault, False)
+            if key != self.inventory_key:
+                self.inventory_key = key
+                self.inventory_table.setRowCount(0)
+                self.inventory_summary.setText("Inventario fisico separato dalla partita digitale.")
+            return
         sim = self.session.sim
         stock = self.physical.stock if self.physical else sim.stock
         key = (stock,sim.profile,self.session.digital,self.session.fault,self.physical is not None)
@@ -2817,9 +3107,6 @@ class MainWindow(QMainWindow):
             return
         self.inventory_key = key
         self.inventory_table.setRowCount(0)
-        if self.session.digital and self.physical is None:
-            self.inventory_summary.setText("Inventario fisico separato dalla partita digitale.")
-            return
         counts = {state:sum(r.state is state for r in stock.records) for state in PieceState}
         available = sum(r.promotable for r in stock.records)
         self.inventory_summary.setText(
@@ -2840,13 +3127,14 @@ class MainWindow(QMainWindow):
                 self.inventory_table.setItem(row,column,QTableWidgetItem(value))
 
     def component_states(self) -> dict[str,str]:
-        sim = self.session.sim
+        sim = self.session.sim if self.session.robotics_ready else None
+        profile = self.session.profile
         survey = self.hardware.result
-        stock = sim.stock.records
-        in_tray = sum(r.site in sim.profile.deposit_sites for r in stock)
+        stock = sim.stock.records if sim is not None else ()
+        in_tray = sum(r.site in profile.deposit_sites for r in stock)
         reachable = (f"{sum(c.static==6 for c in survey.cells)}/64 statiche · "
                      f"{sum(c.transfer for c in survey.cells)}/64 complete"
-                     if survey and survey.profile == sim.profile else "Analisi del profilo attivo da eseguire")
+                     if survey and survey.profile == profile else "Analisi del profilo attivo da eseguire")
         return {"Sistema":self.session.fault or "Pronto", "Stockfish":self.engine_state if self.engine_field.text().strip() else "Da configurare",
                 "Simulatore":self.prompt.text(), "Telecamera":"Webcam attiva" if self.optics.live else
                 "Sorgente locale" if self.optics.video is not None else
@@ -2855,15 +3143,15 @@ class MainWindow(QMainWindow):
                 "Assistente vocale":self.voice_panel.speech_status.text(),
                 "Lichess":self.online.controller.connection,
                 "Chess.com":"Profili e storico pubblici",
-                "Configurazione robotica":dict(CONFIGURATIONS)[sim.profile.configuration],
+                "Configurazione robotica":dict(CONFIGURATIONS)[profile.configuration],
                 "Robot reale":"Disabilitato · collaudo fisico richiesto","Versione":VERSION,
-                "Profilo":f"{sim.profile.arm.name} · caselle {sim.profile.square_mm:g} mm",
+                "Profilo":f"{profile.arm.name} · caselle {profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
-                "Partita solo digitale" if self.session.digital else
+                "Partita solo digitale" if self.session.digital or sim is None else
                 f"{len(stock)}/32 originali · {len(sim.scene)} sulla scacchiera · "
                 f"{sum(r.state is PieceState.STORED for r in stock)} catturati",
-                "Depositi":f"{len(sim.profile.deposit_sites)-in_tray} liberi / {len(sim.profile.deposit_sites)}",
+                "Depositi":f"{len(profile.deposit_sites)-in_tray} liberi / {len(profile.deposit_sites)}",
                 "Ultima collisione":self.collision_summary(),
                 "Prove e limiti":"Rapporto delle prove in Diagnostica · verifica fisica pendente",
                 "Ciclo ottico":self.autonomy.phase.value if self.autonomy else "Da avviare in Visione AI"}
@@ -2993,19 +3281,30 @@ class MainWindow(QMainWindow):
         engine = self.engine_field.text()
         if engine and Path(engine).absolute() == BUNDLED_STOCKFISH.absolute():
             engine = BUNDLED_STOCKFISH.as_posix()
-        write_json(self.preferences,{"robot_configuration":self.session.sim.profile.configuration,
+        try:
+            next_game = self.next_config().validate().to_preferences()
+        except ValueError:
+            next_game = None
+        try:
+            # Le chiavi sconosciute (versioni successive o strumenti) non vanno perse.
+            previous = json.loads(self.preferences.read_text(encoding="utf-8-sig"))
+            previous = previous if isinstance(previous, dict) else {}
+        except (OSError, ValueError):
+            previous = {}
+        legacy_skill = self.difficulty.legacy_skill if self.difficulty.level_key() == "legacy" else 20
+        write_json(self.preferences,{**previous,"robot_configuration":self.session.profile.configuration,
                    "robot_profiles":{key:asdict(profile) for key,profile in self.robot_profiles.items()},
                    "hybrid_display":self.hybrid_display,
                    "voice":self.voice_panel.preferences(),
                    "engine":engine,"seconds":self.search_time.value(),
-                   "skill":self.skill.value(),"automatic":self.automatic.isChecked(),
+                   "skill":legacy_skill,"new_game":next_game,"automatic":self.automatic.isChecked(),
                    "speed":self.speed.currentIndex(),"mode":self.game_mode.currentIndex(),
                    "minutes":self.clock_minutes.value(),"theme":self.appearance.currentIndex(),
                    "board_appearance":{"theme": self.board_theme.currentText(),
                                        "coordinates": self.board_coordinates.isChecked(),
                                        "highlight_last": self.board_highlight.isChecked(),
                                        "scale": self.board_scale.value()},
-                   "digital":self.digital_mode.isChecked(),
+                   "digital":self.next_mode.currentData() != ROBOT,
                    "play_view":self.view_preferences(),
                    "launch":self.launch_page.currentIndex(),"files":self.files_folder.text(),
                    "camera_options":asdict(self.optics.options),"camera_index":self.optics.camera_index.value(),
@@ -3034,12 +3333,20 @@ class MainWindow(QMainWindow):
                 engine = str(BUNDLED_STOCKFISH.resolve())
             self.engine_field.setText(engine)
             self.search_time.setValue(value["seconds"])
-            self.skill.setValue(value["skill"])
             self.automatic.setChecked(value["automatic"])
             self.speed.setCurrentIndex(value["speed"])
-            self.game_mode.setCurrentIndex(value["mode"])
-            self.digital_mode.setChecked(value.get("digital",False))
-            self.clock_minutes.setValue(value["minutes"])
+            if value.get("mode") in (0, 1, 2, 3):
+                self.game_mode.setCurrentIndex(value["mode"])
+            config, notes = GameConfig.from_preferences(value)
+            if value.get("mode") == 2:
+                config = replace(config, color=WHITE)
+            self.apply_next_config(config)
+            if "new_game" not in value and "digital" not in value:
+                self.next_mode.setCurrentIndex(self.next_mode.findData(DIGITAL if self.session.digital else ROBOT))
+            if value.get("mode") == 2:
+                self.game_mode.setCurrentIndex(2)
+            for note in notes:
+                self.notify(f"Preferenze della nuova partita · {note}", "Avviso")
             theme_index = value.get("theme", 0)
             if type(theme_index) is int and 0 <= theme_index < self.appearance.count():
                 self.appearance.setCurrentIndex(theme_index)
@@ -3087,16 +3394,16 @@ class MainWindow(QMainWindow):
             self.hybrid_display = tuple(display)
             self.sync_hybrid_display()
             self.robot_profiles.update(loaded)
-            selected = configuration_id(value.get("robot_configuration", self.session.sim.profile.configuration))
+            selected = configuration_id(value.get("robot_configuration", self.session.profile.configuration))
             if selected not in self.robot_profiles or "robot_configuration" in value and selected not in loaded:
                 raise ValueError("Profilo robotico selezionato mancante.")
-            startup = self.session.sim.profile.configuration
+            startup = self.session.profile.configuration
             if selected != startup:
                 self.switch_robot_configuration(selected,persist=False)
                 # The initial scene is a default. Keep the saved copy of that inactive profile.
                 if startup in loaded:
                     self.robot_profiles[startup] = loaded[startup]
-            elif selected in loaded and loaded[selected] != self.session.sim.profile:
+            elif selected in loaded and loaded[selected] != self.session.profile:
                 self.apply_profile(loaded[selected])
         except (TypeError,ValueError,KeyError,IndexError,OSError) as exc:
             self.notify(f"Preferenze locali illeggibili · {exc}{self.keep_unreadable_preferences()}","Errore")
@@ -3119,7 +3426,8 @@ class MainWindow(QMainWindow):
         for signal in (self.optics.neural_selector.currentIndexChanged, self.optics.analysis_selector.currentIndexChanged,
                        self.optics.camera_index.valueChanged,
                        self.optics.neural_boxes.toggled,
-                       self.optics.hybrid_confirmation.toggled, self.skill.valueChanged, self.clock_minutes.valueChanged,
+                       self.optics.hybrid_confirmation.toggled, self.difficulty.changed, self.clock_minutes.valueChanged,
+                       self.clock_increment.valueChanged, self.next_mode.currentIndexChanged, self.next_coach.toggled,
                        self.game_mode.currentIndexChanged, self.appearance.currentIndexChanged,
                        self.board_theme.currentIndexChanged, self.board_scale.valueChanged,
                        self.board_coordinates.toggled, self.board_highlight.toggled, self.auto_preview.toggled,
@@ -3189,6 +3497,6 @@ def main() -> int:
         app.installTranslator(translator)
     app.setStyle("Fusion")
     preferences = Path(".local/settings.json")
-    window = MainWindow(preferences=preferences)
+    window = MainWindow(preferences=preferences, startup_from_preferences=True)
     window.show()
     return app.exec()

@@ -36,14 +36,16 @@ GAME_COLUMNS = (
     "termination", "completion", "rated", "time_initial_s", "time_increment_s", "time_control", "time_category",
     "started_at", "ended_at", "sort_date", "imported_at", "updated_at", "ply_count", "initial_fen", "moves_uci",
     "final_fen", "pgn", "opening_id", "opening_source", "opening_ply", "site_url", "engine_name", "engine_skill",
-    "notes", "fingerprint", "import_id", "extra",
+    "notes", "fingerprint", "import_id", "extra", "engine_level", "engine_elo", "engine_strength",
+    "robot_configuration",
 )
 # Campi che un aggiornamento non cancella se la nuova fonte non li fornisce.
 KEEP_WHEN_MISSING = {
     "white_rating", "black_rating", "white_rating_diff", "black_rating_diff", "white_provisional",
     "black_provisional", "termination", "rated", "time_initial_s", "time_increment_s", "time_control",
     "time_category", "started_at", "ended_at", "opening_id", "opening_source", "opening_ply", "site_url",
-    "engine_name", "engine_skill", "platform_game_id",
+    "engine_name", "engine_skill", "platform_game_id", "engine_level", "engine_elo", "engine_strength",
+    "robot_configuration",
 }
 SORTS = {
     "date": "g.sort_date {dir}, g.id {dir}",
@@ -448,6 +450,8 @@ class ArchiveStore:
             "site_url": record.site_url, "engine_name": record.engine_name, "engine_skill": record.engine_skill,
             "notes": record.notes, "fingerprint": record.fingerprint, "import_id": import_id,
             "extra": json.dumps(record.extra, ensure_ascii=False, sort_keys=True),
+            "engine_level": record.engine_level, "engine_elo": record.engine_elo,
+            "engine_strength": record.engine_strength, "robot_configuration": record.robot_configuration,
         }
 
     def _existing(self, record: GameRecord, values: dict) -> sqlite3.Row | None:

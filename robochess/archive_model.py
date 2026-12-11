@@ -83,6 +83,11 @@ class GameRecord:
     site_url: str | None = None
     engine_name: str | None = None
     engine_skill: int | None = None
+    # 0.4.9: livello dell'avversario Stockfish (mai il rating del giocatore) e configurazione del banco simulato.
+    engine_level: str | None = None
+    engine_elo: int | None = None
+    engine_strength: str | None = None
+    robot_configuration: str | None = None
     notes: str = ""
     extra: dict = field(default_factory=dict)
     # Account della piattaforma corrispondenti ai due colori, per l'associazione al profilo.

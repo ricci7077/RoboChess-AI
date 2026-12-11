@@ -224,15 +224,19 @@ class Session:
         if (not self.digital and self.game.physical_profile is not None
                 and configuration_id(self.game.physical_profile.get("configuration", "DESKTOP")) != profile.configuration):
             raise SessionError("La partita appartiene a una diversa configurazione robotica.")
-        board_scene = chess.Board() if self.digital else self.game.board
-        archived = None if self.digital else self.game.physical
-        if stock is None and archived is not None:
-            stock = PhysicalInventory.load(archived,board_scene,profile)
-        self.sim = Simulator(board_scene,profile,stock)
-        self.confirmed = self.sim.stock
-        self.arm_model = ArmModel.from_profile(self.sim.profile)
-        self.arm_pose = self.arm_model.inverse(self.sim.position, grip=self.sim.profile.arm.limits[5][0],
-                                               is_clear=obstacle_check(self.sim.profile, self.sim.inventory))
+        # Partita digitale: solo regole degli scacchi e Stockfish. Simulatore, inventario e cinematica del banco
+        # nascono soltanto se un'altra funzione li richiede esplicitamente (per esempio il pannello robotico).
+        self._profile = profile
+        self._stock = stock
+        self._sim: Simulator | None = None
+        self._confirmed: PhysicalInventory | None = None
+        self._arm_model: ArmModel | None = None
+        self._arm_pose: ArmPose | None = None
+        if not self.digital:
+            archived = self.game.physical
+            if stock is None and archived is not None:
+                self._stock = PhysicalInventory.load(archived,self.game.board,profile)
+            self._build_robotics(self.game.board)
         self.articulated: ArticulatedRun | None = None
         self.joint_run: JointRun | None = None
         self.home_after_open = False
@@ -255,13 +259,70 @@ class Session:
         if not self.digital:
             self.verify(self.game.board.piece_map())
 
+    def _build_robotics(self, board: chess.Board) -> None:
+        self._sim = Simulator(board,self._profile,self._stock)
+        self._confirmed = self._sim.stock
+        self._arm_model = ArmModel.from_profile(self._sim.profile)
+        self._arm_pose = self._arm_model.inverse(self._sim.position, grip=self._sim.profile.arm.limits[5][0],
+                                                 is_clear=obstacle_check(self._sim.profile, self._sim.inventory))
+
+    @property
+    def robotics_ready(self) -> bool:
+        """Vero quando simulatore e cinematica del banco sono stati creati."""
+        return self._sim is not None
+
+    @property
+    def sim(self) -> Simulator:
+        if self._sim is None:
+            self._build_robotics(chess.Board())
+        return self._sim
+
+    @sim.setter
+    def sim(self, value: Simulator) -> None:
+        self._sim = value
+
+    @property
+    def profile(self) -> MotionProfile:
+        """Profilo robotico associato, senza creare il simulatore."""
+        return self._sim.profile if self._sim is not None else self._profile
+
+    @property
+    def confirmed(self) -> PhysicalInventory:
+        if self._confirmed is None:
+            self.sim
+        return self._confirmed
+
+    @confirmed.setter
+    def confirmed(self, value: PhysicalInventory) -> None:
+        self._confirmed = value
+
+    @property
+    def arm_model(self) -> ArmModel:
+        if self._arm_model is None:
+            self.sim
+        return self._arm_model
+
+    @arm_model.setter
+    def arm_model(self, value: ArmModel) -> None:
+        self._arm_model = value
+
+    @property
+    def arm_pose(self) -> ArmPose:
+        if self._arm_pose is None:
+            self.sim
+        return self._arm_pose
+
+    @arm_pose.setter
+    def arm_pose(self, value: ArmPose) -> None:
+        self._arm_pose = value
+
     @property
     def scene(self) -> dict[int,chess.Piece]:
         return self.game.board.piece_map() if self.digital else self.sim.scene
 
     @property
     def active(self) -> bool:
-        return self.sim.active or self.joint_run is not None
+        return (self._sim is not None and self._sim.active) or self.joint_run is not None
 
     def idle(self) -> None:
         if self.fault:
@@ -491,7 +552,8 @@ class Session:
 
     def stop(self, reason: str = "Arresto richiesto dall’operatore.", *,
              robot_move: chess.Move | None = None) -> None:
-        self.sim.stop()
+        if self._sim is not None:
+            self._sim.stop()
         self.articulated = None
         self.joint_run = None
         self.home_after_open = False
@@ -499,6 +561,11 @@ class Session:
         self.fault = reason
 
     def recover(self) -> None:
+        if self.digital and self._sim is None:
+            self.pending = self.failed_robot_move = None
+            self.fault = ""
+            self.paused = False
+            return
         board = chess.Board() if self.digital else self.game.board
         recovered = Simulator(board,self.sim.profile,self.confirmed)
         pose = self.arm_model.inverse(recovered.position, grip=recovered.profile.arm.limits[5][0],
@@ -552,7 +619,7 @@ class Session:
 
     def save(self, path: Path) -> None:
         self.idle()
-        self._write_archive(path, self.sim.stock)
+        self._write_archive(path, None if self.digital else self.sim.stock)
 
     def save_interrupted(self, path: Path) -> None:
         interruption = self.robot_interruption()
@@ -560,7 +627,7 @@ class Session:
             raise SessionError("Arresta la simulazione prima di salvare lo stato parziale.")
         self._write_archive(path, self.confirmed, interruption)
 
-    def _write_archive(self, path: Path, stock: PhysicalInventory, interruption: dict | None = None) -> None:
+    def _write_archive(self, path: Path, stock: PhysicalInventory | None, interruption: dict | None = None) -> None:
         self.game.settings["digital"] = self.digital
         if interruption:
             self.game.settings["robotics_interruption"] = interruption

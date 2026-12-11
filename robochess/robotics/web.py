@@ -412,7 +412,7 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
                     settings = decode_settings(parameters,overrides)
                     frame = settings.frame
                     if operation=="struttura" or operation in EXPORT_FORMATS:
-                        if self.window.session.sim.profile.configuration != PRINTED:
+                        if self.window.session.profile.configuration != PRINTED:
                             raise ValueError("Seleziona Overhead prima di eseguire l'operazione.")
                         if self.printed_job is not None and not self.printed_job.done():
                             raise ValueError("Un'operazione sul telaio è già in corso.")
@@ -433,7 +433,7 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
                     self.switch(mode)
             except (ValueError, OSError, RuntimeError) as error:
                 message = (str(error),)
-        elif self.printed_job is not None and self.window.session.sim.profile.configuration == PRINTED:
+        elif self.printed_job is not None and self.window.session.profile.configuration == PRINTED:
             if self.printed_job.done():
                 try:
                     message = self.printed_job.result()
@@ -441,7 +441,7 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
                     message = (str(error),)
             else:
                 message = self.printed_pending
-        active = self.window.session.sim.profile.configuration
+        active = self.window.session.profile.configuration
         form_settings = current_settings(self.window)
         if self.printed_draft is not None:
             applied,draft = self.printed_draft
@@ -467,7 +467,7 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
         config = form_settings.to_json()
         hybrid = None
         if active == HYBRID:
-            profile = self.window.session.sim.profile
+            profile = self.window.session.profile
             hybrid = profile, self.window.hybrid_display, camera_status(profile, self.window.session.arm_pose)
         result.set_result((active,message,config,analysis,hybrid))
 

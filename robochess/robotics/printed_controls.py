@@ -29,7 +29,7 @@ class PrintedSettings:
 
 
 def current_settings(window):
-    profile = window.session.sim.profile
+    profile = window.session.profile
     return PrintedSettings(profile.printed_frame or Frame(), profile.mount_correction)
 
 
@@ -214,7 +214,7 @@ def export_report(operation, frame, output=None):
 
 
 def control(window, operation, settings, output=None):
-    if window.session.sim.profile.configuration != "OVERHEAD":
+    if window.session.profile.configuration != "OVERHEAD":
         raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
     frame = settings.frame
     if operation == "analizza":
@@ -367,7 +367,7 @@ def show_panel(window):
             settings = decode_settings(params.toPlainText(),overrides)
             frame = settings.frame
             if name=="struttura" or name in EXPORT_FORMATS:
-                if window.session.sim.profile.configuration!="OVERHEAD":
+                if window.session.profile.configuration!="OVERHEAD":
                     raise ValueError("Seleziona Overhead per configurare la struttura stampata.")
                 if name=="struttura":
                     job = window.executor.submit(structural_display,frame)

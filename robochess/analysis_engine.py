@@ -14,6 +14,7 @@ import time
 import chess
 import chess.engine as uci
 
+from .difficulty import full_strength_options
 from .analysis_model import (
     MAX_LINE, AnalysisProfile, EngineIdentity, Line, PositionEval, position_key, terminal_kind,
 )
@@ -135,6 +136,7 @@ class AnalysisEngine:
             options["Hash"] = profile.hash_mb
         if "UCI_ShowWDL" in engine.options:
             options["UCI_ShowWDL"] = True
+        options.update(full_strength_options(engine.options))
         if options:
             engine.configure(options)
         self._configured = wanted

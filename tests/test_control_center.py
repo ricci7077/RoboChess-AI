@@ -34,7 +34,7 @@ def window(tmp_path):
 
 
 def test_settings_restore_and_all_tabs(window):
-    window.skill.setValue(7)
+    window.difficulty.set_choice("custom", 1730)
     window.speed.setCurrentIndex(1)
     window.launch_page.setCurrentIndex(2)
     window.save_preferences()
@@ -55,7 +55,8 @@ def test_settings_restore_and_all_tabs(window):
     assert window.calibration_table.item(63,0).text() == "h8"
     loaded = MainWindow(preferences=window.preferences)
     try:
-        assert loaded.skill.value() == 7 and loaded.speed.currentIndex() == 1
+        assert (loaded.difficulty.level_key(), loaded.difficulty.custom_elo()) == ("custom", 1730)
+        assert loaded.speed.currentIndex() == 1
         assert loaded.tabs.currentWidget() is loaded.robot_page
     finally:
         loaded.close()
