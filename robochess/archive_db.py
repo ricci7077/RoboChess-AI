@@ -184,6 +184,91 @@ MIGRATIONS: tuple[tuple[int, str, tuple[str, ...]], ...] = (
         """CREATE INDEX games_statistics ON games(profile_id, completion, user_outcome, user_color, sort_date,
            platform, mode, time_category, opening_id, engine_skill, opponent_kind, ply_count)""",
     )),
+    (3, "Analisi completa delle partite 0.4.9", (
+        # Cache delle valutazioni grezze: una riga per posizione (con lo storico rilevante) e parametri compatibili.
+        """CREATE TABLE position_evals (
+            id INTEGER PRIMARY KEY,
+            position_key TEXT NOT NULL,
+            params_key TEXT NOT NULL,
+            fen TEXT NOT NULL,
+            depth INTEGER,
+            seldepth INTEGER,
+            nodes INTEGER,
+            time_ms INTEGER,
+            stop_reason TEXT NOT NULL,
+            terminal TEXT,
+            lines TEXT NOT NULL DEFAULT '[]',
+            created_at TEXT NOT NULL,
+            UNIQUE (position_key, params_key)
+        )""",
+        """CREATE TABLE analysis_runs (
+            id INTEGER PRIMARY KEY,
+            game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+            game_hash TEXT NOT NULL,
+            profile TEXT NOT NULL CHECK (profile IN ('quick', 'standard', 'deep', 'custom')),
+            parameters TEXT NOT NULL,
+            params_key TEXT NOT NULL,
+            engine_name TEXT NOT NULL,
+            engine_sha256 TEXT NOT NULL,
+            analysis_format INTEGER NOT NULL,
+            classification_version TEXT NOT NULL,
+            accuracy_version TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'paused', 'partial', 'completed', 'failed',
+                                                   'cancelled')),
+            total_positions INTEGER NOT NULL CHECK (total_positions >= 1),
+            done_positions INTEGER NOT NULL DEFAULT 0,
+            reused_positions INTEGER NOT NULL DEFAULT 0,
+            summary TEXT NOT NULL DEFAULT '{}',
+            message TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            completed_at TEXT,
+            UNIQUE (game_id, params_key)
+        )""",
+        "CREATE INDEX analysis_runs_game ON analysis_runs(game_id, updated_at DESC)",
+        "CREATE INDEX analysis_runs_status ON analysis_runs(status)",
+        """CREATE TABLE run_positions (
+            run_id INTEGER NOT NULL REFERENCES analysis_runs(id) ON DELETE CASCADE,
+            ply INTEGER NOT NULL CHECK (ply >= 0),
+            eval_id INTEGER NOT NULL REFERENCES position_evals(id),
+            reused INTEGER NOT NULL DEFAULT 0 CHECK (reused IN (0, 1)),
+            PRIMARY KEY (run_id, ply)
+        )""",
+        "CREATE INDEX run_positions_eval ON run_positions(eval_id)",
+        # Le valutazioni non più collegate a nessuna analisi vengono rimosse con l'analisi o con la partita.
+        """CREATE TRIGGER run_positions_release AFTER DELETE ON run_positions
+           WHEN NOT EXISTS (SELECT 1 FROM run_positions WHERE eval_id = OLD.eval_id)
+           BEGIN DELETE FROM position_evals WHERE id = OLD.eval_id; END""",
+        """CREATE TABLE analysis_plies (
+            run_id INTEGER NOT NULL REFERENCES analysis_runs(id) ON DELETE CASCADE,
+            ply INTEGER NOT NULL CHECK (ply >= 1),
+            position_key TEXT NOT NULL,
+            move TEXT NOT NULL,
+            best_move TEXT,
+            label TEXT NOT NULL,
+            situation TEXT NOT NULL DEFAULT '',
+            cp_loss INTEGER,
+            expected_loss REAL,
+            accuracy REAL,
+            phase TEXT,
+            moment TEXT,
+            themes TEXT NOT NULL DEFAULT '[]',
+            PRIMARY KEY (run_id, ply)
+        )""",
+        "CREATE INDEX analysis_plies_label ON analysis_plies(label)",
+        """CREATE TABLE analysis_attempts (
+            id INTEGER PRIMARY KEY,
+            game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+            ply INTEGER NOT NULL CHECK (ply >= 1),
+            position_key TEXT NOT NULL,
+            params_key TEXT NOT NULL,
+            move TEXT NOT NULL,
+            label TEXT NOT NULL,
+            accepted INTEGER NOT NULL CHECK (accepted IN (0, 1)),
+            created_at TEXT NOT NULL
+        )""",
+        "CREATE INDEX analysis_attempts_game ON analysis_attempts(game_id, ply)",
+    )),
 )
 SCHEMA_VERSION = MIGRATIONS[-1][0]
 
