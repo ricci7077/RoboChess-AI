@@ -336,6 +336,22 @@ def test_two_clicks_drag_and_keyboard_in_3d_without_robotics(window, no_robotics
     assert no_robotics == [] and not window.session.robotics_ready
 
 
+def test_selected_piece_can_be_dragged_or_deselected(window):
+    window.replace(Session(Game(), digital=True))
+    to_3d(window)
+    board = window.board
+    QTest.mouseClick(board, Qt.MouseButton.LeftButton, pos=point(board, chess.D2))
+    assert board.selected == chess.D2
+    QTest.mouseClick(board, Qt.MouseButton.LeftButton, pos=point(board, chess.D2))   # secondo clic: deseleziona
+    assert board.selected is None
+    QTest.mouseClick(board, Qt.MouseButton.LeftButton, pos=point(board, chess.D2))
+    QTest.mousePress(board, Qt.MouseButton.LeftButton, pos=point(board, chess.D2))   # già selezionato: trascina
+    QTest.mouseMove(board, point(board, chess.D3))
+    QTest.mouseMove(board, point(board, chess.D4))
+    QTest.mouseRelease(board, Qt.MouseButton.LeftButton, pos=point(board, chess.D4))
+    assert window.session.game.board.peek().uci() == "d2d4"
+
+
 def test_invalid_move_in_3d_leaves_the_position_unchanged(window):
     window.replace(Session(Game(), digital=True))
     to_3d(window)

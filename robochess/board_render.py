@@ -13,7 +13,8 @@ import math
 
 import chess
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen, QPolygonF, QTransform
+from PySide6.QtGui import (QColor, QFont, QImage, QPainter, QPainterPath, QPainterPathStroker, QPen, QPolygonF,
+                           QTransform)
 
 from .board_animation import KNIGHT_LIFT, SPEEDS, AnimationSettings
 from .piece_models import piece_icon
@@ -256,6 +257,18 @@ def _centre(square: int) -> tuple[float, float]:
 
 # Pezzi 2D ---------------------------------------------------------------------------------------------------------
 
+@lru_cache(maxsize=32)
+def _stroked_outline(kind: int, width: float) -> QPainterPath:
+    """Contorno del pezzo già convertito in superficie (spazio unitario): riempirlo costa molto meno che ripassare
+    il tratto a ogni nuova dimensione, con differenze di pochi livelli sui bordi antialias."""
+    stroker = QPainterPathStroker()
+    stroker.setWidth(width)
+    stroker.setCapStyle(Qt.PenCapStyle.RoundCap)
+    stroker.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    stroker.setCurveThreshold(.0005)
+    return stroker.createStroke(piece_icon(kind).outline)
+
+
 @lru_cache(maxsize=96)
 def piece_image(kind: int, white: bool, pixels: int, contrast: bool = False) -> QImage:
     """Icona vettoriale rasterizzata una sola volta per dimensione (in pixel del dispositivo)."""
@@ -275,10 +288,11 @@ def piece_image(kind: int, white: bool, pixels: int, contrast: bool = False) -> 
     p.restore()
     fill = QColor(WHITE_FILL if white else BLACK_FILL)   # riempimenti identici in tutti i temi
     line = QColor("#000000" if contrast else WHITE_LINE if white else BLACK_LINE)
-    width = max(.026, 1.15 / pixels)
-    p.setPen(QPen(line, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    p.setPen(Qt.PenStyle.NoPen)
     p.setBrush(fill)
     p.drawPath(icon.outline)
+    p.setBrush(line)
+    p.drawPath(_stroked_outline(kind, round(max(.026, 1.15 / pixels), 4)))
     detail = QColor(WHITE_LINE if white else BLACK_DETAIL)
     if contrast:
         detail = QColor("#000000" if white else "#ffffff")

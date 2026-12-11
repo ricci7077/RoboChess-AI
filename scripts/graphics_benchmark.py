@@ -55,11 +55,11 @@ def application():
     return app
 
 
-def settle(app, seconds=.2):
+def settle(app, seconds=.2, step=.002):
     end = perf_counter() + seconds
     while perf_counter() < end:
         app.processEvents()
-        sleep(.002)
+        sleep(step)
 
 
 def view_modes(view) -> list[str]:
@@ -105,31 +105,74 @@ def child_board() -> dict:
             for size in SIZES:
                 view.resize(size, size)
                 settle(app, .15)
-                view.repaint()  # primo disegno: preparazione delle risorse, misurato a parte
-                first = perf_counter()
-                view.update()
-                view.repaint()
-                results[f"{mode}/{name}/{size}"] = {**summary(repaint_times(app, view)),
-                                                    "secondo_disegno_ms": round((perf_counter() - first) * 1000, 2)}
+                view.repaint()  # primo disegno: preparazione delle risorse, misurata dallo scenario «resize»
+                results[f"{mode}/{name}/{size}"] = summary(repaint_times(app, view))
         view.close()
     return {"ridisegno": results, "memoria": memory()}
 
 
-def child_first_paint() -> dict:
-    """Tempo del primo disegno (caricamento delle risorse grafiche) in un processo nuovo."""
+def child_resize() -> dict:
+    """Ridimensionamento interattivo: un ridisegno a ogni nuova dimensione, da 480 a 960 px e ritorno."""
     app = application()
+    view = board_view(POSITIONS["mediogioco"])
+    view.resize(480, 480)
+    view.show()
+    steps = list(range(480, 961, 12))
+    steps += steps[-2::-1]
     out = {}
-    view = board_view(POSITIONS["iniziale"])
-    view.resize(720, 720)
     for mode in view_modes(view):
         set_mode(view, mode)
-        before = memory()
-        start = perf_counter()
-        view.show()
+        view.resize(480, 480)
+        settle(app, .2)
         view.repaint()
-        out[mode] = {"primo_disegno_ms": round((perf_counter() - start) * 1000, 1),
+        samples = []
+        for size in steps:
+            start = perf_counter()
+            view.resize(size, size)
+            view.repaint()
+            samples.append((perf_counter() - start) * 1000)
+        out[mode] = summary(samples)
+    view.close()
+    return out
+
+
+def child_first_paint() -> dict:
+    """Primo disegno di una scacchiera nuova: durata del primo paintEvent (preparazione delle risorse compresa) e
+    tempo dalla comparsa della finestra alla fine di quel disegno. Un repaint() subito dopo show() non disegna
+    ancora (finestra nativa non esposta), perciò si cronometra il paintEvent stesso."""
+    from robochess.views import BoardView
+
+    app = application()
+    stamps: list[tuple[float, float]] = []
+    original = BoardView.paintEvent
+
+    def timed(self, event):
+        start = perf_counter()
+        original(self, event)
+        stamps.append((start, perf_counter()))
+
+    BoardView.paintEvent = timed
+    out = {}
+    for mode in view_modes(board_view(POSITIONS["iniziale"])):
+        view = board_view(POSITIONS["iniziale"])
+        view.resize(720, 720)
+        set_mode(view, mode)
+        stamps.clear()
+        before = memory()
+        shown = perf_counter()
+        view.show()
+        limit = shown + 5
+        while not stamps and perf_counter() < limit:
+            app.processEvents()
+            sleep(.001)
+        if not stamps:
+            out[mode] = {"errore": "nessun disegno entro 5 s"}
+            continue
+        start, done = stamps[0]
+        out[mode] = {"primo_disegno_ms": round((done - start) * 1000, 1),
+                     "fino_al_disegno_ms": round((done - shown) * 1000, 1),
                      "memoria_prima": before, "memoria_dopo": memory()}
-        view.hide()
+        view.close()
         settle(app, .05)
     return out
 
@@ -190,16 +233,27 @@ def child_idle() -> dict:
     view.resize(720, 720)
     view.show()
     out = {}
+    # Attesa a basso consumo (20 ms fra un giro di eventi e l'altro): un ciclo più fitto misurerebbe sé stesso.
+    # Risoluzione: un tick del timer di Windows (15,6 ms) vale circa 0,26 % su 6 s.
+    # I disegni si contano sul paintEvent della classe, uguale in ogni versione del codice.
+    from robochess.views import BoardView
+
+    painted = []
+    original = BoardView.paintEvent
+
+    def counted(self, event):
+        painted.append(1)
+        original(self, event)
+
+    BoardView.paintEvent = counted
     for mode in view_modes(view):
         set_mode(view, mode)
-        settle(app, .5)
-        painted = []
-        view.frame_painted = lambda: painted.append(1)
+        settle(app, 2., step=.02)
+        painted.clear()
         cpu, wall = process_time(), perf_counter()
-        settle(app, 2.)
-        view.frame_painted = None
-        out[mode] = {"cpu_percento": round(100 * (process_time() - cpu) / (perf_counter() - wall), 1),
-                     "disegni_in_2s": len(painted) if hasattr(view, "frame_painted") else None}
+        settle(app, 6., step=.02)
+        out[mode] = {"cpu_percento": round(100 * (process_time() - cpu) / (perf_counter() - wall), 2),
+                     "disegni_in_6s": len(painted)}
     return out
 
 
@@ -306,7 +360,7 @@ def child_analysis() -> dict:
     return out
 
 
-CHILDREN = {"board": child_board, "first_paint": child_first_paint, "animation": child_animation,
+CHILDREN = {"board": child_board, "resize": child_resize, "first_paint": child_first_paint, "animation": child_animation,
             "idle": child_idle, "startup": child_startup, "stockfish": child_stockfish, "robot": child_robot,
             "analysis": child_analysis}
 

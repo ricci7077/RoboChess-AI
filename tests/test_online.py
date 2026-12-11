@@ -1031,6 +1031,16 @@ def test_native_board_click_through_streaming_http_after_c4(app, tmp_path):
         moves.put(game_full(black=True))
         _wait(lambda: controller.game is not None)
         assert not controller.can_move and not panel.move_entry.isEnabled()
+        # Partita a cadenza rapida: animazioni con la durata scelta; Blitz e Bullet le accorciano (0.4.9.dev2).
+        assert panel.board.animator.cap_ms is None
+        controller.game.speed = "blitz"
+        panel._shown_game = None
+        panel._refresh_game()
+        assert panel.board.animator.cap_ms == 120
+        controller.game.speed = "rapid"
+        panel._shown_game = None
+        panel._refresh_game()
+        assert panel.board.animator.cap_ms is None
         QTest.qWait(20)
 
         def board_position(square):

@@ -303,6 +303,10 @@ def test_hidden_boards_do_not_animate(view):
     view.hide()
     play(view, "e2e4")
     assert not view.animator.running() and view.animator.started == 0
+    view.show()          # al ritorno nessuna animazione di una mossa già avvenuta
+    view.grab()
+    assert not view.animator.running() and view.animator.started == 0
+    assert view.frame().pieces == view.session.game.board.piece_map()
 
 
 def test_disabled_animations_show_the_move_at_once(view):

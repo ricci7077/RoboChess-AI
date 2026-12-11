@@ -52,6 +52,7 @@ class BoardView(QWidget):
         self._press_position: QPointF | None = None
         self._drag_position: QPointF | None = None
         self._dropped: tuple[int, int] | None = None
+        self._deferred_click: int | None = None
         self.hover: int | None = None
         self.cursor_square: int | None = None
         self.coach_marks: tuple[int, ...] = ()
@@ -238,11 +239,16 @@ class BoardView(QWidget):
             return
         square = self._square_at(event.position(), self._prefer())
         self._dropped = None
+        self._deferred_click = None
         if self.allow_drag:
             self._pressed_square = square
             self._press_position = event.position()
         if square is not None:
             self.cursor_square = square
+            if self.allow_drag and square == self.selected:
+                # Pezzo già selezionato: la deselezione avviene al rilascio, così lo si può anche trascinare.
+                self._deferred_click = square
+                return
             self.clicked.emit(square)
 
     def mouseMoveEvent(self, event):
@@ -269,10 +275,13 @@ class BoardView(QWidget):
             self._drag_position = None
             self._press_position = None
             target = self._square_at(event.position(), self._prefer())
+            deferred, self._deferred_click = self._deferred_click, None
             if source is not None and target is not None and source != target:
                 # Il pezzo lasciato sulla destinazione non torna indietro per poi animarsi.
                 self._dropped = (source, target) if dragging else None
                 self.dragged.emit(source, target)
+            elif deferred is not None and not dragging:
+                self.clicked.emit(deferred)
             self.update()
 
     def leaveEvent(self, event):
@@ -326,8 +335,10 @@ class BoardView(QWidget):
         super().focusOutEvent(event)
 
     def hideEvent(self, event):
-        # Nessuna animazione resta in sospeso su una pagina nascosta.
+        # Nessuna animazione resta in sospeso su una pagina nascosta; al ritorno la scacchiera si allinea senza
+        # animare mosse avvenute mentre non era visibile.
         self.animator.finish()
+        self._shown_pieces = None
         super().hideEvent(event)
 
     def closeEvent(self, event):
