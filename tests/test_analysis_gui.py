@@ -259,3 +259,45 @@ def test_layout_and_themes_at_reference_sizes(desktop, size):
         assert page.graph.theme is THEMES[name] and page.bar.theme is THEMES[name]
     assert page.board.width() >= 200 and page.graph.height() >= 60
     assert page.width() <= window.width()
+
+
+def test_local_web_analysis_is_read_only_and_respects_fair_play(desktop):
+    from concurrent.futures import ThreadPoolExecutor
+    from urllib.error import HTTPError
+    from urllib.request import Request, urlopen
+
+    from robochess.robotics.web import RobotWebView
+
+    app, window, _ = desktop
+    game_id = save(window, BLUNDER_GAME, "web-analisi")
+    run(window, lambda store: store.set_notes(game_id, "Nota privata sintetica"))
+    window.archive.open_analysis(game_id, start=True)
+    assert analysed(app, window, game_id)
+    window.robot_web = RobotWebView(window, window.switch_robot_configuration)
+    url = window.robot_web.url + "analisi"
+
+    def fetch(request):
+        try:
+            with urlopen(request, timeout=8) as response:
+                return response.status, response.read().decode()
+        except HTTPError as exc:
+            return exc.code, exc.read().decode()
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        def get(request):
+            future = pool.submit(fetch, request)
+            assert pump(app, future.done, 15)
+            return future.result()
+
+        code, page = get(url)
+        assert code == 200 and "Analisi delle partite" in page and "Sintetico Bianco" in page
+        assert "Completata" in page and "RCA-1" in page
+        assert "Nota privata" not in page and "sqlite3" not in page and "sha256" not in page.lower()
+        assert get(Request(url, b"x=1"))[0] == 405
+        owner = object()
+        fair_play.set(owner, True)
+        try:
+            code, page = get(url)
+            assert code == 423 and "FAIR PLAY" in page and "Sintetico Bianco" not in page
+        finally:
+            fair_play.set(owner, False)

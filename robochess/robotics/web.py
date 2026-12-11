@@ -26,6 +26,7 @@ from ..robot_diagnostics_views import diagnostics_page
 from ..guided_calibration_views import guided_page
 from ..coach_qt import TITLE as COACH_TITLE
 from ..online_web import page as online_page, snapshot as online_snapshot
+from ..analysis_web import page as analysis_page
 from ..archive_web import page as archive_page
 from ..fair_play import FAIR_PLAY_MESSAGE, fair_play
 
@@ -218,6 +219,7 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
 <p><a href="/allenatore">Allenatore AI</a></p>
 <p><a href="/online">Gioca online</a></p>
 <p><a href="/archivio">Archivio partite (sola lettura)</a></p>
+<p><a href="/analisi">Analisi delle partite (sola lettura)</a></p>
 <p><a href="/">Aggiorna stato</a></p></nav></main></html>""", "text/html; charset=utf-8")
 
             def auxiliary_route(self, panel, action=None, fields=None):
@@ -238,7 +240,8 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
                                  attachment=f"{name}-{state['configuration']}.json")
                     return
                 render = {"teach": teach_page, "diagnostics": diagnostics_page, "calibration": guided_page,
-                          "coach": coach_page, "online": online_page, "archive": archive_page}[panel]
+                          "coach": coach_page, "online": online_page, "archive": archive_page,
+                          "analysis": analysis_page}[panel]
                 self.respond(status, render(state, token, message), "text/html; charset=utf-8")
 
             def do_GET(self):
@@ -259,6 +262,9 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
                     return
                 if self.path == "/archivio":
                     self.auxiliary_route("archive")
+                    return
+                if self.path == "/analisi":
+                    self.auxiliary_route("analysis")
                     return
                 if self.path == f"/calibrazione/export?token={token}":
                     self.auxiliary_route("calibration", "export")
@@ -287,7 +293,7 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
                     teaching = self.path == "/teach"
                     diagnostics = self.path == "/diagnostica"
                     calibrating = self.path == "/calibrazione"
-                    read_only = self.path in ("/allenatore", "/online", "/archivio")
+                    read_only = self.path in ("/allenatore", "/online", "/archivio", "/analisi")
                     if not (0 if read_only else 1) <= size <= (3*MAX_PROFILE_BYTES + 4096 if teaching else 4096):
                         raise ValueError
                     self.connection.settimeout(2)
@@ -375,8 +381,8 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
         if isinstance(mode, tuple) and mode[0] == "online":
             result.set_result((200, online_snapshot(self.window.online), ""))
             return
-        if isinstance(mode, tuple) and mode[0] == "archive":
-            self.process_archive(result)
+        if isinstance(mode, tuple) and mode[0] in ("archive", "analysis"):
+            self.process_archive(result, mode[0])
             return
         if isinstance(mode, tuple) and mode[0] == "teach":
             _, action, fields = mode
@@ -465,12 +471,13 @@ select,input{{background:var(--control);color:var(--text);border:1px solid var(-
             hybrid = profile, self.window.hybrid_display, camera_status(profile, self.window.session.arm_pose)
         result.set_result((active,message,config,analysis,hybrid))
 
-    def process_archive(self, result):
-        """Archivio in sola lettura: calcolato nel thread dell'archivio, mai durante una partita online."""
+    def process_archive(self, result, panel="archive"):
+        """Archivio e analisi in sola lettura: letti nel thread dell'archivio, mai durante una partita online."""
         if fair_play.active:
             result.set_result((423, {"locked": True}, ""))
             return
-        snapshot = self.window.archive.web_snapshot()
+        owner = self.window.analysis if panel == "analysis" else self.window.archive
+        snapshot = owner.web_snapshot()
 
         def deliver(finished):
             if result.done():

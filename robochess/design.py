@@ -8,10 +8,10 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QButtonGroup, QFrame, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 
-VERSION = "0.4.8.dev0"
-EDITION = "Game Archive & Player Statistics"
+VERSION = "0.4.9.dev0"
+EDITION = "Advanced Game Analysis"
 # The header has room for about as much text as "0.4.7.post1 · UI & UX Edition" at the minimum window size.
-SHORT_EDITION = "Archive Edition"
+SHORT_EDITION = "Analysis Edition"
 LOGO = Path(__file__).with_name("assets") / "robochess.svg"
 
 

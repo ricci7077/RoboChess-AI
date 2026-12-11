@@ -1,4 +1,4 @@
-# RoboChess AI 0.4.8.dev0 · Game Archive & Player Statistics (in sviluppo)
+# RoboChess AI 0.4.9.dev0 · Advanced Game Analysis (in sviluppo)
 
 Per riprendere lo sviluppo su un secondo PC Windows, segui la procedura con dipendenze fissate, SHA256 e ripristino degli originali. [Guida al ripristino](docs/guide/RESTORE_GUIDE.md) · [Passaggio di consegne Codex](docs/progetto/PROJECT_HANDOVER.md#ripresa-dello-sviluppo) · [Istruzioni per Claude Code](CLAUDE.md) · [Guida per lo sviluppo](docs/guide/DEVELOPER_GUIDE.md)
 
@@ -102,7 +102,7 @@ Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso co
 .\.venv\Scripts\python -m build
 ```
 
-Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/<wheel compilata> --output dist/<nome>.zip`, con la wheel prodotta da `python -m build` per la versione di `pyproject.toml` (ora 0.4.8.dev0). La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
+Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/<wheel compilata> --output dist/<nome>.zip`, con la wheel prodotta da `python -m build` per la versione di `pyproject.toml` (ora 0.4.9.dev0). La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
 
 ## Ciclo ottico virtuale
 

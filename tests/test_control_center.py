@@ -41,8 +41,9 @@ def test_settings_restore_and_all_tabs(window):
     for index in range(window.tabs.count()):
         window.tabs.setCurrentIndex(index)
         window.refresh()
-    # 12 pagine fino alla 0.4.7, più le quattro dell'archivio (0.4.8).
-    assert window.tabs.count() == 16
+    # 12 pagine fino alla 0.4.7, più le quattro dell'archivio (0.4.8) e l'analisi completa (0.4.9).
+    assert window.tabs.count() == 17
+    assert window.tabs.tabText(window.tabs.indexOf(window.analysis.page)) == "Analisi partita"
     assert [window.tabs.tabText(window.tabs.indexOf(page)) for page in window.archive.pages] == [
         "Le mie partite", "Statistiche", "Profili", "Importa"]
     assert window.tabs.tabText(window.tabs.indexOf(window.play_page) + 1) == "Online"

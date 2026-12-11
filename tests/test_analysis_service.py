@@ -257,6 +257,31 @@ def test_invalid_games_and_missing_engine_fail_explicitly(archive, tmp_path):
         missing.shutdown()
 
 
+def test_engine_timeout_fails_one_game_and_the_queue_continues(archive, tmp_path):
+    first, second = save(archive, record(BLUNDER_GAME, uid="lento"), record(SCHOLAR, uid="seguente"))
+
+    class StuckEngine(MaterialEngine):
+        def analyse(self, board, limit, **kwargs):
+            if board.fullmove_number == 1 and board.turn == chess.WHITE and len(self.calls) < 1 and \
+                    board.fen().startswith("rnbqkbnr/pppppppp"):
+                self.calls.append(("timeout", limit, 0))
+                raise TimeoutError("nessuna risposta entro il limite")
+            return super().analyse(board, limit, **kwargs)
+
+    engine = StuckEngine()
+    worker, _ = worker_for(archive, engine, tmp_path)
+    try:
+        failed = worker.enqueue(first, QUICK)
+        following = worker.enqueue(second, QUICK)
+        assert wait(lambda: finished(worker, failed) and finished(worker, following), 15)
+        assert worker.state(failed).status == "failed" and "Stockfish" in worker.state(failed).message
+        assert worker.state(following).status == "completed"
+        run = archive.submit(lambda store: persistence.latest_run(store, first)).result(5)
+        assert run["status"] == "failed"
+    finally:
+        worker.shutdown()
+
+
 @pytest.mark.skipif(not locate_engine(), reason="Stockfish 19 non installato")
 def test_real_stockfish_analyses_a_short_game(archive):
     game_id, = save(archive, record(SCHOLAR))

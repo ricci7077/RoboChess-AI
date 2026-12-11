@@ -340,6 +340,13 @@ class AnalysisWorker:
                 return
             self._store_status(state, "failed", str(exc))
             self._finish(state, "failed", str(exc))
+        except (TimeoutError, OSError) as exc:
+            # Motore che non risponde o processo non avviabile: la partita resta riprendibile, la coda prosegue.
+            message = f"Stockfish non risponde: {exc or type(exc).__name__}"
+            if self.engine is not None:
+                self.engine.close()
+            self._store_status(state, "failed", message)
+            self._finish(state, "failed", message)
         finally:
             with self.condition:
                 self.preempted = False
