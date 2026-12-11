@@ -44,9 +44,11 @@ class Engine:
     def __init__(self, replies=()):
         self.replies = list(replies)
         self.strengths = []
+        self.states = []
 
     def __call__(self, board, executable, seconds=.25, strength=20, *args, **kwargs):
         self.strengths.append(strength)
+        self.states.append(kwargs["rng"].getstate() if "rng" in kwargs else None)
         if self.replies:
             return board.parse_uci(self.replies.pop(0))
         return sorted(board.legal_moves, key=lambda move: move.uci())[0]
@@ -337,6 +339,25 @@ def test_changing_level_during_a_game_marks_it_variable(app, window, monkeypatch
     window.archive.flush_local()
     row = pump_row(app, window, lambda row: row["ply_count"] == 4)
     assert (row["engine_strength"], row["engine_elo"], row["engine_level"]) == ("variable", None, "variable")
+
+
+def test_experimental_levels_use_a_reproducible_seed_recorded_in_the_archive(app, window, monkeypatch):
+    import random
+
+    engine = Engine(["e7e5", "b8c6"])
+    monkeypatch.setattr(gui_module, "best_move", engine)
+    accept_dialog(monkeypatch, lambda dialog: dialog.difficulty.set_choice("first_steps", 1500))
+    window.action(window.open_new_game)
+    play(app, window, "e2e4")
+    assert pump(app, lambda: len(window.session.game.board.move_stack) == 2)
+    play(app, window, "g1f3")
+    assert pump(app, lambda: len(window.session.game.board.move_stack) == 4)
+    seed = window.session.game.settings["engine_seed"]
+    assert engine.states == [random.Random(f"{seed}:1").getstate(), random.Random(f"{seed}:3").getstate()]
+    window.archive.flush_local()
+    row = pump_row(app, window, lambda row: row["ply_count"] == 4)
+    assert row["extra"]["engine"]["seed"] == seed and row["engine_strength"] == EXPERIMENTAL
+    assert row["extra"]["engine"]["search"]["multipv"] == 8
 
 
 def test_fair_play_blocks_the_new_game_dialog_and_level_change(app, window, monkeypatch):

@@ -9,6 +9,7 @@ from datetime import datetime
 import json
 from math import ceil, degrees, radians
 from pathlib import Path
+import random
 import shutil
 import sys
 from threading import Event
@@ -33,7 +34,7 @@ from .analysis_qt import AnalysisController
 from .archive_qt import ArchiveController
 from .autonomy import AutonomousGame, Phase, RecognitionMode
 from .coach_qt import CoachPanel
-from .difficulty import DifficultyError, EngineCaps, Strength, search_settings
+from .difficulty import EXPERIMENTAL, DifficultyError, EngineCaps, Strength, search_settings
 from .engine import (BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, engine_capabilities,
                      locate_engine, probe_engine)
 from .game_modes import DIGITAL, MODE_STATUS, MODE_TITLES, PHYSICAL, ROBOT, WHITE, GameConfig, human_color
@@ -656,7 +657,7 @@ class MainWindow(QMainWindow):
         if mode != CLASSIC and self.session.digital:
             self.update_play_scene()
             raise ValueError("L’anteprima del banco è disponibile nelle partite simulate. "
-                             "Disattiva «Partita solo digitale» e avvia una nuova partita.")
+                             "Avvia una nuova partita «Con robot» da «Nuova partita».")
         if mode == self.play_view:
             self.update_play_scene()
             return
@@ -804,8 +805,7 @@ class MainWindow(QMainWindow):
         self.scene_toggle.setVisible(not self.focus_mode)
         self.scene_toggle.setToolTip(
             "Mostra o nasconde la simulazione 3D del braccio accanto alla cronologia." if available else
-            "Disponibile nelle partite simulate: disattiva «Partita solo digitale» in Impostazioni → Generale "
-            "e avvia una nuova partita.")
+            "Disponibile nelle partite con robot: scegli «Con robot» in «Nuova partita».")
         selector = self.play_view_selector
         previous = selector.blockSignals(True)
         selector.setCurrentIndex(selector.findData(mode))
@@ -1986,8 +1986,13 @@ class MainWindow(QMainWindow):
         self.coach.cancel()
         self.engine_cancellation = SearchCancellation()
         strength = self.game_strength()
+        extra = {}
+        if isinstance(strength, Strength) and strength.kind == EXPERIMENTAL:
+            # Casualità riproducibile: seme della partita e numero della semimossa, registrati nell'archivio.
+            seed = game.settings.setdefault("engine_seed", random.SystemRandom().randrange(1 << 31))
+            extra["rng"] = random.Random(f"{seed}:{len(game.board.move_stack)}")
         self.future = self.executor.submit(best_move, game.board.copy(), path, self.search_time.value(),
-                                           strength,self.engine_cancellation)
+                                           strength,self.engine_cancellation, **extra)
         self.notify("Stockfish sta calcolando la risposta.")
 
     def on_tick(self):
@@ -3152,7 +3157,7 @@ class MainWindow(QMainWindow):
                 "Profilo":f"{profile.arm.name} · caselle {profile.square_mm:g} mm",
                 "Raggiungibilità":reachable,
                 "Inventario":f"32 originali · {len(self.physical.stock.board_view)} sulla scacchiera" if self.physical else
-                "Partita solo digitale" if self.session.digital or sim is None else
+                "Partita senza robot" if self.session.digital or sim is None else
                 f"{len(stock)}/32 originali · {len(sim.scene)} sulla scacchiera · "
                 f"{sum(r.state is PieceState.STORED for r in stock)} catturati",
                 "Depositi":f"{len(profile.deposit_sites)-in_tray} liberi / {len(profile.deposit_sites)}",

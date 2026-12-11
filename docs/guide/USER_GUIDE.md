@@ -1,5 +1,23 @@
 # Guida utente · RoboChess AI
 
+## Nuova partita, modalità e livelli · 0.4.9.dev1
+
+1. Apri **Partita locale** e premi **Nuova partita**.
+2. In **Modalità di gioco** scegli **SENZA ROBOT** (scacchiera digitale: solo scacchi e Stockfish, nessun braccio)
+   oppure **CON ROBOT** (simulazione 3D, con la configurazione del banco nell'elenco accanto).
+3. In **Avversario** scegli il livello: ogni voce mostra il nome e l'Elo, per esempio «Intermedio — 1600 Elo».
+   I tre livelli più facili (~800, ~1000, ~1200) sono indicativi e sperimentali; «Stockfish al massimo» non ha
+   limiti; «Personalizzato» accetta un Elo da 800 a 3190 con il cursore o il campo numerico.
+4. Scegli il colore (Bianco, Nero o Casuale), il tempo di gioco e, se vuoi, l'Allenatore AI.
+5. Premi **Inizia partita**. Se giochi con il Nero, Stockfish muove per primo.
+
+Durante la partita il pannello mostra motore e livello; **Livello…** cambia la difficoltà (la partita viene
+registrata come «a difficoltà variabile»). Con il robot, **Continua senza robot** prosegue la stessa partita in
+digitale. Le scelte vengono ricordate; una nuova installazione parte senza robot. Nelle **Statistiche** la tabella
+«Contro Stockfish per livello» riporta vittorie, patte e sconfitte per livello e per colore: l'Elo indicato è
+quello dell'avversario, non il tuo rating. [Modalità](../gioco/GAME_MODE_SELECTION.md) ·
+[Difficoltà](../gioco/ENGINE_DIFFICULTY.md) · [Limiti dell'Elo](../gioco/ELO_LIMITATIONS.md)
+
 ## UI & UX Edition · 0.4.7.post1
 
 La **Dashboard** è la pagina iniziale delle nuove installazioni. Cerca **Partita locale** o **Gioca online** nel menu laterale. Apri **Impostazioni → Aspetto** per il tema dell’app e **Impostazioni → Scacchiera** per colori e coordinate. Premi **F11** durante una partita per attivare Concentrazione. [Menu, comandi e schermate](../ui/INTERFACCIA.md)

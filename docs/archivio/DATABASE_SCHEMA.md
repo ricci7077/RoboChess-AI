@@ -1,6 +1,6 @@
 # Schema del database dell'archivio
 
-Database SQLite locale (modulo standard `sqlite3`, nessun server), versione dello schema **3** (dalla 0.4.9; le tabelle dell'analisi completa sono descritte in
+Database SQLite locale (modulo standard `sqlite3`, nessun server), versione dello schema **4** (dalla 0.4.9.dev1; le tabelle dell'analisi completa, schema 3, sono descritte in
 [ANALYSIS_DATABASE.md](../analisi/ANALYSIS_DATABASE.md)).
 Percorso predefinito: `.local/archive/robochess-archive.sqlite3`, backup in `.local/archive/backups/`.
 La cartella `.local/` è esclusa da Git e classificata come riservata dal sistema di portabilità.
@@ -61,7 +61,8 @@ Nessuna tabella contiene password, token, cookie o percorsi di credenziali.
 | Date | `started_at`, `ended_at` (UTC ISO 8601), `sort_date`, `imported_at`, `updated_at` | date sconosciute: nulle; `sort_date` usa la data d'importazione solo per l'ordinamento |
 | Mosse | `ply_count`, `initial_fen` (nullo = posizione iniziale), `moves_uci`, `final_fen`, `pgn` | mosse verificate con python-chess prima del salvataggio |
 | Apertura | `opening_id`, `opening_source` (`platform`/`eco_dataset`), `opening_ply` | |
-| Altro | `site_url`, `engine_name`, `engine_skill` (0–20, non è un rating), `notes`, `import_id`, `extra` (JSON) | `extra` conserva intestazioni PGN non mappate e metadati di piattaforma |
+| Avversario Stockfish (schema 4) | `engine_level`, `engine_elo`, `engine_strength` (`native`, `experimental`, `unlimited`, `skill`, `variable`), `robot_configuration` | Elo **obiettivo dell'avversario**, mai il rating dell'utilizzatore; nulli nelle partite precedenti. [Difficoltà](../gioco/ENGINE_DIFFICULTY.md#archivio-schema-4) |
+| Altro | `site_url`, `engine_name`, `engine_skill` (0–20, non è un rating), `notes`, `import_id`, `extra` (JSON) | `extra` conserva intestazioni PGN non mappate e metadati di piattaforma; `extra.engine` i parametri di ricerca, il seme e i cambi di livello e di modalità |
 
 Le mosse sono una stringa UCI nella riga della partita: una tabella per mossa non serve alle funzioni della 0.4.8 e
 moltiplicherebbe le righe per 80; una tabella delle posizioni potrà essere aggiunta con una migrazione nella 0.4.9.
@@ -71,6 +72,7 @@ moltiplicherebbe le righe per 80; una tabella delle posizioni potrà essere aggi
 `games_platform_identity` (parziale e unico), `games_fingerprint`, `games_profile_date`, `games_date`,
 `games_platform_date`, `games_opening`, `games_opponent`, `games_category`, `games_completion_outcome`,
 `games_source_ref`, `games_statistics` (copertura delle colonne usate dalle statistiche, migrazione 2),
+`games_engine_strength` (statistiche per livello, migrazione 4),
 `rating_history_series`, `analyses_game`, `platform_accounts_profile`, `openings_family`.
 Gli indici coprono l'elenco ordinato per data e per profilo, i filtri più comuni e il riconoscimento dei duplicati;
 le misure sono in [ARCHIVE_TEST_REPORT](ARCHIVE_TEST_REPORT.md#prestazioni).

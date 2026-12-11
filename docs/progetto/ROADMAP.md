@@ -1,5 +1,12 @@
 # Milestone
 
+## Game Modes & Elo Difficulty · 0.4.9.dev1 (revisione intermedia della 0.4.9)
+
+- Finestra «Nuova partita» con le modalità senza robot (digitale, fisica assistita) e con robot (quattro
+  configurazioni simulate), livelli di Stockfish con nome ed Elo, colore, tempo con incremento, Allenatore.
+  Modalità digitale senza calcolo robotico; archivio schema 4 e statistiche per livello. Non avvia la 0.4.10.
+  [Modalità](../gioco/GAME_MODE_SELECTION.md) · [Difficoltà](../gioco/ENGINE_DIFFICULTY.md)
+
 ## Advanced Game Analysis · 0.4.9 (in sviluppo: 0.4.9.dev0)
 
 - Analisi completa delle partite archiviate con Stockfish 19: profili, classificazione, Precisione RoboChess,
@@ -79,7 +86,7 @@
 | Versione | Ambito |
 |---|---|
 | 0.4.8 | Game Archive & Player Statistics |
-| 0.4.9 | Advanced Game Analysis |
+| 0.4.9 | Advanced Game Analysis; revisione intermedia 0.4.9.dev1 Game Modes & Elo Difficulty |
 | 0.4.10 | Chess Training Center & Puzzles |
 | 0.4.11 | Opening & Endgame Training |
 | 0.4.12 | Personal AI Coach |

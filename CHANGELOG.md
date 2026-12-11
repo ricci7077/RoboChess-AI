@@ -1,5 +1,26 @@
 # Cronologia
 
+## Game Modes & Elo Difficulty · 0.4.9.dev1 (TASK-009)
+
+- Nuova finestra **Nuova partita**: modalità **SENZA ROBOT** (scacchiera digitale o fisica assistita) e **CON
+  ROBOT** (simulazione nelle configurazioni Desktop originale, Desktop Laterale 50 cm, Overhead Full 3D Printed,
+  Overhead Hybrid), avversario, colore Bianco/Nero/Casuale, tempo (senza limite, 3, 5, 10, 15, 15+10, 30, 60,
+  personalizzato con incremento Fischer), Allenatore facoltativo, riepilogo, «Inizia partita» e «Annulla».
+  [Modalità](docs/gioco/GAME_MODE_SELECTION.md)
+- **Livelli con Elo**: Primi passi ~800, Principiante ~1000, Principiante avanzato ~1200 (sperimentali e
+  indicativi), Giocatore occasionale 1400, Intermedio 1600 (predefinito), Intermedio avanzato 1800, Esperto 2000,
+  Avanzato 2200, Molto avanzato 2400, Maestro 2600, Grande maestro 2800, Super esperto 3190 (`UCI_LimitStrength` e
+  `UCI_Elo`), Stockfish al massimo, Personalizzato con cursore e campo validati. Intervallo letto dal motore.
+  [Difficoltà](docs/gioco/ENGINE_DIFFICULTY.md) · [Limiti dell'Elo](docs/gioco/ELO_LIMITATIONS.md)
+- La partita digitale non costruisce simulatore, cinematica, pianificatore né collisioni; tutte le promozioni
+  legali. Nuove installazioni senza robot; ultima scelta ricordata; modalità sempre visibile nell'intestazione.
+- **Continua senza robot** dalla simulazione conservando posizione, cronologia e orologi; **Livello…** durante la
+  partita con conferma (difficoltà variabile registrata).
+- Archivio **schema 4** (livello, Elo obiettivo, tipo di forza, configurazione del banco; parametri di ricerca,
+  seme e cambi in `extra.engine`) e statistiche «Contro Stockfish per livello» con Bianco e Nero.
+- Allenatore e analisi impostano esplicitamente la forza piena; preferenze precedenti (`skill`, `digital`) lette
+  senza inventare Elo. Nuovo script `scripts/capture_game_modes.py`; motore UCI simulato `tests/uci_double.py`.
+
 ## Advanced Game Analysis · 0.4.9.dev0 (TASK-008)
 
 - Nuova pagina **Analisi partita** (Impara → Analisi partita): analisi completa delle partite archiviate con

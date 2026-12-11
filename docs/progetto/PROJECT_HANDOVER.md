@@ -14,6 +14,22 @@ Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per il ripristino in una carte
 - **Ripristino.** Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per dipendenze fissate, SHA256 e dati originali. Tieni il manifesto del backup e la revisione Git insieme. Consulta le evidenze prima di valutare nuove campagne.
 - **Vincoli.** Sol diretto secondo la politica del progetto, al massimo un sottoagente se serve e Astra solo con autorizzazione esplicita. Usa risorse gratuite. La pubblicazione richiede autorizzazione. [Modelli e costi](MODEL_POLICY.md)
 
+## Game Modes & Elo Difficulty · 0.4.9.dev1 · TASK-009
+
+Ramo `codex/modalita-elo` da `main` (`24295ce`, 0.4.9.dev0), ambito CORE e interfaccia. Revisione intermedia della
+0.4.9: la 0.4.10 non è avviata.
+
+- **Contenuto.** Finestra «Nuova partita»: senza robot (scacchiera digitale o fisica assistita) o con robot
+  (quattro configurazioni simulate); 12 livelli con Elo (800–3190, sotto 1320 sperimentali), Stockfish al massimo,
+  Personalizzato validato; colore Bianco/Nero/Casuale; tempo con incremento Fischer; Allenatore facoltativo.
+  Partita digitale senza alcun calcolo robotico; passaggio controllato da simulazione a digitale; cambio di livello
+  con conferma (difficoltà variabile); preferenze ricordate e compatibili con le precedenti.
+- **Archivio.** Migrazione 4 non distruttiva (livello, Elo obiettivo, tipo di forza, configurazione del banco) e
+  statistiche per livello e colore, senza stima del rating. [Difficoltà](../gioco/ENGINE_DIFFICULTY.md)
+- **Garanzie.** Pianificatore invariato (impronte `plan_fingerprint` identiche a `main` negli 8 casi); analisi
+  0.4.9 e Fair Play integri. [Modalità](../gioco/GAME_MODE_SELECTION.md) · [Limiti](../gioco/ELO_LIMITATIONS.md)
+- **Prossimo passo.** Accettazione dell'utilizzatore; nessuna unione in `main` senza autorizzazione specifica.
+
 ## Advanced Game Analysis · 0.4.9.dev0 · TASK-008
 
 Ramo `codex/analisi-partite-0.4.9` da `main` (`c64735d`, 0.4.8.dev0), ambito CORE e interfaccia. Versione di

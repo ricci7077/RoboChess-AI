@@ -1228,6 +1228,8 @@ class ArchiveController(QObject):
                           "changes": list(settings.get("difficulty_changes") or [])}
                 if settings.get("mode_changes"):
                     engine["mode_changes"] = list(settings["mode_changes"])
+                if settings.get("engine_seed") is not None:
+                    engine["seed"] = settings["engine_seed"]
             return local_snapshot(game, human=session.human_color, mode=mode, engine_skill=None,
                                   profile_id=profile, profile_name=name, session=self.service.session,
                                   completion=completion, engine=engine, robot_configuration=configuration)

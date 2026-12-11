@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QButtonGroup, QFrame, QLabel, QPushButton, QScroll
 VERSION = "0.4.9.dev1"
 EDITION = "Game Modes & Elo Difficulty"
 # The header has room for about as much text as "0.4.7.post1 · UI & UX Edition" at the minimum window size.
-SHORT_EDITION = "Game Modes Edition"
+SHORT_EDITION = "Modes Edition"
 LOGO = Path(__file__).with_name("assets") / "robochess.svg"
 
 

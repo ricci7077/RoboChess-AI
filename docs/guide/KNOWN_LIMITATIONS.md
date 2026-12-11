@@ -2,6 +2,18 @@
 
 Per i problemi aperti e il loro stato consulta il [registro di progetto](../registro/README.md).
 
+## Modalità di gioco e difficoltà Elo 0.4.9.dev1
+
+- Gli Elo da 800 a 1200 (e ogni Elo personalizzato sotto 1320) sono **indicativi e sperimentali**: nessuna taratura
+  con partite contro avversari di forza nota. [Limiti dell'Elo](../gioco/ELO_LIMITATIONS.md)
+- Gli Elo nativi seguono la scala CCRL Blitz di Stockfish: con il tempo di calcolo per mossa e il PC di questa
+  postazione la forza effettiva può scostarsi; non corrispondono all'Elo FIDE né ai rating online.
+- Il passaggio da senza robot a con robot avvia una nuova partita: la scena non può verificare che i pezzi
+  corrispondano alla posizione digitale.
+- La scacchiera fisica assistita non accende la webcam da sola; il riconoscimento resta quello della pagina Visione.
+- La documentazione in linea di Stockfish non era raggiungibile: l'intervallo 1320–3190 è letto dal motore
+  installato e la taratura è descritta dal suo codice sorgente.
+
 ## Analisi completa 0.4.9
 
 - Le valutazioni dipendono dai limiti della ricerca: profili o motori diversi danno valori diversi, perciò le

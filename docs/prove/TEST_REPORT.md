@@ -1,5 +1,21 @@
 # Rapporto prove
 
+## Game Modes & Elo Difficulty · 0.4.9.dev1 · 11 dicembre 2026
+
+**Ambiente.** Come la 0.4.9.dev0: Windows 11 Pro x64, Python 3.14.8, SQLite 3.50.4, PySide6 / Qt 6.12.1,
+python-chess 1.11.2, pytest 9.2.0, Stockfish 19 in `.local/stockfish` (UCI_Elo dichiarato 1320–3190). Ramo
+`codex/modalita-elo` da `24295ce` (TASK-009). Nessun robot, porta seriale, webcam, microfono, account o archivio
+personale usati: preferenze e archivi temporanei, dati sintetici.
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione completa `pytest -q -rfs`, Qt offscreen | **Incompleta**: interrotta dal sistema per memoria insufficiente dopo 681 test su 816 (83 %). Fino a quel punto: 3 falliti, il resto superato o saltato (CadQuery, SciPy). Falliti: i due 3MF di BUG-013 e `test_collaudo_grafica::test_pages_dialogs_and_board_render_without_layout_defects` (etichetta Fair Play troncata di 5 px a 744×440 per l'edizione più lunga nell'intestazione), corretto abbreviando l'edizione: `test_collaudo_grafica` 7/7. Da ripetere per intero prima dell'accettazione |
+| Nuovi test | 37: `test_difficulty` 16 (livelli, validazione, intervallo dichiarato, opzioni UCI al comando `go` con il motore simulato `tests/uci_double.py`, riduzione sperimentale, promozioni, Allenatore e analisi a forza piena, 2 con Stockfish 19 reale), `test_game_modes` 21 (nuova installazione senza robot, preferenze precedenti, scelte ricordate, partita digitale con simulatore, cinematica, `resolve_move`, `plan_route` e `obstacle_check` sostituiti da funzioni che falliscono, promozioni, Nero con Stockfish che apre, incremento, configurazione simulata, passaggio a senza robot, cambio di modalità e di livello, seme riproducibile, webcam mai accesa, Fair Play, finestra a tre risoluzioni × quattro temi, migrazione 3 → 4, statistiche per livello). Aggiornati `test_robot_preview`, `test_control_center`, `test_archive_gui`, `test_analysis_store` |
+| Qt nativo | `scripts/capture_game_modes.py --check-layout`: 6 viste × 4 temi × 3 risoluzioni × DPI 100 / 125 / 150 %, 216 combinazioni senza rilievi (ricontrollato a DPI 150 % dopo il cambio dell'edizione). Durante lo sviluppo una prova offscreen aveva rilevato lo scorrimento del pannello della partita a 1280×720, corretto. Schermate sintetiche in `docs/ui/screenshots/modalita/`, esaminate una per una |
+| Robotica | `scripts/plan_fingerprint.py` su `main` e sul ramo: SHA-256 identici negli 8 casi sentinella (incluso il rifiuto previsto di printed-capture). Modifiche ai moduli robotici limitate alla lettura del profilo (`session.profile`) |
+
+[Modalità](../gioco/GAME_MODE_SELECTION.md) · [Difficoltà](../gioco/ENGINE_DIFFICULTY.md) · [Limiti dell'Elo](../gioco/ELO_LIMITATIONS.md)
+
 ## Advanced Game Analysis · 0.4.9.dev0 · 11 dicembre 2026
 
 **Ambiente.** Windows 11 Pro x64, Python 3.14.8, SQLite 3.50.4, PySide6 / Qt 6.12.1, python-chess 1.11.2, pytest 9.2.0, 24 processori logici. Stockfish 19 in `.local/stockfish`; CadQuery, SciPy e Vosk assenti. Ramo `codex/analisi-partite-0.4.9` da `c64735d` (TASK-008). Nessun robot, porta seriale, webcam, microfono, account o archivio personale usati: archivi temporanei e partite sintetiche.
