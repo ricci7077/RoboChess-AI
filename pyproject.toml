@@ -30,7 +30,7 @@ robochess = "robochess.gui:main"
 include = ["robochess*"]
 
 [tool.setuptools.package-data]
-"robochess" = ["assets/*.svg", "assets/*.ico"]
+"robochess" = ["assets/*.svg", "assets/*.ico", "data/*.tsv.gz", "data/*.json"]
 "robochess.robotics" = ["data/hybrid_p01.json.gz"]
 
 [tool.setuptools.data-files]
