@@ -6,6 +6,7 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 
 | ID | Ambito | Priorità | Stato | Prossimo passo e criterio di chiusura |
 |---|---|---|---|---|
+| TASK-007 | CORE | Alta | In accettazione | Game Archive & Player Statistics 0.4.8 sul ramo `codex/archivio-partite-0.4.8` (versione `0.4.8.dev0`). Implementazione, prove con dati sintetici e documentazione completate; regressione finale 716 superati, 2 falliti (BUG-013), 13 saltati; 288 combinazioni grafiche senza rilievi. Per chiudere: accettazione dell'utilizzatore, prova facoltativa delle importazioni con i propri account pubblici e passaggio alla versione `0.4.8`. [Avanzamento](../archivio/WORK_PROGRESS.md) · [Prove](../archivio/ARCHIVE_TEST_REPORT.md) |
 | V47-03 | VISION | Alta | Bloccato | Organizzare un collaudo amichevole avviato dall'utilizzatore. Registrare esito della conferma fisica, invio a Lichess e replica con la webcam e il set effettivi. Le prove simulate sono già disponibili. [Procedura](../common/ONLINE_MULTIPLAYER.md) · [Prove](../prove/TEST_REPORT.md) |
 | TASK-002 | DESKTOP e CORE | Alta | In corso | Copertura del Desktop Laterale 50 cm (DESKTOP-004E). Correzioni e campagna A–E completate in simulazione: tutte le mosse raggiungibili riescono, 32/64 caselle con tutti i tipi e 30/30 depositi. Il 100 % non è raggiungibile con un montaggio laterale. Per chiudere serve la decisione dell'utilizzatore su variante di montaggio e rimedi del livello E (rilascio sopra la superficie, ganasce in diagonale nei vassoi). Il collaudo fisico dipende da M11-01. [Copertura](../../hardware/desktop/lateral_500/COPERTURA.md) · [Resoconto](../../reports/COPERTURA_LATERALE.md) · [Prove](../prove/TEST_REPORT.md) |
 | TASK-004 | CORE | Bassa | Da fare | Aggiungere `piper-tts` 1.9.0, le sue dipendenze e la voce Paola ai manifesti portabili Windows (`requirements-windows-dev.lock.json`, `RESOURCE_MANIFEST.json`), oggi installati con `scripts/piper_voice.py`. Chiudere con la verifica della copia portabile. [Voce neurale](../common/ITALIAN_VOICE_ASSISTANT.md#voce-neurale-piper) |
@@ -19,7 +20,6 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 | ID | Ambito | Priorità | Stato | Problema e prossimo passo |
 |---|---|---|---|---|
 | BUG-001 | OVERHEAD | Media | Confermato | [Timeout durante un trasferimento simulato di Overhead Hybrid](#bug-001--timeout-in-overhead-hybrid). Ripetere il caso e isolare la causa del timeout. |
-| BUG-002 | CORE | Media | Da verificare | [Download Stockfish 19 interrotto su Windows](#bug-002--download-stockfish-19-interrotto). Riprovare su un'installazione pulita per distinguere una connessione interrotta da un problema di distribuzione. |
 | BUG-003 | CORE | Bassa | Confermato | [Violazione di accesso alla chiusura di Python su Windows](#bug-003--violazione-di-accesso-alla-chiusura). Indagare la causa nella chiusura di Qt nativo. |
 | BUG-017 | OVERHEAD | Media | Da verificare | [Rapporto strutturale dipendente dal numero di thread BLAS](#bug-017--rapporto-strutturale-e-thread-blas). Serve una decisione sul numero di thread di NumPy/OpenBLAS: con un thread il rapporto è più rapido e riproducibile tra PC, ma cambiano cifre finali, segni dei modi ed elementi scelti tra membri simmetrici. |
 | BUG-013 | OVERHEAD | Bassa | Bloccato | [Piatti 3MF non identici byte per byte con zlib-ng](#bug-013--3mf-e-versione-di-zlib). Serve una decisione di progetto sul criterio di riproducibilità. |
@@ -40,6 +40,10 @@ Qui si aggiornano i lavori in sospeso e i problemi di RoboChess AI. Le tabelle m
 - **Osservato:** la connessione si è interrotta durante il download. L'interfaccia si avvia; in questa prova il motore non è stato installato. La causa dell'interruzione è da verificare.
 - **Atteso per chiudere:** ripetere su un ambiente pulito e registrare il download riuscito, la verifica SHA-256 e la risposta al comando UCI `isready`, oppure documentare un problema riproducibile con una segnalazione separata.
 - **Riferimento:** [script di installazione e controllo dell'archivio](../../scripts/stockfish.ps1).
+- **Chiuso l'11 dicembre 2026:** su questo PC, con una copia priva del motore, `scripts/stockfish.ps1` ha scaricato e
+  verificato l'archivio e installato `.local/stockfish/stockfish/stockfish-windows-x86-64-universal.exe`
+  (SHA-256 `45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0`); il motore risponde `id name
+  Stockfish 19` e `readyok`. L'interruzione precedente è attribuita alla connessione.
 
 ### BUG-003 · Violazione di accesso alla chiusura
 
@@ -167,6 +171,7 @@ Aggiorna lo stato operativo qui. [TASKS.md](../progetto/TASKS.md) conserva i cri
 
 | ID | Voce | Esito ed evidenza |
 |---|---|---|
+| BUG-002 | [Download Stockfish 19 interrotto](#bug-002--download-stockfish-19-interrotto) (CORE) | Download, verifica dell'archivio e risposta UCI `readyok` riusciti l'11 dicembre 2026 durante TASK-007; i test che richiedono Stockfish ora vengono eseguiti. |
 | TASK-006 | Audit di qualità, prestazioni e documentazione tecnica (ALL), revisione 0.4.7.post2 | Nessuna nuova funzione. Pianificazione −31 / −40 % (Overhead, Hybrid) con traiettorie identiche, banco 3D −41 % con pixel identici, BUG-016 e BUG-018 corretti, BUG-017 aperto. Rapporti in `docs/optimization/`, architettura in `docs/architecture/`, `CLAUDE.md`. [Avanzamento](../optimization/WORK_PROGRESS.md) · [Confronto](../optimization/PERFORMANCE_COMPARISON.md) · [Prove](../prove/TEST_REPORT.md#audit-di-qualità-e-prestazioni--10-dicembre-2026) |
 | BUG-018 | [Prove dell'impaginazione dipendenti dai font della sessione](#bug-018--prove-dellimpaginazione-dipendenti-dai-font-della-sessione) (CORE) | `tests/conftest.py` fornisce i font di Windows alla piattaforma `offscreen`; i due test dell'anteprima passano senza variabili esterne. Nessun cambiamento nell'applicazione. |
 | BUG-016 | [Salvataggio atomico interrotto da un blocco temporaneo di Windows](#bug-016--salvataggio-atomico-interrotto-da-un-blocco-temporaneo-di-windows) (CORE) | Nuovo tentativo limitato di `os.replace` in `game.write_json`; il file precedente resta integro. `tests/test_atomic_write.py`, 0 errori su 300 cicli. [Avanzamento](../optimization/WORK_PROGRESS.md) |

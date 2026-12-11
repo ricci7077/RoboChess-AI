@@ -2,6 +2,18 @@
 
 Per i problemi aperti e il loro stato consulta il [registro di progetto](../registro/README.md).
 
+## Archivio partite 0.4.8
+
+- Le importazioni Lichess e Chess.com sono verificate con risposte simulate: non sono state provate con account
+  reali. Lichess è importato senza token, quindi solo le partite pubbliche.
+- Il rating attuale dei profili non viene importato: le serie usano i rating riportati nelle singole partite.
+- Le partite giocate prima della 0.4.8 compaiono solo dopo l'importazione dei salvataggi JSON o PGN; i vecchi
+  salvataggi non hanno la data della partita (la data del file resta solo come informazione).
+- Le analisi dell'Allenatore sono conservate solo se richieste su una partita aperta dall'archivio; l'analisi
+  automatica dell'intera partita è prevista per la 0.4.9.
+- La ripresa di una partita interrotta in simulazione richiede che l'inventario del banco sia ricostruibile; in caso
+  contrario la partita riprende in modalità digitale.
+
 ## Anteprima 3D della partita
 
 - L’anteprima è disponibile nelle partite locali simulate. Nelle partite solo digitali e nella scacchiera fisica assistita non compare.

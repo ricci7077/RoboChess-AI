@@ -25,6 +25,7 @@ Avviare dalla radice del progetto: dati locali, Stockfish, modelli e voci sono c
 | Visione | `vision`, `optics`, `live_vision`, `neural_vision`, `virtual_camera` | ChessQ Lite V6 predefinito, profilo Default di riferimento. |
 | Interfaccia | `gui`, `views`, `viewport`, `robot_preview`, `*_qt`, `*_panel`, `design` | Solo il thread Qt modifica lo stato visibile. |
 | Servizi | `engine`, `online_*`, `coach_*`, `voice_*`, `fair_play`, `protocol` | Stockfish fuori dal thread Qt; Fair Play centrale. |
+| Archivio (0.4.8) | `archive_db`, `archive_store`, `archive_model`, `archive_import`, `archive_openings`, `archive_stats`, `archive_service`, `archive_recorder`, `archive_sync`, `archive_qt`, `archive_pages`, `archive_charts`, `archive_web` | SQLite solo nel thread `robochess-archive`; letture con `guarded=True` per il Fair Play. [Archivio](../archivio/GAME_ARCHIVE.md) |
 
 ## Unità e riferimenti
 
@@ -61,6 +62,15 @@ vengono saltati con un motivo esplicito.
    ([ADR 0001](../architecture/decisions/0001-ottimizzazioni-con-impronte-identiche.md)).
 5. Confrontare con `python -m scripts.perf_report --before … --after … --markdown …` e annullare la modifica
    se il guadagno non è misurabile.
+
+## Archivio partite
+
+- Una nuova colonna o un nuovo indice richiede una migrazione in coda a `MIGRATIONS` di `archive_db.py`, mai la
+  modifica di una migrazione già pubblicata ([migrazioni](../archivio/DATABASE_MIGRATIONS.md)).
+- Prove, benchmark e schermate usano solo `scripts/archive_synthetic.py`; il database in `.local/archive/` è
+  personale e non si apre durante lo sviluppo.
+- `python -m scripts.archive_benchmark --sizes 100 1000 10000` misura importazione, query e statistiche;
+  `python -m scripts.capture_archive --check-layout` (con `QT_SCALE_FACTOR` 1, 1.25, 1.5) verifica l'impaginazione.
 
 ## Analisi statica
 

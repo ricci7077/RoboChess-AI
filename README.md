@@ -1,8 +1,10 @@
-# RoboChess AI 0.4.7.post2 · Code Quality & Performance Edition
+# RoboChess AI 0.4.8.dev0 · Game Archive & Player Statistics (in sviluppo)
 
 Per riprendere lo sviluppo su un secondo PC Windows, segui la procedura con dipendenze fissate, SHA256 e ripristino degli originali. [Guida al ripristino](docs/guide/RESTORE_GUIDE.md) · [Passaggio di consegne Codex](docs/progetto/PROJECT_HANDOVER.md#ripresa-dello-sviluppo) · [Istruzioni per Claude Code](CLAUDE.md) · [Guida per lo sviluppo](docs/guide/DEVELOPER_GUIDE.md)
 
-La revisione 0.4.7.post2 non aggiunge funzioni: velocizza la ricerca delle traiettorie e il disegno del banco 3D con risultati identici, rende affidabili i salvataggi su Windows e documenta architettura, misure e debito tecnico. [Audit di qualità e prestazioni](docs/optimization/WORK_PROGRESS.md)
+La 0.4.8 aggiunge l'**archivio delle partite**: le partite locali e online vengono salvate automaticamente in un database locale, puoi importare lo storico da Lichess, Chess.com e file PGN, rivedere le partite, consultare statistiche, aperture e andamento del rating per piattaforma. [Archivio partite](docs/archivio/GAME_ARCHIVE.md) · [Statistiche](docs/archivio/PLAYER_STATISTICS.md) · [Importazione](docs/archivio/GAME_IMPORT.md)
+
+La revisione precedente 0.4.7.post2 non aggiungeva funzioni: velocizza la ricerca delle traiettorie e il disegno del banco 3D con risultati identici, rende affidabili i salvataggi su Windows e documenta architettura, misure e debito tecnico. [Audit di qualità e prestazioni](docs/optimization/WORK_PROGRESS.md)
 
 La **Dashboard** riunisce i percorsi di gioco e gli stati della postazione. Il menu laterale raggruppa gioco, analisi, robotica e sistema. Premi **F11** durante il gioco per attivare Concentrazione. [Guida alla nuova interfaccia e schermate](docs/ui/INTERFACCIA.md)
 
@@ -100,7 +102,7 @@ Per i test UCI usare Stockfish disponibile nel `PATH` o indicarne il percorso co
 .\.venv\Scripts\python -m build
 ```
 
-Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/<wheel compilata> --output dist/<nome>.zip`, con la wheel prodotta da `python -m build` per la versione di `pyproject.toml` (ora 0.4.7.post2). La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
+Con i campioni di visione generati caricare `.local/campioni/profilo-ottico.json` e aprire `03-e2e4.png` o `e2e4.avi`. La campagna hardware produce JSON e Markdown. Wheel e sorgente si trovano in `dist`. Per assemblare lo ZIP Windows, eseguire `python -m scripts.build_windows_portable dist/<wheel compilata> --output dist/<nome>.zip`, con la wheel prodotta da `python -m build` per la versione di `pyproject.toml` (ora 0.4.8.dev0). La GUI è in modalità simulazione. M11–M13 richiedono hardware, misure e autorizzazione.
 
 ## Ciclo ottico virtuale
 

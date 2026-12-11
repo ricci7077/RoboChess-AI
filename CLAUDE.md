@@ -1,7 +1,8 @@
 # RoboChess AI · Istruzioni per Claude Code
 
 Postazione di scacchi robotizzati per Windows: partita locale e online, Stockfish UCI, visione con OpenCV e
-modelli ChessQ, simulatore 3D del braccio RoArm-M3-S in quattro configurazioni e banco fisico assistito.
+modelli ChessQ, simulatore 3D del braccio RoArm-M3-S in quattro configurazioni, banco fisico assistito e, dalla
+0.4.8, archivio SQLite delle partite con statistiche ([archivio](docs/archivio/GAME_ARCHIVE.md)).
 Il robot reale resta disabilitato: il funzionamento ordinario è la simulazione locale.
 
 Le regole comuni a tutti gli assistenti sono in [AGENTS.md](AGENTS.md) e
@@ -58,6 +59,9 @@ dispositivi; Stockfish e pesi neurali mancanti producono test saltati, da riport
   (tag `baseline-vision-default`). Nessun addestramento.
 - Git: niente `reset --hard`, `clean` distruttivo, force push, cancellazione di rami o tag. Push e pull
   request solo con autorizzazione esplicita; `main` non si modifica senza richiesta.
+- Archivio partite: il database personale (`.local/archive/`) non si apre, non si copia e non si pubblica durante
+  lo sviluppo; prove, benchmark e schermate usano solo `scripts/archive_synthetic.py`. Le letture passano dal
+  thread `robochess-archive` e restano bloccate dal Fair Play; nessun token nell'archivio.
 - Dati personali, foto, video, diagnostica, profili del banco reale e configurazioni del PC restano in
   `.local/` (ignorata da Git). Le evidenze versionate in `reports/` sono sintetiche. Nessun segreto nel
   repository.

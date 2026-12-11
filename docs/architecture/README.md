@@ -1,6 +1,6 @@
 # Architettura in diagrammi
 
-Vista d'insieme di RoboChess AI `0.4.7.post1`. Il testo di riferimento resta
+Vista d'insieme di RoboChess AI `0.4.8.dev0`. Il testo di riferimento resta
 [ARCHITECTURE.md](../progetto/ARCHITECTURE.md); le decisioni sono in [decisions/](decisions/README.md) e la mappa
 dei moduli in [MODULE_INDEX.md](../optimization/MODULE_INDEX.md). Unità: millimetri nel mondo della tavola,
 radianti per i giunti del RoArm-M3-S, secondi per i tempi.
@@ -20,9 +20,11 @@ flowchart LR
     UI --> O["online_*<br/>Lichess, Chess.com"]
     UI --> C["coach_* / voice_*"]
     UI --> W["robotics.web<br/>vista web su 127.0.0.1"]
+    UI --> A["archive_*<br/>archivio SQLite, statistiche, importazioni"]
     O --> F["fair_play<br/>blocco centrale"]
     C --> F
     E --> F
+    A --> F
 ```
 
 ## Partita locale simulata
@@ -100,7 +102,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    A["Stockfish, allenatore, analisi,<br/>suggerimenti, voce"] -->|fair_play.calculation / require_local| F{"partita online<br/>attiva?"}
+    A["Stockfish, allenatore, analisi,<br/>suggerimenti, voce,<br/>archivio, statistiche, /archivio"] -->|fair_play.calculation / require_local| F{"partita online<br/>attiva?"}
     F -- sì --> X["FairPlayError<br/>PARTITA ONLINE — FAIR PLAY ATTIVO"]
     F -- no --> OK["calcolo locale ammesso"]
     ON["inizio partita online"] -->|set True| F
@@ -122,16 +124,39 @@ flowchart TB
         CAM["thread webcam (su richiesta)"]
         HTTP["ThreadingHTTPServer 127.0.0.1<br/>porta casuale, token"]
         PROC["QProcess voce Piper / Vosk"]
+        ARC["executor robochess-archive (1)<br/>unica connessione SQLite"]
     end
     MW -->|submit / Future| EX1
     MW --> EX2
     MW --> EX3
     HTTP -->|segnale dispatch + Future, attesa 12 s| MW
     MW --> PROC
+    MW -->|ArchiveClient.call, risultato via segnale| ARC
+    HTTP -->|/archivio, sola lettura| ARC
 ```
 
 La vista web non modifica lo stato fuori dal thread Qt: ogni richiesta diventa un segnale con un
 `Future`. Le richieste di modifica richiedono `Host` e `Origin` di loopback e un token casuale per sessione.
+
+## Archivio partite
+
+```mermaid
+flowchart LR
+    LOC["Partita locale<br/>(tick Qt)"] --> REC["LocalRecorder<br/>al più ogni 5 s"]
+    ONL["OnlineController.game_concluded<br/>(conclusione confermata)"] --> SVC
+    FILES["PGN / JSON"] --> JOB["Lavori annullabili<br/>archive_sync"]
+    LI["Lichess export NDJSON"] --> JOB
+    CC["Chess.com PubAPI mensile"] --> JOB
+    REC --> SVC["ArchiveService<br/>thread robochess-archive"]
+    JOB --> SVC
+    SVC --> ST["ArchiveStore<br/>duplicati, profili, ECO"]
+    ST --> DB[("SQLite WAL<br/>.local/archive")]
+    ST --> BK["backup / ripristino<br/>.local/archive/backups"]
+    SVC --> UI["Le mie partite · Statistiche<br/>Profili · Importa · Dashboard"]
+```
+
+Dettagli: [archivio](../archivio/GAME_ARCHIVE.md), [schema](../archivio/DATABASE_SCHEMA.md),
+[importazioni](../archivio/GAME_IMPORT.md).
 
 ## Backup e ripristino
 

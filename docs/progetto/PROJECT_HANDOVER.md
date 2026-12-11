@@ -14,6 +14,24 @@ Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per il ripristino in una carte
 - **Ripristino.** Usa [RESTORE_GUIDE.md](../guide/RESTORE_GUIDE.md) per dipendenze fissate, SHA256 e dati originali. Tieni il manifesto del backup e la revisione Git insieme. Consulta le evidenze prima di valutare nuove campagne.
 - **Vincoli.** Sol diretto secondo la politica del progetto, al massimo un sottoagente se serve e Astra solo con autorizzazione esplicita. Usa risorse gratuite. La pubblicazione richiede autorizzazione. [Modelli e costi](MODEL_POLICY.md)
 
+## Game Archive & Player Statistics · 0.4.8.dev0 · TASK-007
+
+Ramo `codex/archivio-partite-0.4.8` da `main` (`b1d5241`, 0.4.7.post2), ambito CORE e interfaccia. Versione di
+sviluppo `0.4.8.dev0` fino all'accettazione dell'utilizzatore.
+
+- **Contenuto.** Archivio SQLite in `.local/archive/` con migrazioni, backup e ripristino; salvataggio automatico
+  delle partite locali e Lichess (dopo la conclusione confermata); importazione PGN, JSON, Lichess pubblico e
+  Chess.com PubAPI; profili locali; statistiche, aperture ECO, rating per piattaforma; riproduzione; analisi
+  dell'Allenatore conservate; voce e vista web `/archivio` in sola lettura. [Archivio](../archivio/GAME_ARCHIVE.md)
+- **Fair Play.** Pagine, letture, esportazioni, riproduzione, voce «archivio» e web bloccati durante le partite
+  online contro persone; resta solo il salvataggio passivo.
+- **Strumenti.** `scripts/archive_synthetic.py`, `scripts/archive_benchmark.py`, `scripts/capture_archive.py`,
+  `scripts/eco_dataset.py`. [Prove e misure](../archivio/ARCHIVE_TEST_REPORT.md) · [Avanzamento](../archivio/WORK_PROGRESS.md)
+- **Non verificato.** Importazioni reali da Lichess e Chess.com con account personali (provate solo con risposte
+  simulate); partita Lichess reale archiviata a fine partita.
+- **Prossimo passo.** Accettazione dell'utilizzatore, poi versione `0.4.8`. La 0.4.9 (Advanced Game Analysis) non è
+  avviata.
+
 ## Code Quality & Performance Edition · 0.4.7.post2 · TASK-006
 
 Ramo `codex/audit-qualita-prestazioni` da `790f0c4` (tag locale `baseline-audit-0.4.7.post1`), ambito ALL, nessuna nuova funzione.

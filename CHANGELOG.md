@@ -1,5 +1,34 @@
 # Cronologia
 
+## Game Archive & Player Statistics · 0.4.8.dev0 (TASK-007)
+
+- Nuovo **archivio partite** SQLite locale in `.local/archive/` (schema versionato con migrazioni, WAL, indici,
+  query parametrizzate): partite locali digitali, in simulazione e con scacchiera fisica, partite Lichess giocate in
+  RoboChess, importazioni da Lichess, Chess.com, PGN e vecchi salvataggi JSON. [Archivio](docs/archivio/GAME_ARCHIVE.md) · [Schema](docs/archivio/DATABASE_SCHEMA.md)
+- Salvataggio automatico delle partite locali (in corso, concluse, interrotte, recuperabili dopo una chiusura
+  imprevista); partite online archiviate solo dopo la conclusione confermata dal server.
+- Gruppo **Archivio** nella barra laterale: **Le mie partite** (elenco paginato, filtri combinabili, anteprima,
+  riproduzione con autoplay, esportazione PGN, note, ripresa delle partite interrotte, eliminazione confermata),
+  **Statistiche** (grafici Qt, aperture, rating per piattaforma e cadenza, Stockfish per livello),
+  **Profili giocatori**, **Importa partite** con backup del database. Riepilogo dell'archivio nella Dashboard.
+- Importazione Lichess pubblica (storico, periodo, ultime partite, aggiornamento incrementale riprendibile) e
+  Chess.com PubAPI (archivi mensili in serie), annullabili, senza token e senza richieste parallele. [Importazione](docs/archivio/GAME_IMPORT.md)
+- Riconoscimento dei duplicati per identificativo ufficiale, uid, posizione nel file e impronta; le reimportazioni
+  non duplicano e non cancellano note, profilo o analisi.
+- Aperture ECO dal dataset CC0 `lichess-org/chess-openings` (3 865 posizioni, versione fissata e verificata),
+  classificazione per posizione con trasposizioni. [Statistiche](docs/archivio/PLAYER_STATISTICS.md)
+- Analisi dell'Allenatore su partite archiviate conservate con posizione, motore e parametri; lettura vocale dei
+  riepiloghi; vista web locale `/archivio` in sola lettura.
+- Fair Play: durante le partite online contro persone archivio, statistiche, riproduzioni, esportazioni, voce
+  «archivio» e pagina web sono bloccati; resta solo il salvataggio passivo.
+- Backup manuali, automatici con conservazione, esportazione, verifica d'integrità e ripristino con copia di
+  sicurezza. L'archivio personale è classificato come riservato dalla portabilità. [Backup](docs/archivio/DATABASE_BACKUP.md)
+- Prestazioni con 10 000 partite: prima pagina sotto 1 ms, rapporto statistico circa 0,2 s (indice di copertura,
+  migrazione 2), reimportazione di un file già archiviato in 0,1 s. [Prove](docs/archivio/ARCHIVE_TEST_REPORT.md)
+- Design system: tabelle `QTableView` e campi data seguono il tema (nel tema scuro erano illeggibili).
+- Nuovi script: `scripts/archive_synthetic.py` (dati sintetici), `scripts/archive_benchmark.py`,
+  `scripts/capture_archive.py`, `scripts/eco_dataset.py`. Nuova sequenza delle versioni nella [roadmap](docs/progetto/ROADMAP.md).
+
 ## Code Quality & Performance Edition · 0.4.7.post2 (TASK-006)
 
 - Nessuna nuova funzione. Audit completo del codice, delle prestazioni e della sicurezza sulla base `0.4.7.post1`. [Avanzamento e rapporti](docs/optimization/WORK_PROGRESS.md)

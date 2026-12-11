@@ -1,5 +1,20 @@
 # Rapporto prove
 
+## Game Archive & Player Statistics · 0.4.8.dev0 · 11 dicembre 2026
+
+**Ambiente.** Windows 11 Pro x64, Python 3.14.8, SQLite 3.50.4, PySide6 / Qt 6.12.1, pytest 9.2.0, i7-13700K. Stockfish 19 in `.local/stockfish` (BUG-002 chiuso); CadQuery, SciPy e Vosk assenti. Ramo `codex/archivio-partite-0.4.8` da `b1d5241` (TASK-007). Nessun robot, porta seriale, webcam, microfono, account personale o database personale usati: solo dati sintetici e risposte HTTP simulate.
+
+| Esecuzione | Esito |
+|---|---|
+| Regressione completa finale `.\.venv\Scripts\python -m pytest -q -rs`, Qt offscreen | **716 superati, 2 falliti, 13 saltati** in 756 s. Falliti: solo i due test 3MF di BUG-013. Saltati: 10 CadQuery, 2 SciPy, 1 Vosk; i 5 test Stockfish ora vengono eseguiti |
+| Regressione intermedia | 708 superati, 5 falliti, 1 errore: aspettative della finestra (12 pagine), strumento di collaudo senza supporto per campi data e modelli a lista, pulsanti compressi a DPI 150 %. Corretti; nessuna aspettativa preesistente indebolita |
+| Nuovi test | 68 nell'archivio: `test_archive_store` 27, `test_archive_import` 14, `test_archive_stats` 7, `test_archive_service` 11, `test_archive_gui` 9; più la classificazione riservata del database personale in `test_development_portability` |
+| Qt nativo | `scripts/capture_archive.py --check-layout`: 4 temi × 3 risoluzioni × 8 viste × DPI 100 / 125 / 150 %, 288 combinazioni senza rilievi. Schermate sintetiche esaminate una per una (corretti i colori di tabelle e date nel tema scuro) |
+| Prestazioni | 10 000 partite: prima pagina 0,9 ms, filtri combinati 30 ms, statistiche 207 ms, importazione PGN 124 partite/s in background, reimportazione 0,1 s, database 23 MB |
+| Robotica | Nessun modulo robotico modificato, salvo il server web locale (nuova pagina `/archivio` in sola lettura): traiettorie, pose e rapporti invariati |
+
+[Rapporto completo dell'archivio](../archivio/ARCHIVE_TEST_REPORT.md)
+
 ## Audit di qualità e prestazioni · 10 dicembre 2026
 
 **Ambiente.** Windows 11 Pro x64, Python 3.14.8, PySide6 / Qt 6.12.1, pytest 9.2.0, i7-13700K. Stockfish, CadQuery, SciPy e Vosk assenti; pesi neurali assenti. Ramo `codex/audit-qualita-prestazioni` da `790f0c4` (tag locale `baseline-audit-0.4.7.post1`), ambito ALL (TASK-006). Nessun robot, porta seriale, webcam, microfono o account usati.

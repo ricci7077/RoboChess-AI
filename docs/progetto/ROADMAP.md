@@ -1,5 +1,11 @@
 # Milestone
 
+## Game Archive & Player Statistics · 0.4.8 (in sviluppo: 0.4.8.dev0)
+
+- Archivio SQLite locale di tutte le partite (locali, simulazione, fisiche, Lichess, Chess.com, PGN, vecchi
+  salvataggi), profili giocatori, importazioni incrementali, statistiche, aperture ECO, rating per piattaforma,
+  riproduzione, analisi dell'Allenatore conservate, backup. Fair Play integro. [Documentazione](../archivio/GAME_ARCHIVE.md) · [Prove](../archivio/ARCHIVE_TEST_REPORT.md)
+
 ## Code Quality & Performance Edition · 0.4.7.post2
 
 - Audit di qualità e prestazioni senza nuove funzioni, base per la 0.4.8. [Rapporti](../optimization/WORK_PROGRESS.md)
@@ -58,23 +64,31 @@
 |---|---|
 | Smart Chess Assistant | Anteprima disponibile con analisi Stockfish, spiegazioni e revisione per singola mossa |
 | Assistente vocale italiano locale | Anteprima disponibile con sintesi e comandi controllati offline |
-| Archivio delle partite | Salvare, indicizzare e riaprire partite e metadati in locale |
-| Statistiche | Calcolare riepiloghi dalle partite archiviate con dati di prova |
+| Archivio delle partite | Realizzato nella 0.4.8: salvataggio, indicizzazione, importazione e riapertura in locale |
+| Statistiche | Realizzate nella 0.4.8 dalle partite archiviate; verificate con dati sintetici |
 | Stabilizzazione del programma | Consolidare installazione, recupero dagli errori e regressioni dei flussi digitali e simulati |
 
-## Sequenza concordata
+## Sequenza concordata (aggiornata con la 0.4.8)
 
 | Versione | Ambito |
 |---|---|
-| 0.4.3 | Robotics Reliability & Motion Planning |
-| 0.4.4 | Smart Chess Assistant |
-| 0.4.5 | Italian Voice Assistant |
-| 0.4.6 | Game Archive & Player Statistics |
+| 0.4.8 | Game Archive & Player Statistics |
+| 0.4.9 | Advanced Game Analysis |
+| 0.4.10 | Chess Training Center & Puzzles |
+| 0.4.11 | Opening & Endgame Training |
+| 0.4.12 | Personal AI Coach |
+| 0.4.13 | Advanced Gameplay |
+| 0.4.14 | Virtual Robotic Game Replay |
+| 0.4.15 | Windows Installer & Updates |
 | 0.5.0 | Physical Robot Integration |
-| 0.6.0 | Autonomous Physical Gameplay |
+| 0.6.0 | Autonomous Physical Chess |
+| 0.7.0 | Physical Online Multiplayer |
+| 0.8.0 | Advanced Robot Automation |
 | 0.9.0 | Reliability & Final Testing |
 | 1.0.0 | Stable Release |
 
+Le versioni successive alla 0.4.8 non sono avviate: ciascuna richiede una richiesta esplicita dell'utilizzatore.
+La sequenza precedente (0.4.6 Game Archive, poi 0.5.0) è sostituita da questa.
 
 Visione semplificata introduce il percorso webcam/gioco con ChessQ Lite V6. Le successive misure di robustezza devono includere una prova webcam avviata dall’utilizzatore, hardware diversi e immagini indipendenti. La prova V42-01 dell’arrocco lungo nero è riproducibile nel simulatore.
 

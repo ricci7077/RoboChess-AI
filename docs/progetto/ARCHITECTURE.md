@@ -1,5 +1,15 @@
 # Architettura
 
+## Archivio partite da 0.4.8
+
+L'archivio è un database SQLite locale gestito da un solo thread (`ArchiveService`, executor `robochess-archive`),
+proprietario della connessione. Il thread Qt invia funzioni con `ArchiveClient.call` e riceve i risultati tramite
+un segnale; le letture sono protette dal Fair Play anche alla consegna. `ArchiveController` collega la finestra
+principale (tick, sostituzione della partita, tema, Fair Play, Allenatore, voce) alle pagine dell'archivio senza
+spostare logica in `MainWindow`. Salvataggio automatico locale, partite online dopo la conclusione confermata dal
+server, importazioni annullabili a lotti, duplicati riconosciuti per identificativo, uid, posizione nel file e
+impronta. [Archivio](../archivio/GAME_ARCHIVE.md) · [Schema](../archivio/DATABASE_SCHEMA.md)
+
 ## Gioco online da 0.4.6
 
 `OnlineController` coordina l’account, gli stream e gli invii Qt. `OnlineGame` ricostruisce la posizione legale da FEN e cronologia UCI del server. I provider condividono il trasporto asincrono, il modello dello storico e la revisione. Lichess fornisce il gioco, Chess.com legge dati pubblici e il provider mock esiste nella suite offline. La scacchiera Qt riusa `BoardView` con orientamento e posizione online separati dalla sessione locale. Il web su loopback legge uno snapshot senza credenziali.
@@ -44,6 +54,9 @@ Moduli di `robochess/` non descritti sopra. Le funzioni fisiche restano in simul
 |---|---|
 | `desktop_state` | Orologio di partita e preferenze locali della postazione. |
 | `design`, `views`, `viewport` | Palette e navigazione condivise, vista della scacchiera, vista 3D in millimetri. |
+| `archive_db`, `archive_model`, `archive_store`, `archive_openings`, `archive_stats` | Database SQLite, migrazioni e backup; modello della partita archiviata; salvataggio, duplicati, filtri e profili; aperture ECO; statistiche. [Schema](../archivio/DATABASE_SCHEMA.md) |
+| `archive_import`, `archive_sync`, `archive_recorder`, `archive_service` | Conversione PGN, JSON, Lichess e Chess.com; lavori di importazione; salvataggio automatico; thread dell'archivio. [Importazione](../archivio/GAME_IMPORT.md) |
+| `archive_qt`, `archive_pages`, `archive_charts`, `archive_web` | Le mie partite, riproduzione, Statistiche, Profili, Importa e backup, grafici QPainter, pagina web `/archivio`. [Archivio](../archivio/GAME_ARCHIVE.md) |
 | `fair_play` | Blocco condiviso da tutti gli ingressi di assistenza. [Fair Play](../common/ONLINE_FAIR_PLAY.md) |
 | `online`, `online_controller`, `online_providers`, `online_http`, `online_credentials`, `online_qt`, `online_web` | Stato, coordinamento Qt, client Lichess e Chess.com, trasporto HTTPS asincrono, credenziali nel Gestore credenziali di Windows, scheda Online e vista web su loopback. |
 | `online_physical` | Conferma ottica per giocare su Lichess con scacchiera fisica e webcam. [Guida](../common/ONLINE_MULTIPLAYER.md) |
@@ -65,6 +78,7 @@ Tutti i comandi lavorano offline, senza dispositivi. I risultati vanno in `.loca
 | Verifiche di gioco e visione | `verify_game`, `verify_autonomy`, `verify_live_chess`, `verify_photo_games`, `verify_recorded_vision`, `verify_recorded_gui`, `verify_hybrid_vision`, `vision_samples`, `vision_campaign`, `camera_analysis`, `benchmark_default_profile`, `compare_neural_vision`, `prepare_chessred_evaluation`, `train_square_vision` |
 | Robotica e compatibilità | `verify_robotics`, `hardware_survey`, `robotics_full_survey`, `robotics_layout_probe`, `overhead_survey`, `overhead_layout_probe`, `check_hybrid_transfers`, `export_hybrid_scene`, `check_lateral_500`, `diagnose_lateral_500`, `draw_lateral_500` |
 | Overhead stampato | `printed_overhead`, `package_printed`, `check_printed_*` (esportazioni, errori di montaggio, imbardata, inclinazione, rotte composte, piatti), `printed_cad_weight`, `printed_net_sections`, `printed_sleeve_elastic`, `printed_joint_coupon`, `printed_joint_measurements`, `printed_camera_coupon`, `printed_plate_layout`, `printed_plate_stl`, `printed_plate_3mf`, `printed_slicing_trace`, `compare_printed_frames` |
+| Archivio partite | `archive_synthetic` (dati sintetici), `archive_benchmark` (100 / 1 000 / 10 000 partite), `capture_archive` (impaginazione e schermate), `eco_dataset` (dataset ECO) |
 | Installazione e distribuzione | `stockfish.ps1`, `portable_windows.ps1` e `portable_windows.py`, `build_windows_portable`, `development_portability`, `development_python.ps1`, `portability_archive`, `capture_desktop_ui` |
 
 Gli script `printed_*` e `check_printed_*` producono evidenze simulate o geometriche. Non provano la resistenza o la stampa reale del telaio. [Overhead stampato](../overhead/OVERHEAD_FULL_3D_PRINTED_DESIGN.md)

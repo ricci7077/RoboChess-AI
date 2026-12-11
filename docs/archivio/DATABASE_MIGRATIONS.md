@@ -1,0 +1,37 @@
+# Migrazioni del database dell'archivio
+
+Le migrazioni sono elencate in `MIGRATIONS` in [`robochess/archive_db.py`](../../robochess/archive_db.py) come
+`(versione, descrizione, istruzioni SQL)`. La versione corrente è `SCHEMA_VERSION`.
+
+## Regole
+
+1. Una migrazione pubblicata non si modifica: ogni cambiamento aggiunge una nuova versione.
+2. Ogni versione è applicata in una sola transazione `BEGIN IMMEDIATE`: o tutte le istruzioni, o nessuna.
+3. La versione è registrata sia in `PRAGMA user_version` sia nella tabella `schema_migrations` (data e descrizione).
+4. Prima di migrare un archivio **esistente**, `ArchiveStore.open` crea un backup `archivio-pre-migrazione-v<versione>-…`.
+5. Un archivio con schema più recente del programma non viene aperto: compare un messaggio che chiede di aggiornare
+   RoboChess. Nessun dato viene toccato.
+6. Il ripristino di un backup con schema più vecchio applica le migrazioni mancanti dopo la copia.
+
+## Storico
+
+| Versione | Revisione | Contenuto |
+|---|---|---|
+| 1 | 0.4.8 | Schema iniziale: profili, nomi utente collegati, aperture, importazioni, partite, rating, analisi, stato delle sincronizzazioni, impostazioni |
+| 2 | 0.4.8 | Indice di copertura `games_statistics` per le statistiche: con 10 000 partite il rapporto completo scende da circa 410 a circa 200 ms (vedi [prove](ARCHIVE_TEST_REPORT.md#prestazioni)) |
+
+## Aggiungere una migrazione
+
+```python
+MIGRATIONS = (
+    (1, "Schema iniziale dell'archivio 0.4.8", (...)),
+    (2, "Descrizione in italiano", (
+        "ALTER TABLE games ADD COLUMN ...",
+        "CREATE INDEX ...",
+    )),
+)
+```
+
+Aggiungere una prova in `tests/test_archive_store.py` che apra un archivio della versione precedente con dati
+sintetici, verifichi il backup pre-migrazione e i dati dopo la migrazione (vedi
+`test_new_migration_backs_up_existing_archive_first`, `test_archive_from_a_newer_version_is_refused` e `test_failed_migration_leaves_previous_schema`).

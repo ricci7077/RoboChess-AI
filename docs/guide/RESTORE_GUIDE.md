@@ -16,6 +16,13 @@ Lo ZIP degli originali contiene un manifesto con destinazioni e payload deduplic
 
 I quattro profili robotici bonificati del backup precedente sono in .local/restauro/settings.portabili.json. Esamina le impostazioni e importale solo in una nuova installazione. Un profilo Teach o una calibrazione ricaricati devono corrispondere al montaggio attivo e alla sua geometria. Le credenziali si riconfigurano nella lobby Online tramite il portachiavi locale. Scegli e calibra la webcam da Visione AI e indica il microfono in Assistente vocale. Usa il simulatore come modalità predefinita. Il controllo automatico usa Qt e Stockfish senza dispositivi o campagne. [Lichess e Fair Play](../common/ONLINE_MULTIPLAYER.md) · [Webcam](../visione/LIVE_CAMERA_SETUP.md) · [Voce](../common/ITALIAN_VOICE_ASSISTANT.md)
 
+## Archivio delle partite
+
+Dalla 0.4.8 le partite, i profili e le statistiche sono in `.local/archive/robochess-archive.sqlite3`, con i backup
+in `.local/archive/backups/`. Il backup degli originali li classifica come dati personali e non li include. Per
+portare l'archivio su un nuovo PC usa **Archivio › Importa partite › Esporta copia…** e, dopo il ripristino del
+progetto, **Ripristina…** dalla stessa sezione. [Backup dell'archivio](../archivio/DATABASE_BACKUP.md)
+
 ## Riprendere lo sviluppo
 
 Dopo il ripristino scegli il prossimo lavoro dal [registro di progetto](../registro/README.md).
