@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from robochess.difficulty import resolve  # noqa: E402
 from robochess.archive_model import GameRecord, pgn_date, pgn_from_moves, time_category  # noqa: E402
 
 
@@ -51,6 +52,10 @@ def random_game(rng: random.Random, opening: str, max_plies: int) -> tuple[list[
 def synthetic_records(count: int, *, seed: int = 48, profile_name: str = "Sintetico Utente",
                       start: datetime | None = None) -> list[GameRecord]:
     rng = random.Random(seed)
+    # Generatore separato per i livelli Elo (0.4.9): gli altri campi restano identici alle versioni precedenti.
+    levels = random.Random(seed + 4900)
+    level_keys = ("first_steps", "beginner", "advanced_beginner", "casual", "intermediate", "upper_intermediate",
+                  "expert", "advanced", "maximum")
     start = start or datetime(2025, 1, 1, tzinfo=timezone.utc)
     ratings = {"lichess": {"blitz": 1500, "rapid": 1550, "bullet": 1450, "classical": 1600},
                "chesscom": {"blitz": 1200, "rapid": 1250, "bullet": 1150}}
@@ -90,6 +95,11 @@ def synthetic_records(count: int, *, seed: int = 48, profile_name: str = "Sintet
         ratings_by_color = {color: user_rating, ("black" if color == "white" else "white"): opponent_rating}
         headers = {"Event": "Partita sintetica di prova", "Site": "RoboChess AI · dati sintetici",
                    "Date": pgn_date(moment.isoformat()), "White": white, "Black": black, "Result": game_result}
+        skill = rng.choice((1, 5, 10, 15, 20)) if engine else None
+        strength = None
+        if engine and levels.random() > .2:  # una partita su cinque resta con l'abilità 0–20 delle versioni precedenti
+            strength = resolve(levels.choice(level_keys))
+            skill = 20 if strength.kind == "unlimited" else None
         records.append(GameRecord(
             platform=platform, source={"local": "autosave", "lichess": "lichess", "chesscom": "chesscom",
                                        "other": "pgn"}[platform],
@@ -105,7 +115,11 @@ def synthetic_records(count: int, *, seed: int = 48, profile_name: str = "Sintet
             time_initial_s=initial, time_increment_s=increment, time_control=f"{initial}+{increment}",
             time_category=category, started_at=moment.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
             ended_at=(moment + timedelta(minutes=20)).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-            engine_name="Stockfish" if engine else None, engine_skill=rng.choice((1, 5, 10, 15, 20)) if engine else None,
+            engine_name=("Stockfish 19" if strength else "Stockfish") if engine else None, engine_skill=skill,
+            engine_level=strength.level if strength else None, engine_elo=strength.elo if strength else None,
+            engine_strength=strength.kind if strength else None,
+            robot_configuration=levels.choice(("DESKTOP", "DESKTOP_LATERAL_500", "OVERHEAD", "OVERHEAD_HYBRID"))
+            if mode == "simulation" else None,
             white_account=white if platform in ("lichess", "chesscom") else None,
             black_account=black if platform in ("lichess", "chesscom") else None,
             extra={"synthetic": True},

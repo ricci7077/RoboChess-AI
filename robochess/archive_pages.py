@@ -39,6 +39,13 @@ def score_text(score: dict) -> str:
             f"{percent(score['win_rate'])} vittorie")
 
 
+def short_score(score: dict) -> str:
+    """Risultati per colore in forma compatta, per le tabelle con molte colonne."""
+    if not score["games"]:
+        return "—"
+    return f"{score['wins']} V · {score['draws']} P · {score['losses']} S ({percent(score['win_rate'])})"
+
+
 def _card(title: str) -> tuple[QFrame, QLabel]:
     frame = QFrame()
     frame.setObjectName("quickStart")
@@ -256,7 +263,7 @@ class StatsPage(QWidget):
         levels = report.get("levels", [])
         _fill(self.stockfish, [[*level_statistics_label(entry), entry["total"], entry["games"], entry["wins"],
                                 entry["draws"], entry["losses"], percent(entry["win_rate"]),
-                                score_text(entry["white"]), score_text(entry["black"])] for entry in levels])
+                                short_score(entry["white"]), short_score(entry["black"])] for entry in levels])
         for table, entries, label in ((self.online_table, report["online"], lambda key: PLATFORM_LABELS[key]),
                                       (self.years, report["years"], lambda key: key or "Data sconosciuta")):
             _fill(table, [[label(entry["key"]) if entry["key"] is not None else "Non indicata", entry["total"],
