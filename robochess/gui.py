@@ -1051,8 +1051,11 @@ class MainWindow(QMainWindow):
         joints = QWidget()
         joint_controls = QVBoxLayout(joints)
         form = QFormLayout()
-        for label, (lo, hi), angle in zip(("Base","Spalla","Gomito","Polso","Rotazione","Pinza"),
-                                        self.session.profile.arm.limits,self.session.arm_pose.joints):
+        limits = self.session.profile.arm.limits
+        # In digitale la posa del braccio non si calcola: i comandi partono da valori neutri, poi seguono la scena.
+        angles = (self.session.arm_pose.joints if self.session.robotics_ready
+                  else tuple(min(max(0., lo), hi) for lo, hi in limits))
+        for label, (lo, hi), angle in zip(("Base","Spalla","Gomito","Polso","Rotazione","Pinza"), limits, angles):
             row = QHBoxLayout()
             slider = QSlider(Qt.Orientation.Horizontal)
             slider.setRange(round(degrees(lo)*10),round(degrees(hi)*10))
@@ -1080,7 +1083,8 @@ class MainWindow(QMainWindow):
         cartesian = QWidget()
         cartesian_layout = QVBoxLayout(cartesian)
         xyz = QHBoxLayout()
-        self.xyz = [number(value) for value in self.session.sim.position]
+        start = self.session.sim.position if self.session.robotics_ready else self.session.profile.home_xyz
+        self.xyz = [number(value) for value in start]
         for axis, field in zip("XYZ",self.xyz):
             xyz.addWidget(QLabel(axis))
             field.setFixedWidth(83)

@@ -324,3 +324,21 @@ def archived_opponent_text(row: dict) -> str | None:
     if row.get("engine_skill") is not None:
         return f"{engine}: abilità {row['engine_skill']}/20 (livello, non un rating)"
     return None
+
+
+def level_statistics_label(entry: dict) -> tuple[str, str]:
+    """Nome del livello e tipo di limitazione per una riga delle statistiche."""
+    kind, elo = entry.get("kind"), entry.get("elo")
+    level = LEVEL_BY_KEY.get(entry.get("level") or "")
+    name = level.name if level and level.kind not in (CUSTOM, UNLIMITED) else "Personalizzato"
+    if kind == NATIVE:
+        return f"{name} — {elo} Elo", KIND_LABELS[NATIVE]
+    if kind == EXPERIMENTAL:
+        return f"{name} — ~{elo} Elo", KIND_LABELS[EXPERIMENTAL]
+    if kind == UNLIMITED:
+        return "Stockfish al massimo", KIND_LABELS[UNLIMITED]
+    if kind == "variable":
+        return "Difficoltà variabile", "Più livelli nella partita"
+    if kind == SKILL and entry.get("skill") is not None:
+        return f"Abilità {entry['skill']}/20", "Versioni precedenti · senza Elo"
+    return "Non indicato", "—"

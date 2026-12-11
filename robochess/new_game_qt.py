@@ -228,8 +228,8 @@ class NewGameDialog(QDialog):
         form.addRow("Il tuo colore", colors)
         self.time = QComboBox()
         self.time.setAccessibleName("Tempo di gioco")
-        for label, minutes, increment in TIME_CONTROLS:
-            self.time.addItem(label, (minutes, increment))
+        for index, (label, _minutes, _increment) in enumerate(TIME_CONTROLS):
+            self.time.addItem(label, index)
         form.addRow("Tempo di gioco", self.time)
         self.custom_time = QWidget()
         custom_row = QHBoxLayout(self.custom_time)
@@ -290,21 +290,31 @@ class NewGameDialog(QDialog):
         self.configuration.setCurrentIndex(max(0, self.configuration.findData(config.configuration)))
         self.difficulty.set_choice(config.level, config.custom_elo, config.legacy_skill)
         self.color_buttons[config.color].setChecked(True)
-        preset = self.time.findData((config.minutes, config.increment))
-        if preset < 0:
-            preset = self.time.count() - 1
-            self.minutes.setValue(max(1, config.minutes))
-            self.increment.setValue(config.increment)
-        self.time.setCurrentIndex(preset)
+        self.select_time(config.minutes, config.increment)
         self.coach.setChecked(config.coach)
         self.update_view()
+
+    def time_index(self, minutes: int, increment: int) -> int:
+        """Voce del tempo corrispondente; -1 se serve il tempo personalizzato."""
+        return next((index for index, (_label, m, i) in enumerate(TIME_CONTROLS) if (m, i) == (minutes, increment)), -1)
+
+    def select_time(self, minutes: int, increment: int = 0) -> None:
+        index = self.time_index(minutes, increment)
+        if index < 0:
+            index = len(TIME_CONTROLS) - 1
+            self.minutes.setValue(max(1, minutes))
+            self.increment.setValue(increment)
+        self.time.setCurrentIndex(index)
+
+    def time_choice(self) -> tuple[int | None, int | None]:
+        return TIME_CONTROLS[self.time.currentData()][1:]
 
     def mode(self) -> str:
         return ROBOT if self.with_robot.isChecked() else self.board_kind.currentData()
 
     def config(self) -> GameConfig:
         """Configurazione scelta; solleva ValueError se un valore non è valido."""
-        minutes, increment = self.time.currentData()
+        minutes, increment = self.time_choice()
         if minutes is None:
             minutes, increment = self.minutes.value(), self.increment.value()
         color = next((key for key, widget in self.color_buttons.items() if widget.isChecked()), None)
@@ -330,7 +340,7 @@ class NewGameDialog(QDialog):
             note = ("Solo regole degli scacchi e Stockfish: nessun braccio, webcam, porta seriale, calibrazione "
                     "o calcolo robotico. Tutte le promozioni legali sono disponibili.")
         self.mode_note.setText(note)
-        self.custom_time.setVisible(self.time.currentData()[0] is None)
+        self.custom_time.setVisible(self.time_choice()[0] is None)
         try:
             config = self.config()
             strength = self.difficulty.strength()

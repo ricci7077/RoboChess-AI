@@ -149,6 +149,37 @@ class ArchiveStatistics:
         return self._grouped(selection, "g.engine_skill",
                              extra="g.platform = 'local' AND g.opponent_kind = 'engine'", order="key")
 
+    def against_levels(self, selection=ArchiveFilter()) -> list[dict]:
+        """Risultati contro l'avversario Stockfish locale per livello: Elo nativi, sperimentali, forza non limitata,
+        difficoltà variabile e abilità 0–20 delle versioni precedenti restano separati. Nessuna stima del rating
+        del giocatore viene ricavata da questi risultati."""
+        where, params = self._where(selection, "g.platform = 'local' AND g.opponent_kind = 'engine'")
+        rows = self.connection.execute(
+            "SELECT coalesce(g.engine_strength, CASE WHEN g.engine_skill IS NOT NULL THEN 'skill' END) AS kind, "
+            "g.engine_elo AS elo, g.engine_level AS level, "
+            "CASE WHEN g.engine_strength IS NULL THEN g.engine_skill END AS skill, g.user_color AS color, "
+            f"count(*) AS total, {SCORE_COLUMNS} {BASE} {where} GROUP BY 1, 2, 3, 4, 5", params).fetchall()
+        groups: dict[tuple, dict] = {}
+        for row in rows:
+            key = (row["kind"], row["elo"], row["level"] if row["kind"] != "custom" else None, row["skill"])
+            entry = groups.setdefault(key, {"kind": row["kind"], "elo": row["elo"], "level": row["level"],
+                                            "skill": row["skill"], "total": 0, "parts": []})
+            entry["total"] += row["total"]
+            entry["parts"].append((row["color"], _score(row)))
+        order = {"experimental": 0, "native": 1, "unlimited": 2, "variable": 3, "skill": 4, None: 5}
+        result = []
+        for entry in groups.values():
+            parts = entry.pop("parts")
+            total = Score(*(sum(getattr(score, name) for _, score in parts)
+                            for name in ("games", "wins", "draws", "losses")))
+            by_color = {color: Score(*(sum(getattr(score, name) for c, score in parts if c == color)
+                                       for name in ("games", "wins", "draws", "losses")))
+                        for color in ("white", "black")}
+            result.append({**entry, **total.as_dict(), "white": by_color["white"].as_dict(),
+                           "black": by_color["black"].as_dict()})
+        return sorted(result, key=lambda item: (order.get(item["kind"], 5), item["elo"] or 0, item["skill"] or 0,
+                                                item["level"] or ""))
+
     def against_online(self, selection=ArchiveFilter()):
         return self._grouped(selection, "g.platform",
                              extra="g.platform IN ('lichess', 'chesscom') AND g.opponent_kind = 'human'")
@@ -214,7 +245,8 @@ class ArchiveStatistics:
                 "categories": self.by_category(selection), "months": self.by_month(selection),
                 "years": self.by_year(selection), "openings": self.openings(selection),
                 "unidentified": self.unidentified_openings(selection),
-                "stockfish": self.against_stockfish(selection), "online": self.against_online(selection),
+                "stockfish": self.against_stockfish(selection), "levels": self.against_levels(selection),
+                "online": self.against_online(selection),
                 "ratings": self.rating_series(selection), "recent": self.recent_results(selection),
                 "analysis": self.analysis_overview(selection),
             }

@@ -113,7 +113,7 @@ class GameConfig:
         if not isinstance(saved, dict):
             notes.append("Preferenze della nuova partita non valide: valori predefiniti.")
             return config, notes
-        for name in ("mode", "configuration", "level", "custom_elo", "legacy_skill", "color", "minutes",
+        for name in ("mode", "configuration", "legacy_skill", "level", "custom_elo", "color", "minutes",
                      "increment", "coach"):
             if name not in saved:
                 continue

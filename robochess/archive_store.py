@@ -533,6 +533,9 @@ class ArchiveStore:
             if name in KEEP_WHEN_MISSING and value is None:
                 value = existing[name]
             merged[name] = value
+        if values.get("engine_strength") == "variable":
+            # Una partita diventata a difficoltà variabile non conserva l'Elo del livello iniziale.
+            merged["engine_elo"] = None
         # Le annotazioni locali, il profilo scelto e un PGN commentato non si perdono.
         merged["notes"] = existing["notes"] or values["notes"]
         if existing["profile_id"] is not None:

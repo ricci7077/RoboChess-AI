@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QProgressBar, QPushButton, QSpinBox, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from .difficulty import level_statistics_label
 from .archive_charts import PeriodBars, RatingLine, ResultBars
 from .archive_db import inspect_backup
 from .archive_import import Identity, looks_like_saved_game, scan_folder
@@ -142,10 +143,15 @@ class StatsPage(QWidget):
         self.openings_note = _label("", "muted")
         openings_layout.addWidget(self.openings_note)
         content.addWidget(openings)
-        engines = QGroupBox("Contro Stockfish (livello di abilità, non un rating)")
+        engines = QGroupBox("Contro Stockfish per livello (Elo obiettivo dell’avversario, non un tuo rating)")
         engines_layout = QVBoxLayout(engines)
-        self.stockfish = _table(["Abilità", "Partite", "Esito valido", "Vittorie", "Patte", "Sconfitte"])
+        self.stockfish = _table(["Livello", "Tipo", "Partite", "Esito valido", "V", "P", "S", "% vittorie",
+                                 "Con il Bianco", "Con il Nero"])
+        self.stockfish.setAccessibleName("Risultati contro Stockfish per livello")
         engines_layout.addWidget(self.stockfish)
+        engines_layout.addWidget(_label(
+            "I livelli sperimentali (sotto 1320 Elo) hanno un Elo solo indicativo. Le vittorie contro Stockfish "
+            "non stimano il tuo rating, che resta separato per Lichess e Chess.com.", "muted"))
         content.addWidget(engines)
         online = QGroupBox("Contro avversari online")
         online_layout = QVBoxLayout(online)
@@ -247,8 +253,11 @@ class StatsPage(QWidget):
         self.openings_note.setText(
             f"* meno di {SMALL_SAMPLE} partite con esito valido: nessuna conclusione sull’apertura. "
             f"{report['unidentified']} partite con «{UNIDENTIFIED}».")
-        for table, entries, label in ((self.stockfish, report["stockfish"], lambda key: f"{key}/20"),
-                                      (self.online_table, report["online"], lambda key: PLATFORM_LABELS[key]),
+        levels = report.get("levels", [])
+        _fill(self.stockfish, [[*level_statistics_label(entry), entry["total"], entry["games"], entry["wins"],
+                                entry["draws"], entry["losses"], percent(entry["win_rate"]),
+                                score_text(entry["white"]), score_text(entry["black"])] for entry in levels])
+        for table, entries, label in ((self.online_table, report["online"], lambda key: PLATFORM_LABELS[key]),
                                       (self.years, report["years"], lambda key: key or "Data sconosciuta")):
             _fill(table, [[label(entry["key"]) if entry["key"] is not None else "Non indicata", entry["total"],
                            entry["games"], entry["wins"], entry["draws"], entry["losses"]] for entry in entries])
