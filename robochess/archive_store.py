@@ -79,7 +79,7 @@ class ArchiveFilter:
     rating_min: int | None = None
     rating_max: int | None = None
     rated: bool | None = None
-    analysed: bool | None = None
+    analysed: bool | str | None = None
     completions: tuple[str, ...] = ()
     text: str = ""
     opening_id: int | None = None
@@ -152,9 +152,14 @@ def filter_sql(selection: ArchiveFilter) -> tuple[str, list]:
     if selection.rated is not None:
         clauses.append("g.rated = ?")
         params.append(1 if selection.rated else 0)
-    if selection.analysed is not None:
+    if selection.analysed in ("complete", "partial"):
+        statuses = "('completed')" if selection.analysed == "complete" else \
+            "('queued', 'running', 'paused', 'partial', 'cancelled')"
+        clauses.append(f"EXISTS (SELECT 1 FROM analysis_runs r WHERE r.game_id = g.id AND r.status IN {statuses})")
+    elif selection.analysed is not None:
         clauses.append(("" if selection.analysed else "NOT ") +
-                       "EXISTS (SELECT 1 FROM analyses a WHERE a.game_id = g.id)")
+                       "(EXISTS (SELECT 1 FROM analyses a WHERE a.game_id = g.id) OR "
+                       "EXISTS (SELECT 1 FROM analysis_runs r WHERE r.game_id = g.id))")
     if selection.text.strip():
         pattern = _like(selection.text.strip().casefold())
         clauses.append("(lower(g.white_name) LIKE ? ESCAPE '\\' OR lower(g.black_name) LIKE ? ESCAPE '\\' "
@@ -593,7 +598,10 @@ class ArchiveStore:
             f"g.mode, g.result, g.user_outcome, g.ply_count, g.completion, g.time_category, g.rated, "
             f"g.time_control, g.platform_game_id, o.eco AS eco, o.name AS opening, ({USER_RATING}) AS user_rating, "
             f"({OPPONENT_RATING}) AS opponent_rating, "
-            f"(SELECT count(*) FROM analyses a WHERE a.game_id = g.id) AS analyses "
+            f"(SELECT count(*) FROM analyses a WHERE a.game_id = g.id) AS analyses, "
+            f"(SELECT r.status || '|' || r.profile || '|' || r.done_positions || '|' || r.total_positions "
+            f"FROM analysis_runs r WHERE r.game_id = g.id ORDER BY r.updated_at DESC, r.id DESC LIMIT 1) "
+            f"AS analysis_run "
             f"FROM games g LEFT JOIN openings o ON o.id = g.opening_id {where} ORDER BY {order} LIMIT ? OFFSET ?",
             [*params, max(1, min(int(limit), 1000)), max(0, int(offset))]).fetchall()
         return [dict(row) for row in rows]

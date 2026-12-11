@@ -29,9 +29,10 @@ from .desktop_state import ChessClock, archived_color
 from .design import (
     DEFAULT_THEME, EDITION, LOGO, SHORT_EDITION, THEMES, VERSION, Disclosure, Sidebar, icon, make_scrollable, qt_palette, scroll_area, stylesheet,
 )
+from .analysis_qt import AnalysisController
 from .archive_qt import ArchiveController
 from .autonomy import AutonomousGame, Phase, RecognitionMode
-from .coach_qt import CoachPanel, REVIEW
+from .coach_qt import CoachPanel
 from .engine import BUNDLED_STOCKFISH, EngineError, SearchCancellation, best_move, locate_engine, probe_engine
 from .fair_play import FAIR_PLAY_MESSAGE, fair_play
 from .game import Game, write_json
@@ -449,6 +450,13 @@ class MainWindow(QMainWindow):
         self.archive_timer.setInterval(1000)
         self.archive_timer.timeout.connect(self.archive.flush_local)
         self.archive_timer.start()
+        # Analisi completa (0.4.9): pagina propria, un processo Stockfish dedicato, stessi servizi dell'archivio.
+        self.analysis = AnalysisController(self, self.archive)
+        self.tabs.addTab(self.analysis.page, "Analisi partita")
+        self.archive.saved_hooks.append(self.analysis.auto_enqueue)
+        analysis_settings = self.controls.findChild(QTabWidget)
+        if analysis_settings is not None:
+            analysis_settings.addTab(scroll_area(self.analysis.settings_group()), "Analisi partite")
         for technical in (self.hardware, self.calibration_page, self.diagnostics,
                           self.voice_panel, self.coach, self.optics):
             make_scrollable(technical)
@@ -503,7 +511,8 @@ class MainWindow(QMainWindow):
             )),
             ("Impara", (
                 ("Allenatore AI", "coach", "Apri l’allenatore per le partite locali", self.coach, None),
-                ("Analisi partita", "review", "Rivedi le mosse confermate con Stockfish", None, self.open_review),
+                ("Analisi partita", "review", "Analisi completa delle partite archiviate con Stockfish",
+                 self.analysis.page, None),
             )),
             ("Robotica", (
                 ("Simulatore 3D", "robot", "Controlla il banco robotico virtuale", self.robot_page, None),
@@ -581,9 +590,11 @@ class MainWindow(QMainWindow):
         self.online.set_concentration(self.focus_mode)
 
     def open_review(self):
-        self.open_coach()
-        if not fair_play.active:
-            self.coach.mode.setCurrentIndex(REVIEW)
+        """Analisi partita: pagina dell'analisi completa; la revisione dell'Allenatore resta nel suo pannello."""
+        if fair_play.active:
+            self.open_coach()
+            return
+        self.tabs.setCurrentWidget(self.analysis.page)
 
     def rotate_local_board(self):
         self.board.orientation = not self.board.white_at_bottom()
@@ -2270,6 +2281,7 @@ class MainWindow(QMainWindow):
         else:
             self.schedule_probe()
         self.archive.set_locked(locked)
+        self.analysis.set_locked(locked)
         self.clock.timestamp = None
         self.coach.sync()
         self.refresh()
@@ -2961,6 +2973,7 @@ class MainWindow(QMainWindow):
             board.coordinate_color = theme.text
             board.update()
         self.archive.apply_theme(theme)
+        self.analysis.apply_theme(theme)
 
     def change_board_appearance(self, *_):
         for board in (self.board, self.online.board, self.coach.preview, self.physical_board):
@@ -3126,6 +3139,7 @@ class MainWindow(QMainWindow):
         self.view_save_timer.stop()
         self.stop_replay()
         self.archive_timer.stop()
+        self.analysis.shutdown()
         self.archive.shutdown()
         if self.online.timer.isActive():
             self.online.controller.safety_changed.disconnect(self.online_safety)

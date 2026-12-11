@@ -55,6 +55,8 @@ class BoardView(QWidget):
         self._pressed_square: int | None = None
         self.coach_marks: tuple[int, ...] = ()
         self.coach_arrow: chess.Move | None = None
+        # Frecce aggiuntive dell'analisi completa: (mossa, colore, tratteggiata).
+        self.arrows: list[tuple[chess.Move, str, bool]] = []
         self.board_theme = BOARD_THEMES["Legno"]
         self.coordinates = True
         self.highlight_last = True
@@ -72,6 +74,31 @@ class BoardView(QWidget):
         if (marks, arrow) != (self.coach_marks, self.coach_arrow):
             self.coach_marks, self.coach_arrow = marks, arrow
             self.update()
+
+    def show_arrows(self, arrows=()):
+        arrows = list(arrows)
+        if arrows != self.arrows:
+            self.arrows = arrows
+            self.update()
+
+    @staticmethod
+    def _arrow(p, centers, size, move, color, dashed):
+        start, end = centers[move.from_square], centers[move.to_square]
+        delta = end - start
+        length = math.hypot(delta.x(), delta.y())
+        if not length:
+            return
+        direction = delta / length
+        normal = QPointF(-direction.y(), direction.x())
+        start += direction * (size * .30)
+        end -= direction * (size * .18)
+        neck = end - direction * (size * .23)
+        style = Qt.PenStyle.DashLine if dashed else Qt.PenStyle.SolidLine
+        p.setPen(QPen(color, size * .10, style, Qt.PenCapStyle.RoundCap))
+        p.drawLine(start, neck)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(color)
+        p.drawPolygon(QPolygonF([end, neck + normal * (size * .14), neck - normal * (size * .14)]))
 
     def white_at_bottom(self):
         if self.orientation is not None:
@@ -158,17 +185,10 @@ class BoardView(QWidget):
                 p.setPen(Qt.PenStyle.NoPen)
                 p.drawEllipse(rect.center(), size * .095, size * .095)
         if move := self.coach_arrow:
-            start, end = centers[move.from_square], centers[move.to_square]
-            delta = end - start
-            direction = delta / math.hypot(delta.x(), delta.y())
-            normal = QPointF(-direction.y(), direction.x())
-            start += direction * (size * .30)
-            end -= direction * (size * .18)
-            neck = end - direction * (size * .23)
             coach_color.setAlpha(220)
-            p.setPen(QPen(coach_color, size * .10, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-            p.drawLine(start, neck)
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(coach_color)
-            p.drawPolygon(QPolygonF([end, neck + normal * (size * .14), neck - normal * (size * .14)]))
+            self._arrow(p, centers, size, move, coach_color, False)
+        for move, color, dashed in self.arrows:
+            arrow_color = QColor(color)
+            arrow_color.setAlpha(215)
+            self._arrow(p, centers, size, move, arrow_color, dashed)
         p.end()

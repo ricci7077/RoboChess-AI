@@ -6,6 +6,7 @@ Le statistiche competitive usano soltanto le partite concluse con un esito noto 
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 
 from .archive_store import ArchiveFilter, ArchiveStore, filter_sql
 
@@ -182,6 +183,27 @@ class ArchiveStatistics:
         return [row[0] for row in self.connection.execute(
             f"SELECT g.user_outcome {BASE} {where} ORDER BY g.sort_date DESC, g.id DESC LIMIT ?", [*params, limit])]
 
+    def analysis_overview(self, selection: ArchiveFilter = ArchiveFilter()) -> list[dict]:
+        """Precisione RoboChess media del profilo sulle partite con analisi completata, separata per profilo di
+        analisi e versione della formula: valori ottenuti con parametri o formule diversi non si mescolano."""
+        where, params = self._where(selection, "r.status = 'completed'")
+        rows = self.connection.execute(
+            f"SELECT r.profile, r.accuracy_version, r.summary, g.user_color {BASE} "
+            f"JOIN analysis_runs r ON r.game_id = g.id {where}", params).fetchall()
+        groups: dict[tuple[str, str], dict] = {}
+        for profile, version, summary, color in rows:
+            group = groups.setdefault((profile, version), {"profile": profile, "version": version, "games": 0,
+                                                           "values": []})
+            group["games"] += 1
+            if color in ("white", "black"):
+                value = json.loads(summary or "{}").get("sides", {}).get(color, {}).get("accuracy")
+                if value is not None:
+                    group["values"].append(value)
+        return [{"profile": group["profile"], "version": group["version"], "games": group["games"],
+                 "user_games": len(group["values"]),
+                 "user_accuracy": sum(group["values"]) / len(group["values"]) if group["values"] else None}
+                for group in sorted(groups.values(), key=lambda item: (-item["games"], item["profile"]))]
+
     def report(self, selection: ArchiveFilter = ArchiveFilter()) -> dict:
         """Tutte le statistiche di una schermata in una sola lettura coerente."""
         self.connection.execute("BEGIN")
@@ -194,6 +216,7 @@ class ArchiveStatistics:
                 "unidentified": self.unidentified_openings(selection),
                 "stockfish": self.against_stockfish(selection), "online": self.against_online(selection),
                 "ratings": self.rating_series(selection), "recent": self.recent_results(selection),
+                "analysis": self.analysis_overview(selection),
             }
         finally:
             self.connection.execute("COMMIT")

@@ -22,8 +22,8 @@ from .voice_recognition import model_path
 from .voice_windows import windows_speech_command
 
 COACH_AUDIO = {"coach_request", "explanations"}
-# Riepiloghi dell'archivio (risultati, aperture, statistiche): bloccati come l'Allenatore durante il Fair Play.
-ARCHIVE_AUDIO = {"archive"}
+# Riepiloghi dell'archivio e dell'analisi completa: bloccati come l'Allenatore durante il Fair Play.
+ARCHIVE_AUDIO = {"archive", "analysis"}
 
 
 class VoicePanel(QWidget):
@@ -470,6 +470,15 @@ class VoicePanel(QWidget):
         if self.kind == "speak" and self.current and self.current[0] in blocked:
             self.cancelled = True
             self.speech_status.setText("Analisi vocale precedente interrotta")
+            self.process.kill()
+        self.update_controls()
+
+    def discard_category(self, category: str):
+        """Toglie dalla coda e interrompe gli annunci di una categoria (per esempio al cambio di posizione)."""
+        self.queue = deque((item for item in self.queue if item[0] != category), maxlen=self.queue.maxlen)
+        if self.kind == "speak" and self.current and self.current[0] == category:
+            self.cancelled = True
+            self.speech_status.setText("Annuncio precedente interrotto")
             self.process.kill()
         self.update_controls()
 

@@ -91,6 +91,24 @@ def rating_text(row: dict) -> str:
     return f"{user if user is not None else '—'} / {other if other is not None else '—'}"
 
 
+ANALYSIS_STATUS = {"queued": "In attesa", "running": "In corso", "paused": "In attesa", "partial": "Parziale",
+                   "completed": "Completata", "failed": "Errore", "cancelled": "Parziale"}
+PROFILE_SHORT = {"quick": "Rapida", "standard": "Standard", "deep": "Approfondita", "custom": "Personalizzata"}
+
+
+def analysis_text(row: dict) -> str:
+    """Stato dell'ultima analisi completa; le analisi puntuali dell'Allenatore sono indicate a parte."""
+    run = row.get("analysis_run")
+    coach = f"{row['analyses']} posizioni dell’Allenatore" if row.get("analyses") else ""
+    if not run:
+        return coach or "Non analizzata"
+    status, profile, done, total = run.split("|")
+    text = f"{ANALYSIS_STATUS.get(status, status)} · {PROFILE_SHORT.get(profile, profile)}"
+    if status != "completed":
+        text += f" {done}/{total}"
+    return text
+
+
 def move_count(plies: int) -> int:
     return (plies + 1) // 2
 
@@ -137,7 +155,7 @@ class GamesModel(QAbstractTableModel):
             return str(move_count(row["ply_count"]))
         if key == "mode":
             return MODE_LABELS[row["mode"]]
-        return f"{row['analyses']} posizioni" if row["analyses"] else "Non analizzata"
+        return analysis_text(row)
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():
@@ -252,7 +270,8 @@ class FilterBar(QWidget):
                                              ("Fisica (webcam)", "physical,online_physical"),
                                              ("Simulazione robotica", "simulation"),
                                              ("Online", "online,online_physical"), ("Importata", "imported")])
-        self.analysed = self._combo("Analisi", [("Analizzate e non", ""), ("Analizzate", "yes"),
+        self.analysed = self._combo("Analisi", [("Analizzate e non", ""), ("Analisi completa", "complete"),
+                                                ("Analisi parziale o in corso", "partial"), ("Analizzate", "yes"),
                                                 ("Non analizzate", "no")])
         self.completion = self._combo("Stato", [("Tutti gli stati", ""), ("Concluse", "completed"),
                                                 ("Interrotte o in corso", "interrupted,in_progress"),
@@ -324,7 +343,9 @@ class FilterBar(QWidget):
             color=self.color.currentData() or None, outcomes=self._values(self.outcome), opening=self.opening.text(),
             eco=self.eco.text(), categories=self._values(self.category), time_control=self.time_control.text(),
             rating_min=self.rating_min.value() or None, rating_max=self.rating_max.value() or None,
-            rated=self._flag(self.rated), analysed=self._flag(self.analysed),
+            rated=self._flag(self.rated),
+            analysed=self.analysed.currentData() if self.analysed.currentData() in ("complete", "partial")
+            else self._flag(self.analysed),
             completions=self._values(self.completion), text=self.text.text(), opening_id=self.opening_id)
 
     def reset(self) -> None:
@@ -424,6 +445,8 @@ class ReplayView(QWidget):
                                     tip="Analizza la posizione selezionata con l’Allenatore AI")
         actions.addWidget(self.coach_button, 0, 0)
         actions.addWidget(_button("Leggi riepilogo", self.speak), 0, 1)
+        actions.addWidget(_button("Analisi completa", self.open_analysis,
+                                  tip="Apre l’analisi completa della partita sulla posizione mostrata"), 1, 0, 1, 2)
         side_layout.addLayout(actions)
         split.addWidget(side)
         split.setStretchFactor(0, 3)
@@ -524,6 +547,11 @@ class ReplayView(QWidget):
         if self.game:
             self.controller.speak_game(self.game)
 
+    def open_analysis(self):
+        if self.game:
+            self.stop()
+            self.controller.open_analysis(self.game["id"], start=False)
+
     def clear(self):
         self.stop()
         self.game = None
@@ -590,7 +618,9 @@ class GamesPage(QWidget):
         self.export_selected = _button("Esporta selezionate…", lambda: self.export(selected=True))
         self.export_filtered = _button("Esporta filtrate…", lambda: self.export(selected=False))
         self.delete_button = _button("Elimina…", self.delete_selected)
-        for widget in (self.export_selected, self.export_filtered, self.delete_button):
+        self.analyse_selected = _button("Analizza partite selezionate", self.analyse_many,
+                                        tip="Aggiunge le partite selezionate alla coda delle analisi")
+        for widget in (self.analyse_selected, self.export_selected, self.export_filtered, self.delete_button):
             bulk.addWidget(widget)
         bulk.addStretch()
         table_layout.addLayout(bulk)
@@ -633,8 +663,15 @@ class GamesPage(QWidget):
         self.resume_button = _button("Riprendi partita", self.resume,
                                      tip="Riapre nella Partita locale una partita interrotta di RoboChess")
         self.assign_button = _button("Associa al profilo…", self.assign_profile)
-        for index, widget in enumerate((self.replay_button, self.coach_button, self.export_one, self.speak_button,
-                                        self.resume_button, self.assign_button)):
+        self.analyse_button = _button("Analizza partita completa", lambda: self.open_analysis(start=True), "primary",
+                                      tip="Apre l’analisi completa e la avvia con il profilo scelto")
+        self.analysis_button = _button("Apri analisi", lambda: self.open_analysis(start=False),
+                                       tip="Apre il rapporto salvato, se presente, senza ricalcolare")
+        self.delete_analysis_button = _button("Elimina analisi…", self.delete_analyses,
+                                              tip="Elimina solo le analisi complete; la partita resta")
+        for index, widget in enumerate((self.analyse_button, self.analysis_button, self.replay_button,
+                                        self.coach_button, self.export_one, self.speak_button, self.resume_button,
+                                        self.assign_button, self.delete_analysis_button)):
             actions.addWidget(widget, index // 2, index % 2)
         layout.addLayout(actions)
         self.notes = QPlainTextEdit()
@@ -796,6 +833,11 @@ class GamesPage(QWidget):
                                       if single else False)
         self.export_selected.setEnabled(bool(ids))
         self.delete_button.setEnabled(bool(ids))
+        self.analyse_selected.setEnabled(bool(ids))
+        movable = single and bool(self.current and self.current["moves"])
+        self.analyse_button.setEnabled(movable)
+        self.analysis_button.setEnabled(movable)
+        self.delete_analysis_button.setEnabled(bool(ids))
         self.export_filtered.setEnabled(self.model.total > 0)
 
     # Azioni ---------------------------------------------------------------------------------------------------
@@ -895,6 +937,39 @@ class GamesPage(QWidget):
         self.client.call(lambda store: store.delete(ids),
                          done=lambda count: (self.status.setText(f"{count} partite eliminate."), self.reload()),
                          failed=self.failed, change="delete")
+
+    def open_analysis(self, *, start: bool) -> None:
+        if self.current:
+            self.controller.open_analysis(self.current["id"], start=start)
+
+    def analyse_many(self) -> None:
+        ids = self.selected_ids()
+        if not ids:
+            return
+        try:
+            count = self.controller.window.analysis.enqueue(ids, origin="batch")
+        except (FairPlayError, ValueError) as exc:
+            self.status.setText(str(exc))
+            return
+        self.status.setText(f"{count} partite aggiunte alla coda delle analisi (una alla volta). Stato in "
+                            "«Analisi partita» → Coda.")
+
+    def delete_analyses(self) -> None:
+        ids = self.selected_ids()
+        if not ids:
+            return
+        answer = QMessageBox.question(
+            self, "Eliminare le analisi?",
+            f"Eliminare le analisi complete e i tentativi di {len(ids)} partite? Le partite, i PGN, le note e le "
+            "analisi dell’Allenatore restano intatti.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        from .analysis_store import delete_runs
+
+        self.client.call(delete_runs, ids, done=lambda count: (self.status.setText(f"Analisi eliminate: {count}."),
+                                                               self.reload()),
+                         failed=self.failed, change="analysis")
 
     def show_opening(self, opening_id: int, name: str) -> None:
         self.filters.reset()
@@ -997,6 +1072,8 @@ class ArchiveController(QObject):
         self.active_profile: int | None = None
         self.active_profile_name: str | None = None
         self.coach_game: tuple[int, str, tuple[str, ...]] | None = None
+        # Chiamati dopo un salvataggio automatico: (tipo, id della partita, partita conclusa).
+        self.saved_hooks: list = []
         self.boards: list[BoardView] = []
         self.theme = DEFAULT_THEME
         self.locked = False
@@ -1135,6 +1212,9 @@ class ArchiveController(QObject):
         def saved(result):
             if result["uid"] != snapshot.uid and game.settings.get(ARCHIVE_ID) == snapshot.uid:
                 game.settings[ARCHIVE_ID] = result["uid"]
+            concluded = snapshot.completion == "completed" and result["status"] in ("inserted", "updated")
+            for hook in self.saved_hooks:
+                hook("local", result.get("game_id"), concluded)
 
         self.client.call(save_local, snapshot, done=saved, change="local")
 
@@ -1147,11 +1227,19 @@ class ArchiveController(QObject):
         def save(store: ArchiveStore):
             linked = store._account_map().get(("lichess", account.casefold())) if account else None
             record = record_from_online(game, account=account, mode=mode, profile_id=linked or profile)
-            return store.save(record).status if record else "skipped"
+            if not record:
+                return "skipped", None, False
+            outcome = store.save(record)
+            return outcome.status, outcome.game_id, record.completion == "completed"
 
-        self.client.call(save, done=lambda status: self.window.notify(
-            "Partita Lichess archiviata dopo la conferma del server." if status in ("inserted", "updated") else
-            "Partita Lichess già presente nell’archivio."), change="online")
+        def saved(result):
+            status, game_id, concluded = result
+            self.window.notify("Partita Lichess archiviata dopo la conferma del server." if status in
+                               ("inserted", "updated") else "Partita Lichess già presente nell’archivio.")
+            for hook in self.saved_hooks:
+                hook("online", game_id, concluded and status in ("inserted", "updated"))
+
+        self.client.call(save, done=saved, change="online")
 
     # Allenatore, voce, ripresa ------------------------------------------------------------------------------
     def open_in_coach(self, game: dict, ply: int) -> None:
@@ -1169,6 +1257,15 @@ class ArchiveController(QObject):
         self.window.tabs.setCurrentWidget(self.window.coach)
         self.window.notify("Partita archiviata aperta nell’Allenatore (revisione). Le analisi richieste "
                            "verranno conservate nell’archivio.")
+
+    def open_analysis(self, game_id: int, *, start: bool = False) -> None:
+        """Apre la pagina dell'analisi completa sulla partita archiviata (bloccata dal Fair Play)."""
+        if fair_play.active:
+            self.window.notify(FAIR_PLAY_MESSAGE, "Avviso")
+            return
+        analysis = self.window.analysis
+        analysis.page.open_game(game_id, start=start)
+        self.window.tabs.setCurrentWidget(analysis.page)
 
     def coach_result(self, job, result) -> None:
         """Conserva le analisi dell'Allenatore eseguite su una partita aperta dall'archivio."""

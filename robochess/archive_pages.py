@@ -213,6 +213,14 @@ class StatsPage(QWidget):
             notes.append("Campione ridotto: i valori sono solo indicativi.")
         if not summary["total"]:
             notes = ["Nessuna partita con i filtri attuali."]
+        names = {"quick": "Rapida", "standard": "Standard", "deep": "Approfondita", "custom": "Personalizzata"}
+        for entry in report.get("analysis", []):
+            value = "—" if entry["user_accuracy"] is None else f"{entry['user_accuracy']:.1f}".replace(".", ",")
+            notes.append(f"Precisione RoboChess ({entry['version']}, analisi {names.get(entry['profile'], '')}): "
+                         f"{value} su {entry['user_games']} partite analizzate del profilo "
+                         f"({entry['games']} con analisi completa).")
+        if summary["total"] and not report.get("analysis"):
+            notes.append("Nessuna partita con analisi completa: la precisione non è disponibile.")
         self.note.setText(" ".join(notes))
         colors = report["colors"]
         self.color_chart.set_rows([(COLOR_LABELS[key], colors[key]["wins"], colors[key]["draws"],
